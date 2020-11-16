@@ -1,0 +1,158 @@
+
+{extend name="./../application/user/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}提现码商抢单详情{/block}
+{block name="css"}{/block}
+{block name="header"}{/block}
+{block name="left"}{/block}
+{block name="css"}
+<link href="_STATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+<style>
+    .qdbtn1 {
+        background: rgba(46,204,113,0.2);
+        color: #1ABC9C;
+    }
+    .qdbtn2 {
+        background: rgba(231,76,60,0.2);
+        color: #E74C3C;
+    }
+</style>
+{/block}
+<!--网站主体-->
+{block name="main"}
+
+
+    <DIV class=" p20">
+
+        <div class="bgf p30 mt20">
+            <div class="tip tip1" style="margin-bottom: 20px;    display: block;">
+                <table width="100%" class="table03 f12 table-striped">
+                    <tr>
+                        <th>订单号</th>
+                        <th>提现金额</th>
+                        <th>抢单码商记录</th>
+                        <th>已抢单额度</th>
+                        <th>剩余抢单额度</th>
+                    </tr>
+                    <tr>
+                        <td>{$orderInfo.order_no}</td>
+                        <td>{$orderInfo.amount}</td>
+                        <td>{$list->total()}</td>
+                        <td>{$moneyed}</td>
+                        <td>{$moneying}</td>
+                    </tr>
+                </table>
+            </div>
+
+
+            <table class="table table01 table-striped">
+                <tr>
+                    <th>编号</th>
+                    <th>码商</th>
+                    <th>金额</th>
+                    <th>时间</th>
+                    <th>打款凭证</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                {volist name='list' id="vo"}
+                <tr>
+                    <td>{$vo.id}</td>
+                    <td>ID：{$vo.merchants.id}<br/>名称:{$vo.merchants.name}</td>
+                    <td>{$vo.money}</td>
+                    <td>{$vo.create_time}</td>
+                    <td>{if empty($vo.img)}未上传打款截图{else /}<a href="{$vo.img}" target="_blank"><img src="{$vo.img}" height="50px"/></a>{/if}<br/>备注：{$vo.remark}</td>
+                    <td>
+                        {if ($vo['status'] == 1)}<span style="color:#00b7ee">{$status_code[$vo['status']]}</span>{/if}
+                        {if ($vo['status'] == 2)}<span style="color:lightgreen;">{$status_code[$vo['status']]}</span>{/if}
+                        {if ($vo['status'] == 3)}<span style="color:rosybrown;">{$status_code[$vo['status']]}</span>{/if}
+                        {if ($vo['status'] == 4)}<span style="color:#1aad19">{$status_code[$vo['status']]}</span>{/if}
+                        {if ($vo['status'] == 5)}<span style="color:#1aad19">{$status_code[$vo['status']]}</span>{/if}
+                    </td>
+                    <td>
+                        <a href="javascript:void(0);"  class="qdbtn qdbtn2 mr10 get-this-order-info" merchant-id="{$vo.merchant_id}" order-id="{$vo.id}">查看记录</a>
+                        {if ($vo['status'] == 2)}
+                        <a href="javascript:void(0);"  class="qdbtn qdbtn1 mr10 toggle-status is-switch" merchant-id="{$vo.merchant_id}" order-id="{$vo.id}">确认打款</a>
+                        {/if}
+                    </td>
+
+                </tr>
+                {/volist}
+                <tr>
+                    <td colspan="11">
+                        <div style="float: right">
+                            {$list->render()}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </DIV>
+
+
+
+{/block}
+{block name="js"}
+<script>
+    $(function(){
+        //商户确认打款，确认订单
+        $('.is-switch').click(function(){
+            var id = $(this).attr('order-id');
+            new Vue({
+                created:function(){
+                    this.$confirm('确认收到打款了吗？（确认操作无法修改）', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        $.ajax({
+                            url: "{:url('splitOrderSuccss')}",
+                            data: {'id': id},
+                            type: 'post',
+                            success: function(res){
+                                if (res.code == 1) {
+                                    message(res.msg, 1, 'reload');
+                                }
+                            }
+                        })
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        })
+
+        //查看抢单订单详情
+        $(".get-this-order-info").click(function () {
+            var order_id = $(this).attr('order-id');
+            var merchant_id = $(this).attr('merchant-id');
+
+            thisOrderInfo(order_id,merchant_id);
+        });
+
+        /**
+         * 获取订单抢单信息
+         * @param order_id
+         */
+        function thisOrderInfo(order_id,merchant_id){
+            //iframe窗
+            var index = layer.open({
+                type: 2,
+                title: '提现抢单详情',
+                shadeClose: true,
+                shade: false,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['900px', '700px'],
+                content: "{:url('Withdrawal/getOrderRecords')}"+"?id="+order_id+'&merchant_id='+merchant_id
+            });
+        }
+
+    });
+</script>
+{/block}
+
+

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" name="viewport">
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta content="black" name="apple-mobile-web-app-status-bar-style">
+    <meta content="telephone=no" name="format-detection">
+    <script src="_PUBLICSTATIC_/rec/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+    <script>
+       // var vConsole = new VConsole();
+       var ua = navigator.userAgent;
+       var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+           isIphone =!ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+           isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+           isMobile = isIphone || isAndroid;
+       var userAgent = navigator.userAgent.toLowerCase();
+
+       if(userAgent.match(/Alipay/i) =="alipay" &&  isMobile){
+
+           function ready(a) {
+               window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1);
+
+           }
+           //导航栏颜色
+           AlipayJSBridge.call("setTitleColor", {
+               color: parseInt('398ffe', 16),
+               reset: false // (可选,默认为false)  是否重置title颜色为默认颜色。
+           });
+           //导航栏loadin
+           AlipayJSBridge.call('showTitleLoading');
+           //副标题文字
+           AlipayJSBridge.call('setTitle', {
+               title: '订单完成',
+               subtitle: '订单完成'
+           });
+           //右上角菜单
+           AlipayJSBridge.call('setOptionMenu', {
+               icontype: 'filter',
+               redDot: '01', // -1表示不显示，0表示显示红点，1-99表示在红点上显示的数字
+           });
+
+           document.addEventListener('optionMenu', function (e) {
+               AlipayJSBridge.call('showPopMenu', {
+                   menus: [{
+                       name: "查看帮助",
+                       tag: "tag1",
+                       redDot: "1"
+                   },
+                       {
+                           name: "我要投诉",
+                           tag: "tag2",
+                       }
+                   ],
+               }, function (e) {
+                   console.log(e);
+               });
+           }, false);
+
+
+           layer.msg('订单完成！');
+
+
+
+        }else {
+            layer.msg('订单完成！');
+        }
+    </script>
+</html>

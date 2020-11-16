@@ -1,0 +1,95 @@
+{extend name="./../application/admin/view/common/default.html" /}
+{block name="head"}
+<meta name=" viewport" content="width=device-width   initial-scale=1.0  minimum-scale=1.0  miximum=1.0  user-scalable=yes"/>
+{/block}
+{block name="web_title"}提现订单详情/记录{block}
+{block name="css"}
+<style>
+.x-contentbox{width:100%;}
+html,body{min-width:100px;}
+</style>
+{/block}
+{block name="header"}{/block}
+{block name="left"}{/block}
+{block name="main"}
+<div class="x-contentbox">
+	<DIV class=" p20">
+		<div class="bgf">
+			<div class="modal-body-info">
+				<div width="100%" class="table03" id="show-this-order-info">
+					<blockquote class="layui-elem-quote">订单详情</blockquote>
+					<table class="table table-striped">
+						<tbody>
+						<tr>
+							<td>提现订单号</td>
+							<td>{$thisInfo.user_withdrawal.order_no}</td>
+						</tr>
+
+						<tr>
+							<td>提现账号</td>
+							<td>{$thisInfo.user_withdrawal.muser.name}</td>
+						</tr>
+						<tr>
+							<td>提现金额</td>
+							<td>{$thisInfo.amount|round=2}</td>
+						</tr>
+						<tr>
+							<td>抢单金额</td>
+							<td>{$thisInfo.money|round=2}</td>
+						</tr>
+						<tr>
+							<td>账号</td>
+							<td>{$thisInfo.user_withdrawal.user_bank.account_number}</td>
+						</tr>
+						{if condition="$thisInfo['user_withdrawal']['user_bank']['bank_type'] == '2'"}
+						<tr>
+							<td>银行信息</td>
+							<td>{$thisInfo.user_withdrawal.user_bank.banks.name}</td>
+						</tr>
+						{/if}
+						<tr>
+							<td>申请时间</td>
+							<td>{$thisInfo.create_time}</td>
+						</tr>
+						<tr>
+							<td>订单备注</td>
+							<td>{$thisInfo.remark}</td>
+						</tr>
+						<tr>
+							<td>打款凭证</td>
+							<td>{$thisInfo.img}</td>
+						</tr>
+						</tbody>
+					</table>
+
+					<blockquote class="layui-elem-quote">操作记录</blockquote>
+
+					<table class="table table-striped">
+						<thead>
+						<tr>
+							<th>码商</th>
+							<th>用户</th>
+							<th>操作注释</th>
+							<th>操作时间</th>
+						</tr>
+						</thead>
+
+						<tbody>
+						{volist name="actionList" id="vo"}
+						<tr>
+							<td>{if condition="$vo['merchant_id']>0"}{$vo.merchant.name}{/if}</td>
+							<td>{$vo.user.name}</td>
+							<td>{$vo.remark}</td>
+							<td>{$vo.create_time}</td>
+						</tr>
+						{/volist}
+						</tbody>
+					</table>
+				<div class="hr-line-dashed"></div>
+			</div>
+
+		</DIV>
+	</div>
+</div>
+
+{/block}

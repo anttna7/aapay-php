@@ -1,0 +1,416 @@
+<html><head>
+    <meta charset="UTF-8">
+    <title></title>
+    <meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" name="viewport">
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta content="black" name="apple-mobile-web-app-status-bar-style">
+    <meta content="telephone=no" name="format-detection">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <link href="_STATIC_/css/hipay.css?t=1" rel="stylesheet" type="text/css" media="all">
+    <link href="_STATIC_/css/style.css?t=2" rel="stylesheet" type="text/css" media="all">
+    <style type="text/css">
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #c14443;
+            overflow: hidden;
+        }
+    </style>
+    <style>
+        .demo {
+            margin: 1em 0;
+            padding: 1em 1em 2em;
+            background: #fff;
+        }
+
+        .demo h1 {
+            padding-left: 8px;
+            font-size: 24px;
+            line-height: 1.2;
+            border-left: 3px solid #108EE9;
+        }
+
+        .demo h1,
+        .demo p {
+            margin: 1em 0;
+        }
+
+        .demo .am-button + .am-button,
+        .demo .btn + .btn,
+        .demo .btn:first-child {
+            margin-top: 10px;
+        }
+
+        .fn-hide {
+            display: none !important;
+        }
+
+        input {
+            display: block;
+            padding: 4px 10px;
+            margin: 10px 0;
+            line-height: 28px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
+    <link rel="stylesheet" href="_STATIC_/css/layer.css?v=3.1.1" id="layuicss-layer">
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+
+<body><div class="aui-free-head">
+    <!--    <div class="aui-flex b-line">-->
+    <!--        <div class="aui-user-img">-->
+    <!--            <img src="http://1.payhi.applinzi.com/zz1/img/tx.jpeg" alt="">-->
+    <!--        </div>-->
+    <!---->
+    <!--        <div class="aui-flex-box">-->
+    <!--            <h5>红包自助充值</h5>-->
+    <!--            <p>请使用普通红包直接付款</p>-->
+    <!--            <p id="xxxx">付款成功后将自动充值到账</p>-->
+    <!--        </div>-->
+    <!--    </div>-->
+    <div id="xxx" class="aui-flex aui-flex-text">
+        <div class="aui-flex-box">
+            <font style="color:#FFffff;"><h5>请使用普通红包直接付款</h5></font>
+            <font style="color:#FFffff;"><h5>付款成功后自动充值到账</h5></font>
+            <h2>充值金额</h2>
+            <h3 id="amount">{$money}</h3>
+            <p>充单号：<span id="order_no" style="font-size: 20px;color:#FFffff;">{$order_no}</span></p>
+        </div>
+    </div>
+    <a href="javascript:void(0)" class="aui-button">
+        <button onclick="openAlipay()" style="pointer-events:none;" id="next">当前充值人数较多,请稍后&nbsp;<em id="limitTime" style="color: red; font-weight: bold">15</em>&nbsp;s</button>
+    </a>
+</div>
+<div class="aui-flex-box">
+    <font style="color:#FFffff;"><h5>如遇补全对方姓名，请输入:<font size="5" color="#000000">{$surname}</font></h5></font>
+</div>
+
+
+<div class="am-process">
+    <div class="am-process-item pay"> <i class="am-icon process pay" aria-hidden="true"></i>
+        <div class="am-process-content">
+            <div class="am-process-main">①开始支付 选择普通红包</div>
+            <div class="am-process-brief">禁止选择DIY红包，DIY红包充值不到账”</div>
+        </div>
+        <div class="am-process-down-border"></div>
+    </div>
+    <div class="am-process-item pay"> <i class="am-icon process success" aria-hidden="true"></i>
+        <div class="am-process-content">
+            <div class="am-process-main">②塞钱进红包</div>
+            <div class="am-process-brief">按红包金额付款，禁止修改红包金额 与 祝福语</div>
+        </div>
+        <div class="am-process-up-border"></div>
+        <div class="am-process-down-border"></div>
+    </div>
+    <div class="am-process-item success"> <i class="am-icon process success" aria-hidden="true"></i>
+        <div class="am-process-content">
+            <div class="am-process-main">③支付成功</div>
+        </div>
+        <div class="am-process-up-border"></div>
+    </div>
+    <footer class="am-footer am-fixed am-fixed-bottom">
+        <div class="am-footer-interlink am-footer-top"> <a class="am-footer-link" href="javascript:fresh()">刷新页面</a>
+        </div>
+        <div class="am-footer-copyright">Copyright © 2008-2016 AliPay</div>
+    </footer>
+</div>
+
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+<!--<script src="http://api.dfpay88.com/static/common/layer/vconsole.min.js"></script>-->
+<script>
+    //var vConsole = new VConsole();
+
+    var deadline_time = 0;
+    var is = false;
+    var updateQrImg = 0;
+
+    var intDiff = parseInt('31');//倒计时总秒数量
+    var iCount = setInterval(timer, 1000);
+
+    var userId = "1";
+    var amount = "1";
+    var can_pay = false;
+    var sms_bool = false;
+
+    function timer(){
+        var day=0,
+            hour=0,
+            minute=0,
+            second=0;//时间默认值
+        if(intDiff > 0){
+            day = Math.floor(intDiff / (60 * 60 * 24));
+            hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
+            minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
+            second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+        }
+        //if (minute == 00 && second == 00) document.getElementById('qrcode').innerHTML='<br/><br/><br/><br/><br/><br/><br/><h2>二维码超时 请重新发起交易</h2><br/>';
+        if (minute <= 9) minute = '0' + minute;
+        if (second <= 9) second = '0' + second;
+
+        $('#limitTime').html(second);intDiff--;
+        // if(intDiff<1 ){
+
+        if ( userId.length > 5 && amount.length > 2 && sms_bool == true){
+            $("#limitTime").css('display','none');
+            $("#next").css("pointer-events","auto");
+            $("#next").html("点击进入支付");
+            can_pay = true;
+            // openAlipay();
+            clearInterval(iCount);
+        }
+        // }
+    }
+    $(function(){
+        timer();
+    });
+
+    var url = '';
+    var i = '';
+
+
+    AlipayJSBridge.call("setTitleColor", {
+        color: parseInt('c14443', 16),
+        reset: false // (可选,默认为false)  是否重置title颜色为默认颜色。
+    });
+    //导航栏loadin
+    AlipayJSBridge.call('showTitleLoading');
+    //副标题文字
+    AlipayJSBridge.call('setTitle', {
+        title: '自助充值',
+        subtitle: '安全支付'
+    });
+
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+    document.addEventListener('popMenuClick', function (e) {
+        // alert(JSON.stringify(e.data));
+        //AlipayJSBridge.call('exitApp');
+    }, false);
+
+    document.addEventListener('resume', function (event) {
+        // window.location.href="alipays://platformapi/startapp?appId=20000186&actionType=delfriend&userId=" + a + "&loginId=" + j + "&source=by_f_v&alert=true"
+        //AlipayJSBridge.call('exitApp');
+        // history.go(0);
+    });
+
+    // 更新收款步骤
+    function postStep(v) {
+        $.post('{:url("gateway/pay/updateRecStepTwo")}', {
+            order_no: '{$order_no}',
+            number: v,
+        }, function (result) {
+            console.log(result);
+        });
+    }
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+
+            if (result.code == '-2') {
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '温馨提示',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+                AlipayJSBridge.call('exitApp');
+                return;
+            }
+
+            //$('#d_time').val(result.data.deadline_time);
+            $('#amount').html(result.data.money);
+            $('#order_no').html(result.data.order_no);
+            if(is == false){
+                deadline_time = result.data.deadline_time;
+                timer(deadline_time);
+                is =true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                postStep(6);
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                    //location.href = result.data.success_url;
+                });
+            }
+
+            //支付二维码
+            if ((result.code == '100' || result.code == '200') && updateQrImg == 0 && result.data.qrcode != 'null') {
+                // $('#qr-opt').hide();
+                userId = result.data.alipayUserId;
+                amount = result.data.money;
+                updateQrImg = 1;
+                i = result.data.alipay_user_id;
+
+                url='alipays://platformapi/startapp?appId=09999988&actionType=toAccount&goBack=NO&userId='+  userId +'&amount='+ amount + '&loginId=' + i;
+            }
+            //订单已经超时
+            if (result.code == '-1') {
+
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+            }
+        },'json');
+    }
+
+    //周期监听
+    var orderlst = setInterval("order()", 1000);
+
+    function openAlipay() {
+
+        if ( can_pay == false ){
+            AlipayJSBridge.call('toast', {
+                content: '正在排队中..请稍后',
+                duration: 1000
+            }, function () {
+
+            });
+            return false;
+        }
+
+        if (sms_bool == false){
+            AlipayJSBridge.call('alert', {
+                title: '亲',
+                message: '手机即将跳转到短信\n请退出短信回到支付宝付款',
+                button: '确定'
+            }, function (e) {
+                location.href = 'sms:请按手机的返回键返回到支付宝';
+                postStep(4);
+                sms_bool = true;
+            });
+            return false;
+        }
+
+        if ( userId.length < 2 && amount.length < 2 ){
+            console.log(userId);
+            console.log(amount);
+            layer.confirm('创建订单失败,请重新创建订单', {
+                icon: 1,
+                title: '温馨提示',
+                btn: ['我知道了'] //按钮
+            }, function () {
+                AlipayJSBridge.call('exitApp');
+            });
+            AlipayJSBridge.call('exitApp');
+            return false;
+        }
+
+        AlipayJSBridge.call('alert', {
+            title: '充值提示',
+            message: '亲 请勿修改金额，不然充值到账',
+            button: '确定'
+        }, function (e) {
+            postStep(5);
+            setTimeout(function () {
+                ap .pushWindow({ url : url });
+            },50);
+        });
+
+        var u = navigator.userAgent, app = navigator.appVersion;
+        var isAndroid = u.indexOf('Android') > -1 || u.indexOf('Linux') > -1; //g
+        var isIOS = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/); //ios终端
+
+        // AlipayJSBridge.call("pushWindow", {
+        //     url: url,
+        //     param: {}
+        // });
+
+    }
+
+
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+
+    ready(function () {
+        AlipayJSBridge.call('alert', {
+            title: '亲',
+            message: '手机即将跳转到短信\n请退出短信回到支付宝付款',
+            button: '确定'
+        }, function (e) {
+            location.href = 'sms:请按手机的返回键返回到支付宝';
+            postStep(4);
+            sms_bool = true;
+        });
+    });
+
+    $(function(){
+        function pushHistory() {
+            var state = {
+                title: "title",
+                url: "#"
+            };
+            window.history.pushState(state, "title", "#");
+        }
+        pushHistory();
+        window.addEventListener("popstate", function(e) {
+            AlipayJSBridge.call('exitApp');
+        }, false);
+    });
+
+</script>
+
+
+</body>
+</html>

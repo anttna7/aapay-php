@@ -1,0 +1,529 @@
+{extend name="./../application/member/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}我的抢单{/block}
+{block name="css"}
+<style>
+    input[type=file]{display:none;}
+    input.form-control{display:inline-block;width:auto;}
+    .action-list{width:92%;margin:0 auto;}
+    .action-list table th{background:#eeeeee;}
+    .action-list table td{border-top:1px dashed #eeeeee;}
+    .modal-body-info{height:500px;overflow-y:auto;}
+    .width25{width:24.5%;}
+    .width20{width:20%;}
+    .width80{width:78%;}
+    .width50{width:50%;}
+    .width25 input.form-control,.width80 input.form-control{width:78%;}
+    .form-control{width:100%;font-weight:500;}
+    label span{display:inline-block;width:20%;text-align:right;font-weight:500;}
+    span.demonstration{width:10%;}
+    .el-date-editor--datetimerange.el-input__inner{width:86%;}
+    .el-input__inner{background-color:rgba(242,244,246,1);}
+    .el-input__inner input.el-range-input{background-color:rgba(242,244,246,1);color:#555;}
+    </style>
+{/block}
+<!--网站主体-->
+{block name="main"}
+
+<div class="contentbox">
+    <DIV class="p20">
+        <div class="bgf p30">
+            <form action="{:url('member/GrabSheet/myGrabOrder')}" method="post">
+                <label class="width25"><span>订单号</span> <input type="text" name="order_no"  class="form-control" value="{:input('order_no')}" placeholder="请输入提现订单号"></label>
+                <label class="width25"><span> 提现金额 </span><input type="text" name="order_amount"  class="form-control" value="{:input('order_amount')}" placeholder="请输入提现金额"></label>
+                <label class="width25"><span>提现者ID </span><input type="text" name="order_user_id"  class="form-control" value="{:input('order_user_id')}" placeholder="请输入提现者ID"></label>
+                <label class="width25"><span>收款姓名 </span><input type="text" name="order_account_name"  class="form-control" value="{:input('order_account_name')}" placeholder="收款人姓名"></label>
+                <label class="width25"><span>订单状态</span>
+                    <label class="width80">
+                        <select class="form-control" name="order_status" >
+                            <option value="">全部</option>
+                            {volist name="withdrawOrderStatus" id="vo" key="k"}
+                            <option value="{$k}" {if condition="input('order_status') eq $k"}selected{/if}>{$vo}</option>
+                            {/volist}
+                        </select>
+                    </label>
+                </label>
+                <label class="width25"><span>账号类型</span>
+                    <label class="width80">
+                        <select class="form-control" name="order_bank_type" >
+                            <option value="">全部</option>
+                            {volist name="bankTypeList" id="vo" key="k"}
+                            <option value="{$k}" {if condition="input('order_bank_type') eq $k"}selected{/if}>{$vo}</option>
+                            {/volist}
+                        </select>
+                    </label>
+                </label>
+                <label class="width50">
+                    <div id="app-select-date">
+                        <template>
+                            <div class="block">
+                                <span class="demonstration">选择时间</span>
+                                <el-date-picker v-model="value5" name="startTime" type="datetimerange" :picker-options="pickerOptions2" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" align="right" :editable="false">
+                                </el-date-picker>
+                            </div>
+                        </template>
+                    </div>
+                </label>
+                <label class="width20"><input  type="submit" value=" 确认筛选 " class="btn btn-info" id="searchData"> <input type="button" value="清除条件" class="btn btn-default clear-search"></label>
+
+            </form>
+            <p class="f18 pb10 ">我的抢单列表</p>
+            <div class="tip tip1">
+                规则说明： <br>
+                1.可根据自己所需要去抢单代发，抢单后必须要进行下发，如抢单后不能下发请及时联系客服
+                <br>
+                2.抢单成功后会保留半小时，如半小时内未代发成功，将自动取消，该提现申请回归抢单列表
+                <br>
+                3.请勿恶意抢单，情节严重则直接封停帐号信息
+            </div>
+            <table class="table table01 mt15 table-striped">
+                <tr>
+                    <th>提现金额</th>
+                    <th>抢单金额</th>
+                    <th>订单号</th>
+                    <th>收款姓名</th>
+                    <th>到账类型</th>
+                    <th>到账账号</th>
+                    <th>银行信息</th>
+                    <th>抢单时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                {volist name='grabSheetList' id='list'}
+                <tr>
+                    <td>{$list.amount|round=2}</td>
+                    <td>{$list.money|round=2}</td>
+                    <td>{$list.user_withdrawal.order_no}</td>
+                    <td>{$list.user_withdrawal.user_bank.account_name}</td>
+                    <td>{$list.user_withdrawal.user_bank.bank_type_str}</td>
+                    <td>{$list.user_withdrawal.user_bank.account_number}</td>
+                    <td>{$list.user_withdrawal.user_bank.banks.name}</td>
+                    <td>{$list.create_time}</td>
+                    <td><span class="blue">{$withdrawOrderStatus[$list['status']]}</span></td>
+                   <!-- <td><span class="orange">{$list.status}</span></td>-->
+                    <td>
+                        {if condition="$list['status'] != 1"}
+                            <a  order-id="{$list.id}"  href="javascript:void(0)"  class="qdbtn on">已处理</a>
+                        {else /}
+                        <a order-id="{$list.id}" user-id="{$list.user_id}" href="javascript:void(0)"  class="qdbtn on mode-order-action-but">处理</a>
+                        <a order-id="{$list.id}" user-id="{$list.user_id}" href="javascript:void(0)"  class="qdbtn cancelOrder">取消</a>
+                        {/if}
+                        <a order-id="{$list.id}" href="javascript:void(0)" class="qdbtn on get-this-order-info">查看</a>
+                    </td>
+
+                </tr>
+                {/volist}
+            </table>
+
+            <nav aria-label="Page navigation" class="t_r">
+                {$grabSheetList->render()}
+            </nav>
+        </div>
+
+
+
+    </DIV>
+</div>
+
+<input id="mode-rder-action-order-type" type="hidden" />
+<input id="mode-rder-action-order-txt" type="hidden" />
+<!--处理操作弹窗-->
+<div class="modal fade" id="mode-order-action" tabindex="-1" role="dialog" aria-labelledby="mode-order-action" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16" >&nbsp;提现订单处理<span style="margin-left:15px;color:#999;font-size:12px;">可点击空白关闭</span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <div id="action_txt_red" style="color:red;"></div>
+                    <form action="{:url('grabSheet/handelPartOrder')}" enctype="multipart/form-data" id="handelOrder-submit" method="post">
+                        <input id="mode-rder-action-order-id" name="order_id" type="hidden" />
+                        <input id="mode-rder-action-order-user-id" name="user_id" type="hidden" />
+                        {:token()}
+                    <table width="100%" class="table01">
+                        <tr>
+                            <td class="v_t blue1">
+                                <div class="pt5">处理备注</div>
+                            </td>
+                            <td width="80%">
+                                <div class="form-group">
+                                    <textarea class="form-control" id="action-txt" name="order_txt" rows="4"></textarea>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="v_t blue1">
+                                <div class="pt5">上传打款截图</div>
+                            </td>
+                            <td width="80%">
+                                <div id="app-upload">
+                                    <el-upload action="{:url('member/grabSheet/handelOrderUpload')}"  :limit=1 name="file" :multiple="true" list-type="picture-card" :on-preview="handlePictureCardPreview" :on-remove="handleRemove" :on-success="handleAvatarSuccess">
+                                        <i class="el-icon-plus"></i>
+                                    </el-upload>
+                                    <el-dialog :visible.sync="dialogVisible">
+                                        <img width="100%" :src="dialogImageUrl" alt>
+                                    </el-dialog>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                        <input id="img-withdrawal" type="hidden" value=""/>
+                    </form>
+                    <div style="text-align:center;">
+                        <button type="button" id="grab-orders-primary" style="width:30%;margin-right:10%;" class="btn btn-primary">已提现处理</button>
+                        <!--<button type="button" id="grab-orders-danger" style="width:30%;" class="btn btn-danger">取消抢单</button>-->
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+
+
+<!--第二层警告弹窗-->
+<div class="modal fade" id="grab-orders-return" tabindex="-5" role="dialog" aria-labelledby="grab-orders-tatus" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16" id="myModalLabel">操作通知</h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30 x-txt-return">
+
+                </div>
+            </div>
+
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+
+{/block}
+{block name="js"}
+
+<script>
+    $(function(){
+
+        //筛选条件清除
+        $(".clear-search").click(function(){
+            window.location.href="{:url('GrabSheet/myGrabOrder')}";
+        });
+
+        //查看订单详情
+        $(".get-this-order-info").click(function () {
+            var order_id = $(this).attr('order-id');
+            var order_status = $(this).attr('order-status');
+            //alert(order_id);return;
+            thisOrderInfo(order_id);
+        });
+
+        /**
+         * 获取订单信息
+         * @param order_id
+         */
+        function thisOrderInfo(order_id){
+            //iframe窗
+            layer.open({
+                type: 2,
+                title: '提现抢单详情',
+                shadeClose: true,
+                shade: false,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['893px', '600px'],
+                content: "{:url('GrabSheet/readOrderInfo')}"+"?id="+order_id
+            });
+        }
+
+
+        //-----------------------------------------
+
+
+        //-----时间选择器--------------------------------
+        new Vue({
+            created:function() {
+                var MainDateSelect = {
+                    data() {
+                        return {
+                            pickerOptions2: {
+                                shortcuts: [{
+                                    text: '最近一周',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }, {
+                                    text: '最近一个月',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }, {
+                                    text: '最近三个月',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }]
+                            },
+                            value5: ["{:input('s')}", "{:input('t')}"],
+                        };
+                    }
+                };
+                var Ctor = Vue.extend(MainDateSelect)
+                new Ctor().$mount('#app-select-date')
+            }
+        });
+
+//-------文件上传----------------------------------------------------------------------------------------
+        new Vue({
+            created:function() {
+                var MainUpload = {
+                    data() {
+                        return {
+                            dialogImageUrl: '',
+                            dialogVisible: false,
+                        };
+                    },
+                    methods: {
+                        handleAvatarSuccess(res, file) {
+                            //this.imageUrl = URL.createObjectURL(file.raw);
+                            //console.log(res);
+                            var thisVal = $('#img-withdrawal').val();
+                            if(thisVal == null || thisVal == '' || thisVal=='0'){
+                                $('#img-withdrawal').val(res.data.path);
+                            }else{
+                                $('#img-withdrawal').val(thisVal + '|' + res.data.path);
+                            }
+                            //console.log($('#img-'+res.data.name).val());
+                        },
+                        handleRemove(file, fileList) {
+                            if(fileList['length']>0){
+                                var ves = '';
+                                for( var i = 0; i < fileList['length']; i++){
+                                    ves += fileList[i]['response']['data']['path']+'|';
+                                }
+                                ves = ves.substr(0, ves.length - 1);
+                                $('#img-withdrawal').val(ves);
+                                //console.log(fileList); //console.log(fileList['length']); //console.log(ves);
+
+                            }else{
+                                $('#img-withdrawal').val('');
+                            }
+
+                            //删除文件
+                           // removeImgs();
+                        },
+                        handlePictureCardPreview(file) {
+                            this.dialogImageUrl = file.url;
+                            this.dialogVisible = true;
+                        }
+                    }
+                }
+                var Ctor = Vue.extend(MainUpload)
+                new Ctor().$mount('#app-upload')
+            }
+        })
+        //----------------------------------------------------------------------------------------------------
+        //点击弹窗
+        $('.mode-order-action-but').click(function(){
+            var order_id=$(this).attr('order-id');
+            var order_user_id=$(this).attr('user-id');
+            $('#mode-rder-action-order-id').val(order_id);
+            $('#mode-rder-action-order-user-id').val(order_user_id);
+            $("#mode-order-action").modal('show');
+        });
+
+        //处理订单操作-确认打款
+        $('#grab-orders-primary').click(function(){
+
+            $('#mode-rder-action-order-type').val('handel');
+            var action_txt=$("#action-txt").val();
+
+            //console.log(withdrawalImage);return;
+            if(action_txt.length<5){
+                $("#action_txt_red").html('请填写备注（至少5个字符串。ps:关闭弹窗请点击空白区域或者关闭按钮）');
+                return false;
+            }
+            $('#mode-rder-action-order-txt').val(action_txt);
+
+            new Vue({
+                created:function(){
+                    this.$confirm('点击确认，将更改打款状态, 是否继续?', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        //----
+                        grabHandelOrder();
+                        //----
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消操作'
+                        });
+                    });
+                }
+            });
+        });
+
+        //取消订单操作
+        $('#grab-orders-danger').click(function(){
+            $('#mode-rder-action-order-type').val('cancle');
+            var action_txt=$("#action-txt").val();
+            if(action_txt.length<5){
+                $("#action_txt_red").html('请填写备注（至少5个字符串。ps:关闭弹窗请点击空白区域或者关闭按钮）');
+                return false;
+            }
+            $('#mode-rder-action-order-txt').val(action_txt);
+            $("#mode-order-action").modal('hide');
+            new Vue({
+                created:function(){
+                    this.$confirm('点击取消订单, 是否继续?', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        grabCancleOrder();
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消操作'
+                        });
+                    });
+                }
+            });
+        });
+
+        //警告弹窗取消所有操作，不提交
+        $('#grab-orders-danger-two').click(function(){
+            $("#grab-orders-tatus").modal('hide');
+        });
+
+        //警告弹窗确认，提交操作
+        $('#grab-orders-primary-two').click(function(){
+           $('#handelOrder-submit').submit();
+
+        });
+
+        //通知弹窗消失，刷新
+        $('#grab-orders-return').on('hidden.bs.modal', function (e) {
+            // do something...
+            window.location.reload();
+        })
+
+        // 取消抢单
+        $('.cancelOrder').click(function () {
+            var order_id = $(this).attr('order-id');
+            var order_user_id = $(this).attr('user-id');
+            new Vue({
+                created:function(){
+                    this.$confirm('点击确认抢单（请勿恶意抢单）', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        $.ajax({
+                            url: "{:url('cancelGrabSheet')}",
+                            type: 'post',
+                            data: {"orderId": order_id},
+                            success: function (res) {
+                                if (res.code == 1) {
+                                    message(res.msg, 1, 'reload');
+                                    return false;
+                                }
+                                message(res.msg, 2);
+                            }
+                        });
+
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消操作'
+                        });
+                    });
+                }
+            });
+        })
+
+    })
+
+
+    /**
+     * @author xi
+     * @param order_id 操作数据id ， order_txt 备注，  action_type 操作类型
+     */
+    function  grabCancleOrder(){
+
+        //确认取消订单
+        var apiurl="{:url('member/grabSheet/cancleOrder')}",
+            order_txt =$("#action-txt").val(),
+            order_id = $("#mode-rder-action-order-id").val(),
+            order_user_id = $('#mode-rder-action-order-user-id').val();
+
+        $.ajax({
+            type: "POST",
+            url: apiurl,
+            data: {order_id:order_id,order_txt:order_txt,order_user_id:order_user_id,__token__:'{$Request.token}'},
+            dataType: "json",
+            //contentType: false,
+            success: function(res){
+                $('#grab-orders-tatus').modal('hide');
+                message(res.msg,1,'reload');
+                console.log(res.code);
+            },
+            error:function(data){
+                message('系统异常',3);
+                console.log('系统异常');
+            }
+        });
+    }
+
+    /**
+     * @author xi
+     * @param order_id 操作数据id ， order_txt 备注，  action_type 操作类型
+     */
+    function  grabHandelOrder(){
+
+        //确认取消订单
+        var apiurl="{:url('grabSheet/handelPartOrder')}",
+            order_txt =$("#action-txt").val(),
+            order_id = $("#mode-rder-action-order-id").val(),
+            order_user_id = $('#mode-rder-action-order-user-id').val(),
+            order_img = $('#img-withdrawal').val();
+
+        if (order_img == '') {
+            message('请上传打款凭证', 2);
+            return false;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: apiurl,
+            data: {order_id:order_id,order_txt:order_txt,order_user_id:order_user_id,order_img:order_img,__token__:'{$Request.token}'},
+            dataType: "json",
+            //contentType: false,
+            success: function(res){
+                if (res.code == 1) {
+                    $('#grab-orders-tatus').modal('hide');
+                    message(res.msg, 1, 'reload');
+                    return false;
+                }
+                message(res.msg, 2);
+            },
+            error:function(data){
+                message('系统异常',3);
+                console.log('系统异常');
+            }
+        });
+    }
+</script>
+{/block}

@@ -1,0 +1,89 @@
+{extend name="./../application/admin/view/common/default.html" /}
+{block name="head"}
+<meta name=" viewport" content="width=device-width   initial-scale=1.0  minimum-scale=1.0  miximum=1.0  user-scalable=yes"/>
+{/block}
+{block name="web_title"}提现订单详情/记录{block}
+{block name="css"}
+<style>
+    .x-contentbox{width:100%;}
+    html,body{min-width:100px;}
+</style>
+{/block}
+{block name="header"}{/block}
+{block name="left"}{/block}
+{block name="main"}
+<div class="x-contentbox">
+    <DIV class=" p20">
+        <div class="bgf">
+            <div class="modal-body-info">
+                <div class="bgf p15 mb20">
+                    <table width="100%" class="table03">
+                        <tbody>
+                        <tr>
+                            <td class="blue1 t_r" width="120">码商ID/码商名字/手机号</td>
+                            <td width="200"><input type="text" name="name" class="form-control" value="{:input('name')}" placeholder="请输入ID/账号/手机号"></td>
+
+                            <td><input type="button" value="搜索码商" class="btn btn-primary" id="searchData"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div width="100%" class="table03" id="show-this-order-info">
+                    <blockquote class="layui-elem-quote">搜索结果</blockquote>
+                    <table class="table table-striped">
+                        <tbody>
+                        {if condition="!empty($data)"}
+                        <tr>
+                            <td>码商ID : {$data.id}</td>
+                            <td>码商别名 ：{$data.name}</td>
+                            <td>账号 ：{$data.phone} </td>
+                            <td><a href="javascript:void(0)" mid="{$data.id}" class="qdbtn mr10 getMerchnat">点击绑定码商 </a></td>
+                        </tr>
+                        {/if}
+                        </tbody>
+                    </table>
+
+                    <div class="hr-line-dashed"></div>
+                </div>
+
+            </DIV>
+        </div>
+    </div>
+    <input type="hidden" id="user-id" value="{$userid}">
+{/block}
+{block name="js"}
+<script>
+$(function(){
+    // 搜索筛选
+    $('#searchData').click(function () {
+    var name = $("input[name='name']").val(),
+        uid = $('#user-id').val();
+    url = "{:url('admin/Designation/setMerchant')}";
+
+    window.location.href = url + '?name=' + name+'&id='+uid;
+    });
+
+    $('.getMerchnat').stop().click(function(){
+        $(this).remove
+        var mid = $(this).attr('mid'),
+            uid = $('#user-id').val();
+
+        $.ajax({
+            type: "POST",
+            url: "{:url('admin/Designation/addDesignation')}",
+            data: {mid: mid,uid:uid},
+            dataType: "json",
+            success: function (res) {
+                message(res.msg,'1',"{:url('admin/Designation/setMerchant')}"+'?id='+uid);
+            },
+            error: function (data) {
+                console.log('系统异常');
+            }
+        })
+
+    });
+
+
+});
+</script>
+{/block}

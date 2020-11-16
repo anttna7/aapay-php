@@ -1,0 +1,666 @@
+<html lang="zh" style="font-size: 96px;"><head>
+    <meta charset="utf-8">
+    <!-- A11Y：打开页面时，屏幕阅读器会首先阅读 title 的内容，确保 title 准确描述页面 -->
+    <title>支付宝支付</title>
+    <!-- 禁止浏览器从本地计算机的缓存中访问页面内容。  -->
+    <meta http-equiv="pragma" content="no-cache">
+    <!-- 禁用谷歌翻译 -->
+    <meta name="google" content="notranslate">
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no, email=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=0">
+    <!-- A11Y：如果有无障碍方面的需求，建议使用下面的 viewport 设置，不要禁止页面缩放 -->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />-->
+    <script src="https://cdn.bootcss.com/jquery/3.3.1/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <script>
+        var docEl = document.documentElement;
+        docEl.style.fontSize = 100 / 375 * docEl.clientWidth + 'px';
+        window.addEventListener('resize', function () {
+            docEl.style.fontSize = 100 / 375 * docEl.clientWidth + 'px';
+        });
+    </script>
+
+    <!-- 清除默认样式 -->
+    <link rel="stylesheet" href="_STATIC_/zkl/smooth.css">
+    <!-- aliuicss -->
+    <link rel="stylesheet" href="_STATIC_/zkl/antui-rem-all.css">
+    <style>
+        .isMobile {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            background: #108ee9;
+        }
+
+        .dialog-wrap,
+        .pay-wrap {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 3.2rem;
+            height: auto;
+            background: #fff;
+            border-radius: .1rem;
+            display: none;
+        }
+
+        .pay-box .top {
+            width: 100%;
+            padding-top: 5px;
+            overflow: hidden;
+        }
+        .amount {
+            font-size: 30px;
+            font-weight: bolder;
+            text-align: center;
+            margin-top: 5px;
+            vertical-align: top;
+            color: #ff4846;
+        }
+        .pay-pop-text p{
+            margin: .05rem auto;
+        }
+
+        .poptext-bg p{
+            background: #ff4846;
+            color:#ffffff;
+            border-radius: 4px;
+        }
+
+        .time-item {
+            text-align: center;
+        }
+        .time-item strong {
+            background: #ffffff;
+            color: #00aeff;
+            line-height: 40px;
+            font-size: 15px;
+            font-family: Arial;
+            padding: 0 10px;
+            margin-right: 10px;
+            border-radius: 5px;
+            box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        .tips {
+            font-size: 12px;
+            border-top: 1px solid #ccc;
+            padding: 15px 10px;
+            background: #FBFBFB;
+        }
+
+        .pay-box {
+            background: #fff;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 15px;
+            box-sizing: border-box;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+        .payqrbtn {
+            width: 85%;
+            background-color: #0897ff;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        .flex-center {
+            display: flex;
+            justify-content: center;
+            margin-top: .1rem;
+        }
+        /**/
+        .feed-back,
+        .sovle {
+            width: 50px;
+            height: 50px;
+            background-color: #ffffff;
+            color: #00567d;
+            text-align: center;
+            line-height: 17px;
+            border-radius: 50%;
+            position: fixed;
+            right: 10px;
+            z-index: 999;
+            box-shadow: 0 0 8px #273272;
+            white-space: pre-wrap;
+            letter-spacing: 0.5px;
+            font-size: 15px;
+            padding: 8px 3px;
+            box-sizing: border-box;
+            cursor: pointer;
+            display: none;
+        }
+
+        .feed-back {
+            top: 87%;
+        }
+        #hiddenbox,
+        #sovlebox {
+            display: none;
+            z-index: 1200;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .5);
+        }
+        #dialog{
+            display: block;
+        }
+        .video-box {
+            position: relative
+        }
+
+        #video{
+            width: 100%;
+        }
+
+        .playBtn {
+            position: absolute;
+            top: 46%;
+            background: #bfbfbf;
+            width: 80px;
+            height: 80px;
+            line-height: 50px;
+            border-radius: 40px;
+            left: 38%;
+            box-shadow: 0px 0px 4px #525252;
+            border: 1px solid white;
+            color: white;
+            display: flex;
+            justify-content: center;
+            z-index: +999
+        }
+        .playBtn img {
+            height: 50%;
+            align-self: center;
+        }
+
+    </style>
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+
+<body ontouchstart="">
+<!--你的html页面代码-->
+<!-- pc -->
+
+<!-- isMobile -->
+<div class="isMobile" id="isMobile">
+
+    <!-- onepage -->
+    <div class="dialog-wrap" id="dialog" style="margin-top: 0.2rem; transform: translate(-50%, -50%);">
+        <div class="dialog">
+            <div class="video-box">
+                <a class="playBtn" href="javascript:;">
+                    <img src="_STATIC_/zkl/play.png">
+                </a>
+                <div class="am-ft-center">
+                    <p>支付宝支付教程（极简卡片支付）</p>
+                    <div class="am-whitespace ws5px"></div>
+                </div>
+                <video id="video" src="_STATIC_/zkl/zfb.mp4?qwrvhm" width="300" height="420" controls="" muted="" playsinline="" -webkit-playsinline="" webkit-playsinline="">
+                </video>
+            </div>
+            <div class="am-flexbox">
+                <div class="am-ft-center">
+                    <button class="am-button" style="width: 60%;margin:.1rem;" id="agree" disabled="disabled">等待 10 秒</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- towpage -->
+    <div class="pay-wrap" id="payWrap" style="transform: translate(-50%, -50%);">
+        <div class="pay-box">
+            <div class="top">
+                <div class="am-ft-center">
+                    <p>支付宝支付</p>
+                </div>
+                <div class="amount">
+                    <span>👉</span>
+                    <span class="value" id="amount">{$order['money']}</span>
+                    <span>👈</span>
+                </div>
+
+                <div class="am-ft-center">
+                    <span>收款人：<span class="alipayName" style="color: #ff4846;">{$surname}</span></span>
+                </div>
+
+                <div class="am-ft-center">
+                    <span>收款账号：<span id="alipayUser">{$order['receipt_name']}</span></span>
+                </div>
+
+                <div class="am-whitespace ws10px"></div>
+
+                <div class="pay-item">
+                    <div class="am-ft-center pay-pop-text poptext-bg" style="width: 2.5rem;margin:0 auto;">
+                        <p>①按以上金额付款,其他金额不到账</p>
+                        <p>②当前收款账号仅允许转账一次</p>
+                        <p>③在3分钟有效期内完成支付</p>
+                        <p>温馨提示:如果支付宝没有极简卡片支付选项！请升级最新支付宝即可！</p>
+                    </div>
+
+                    <div class="am-ft-center pay-pop-text">
+                        <p>-----------------</p>
+                        <p>不按要求进行支付</p>
+                        <strong style="color:#ff4846;">将不到帐并且不退款</strong>
+                    </div>
+
+
+                    <div class="time-item">
+                        <strong id="hour_show" class="hour_show"><s id="h"></s>0时</strong>
+                        <strong id="minute_show" class="minute_show"><s></s>01分</strong>
+                        <strong id="second_show" class="second_show"><s></s>15秒</strong>
+                    </div>
+
+                </div>
+
+                <div class="tips">
+                    <div class="flex-center">
+                        <button type="button" class="am-button payqrbtn loading" id="goAliPay" data-clipboard-text="">
+
+                            <span id="btn-pop-text">复制收款账号</span>
+                        </button>
+                    </div>
+                    <p style="text-align: center">前往支付宝搜索，粘贴收款人账号</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="am-dialog-mask showone"></div>
+        <div class="am-dialog" id="cotc">
+            <div class="am-dialog-wrap">
+                <div class="am-dialog-body">
+                    <p class="am-dialog-brief">复制成功</p>
+                </div>
+                <div class="am-dialog-footer">
+                    <button type="button" class="am-dialog-button" id="cvbtnnoe">确定</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 用户反馈 -->
+    <!-- <div class="feed-back pop-box-show" id="feed-back">求助反馈</div> -->
+    <div id="hiddenbox">
+        <div class="am-dialog-mask show"></div>
+        <div class="am-dialog show">
+            <div class="am-dialog-wrap">
+                <div class="am-dialog-header">
+                    <h3>支付遇到问题</h3>
+                </div>
+                <div class="am-dialog-body">
+                    <div class="am-list">
+                        <div class="am-list-body" aria-labelledby="demo-cb-header-1">
+                            <label class="am-list-item check">
+                                <div class="am-list-content">收款账户存在风险</div>
+                                <div class="am-checkbox">
+                                    <input type="checkbox" name="c1" id="c1" class="helpfank" value="feng_xian">
+                                    <span class="icon-check" aria-hidden="true"></span>
+                                </div>
+                            </label>
+                            <!-- <label class="am-list-item check">
+                              <div class="am-list-content">无法跳转支付</div>
+                              <div class="am-checkbox">
+                                <input type="checkbox" name="c2" id="c2" class="helpfank" value="no_tiao_zhuan">
+                                <span class="icon-check" aria-hidden="true"></span>
+                              </div>
+                            </label> -->
+                            <label class="am-list-item check">
+                                <div class="am-list-content">不知道怎么付款</div>
+                                <div class="am-checkbox">
+                                    <input type="checkbox" name="c3" id="c3" class="helpfank" value="how_to_pay">
+                                    <span class="icon-check" aria-hidden="true"></span>
+                                </div>
+                            </label>
+                            <input class="am-text-former" type="text" maxlength="100" size="6" value="" placeholder="其他支付问题" id="yijianinput">
+                        </div>
+                    </div>
+                </div>
+                <div class="am-dialog-footer">
+                    <button type="button" class="am-dialog-button" id="close-btn">取消</button>
+                    <button type="button" class="am-dialog-button" id="helpgobtn">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<div id="myList1" >
+
+</div>
+
+
+
+<script>
+    window.addEventListener("orientationchange", function() {
+        ishengp(window.orientation);
+    }, false);
+
+    ishengp(window.orientation);
+
+    //横屏手机
+    function ishengp(winori){
+        var _dialog_box = document.getElementById("dialog");
+        var _payWrap_box = document.getElementById("payWrap");
+
+        if(winori == "90"){
+            _dialog_box.style.transform = "translate(-50%, -28%)";
+            _payWrap_box.style.transform = "translate(-50%, -30%)";
+        }else{
+            _dialog_box.style.transform = "translate(-50%, -50%)";
+            _payWrap_box.style.transform = "translate(-50%, -50%)";
+        }
+    }
+</script>
+
+<script type="text/javascript">
+    var _protocol = window.location.protocol;
+    var _host = window.location.host;
+    var api = _protocol + "//" + _host;
+    var _url = location.search;
+    var ua = navigator.userAgent;
+    //interface
+
+    //倒计时
+    var maxtime = 10;
+
+    //轮训标记
+    var intervalBoolean = false;
+
+    //数据
+    var isGetnodat = false;
+
+    //倒计时
+    var twoPageCountDownTimer;
+
+    //视频
+    var video = document.querySelector('#video');
+
+    //截取url
+    function cutUrl(strName) {
+        var strHref = _url;
+        var intPos = strHref.indexOf("?");
+        var strRight = strHref.substr(intPos + 1);
+        if (strName == 'qrcode') {
+            return strRight;
+        }
+        var arrTmp = strRight.split("&");
+        for (var i = 0; i < arrTmp.length; i++) {
+            var arrTemp = arrTmp[i].split("=");
+            if (arrTemp[0].toUpperCase() == strName.toUpperCase()) return arrTemp[1];
+        }
+        return "";
+    }
+
+    //行为时间
+    function nowTime() {
+        var time = new Date();
+        var y = time.getFullYear();
+        var mon = time.getMonth() + 1;
+        mon = mon < 10 ? "0" + mon : mon;
+        var d = time.getDate();
+        d = d < 10 ? "0" + d : d;
+        var h = time.getHours();
+        h = h < 10 ? "0" + h : h;
+        var m = time.getMinutes();
+        m = m < 10 ? "0" + m : m;
+        var s = time.getSeconds();
+        s = s < 10 ? "0" + s : s;
+        var sdate = y + "-" + mon + "-" + d + " " + h + ":" + m + ":" + s;
+        return sdate;
+    }
+
+
+    //onepage 倒计时
+    function countDown() {
+        --maxtime;
+        $("#agree").text("等待 " + maxtime + " 秒");
+        if (maxtime == 0) {
+            $("#agree").text("我已观看教程");
+            $("#agree").removeAttr("disabled");
+            window.clearInterval(onePageCountDown);
+        }
+    }
+
+    //记录用户行为参数
+    var _tradeNoData = {
+        action: "",
+        ua: ua,
+        oid: cutUrl("oid")
+    };
+
+    //主请求参数
+    var _tradeNoDataMain = {
+        oid:cutUrl("oid"),
+        sign:cutUrl("sign"),
+        t:cutUrl("t")
+    }
+
+    //倒计时
+    var onePageCountDown = window.setInterval(function () {
+        countDown();
+    }, 1000);
+
+    //订单过期
+    function qrcode_timeout() {
+        $('#isMobile').html("<p>订单过期</p>");
+    }
+
+    $('.playBtn').click(function () {
+
+        if (video.paused) {
+            video.play();
+            $('.playBtn').hide();
+        } else {
+            video.pause();
+        }
+    })
+
+    video.addEventListener('play', function () {
+        $('.playBtn').hide();
+    });
+
+    video.addEventListener('pause', function () {
+        $('.playBtn').show();
+    });
+
+    //用户反馈
+    $("#feed-back").click(function () {
+        $("#hiddenbox").fadeIn(200);
+    })
+    $("#close-btn").click(function () {
+        $("#hiddenbox").fadeOut(200);
+    })
+    $("#cvbtnnoe").click(function () {
+        $(".showone").hide();
+        $("#cotc").hide();
+    })
+
+    $("#agree").click(function(){
+        layer.msg('温馨提示:如果支付宝没有极简卡片支付选项！请升级最新支付宝即可！');
+        $("#dialog").hide();
+        $("#payWrap").show();
+        $("#feed-back").show();
+    })
+
+    localStorage.removeItem("isGetnodat");
+    localStorage.setItem("isGetnodat", "hfjhjkherj");
+    //主内容
+    var is = false;
+    function getUrl(_data) {
+        //当前订单的时间戳
+        var _oid_time = cutUrl("t");
+
+        // if(!_oid_time){
+        //   alert("非法操作");
+        //   qrcode_timeout();
+        //   return;
+        // }
+        var nh = 0;
+        //创建轮训
+        var interval = setInterval(function () {
+            nh ++;
+            // if(nh >= 20){
+            //   $("#btn-pop-text").text("下单失败，请重新下单");
+            //   $("#loading-box").remove();
+            //   clearInterval(interval);
+            //   clearInterval(twoPageCountDownTimer);
+            //   return
+            // }
+
+            //订单监控  {订单监控}
+            $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (res) {
+
+                var _rdata = res;
+                if(res.code == 100){
+                    $('#amount').text(_rdata.money);
+
+                    $("#goAliPay").attr("data-clipboard-text", res.data.receipt_name);
+                    $("#alipayUser").text(res.data.receipt_name);
+
+                    $("#btn-pop-text").text("复制收款账号");
+                    $("#loading-box").remove();
+
+                    $("#goAliPay").removeAttr("disabled");
+
+                    //已经拿到数据
+                    isGetnodat = true;
+                    localStorage.setItem("isGetnodat", "true");
+                }
+                if(res.code == '-1'){
+                    $("#btn-pop-text").text("下单失败，请重新下单");
+                    $("#loading-box").remove();
+                    clearInterval(interval);
+                    clearInterval(twoPageCountDownTimer);
+                }else if(res.code == '200'){
+                    $("#btn-pop-text").text("支付成功！");
+                    $("#loading-box").remove();
+                    clearInterval(interval);
+                    clearInterval(twoPageCountDownTimer);
+                    location.href = res.data.success_url;
+                }
+
+                if (is == false) {
+                    deadline_time = res.data.deadline_time;
+                    twoPageCountDown(deadline_time);
+                    is = true;
+                }
+
+            }, 'json');
+        }, 1000)
+    }
+
+
+    getUrl(_tradeNoDataMain);
+
+    $('#goAliPay').on('click', function () {
+        var goAliPayCv = $("#goAliPay").attr("data-clipboard-text");
+
+        if(goAliPayCv.length > 3){
+            var input = document.createElement("input");
+            input.value = goAliPayCv;
+            document.getElementById("myList1").appendChild(input);
+            input.select();
+            input.setSelectionRange(0, input.value.length), document.execCommand('Copy');
+            document.getElementById("myList1").removeChild(input);
+
+            $("#goAliPay").removeAttr("disabled");
+            $(".showone").show();
+            $("#cotc").show();
+        }
+    })
+
+
+    //倒计时时间
+    function twoPageCountDown(intDiff) {
+        console.log(intDiff);
+        twoPageCountDownTimer = window.setInterval(function () {
+            var day = 0,
+                hour = 0,
+                minute = 0,
+                second = 0;
+            if (intDiff > 0) {
+                day = Math.floor(intDiff / (60 * 60 * 24));
+                hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
+                minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#hour_show').html('<s id="h"></s>' + hour + '时');
+            $('#minute_show').html('<s></s>' + minute + '分');
+            $('#second_show').html('<s></s>' + second + '秒');
+
+            if (hour <= 0 && minute <= 0 && second <= 0) {
+                qrcode_timeout();
+                clearInterval(twoPageCountDownTimer);
+            }
+            intDiff--;
+
+        }, 1000);
+    }
+
+
+    // //倒计时---ppp
+    // function setTimeCountDown(){
+    //     //存储订单倒计时
+    //     var dqOidtime = cutUrl("t");
+    //     if(!dqOidtime){
+    //         qrcode_timeout();
+    //         alert("非法操作");
+    //     }else{
+    //         //存储订单倒计时-结束的时间戳
+    //         var endtimeCountDown = 180 * 1000 + parseInt(dqOidtime); //结束时间戳
+    //         localStorage.setItem("endtimeCountDown", endtimeCountDown);
+    //     }
+    //
+    //     var _endtimeCountDown = localStorage.getItem("endtimeCountDown");
+    //     if(_endtimeCountDown){
+    //         if(isGetnodat){
+    //             var _nowTime = new Date().getTime(); //当前时间戳
+    //             var locksecends = (parseInt(_endtimeCountDown) - _nowTime) / 1000;
+    //             if (locksecends <= 0) {
+    //                 localStorage.removeItem("endtimeCountDown");
+    //                 qrcode_timeout();
+    //             } else {
+    //                 twoPageCountDown(locksecends);
+    //             }
+    //
+    //         }
+    //     }
+    // }
+</script>
+
+</body></html>

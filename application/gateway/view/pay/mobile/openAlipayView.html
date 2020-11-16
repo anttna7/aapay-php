@@ -1,0 +1,93 @@
+<html >
+<head>
+    <meta charset="UTF-8">
+    <meta content="大发支付,大发支付,<879501798@qq.com>" name="Keywords">
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=0">
+    <meta name="format-detection" content="telephone=no"/>
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+    <title>支付宝在线充值</title>
+    <script src="_PUBLICSTATIC_/layer/vconsole.min.js"></script>
+    <!--<script>-->
+        <!--var vConsole = new VConsole();-->
+    <!--</script>-->
+<body>
+<script>
+    (function (doc, win) {
+        var docEl = doc.documentElement,
+            resizeEvt = 'orientationchange' in window ? 'orientationchange' : 'resize',
+            recalc = function () {
+                var clientWidth = docEl.clientWidth;
+                if (!clientWidth)
+                    return;
+                docEl.style.fontSize = parseInt(100 * ((clientWidth > 750 ? 750 : clientWidth) / 750)) + 'px';
+            };
+        if (!doc.addEventListener)
+            return;
+        win.addEventListener(resizeEvt, recalc, false);
+        doc.addEventListener('DOMContentLoaded', recalc, false);
+    })(document, window);
+</script>
+<div >
+    <h1 style="text-align: center;font-size: 0.2em">正在授权，请耐⼼等待</h1>
+</div>
+<form name='fr' action="" method='POST'>
+    <input type='hidden' name='order_no' id="order_no" value="">
+</form>
+</body>
+
+<script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+
+<script>
+    //
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+
+    var u = navigator.userAgent;
+
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+    var _url = "{$url}";
+    function pay() {
+        location.href=_url;
+    }
+
+    ready(function () {
+        pay();
+    });
+
+    $(function(){
+        function pushHistory() {
+            var state = {
+                title: "title",
+                url: "#"
+            };
+            window.history.pushState(state, "title", "#");
+        }
+        pushHistory();
+        window.addEventListener("popstate", function(e) {
+            AlipayJSBridge.call('exitApp');
+        }, false);
+    });
+</script>
+
+</html>

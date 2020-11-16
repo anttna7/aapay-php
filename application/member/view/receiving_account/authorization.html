@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>授权码</title>
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+</head>
+<body>
+<br>
+<br>
+    {if $data['status']==2}
+        <h3 style="text-align: center;color: red">已禁用</h3>
+    {else /}
+        <h3 style="text-align: center">当前通道授权码：<b style="color: red"> {$data['authorization']} </b> </h3>
+    {/if}
+<br>
+<br>
+    <h1 style="text-align: center">
+        <input type="button" value="切换授权码"  id="add-button"   class="btn btn-primary">
+        {if $data['status']==2}
+            <input type="button" value="开启"   class="btn btn-success del">
+        {else /}
+            <input type="button" value="禁用"   class="btn btn-warning del">
+        {/if}
+    </h1>
+</body>
+
+<script>
+
+    // 切换授权码
+    $("#add-button").click(function () {
+
+        var id = "{$data['id']}";
+
+        $.ajax({
+            type : "post",
+            url : "{:url('member/receivingAccount/editAuthorization')}",
+            data:{id:id},
+            dataType : "json",
+            success : function(res){
+                history.go(0);
+            },
+        });
+    });
+
+    // 切换授权码
+    $(".del").click(function () {
+
+        var id = "{$data['id']}";
+
+        $.ajax({
+            type : "post",
+            url : "{:url('member/receivingAccount/delAuthorization')}",
+            data:{id:id},
+            dataType : "json",
+            success : function(res){
+                history.go(0);
+            },
+        });
+    });
+</script>
+
+</html>

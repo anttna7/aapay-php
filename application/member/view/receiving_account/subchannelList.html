@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>副通道列表</title>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/element/index.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <style>
+        .addDown {
+            float: right;
+        }
+    </style>
+</head>
+<body>
+<DIV class=" p20">
+    <div class="bgf p30">
+        <div class="tab-content">
+            <p class="addDown">
+                <input type="button" value="添加"  id="add-button"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary">
+            </p>
+            <div class="tab-pane fade in active">
+                <table class="table table01 table-striped">
+                    <tr>
+                        <th class="tdwidth50">编号</th>
+                        <th>通道类型</th>
+                        <th>通道备注</th>
+                        <th>通道关闭场景</th>
+                        <th>APP回调ip</th>
+                        <th class="tdwidth25">连接状态</th>
+                        <th class="th-action">操作</th>
+                    </tr>
+                    {foreach $data as $merchantsAccountsVo}
+                    <tr class="x-tr-relation">
+                        <td class="tdwidth50">{$merchantsAccountsVo['id']}</td>
+                        <td>
+                            渠道: {$merchantsAccountsVo['channel_id']|get_channels_name}
+                            <br> 设备keyID: {$merchantsAccountsVo['receipt_name']}
+                        </td>
+                        <td>
+                            别名: {$merchantsAccountsVo['name']}
+                            {if $merchantsAccountsVo['active_time'] < 30 && $channel_id == 12  }
+                                {$merchantsAccountsVo['id']|getNailGroupCollection}
+                            {/if}
+                        </td>
+                        <td>
+                            {$merchantsAccountsVo['last_off_desc']}
+                        </td>
+                        <td>
+                            {if $merchantsAccountsVo['confirm_ip_status'] == 1 }
+                            {$merchantsAccountsVo['ip']}
+                            {/if}
+                        </td>
+                        <td class="tdwidth25">
+                            {if $merchantsAccountsVo['active_time'] < 30 }
+                            <span style="color: #33d876"><i class="glyphicon glyphicon-ok-sign" ></i> </span>
+                            {else /}
+                            <span class="blue1"><i class="glyphicon glyphicon-ok-sign " ></i> </span>
+                            {/if}
+                        </td>
+                        <td >
+                            {if $merchantsAccountsVo['is_receiving']==2}
+                            <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
+                            {else /}
+                            <a href="javascript:void(0);" class="qdbtn qdbtn3 receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="2" receiving_id="{$merchantsAccountsVo['id']}">关闭网关</a>
+                            {/if}
+                        </td>
+
+                    </tr>
+                    {/foreach}
+                </table>
+            </div>
+        </div>
+        <nav aria-label="Page navigation" class="t_r">
+            {$data->render()}
+        </nav>
+    </div>
+    <!--添加账号-->
+    <div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header1 pt30">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title f16 pl30 " id="myModalLabel2">添加账号</h4>
+                </div>
+
+                <div class="modal-body">
+                    <div class="pl30 pr30">
+                        <input type="hidden" id="_token" value="{$Request.token}" />
+                        <table width="100%" class="table01">
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>账号别名(通道的别名)</td>
+                                <td>
+                                    <input type="text" name="name" id="name" class="form-control form-control01" value="">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>APP设备key</td>
+                                <td>
+                                    <input type="text" name="receipt_name" id="receipt_name" class="form-control form-control01" value="">
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                    <button type="button"  class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                    <button type="button" id="add-submit" class="btn btn-primary pl20 pr20 fr">保存</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal -->
+    </div>
+</DIV>
+</body>
+<script>
+
+    // 添加
+    $("#add-submit").click(function(){
+
+        var channel_id = "{$channel_id}";
+        var name = $("#name").val();
+        var receipt_name = $("#receipt_name").val();
+        var passwd = 123456;
+        var max_money = 10000;
+        var bank_cardid = '';
+        var bank_cardNo= '';
+        var bank_user = '';
+        var bank_id = '';
+        var in_amount = 0;
+        var nail_type = 2;
+        var surname = '';
+        var squeak = '';
+
+        // 标记
+        var sign = $('#add-submit').attr('sign');
+
+        if ( name == '' ){
+            $('#add-tips').html('请填写账号昵称');
+            return false;
+        }
+
+        if ( receipt_name == '' ){
+            $('#add-tips').html('请填写收款账号');
+            return false;
+        }
+
+        if ( passwd == '' ){
+            passwd = '123456';
+        }
+
+        if ( max_money == '' ){
+            $('#add-tips').html('请填写每日收款限额');
+            return false;
+        }
+
+        if ( sign == 'true' ){
+            return false;
+        }
+
+        $('#add-submit').attr('sign','true');
+
+        $.ajax({
+            type : "post",
+            url : "{:url('member/receiving_account/add')}",
+            data:{squeak:squeak,surname:surname,bank_cardNo:bank_cardNo,bank_cardid:bank_cardid,channel_id:channel_id, name:name, receipt_name:receipt_name, passwd:passwd, max_money:max_money, bank_user:bank_user,bank_id:bank_id,nail_type:nail_type,in_amount:in_amount},
+            dataType : "json",
+            success : function(res){
+                $('#add-submit').attr('sign','bool');
+                console.log(res);
+                if( res.status == -1 ){
+                    $('#add-tips').html(res.msg);
+                    message(res.msg,2);
+                    timeOut();
+                }else {
+                    $('#add-tips').hide();
+                    message(res.msg,1);
+                    timeOut();
+                }
+            },
+            error : function (data) {
+                message('操作异常！请重新操作',2);
+                timeOut();
+            }
+        });
+    });
+
+    // 网关
+    $(".receiving-click").click(function(){
+
+        // 1 开启 2 关闭
+        var active_sign = $(this).attr('active_sign');
+
+        var r_sign = $(this).attr('active_sign');
+        var active_time = $(this).attr('active_time');
+        // 标记
+        var sign = $(this).attr('sign');
+
+        var r_this = $(this);
+
+        if ( active_time > 30 && r_sign == 1  ){
+            message('通道在线才能开启网关哦！',2);
+            return false;
+        }
+        var receiving_id = $(this).attr('receiving_id');
+
+        if( receiving_id == '' ){
+            message('操作异常！请重新操作!',2);
+            return false;
+        }
+
+        if ( sign == 'true' ){
+            return false;
+        }
+
+        //r_this.attr('sign','true');
+
+        if( active_sign == 1 ){
+            var account_ip = $(this).attr('account_ip');
+            var title = '你确定绑定此ip:['+ account_ip +']为通道的回调地址？';
+            new Vue({
+                created:function(){
+                    this.$confirm(title, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        $.ajax({
+                            type : "post",
+                            url : "{:url('member/receiving_account/editReceiving')}",
+                            data:{id:receiving_id},
+                            dataType : "json",
+                            success : function(res){
+                                r_this.attr('sign','bool');
+                                if( res.status != 1 ){
+                                    message(res.msg,2);
+                                } else {
+                                    message(res.msg,1);
+                                }
+                                timeOut();
+                            },
+                            error : function (data) {
+                                message('操作异常！请重新操作!',2);
+                                timeOut();
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        } else {
+            $.ajax({
+                type : "post",
+                url : "{:url('member/receiving_account/editReceiving')}",
+                data:{id:receiving_id},
+                dataType : "json",
+                success : function(res){
+                    r_this.attr('sign','bool');
+                    if( res.status != 1 ){
+                        message(res.msg,2);
+                    } else {
+                        message(res.msg,1);
+                    }
+                    timeOut();
+                },
+                error : function (data) {
+                    message('操作异常！请重新操作!',2);
+                    timeOut();
+                }
+            });
+        }
+
+
+    });
+</script>
+</html>

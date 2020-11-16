@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>邮箱</title>
+    <desc>Created with Sketch.</desc>
+    <g id="邮箱" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g>
+            <rect id="Rectangle" fill="#000000" opacity="0" x="0" y="0" width="20" height="20"></rect>
+            <path d="M2.99290496,3.18576996 L16.9531328,3.18576996 C17.9064655,3.18576996 18.6859198,3.93724393 18.6979114,4.86259619 L9.97801537,9.59928051 L1.25612072,4.86659338 C1.26411512,3.93924254 2.03757369,3.18576996 2.99290496,3.18576996 Z M1.25612072,6.67932447 L1.24812633,15.0594584 C1.24812633,15.992805 2.0335765,16.7562706 2.99290498,16.7562706 L16.9531328,16.7562706 C17.9124613,16.7562706 18.6979115,15.992805 18.6979115,15.0594584 L18.6979115,6.67532727 L10.1818727,11.1921655 C10.0519636,11.2621165 9.89407416,11.2621165 9.7641651,11.1921655 L1.25612072,6.67932447 Z" id="Shape" fill="#1AA5DF" fill-rule="nonzero"></path>
+        </g>
+    </g>
+</svg>

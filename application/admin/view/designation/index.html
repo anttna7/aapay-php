@@ -1,0 +1,130 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}盘口用户管理{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class="p20">
+		<div class="bgf p15 mb20">
+			<table width="100%" class="table03">
+				<tbody>
+				<tr>
+					<td class="blue1 t_r" width="120">盘口账号/手机号</td>
+					<td width="200"><input type="text" name="name" class="form-control" value="{:input('name')}" placeholder="请输入盘口账号/手机号"></td>
+					<td><input type="button" value="筛选" class="btn btn-primary" id="searchData"></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="bgf p20">
+			注意：子商户无法指定流量
+		</div>
+		<div class="bgf p20">
+			<p class=" clearfix">
+				<span class="fl f16 pt5">账号列表</span>
+				<span class="fr">
+						</span>
+			</p>
+			<table class="table table01 table-striped f12">
+				<tbody>
+				<tr>
+					<th>编号</th>
+					<th>登录账号</th>
+					<th>用户账号</th>
+					<th>账户状态</th>
+					<th>审核状态</th>
+					<th>操作</th>
+				</tr>
+				{volist name="list" id="vo"}
+				<tr>
+					<td>{$vo.id}</td>
+					<td>{$vo.name}</td>
+					<td>{$vo.phone}</td>
+					<td >
+						{if condition="$vo.switch eq '1'"}
+						<span class="green">正常</span>
+						{else}
+						<span class="red">禁用</span>
+						{/if}
+
+					</td>
+					<td class="green">
+						{if condition="$vo.audit_status eq '1'"}
+						<span class="green">已审核</span>
+						{else}
+						<span class="red">未审核</span>
+						{/if}
+					</td>
+					<td>
+						<a href="javascript:void(0)" class="qdbtn mr10" data-toggle="modal" onclick="setMerchant({$vo.id})">匹配码商通道</a>
+						<a href="javascript:void(0)" class="qdbtn mr10" data-toggle="modal" onclick="getMerchant({$vo.id})">查看已匹配通道</a>
+					</td>
+
+				</tr>
+				{/volist}
+				</tbody>
+			</table>
+			<!--分页==========================s-->
+			<nav aria-label="Page navigation" class="t_r">
+				{$page}
+			</nav>
+			<!--分页==========================e-->
+		</div>
+	</DIV>
+</div>
+
+
+{/block}
+
+{block name="js"}
+<script>
+	$(function(){
+		// 搜索筛选
+		$('#searchData').click(function () {
+			var name = $("input[name='name']").val(),
+				url = "{:url('admin/Designation/index')}";
+
+			window.location.href = url + '?name=' + name;
+		});
+
+
+	});
+
+    /**
+     * 获取订单信息
+     * @param order_id
+     */
+    function setMerchant(id){
+
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '指定码商通道',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('Designation/setMerchant')}"+"?id="+id
+        });
+    }
+
+
+    function getMerchant(id){
+
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '已指定的码商通道',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('Designation/getMerchant')}"+"?id="+id
+        });
+    }
+
+</script>
+{/block}

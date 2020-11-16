@@ -1,0 +1,2364 @@
+{extend name="./../application/member/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}收款账号管理{/block}
+
+{block name="css"}
+<style>
+    .addDown {
+        float: right;
+    }
+
+    .clearF {
+        clear: both;
+    }
+</style>
+{/block}
+
+<!--网站主体-->
+{block name="main"}
+<div class="contentbox">
+    <DIV class=" p20">
+        <div class="bgf p20">
+            <div class="form-inline">
+                <div class="form-group">账户名</div>
+                <div class="form-group pl10"><input type="text" id="seach_name" name="seach_name" class="form-control" placeholder="请输入账户名" value="<?php if($stoning['seach_name'] != ''){echo $stoning['seach_name'];}?>"></div>
+                <div class="form-group pl20">网关状态</div>
+                <div class="form-group pl10">
+                    <select id="seach_receiving" name="seach_receiving" class="form-control" style="width:180px;">
+                        <option>请选择</option>
+                        <option value="1" <?php if($stoning['seach_receiving'] == 1){echo 'selected';}?> >开启</option>
+                        <option value="2" <?php if($stoning['seach_receiving'] == 2){echo 'selected';}?> >关闭</option>
+                    </select>
+                </div>
+                <div class="form-group pl20">渠道选择</div>
+                <div class="form-group pl10">
+                    <select id="seach_channels" name="seach_channels" class="form-control" style="width:180px;">
+                        <option>请选择</option>
+                        {if !empty($channelsData)}
+                        {foreach $channelsData as $channelsVo}
+                        <option value="{$channelsVo['id']}" <?php if($stoning['seach_channels'] == $channelsVo['id'] ){echo 'selected';}?>>{$channelsVo['name']}</option>
+                        {/foreach}
+                        {/if}
+                    </select>
+                </div>
+                <div class="form-group pl20">排序选择</div>
+                <div class="form-group pl10">
+                    <select id="seach_sort" class="form-control" style="width:180px;">
+                        <option>请选择</option>
+                        <option value="1" <?php if($stoning['seach_sort'] == 1){echo 'selected';}?> >活跃时间排序</option>
+                        <option value="2" <?php if($stoning['seach_sort'] == 2){echo 'selected';}?> >添加时间排序</option>
+                        <option value="3" <?php if($stoning['seach_sort'] == 3){echo 'selected';}?> >修改时间排序</option>
+                    </select>
+                </div>
+                &nbsp
+                <div class="form-group">
+                    <input type="button" id="seach-submit" value="筛选" class="btn btn-primary">
+                </div>
+            </div>
+        </div>
+        <div class="bgf p30 mt20">
+            <p class="clearfix">
+                <!--<span class="fl f18">账号列表&nbsp;&nbsp;&nbsp;</span>-->
+                <span class="fl f16">
+                    交易订单  [
+                    <b>今日收入:</b>
+                    <span style="color:red;font-weight:bold;">{$money.today_money}</span>/
+                    手续费:<span style="color:blue;">{$money.today_merchant_gain}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{$money.today_num}</span>
+                        ] - [
+                    <b>昨日收入:</b>
+                     <span style="color:red;font-weight:bold;">{$money.yesterday_money}</span>/
+                    手续费:<span style="color:blue;">{$money.yesterday_merchant_gain}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{$money.yesterday_num}</span>
+                        ] - [
+                    <b>全部收入:</b>
+                   <span style="color:red;font-weight:bold;">{$money.all_money}</span>/
+                    手续费:<span style="color:blue;">{$money.all_merchant_gain}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{$money.all_num}</span>
+                       ]
+                </span>
+
+            </p>
+            <p class="addDown">
+                <input type="button" value="添加账号"  id="add-button"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary">
+                <a href="<?php echo requestHeaderType().$_SERVER['HTTP_HOST'];?>/test.zip" target="_blank" class="btn qdbtn2">操作文档下载</a>
+            </p>
+            <div class="clearF"></div>
+            <div class="tip tip1" style="font-size: 16px">
+                规则说明：
+                1.账户状态：已连接状态。
+                2.网关状态：开启状态
+                3.账户余额大于支付的金额
+                <br>
+                收款区间说明：收款账号选择某个收款区间之后，就只能跑该金额区间内的订单。如选择0.01-200，请求300的订单，永远也不会讯轮到此账号。默认无限制
+                <br>
+                收入说明：
+                <b style="color: red;font-size: 20px">今日收入 - 手续费 = 码商收入</b>
+                <br>
+                账户余额：<b style="color: red">{$balance}</b>{if $balance < 100}，请及时充值，负分系统将停机，停止你商户的收款功能。{/if}<br>
+
+                <!--24小时在线充值
+                灯泡颜色解释：
+                黄色代表该账号监控在线，可以监听到交易信息，可以自动回调；如果无法回调请联系客服
+                灰色为不在线，无法监听到交易信息，订单不自动回调，请勿启用，请先联系客服上监控！
+                点击下面客服即可进入专线服务！注意看他们服务范围和服务时间噢！-->
+            </div>
+            <br>
+            <div class="x-table-box-hide">
+                <div class="x-table-box">
+                <table class="table table01 table-striped">
+                    <tr>
+                        <th class="tdwidth50">编号</th>
+                        <th>账号信息 </th>
+                        <th>最大限额</th>
+                        <th>轮训类型</th>
+                        <th>上次关闭原因</th>
+                        <th class="tdwidth25">连接状态</th>
+                        <th class="th-action">操作</th>
+                    </tr>
+                    {foreach $merchantsAccountsAllData as $merchantsAccountsVo}
+                    <tr class="x-tr-relation">
+                        <td class="tdwidth50">{$merchantsAccountsVo['id']}</td>
+                        <td>
+                            <b>{$merchantsAccountsVo['channel_id']|get_channels_name}</b>
+                            <br/>设备keyID:{$merchantsAccountsVo['receipt_name']}
+                            <br/>别名：{$merchantsAccountsVo['name']}
+                        </td>
+
+                        <td>限额：{$merchantsAccountsVo['max_money']}</td>
+                        <td>
+                            {if $merchantsAccountsVo['training_type'] > 0 }
+                            {if $merchantsAccountsVo['training_type'] == 1 }
+                            <span>系统公共轮训池</span>
+                            {else /}
+                            <span>码商轮训池</span>
+                            {/if}
+                            {/if}
+                        </td>
+                        <td>{$merchantsAccountsVo['last_off_desc']}</td>
+                        <td class="tdwidth25">
+                                <span style="color: #33d876"><i class="glyphicon glyphicon-ok-sign" ></i> </span>
+                        </td>
+                        <td >
+
+                            <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" max_money="{$merchantsAccountsVo['max_money']}" channel-id="{$merchantsAccountsVo['channel_id']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
+                            {if $merchantsAccountsVo['is_receiving']==2}
+                                <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
+                            {else /}
+                                <a href="javascript:void(0);" class="qdbtn qdbtn3 receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="2" receiving_id="{$merchantsAccountsVo['id']}">关闭网关</a>
+                            {/if}
+                            {if $merchantsAccountsVo['is_training']==1}
+                            <a href="javascript:void(0)" class="qdbtn qdbtn3  x-training-off" account-id="{$merchantsAccountsVo['id']}" training-type="{$merchantsAccountsVo['training_type']}">关闭轮训</a>
+                            {else /}
+                            <a href="javascript:void(0)" class="qdbtn on x-training-on" account-id="{$merchantsAccountsVo['id']}" training-type="{$merchantsAccountsVo['training_type']}">开启轮训</a>
+                            {/if}
+                            <a href="#" class="qdbtn qdbtn2 success-click" data-toggle="modal" data-target="#myModal" successid="{$merchantsAccountsVo['id']}">账号成功率</a>
+                            <a href="javascript:void(0);"  id_dei="{$merchantsAccountsVo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
+                        </td>
+
+                    </tr>
+                    {/foreach}
+
+                    <tr>
+                        <td colspan="11">
+                            <div style="float: right">
+                                {$merchantsAccountsAllData->render()}
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+                </div>
+            </div>
+        </div>
+    </DIV>
+</div>
+
+<!-- 模态框（Modal） -->
+
+<!--账号成功率-->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt30">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16 pl30 " id="myModalLabel11">账号成功率</h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30 lh24">
+                    <ul>
+                        <li>账号：<span id="account_success"></span></li>
+                        <li class="pt15">
+                            最近5分钟订单数据统计结果：
+                            <div>
+                                订单数：<span class="pr20" id="fiveOrderAllNumber">0</span>
+                                成功数：<span class="pr20" id="fiveOrderSuccessNumber">0 </span>
+                                关闭数: <span class="pr20" id="fiveOrderfailNumber">0</span>
+                                支付中：<span class="pr20" id="fiveOrderNowNumber">0</span>
+                            </div>
+                            订单成功率：<span id="fiveRate">0</span>%（支付成功/订单数）
+                        </li>
+                        <li class="pt15">
+                            最近10分钟订单数据统计结果：
+                            <div>
+                                订单数：<span class="pr20" id="tenOrderAllNumber">0</span>
+                                成功数：<span class="pr20" id="tenOrderSuccessNumber">0 </span>
+                                关闭数: <span class="pr20" id="tenOrderfailNumber">0</span>
+                                支付中：<span class="pr20" id="tenOrderNowNumber">0</span>
+                            </div>
+                            订单成功率：<span id="tenRate">0</span>%（支付成功/订单数）
+                        </li>
+                        <li class="pt15">
+                            最近15分钟订单数据统计结果：
+                            <div>
+                                订单数：<span class="pr20" id="fifteenOrderAllNumber">0</span>
+                                成功数：<span class="pr20" id="fifteenOrderSuccessNumber">0 </span>
+                                关闭数: <span class="pr20" id="fifteenOrderfailNumber">0</span>
+                                支付中：<span class="pr20" id="fifteenOrderNowNumber">0</span>
+                            </div>
+                            订单成功率：<span id="fifteenRate">0</span>%（支付成功/订单数）
+                        </li>
+                        <li class="pt15">
+                            <div>
+                                <input type="text" placeholder="输入测试金额" name="money" id="money" style="width: 20%;background: rgba(242,244,246,1);height: 35px;padding: 6px 12px;" value="0.01">
+                                <button class="btn btn-info click_recharge"  aid="0" type="1">点击单通道测试</button>
+                                <!--<a href="javascript:void(0);" class="btn btn-info click_recharge" aid="0" type="1">点击小额单通道测试(0.01)</a>-->
+                                <!--<a href="javascript:void(0);" class="btn btn-success click_recharge"  aid="0" type="2">点击大额单通道测试(5000)</a>-->
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1 t_r pr30 pb30">
+                <button type="button" class="btn btn-primary pl20 pr20" data-dismiss="modal">关闭</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+<!--添加账号-->
+<div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt30">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16 pl30 " id="myModalLabel2">添加账号</h4>
+            </div>
+            {if empty($channelsData)}
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <p style="color: red">通道已关闭！请联系客服!</p>
+                </div>
+            </div>
+            {else /}
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <input type="hidden" id="_token" value="{$Request.token}" />
+                    <table width="100%" class="table01">
+                        <tr>
+                            <td width="120" class="t_r blue1"><span style="color: red">* </span>支付渠道</td>
+                            <td>
+                                <select name="channel_id" id="channel_id" class="form-control form-control01">
+                                    <option value="0">请选择</option>
+                                    {foreach $channelsData as $channelsVo}
+                                    {if $channelsVo['switch'] == 1 }
+                                    <option value="{$channelsVo['id']}">{$channelsVo['name']}</option>
+                                    {/if}
+                                    {/foreach}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr id="ws">
+                            <td width="120" class="t_r blue1"><span style="color: red">* </span>允许请求金额区间</td>
+                            <td>
+                                <select name="in_amount" id="in_amount" class="form-control form-control01">
+                                    {foreach $amountSection as $ak=>$voAmout}
+                                    <option value="{$ak}">{$voAmout}</option>
+                                    {/foreach}
+                                </select>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>账号别名(通道的别名)</td>
+                            <td>
+                                <input type="text" name="name" id="name" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>收款账号</td>
+                            <td>
+                                <input type="text" name="receipt_name" id="receipt_name" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>每日收款限额</td>
+                            <td>
+                                <input type="text" name="max_money" id="max_money" class="form-control form-control01" value="5000">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>收款间隔时间</td>
+                            <td>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="rest_time" id="rest_time" placeholder="限制通道的轮训时间，如 10 秒轮训一次">
+                                    <span class="input-group-addon bod" id="basic-addon2">秒</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-9 d_n table01 sign-table">
+                        <tr><td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1011690">支付宝手机网站获取参数教程文档（点击查看）</a></td></tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>appid</td>
+                            <td>
+                                <input type="text" name="appid" id="appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>支付宝私钥</td>
+                            <td>
+                                <input type="text" name="rsa_private_key" id="rsa_private_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>支付宝公钥</td>
+                            <td>
+                                <input type="text" name="public_key" id="public_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-14 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户账号</td>
+                            <td>
+                                <input type="text" name="pooul_usernmae" id="pooul_usernmae" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户密码</td>
+                            <td>
+                                <input type="text" name="pooul_pwd" id="pooul_pwd" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="pooul_merchant_id" id="pooul_merchant_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户私钥</td>
+                            <td>
+                                <input type="text" name="pooul_private_key" id="pooul_private_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户公钥</td>
+                            <td>
+                                <input type="text" name="pooul_public_key" id="pooul_public_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="table-channel-21 sign-table table01 d_n">
+                        <tr>
+                            <td width="130" class="blue1 t_r">appid</td>
+                            <td>
+                                <input type="text" id="pinduoduo-appid" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr >
+                            <td class="blue1 t_r">支付宝私钥</td>
+                            <td>
+                                <input type="text" id="pinduoduo-key" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="table-channel-24 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" name="bubugao_appid" id="bubugao_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>密钥</td>
+                            <td>
+                                <input type="text" name="bubugao_key" id="bubugao_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-32 d_n table01 sign-table">
+                        <tr>
+                        <tr><td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1126941">支付宝当面付获取参数教程文档（点击查看）</a></td></tr>
+
+                        <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" name="f2fpay_appid" id="f2fpay_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户私钥</td>
+                            <td>
+                                <input type="text" name="f2fpay_private_key" id="f2fpay_private_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>支付宝公钥</td>
+                            <td>
+                                <input type="text" name="f2fpay_public_key" id="f2fpay_public_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-38 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1153550">有赞获取参数教程文档（点击查看）</a></td></tr>
+
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>店铺ID</td>
+                            <td>
+                                <input type="text" name="shop_id" id="shop_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>client_id</td>
+                            <td>
+                                <input type="text" name="client_id" id="client_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>client_secret</td>
+                            <td>
+                                <input type="text" name="client_secret" id="client_secret" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-39 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" name="mengpayfast_appid" id="mengpayfast_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="mengpayfast_key" id="mengpayfast_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-40 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" name="mengpaybank_appid" id="mengpaybank_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="mengpaybank_key" id="mengpaybank_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-43 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" name="yijiujinfu_appid" id="yijiujinfu_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="yijiujinfu_key" id="yijiujinfu_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-44 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" name="jys_appid" id="jys_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="jys_key" id="jys_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-45 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" name="kspdd45_appid" id="kspdd45_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="kspdd45_key" id="kspdd45_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-46 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" name="kspdd46_appid" id="kspdd46_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="kspdd46_key" id="kspdd46_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-48 d_n table01 sign-table">
+                    <tr>
+                        <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                        <td>
+                            <input type="text" name="HyAlipayH5_appid" id="HyAlipayH5_appid" class="form-control form-control01" value="">
+                        </td>
+                    </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="HyAlipayH5_key" id="HyAlipayH5_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户Secret</td>
+                            <td>
+                                <input type="text" name="HyAlipayH5_secret" id="HyAlipayH5_secret" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                </table>
+                    <table width="100%" class="table-channel-49 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" name="HyPddWechantH5_appid" id="HyPddWechantH5_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text" name="HyPddWechantH5_key" id="HyPddWechantH5_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户Secret</td>
+                            <td>
+                                <input type="text" name="HyPddWechantH5_secret" id="HyPddWechantH5_secret" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-52 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>渠道编号</td>
+                            <td>
+                                <input type="text" name="HZHkerPay_id" id="HZHkerPay_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户编号</td>
+                            <td>
+                                <input type="text" name="HZHkerPay_appid" id="HZHkerPay_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户密钥</td>
+                            <td>
+                                <input type="text" name="HZHkerPay_key" id="HZHkerPay_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-53 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>手机号码</td>
+                            <td>
+                                <input type="text" name="ksYasewang_phone" id="ksYasewang_phone" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>Sign</td>
+                            <td>
+                                <input type="text" name="ksYasewang_sign" id="ksYasewang_sign" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="table-channel-58 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>淘宝代付平台店铺ID</td>
+                            <td>
+                                <input type="text" name="taobao_shop_id" id="taobao-shop-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-59 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="pdKuaishanPay_id" id="pdKuaishanPay-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="pdKuaishanPay_key" id="pdKuaishanPay-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-60 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="pdKuaishanPayAlipay_id" id="pdKuaishanPayAlipay-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="pdKuaishanPayAlipay_key" id="pdKuaishanPayAlipay-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-63 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="aapddAlipay_id" id="aapddAlipay-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="aapddAlipay_key" id="aapddAlipay-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-64 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="aapddWechat_id" id="aapddWechat-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="aapddWechat_key" id="aapddWechat-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-67 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="kstaobao_id" id="kstaobao-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="kstaobao_key" id="kstaobao-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-68 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="ksdaifu_id" id="ksdaifu-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="ksdaifu_key" id="ksdaifu-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-69 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="ksYiBaoPay_id" id="ksYiBaoPay-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="ksYiBaoPay_key" id="ksYiBaoPay-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-70 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="ksYiBaoPayw_id" id="ksYiBaoPayw-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="ksYiBaoPayw_key" id="ksYiBaoPayw-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-71 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="ksPassionFruit_id" id="ksPassionFruit-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="ksPassionFruit_key" id="ksPassionFruit-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-72 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="ksPassionFruitw_id" id="ksPassionFruitw-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="ksPassionFruitw_key" id="ksPassionFruitw-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-74 table-channel-84 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="yiwugo_key" id="yiwugo-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-75 d_n table01 sign-table">
+                        <tr>
+                        <tr><td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1126941">支付宝获取参数教程文档（点击查看）</a></td></tr>
+
+                        <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                        <td>
+                            <input type="text" name="alipay_red_appid" id="alipay_red_appid" class="form-control form-control01" value="">
+                        </td>
+                        </tr>
+
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户私钥</td>
+                            <td>
+                                <input type="text" name="alipay_red_private_key" id="alipay_red_private_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>支付宝公钥</td>
+                            <td>
+                                <input type="text" name="alipay_red_public_key" id="alipay_red_public_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-76 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="ksjianwen_id" id="ksjianwen-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="ksjianwen_key" id="ksjianwen-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-77 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" name="ksjianwenw_id" id="ksjianwenw-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" name="ksjianwenw_key" id="ksjianwenw-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="table-channel-79 table-channel-80 table-channel-81 table-channel-83 d_n table01 sign-table">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户APPID</td>
+                            <td>
+                                <input type="text" name="distribution_appid" id="distribution-appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户秘钥</td>
+                            <td>
+                                <input type="text" name="distribution_key" id="distribution-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class=" d_n table01 sign-table">
+                        <tr>
+                            <td colspan="2" style="text-align: center">
+                                <p style="color:red;font-size: 16px;" id="add-tips"></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+            <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                <button type="button"  class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                <button type="button" id="add-submit" class="btn btn-primary pl20 pr20 fr">保存</button>
+            </div>
+            {/if}
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+<!--修改账号-->
+<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt30">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16 pl30 " id="myModalLabel">修改账号</h4>
+                <input type="hidden" id="edit_channel_id" value="">
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <table width="100%" class="table01">
+                        <tr>
+                            <td width="130" class="t_r blue1">账户ID：</td>
+                            <td id="edit_id" edit_value_id="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r">收款账户：</td>
+                            <td id="edit_name">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="blue1 t_r">账户别名：</td>
+                            <td>
+                                <input type="text" id="edit_nickname" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="blue1 t_r">每日收款限额</td>
+                            <td>
+                                <input type="text" id="edit_max_money" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr id="edit_ws" >
+                            <td  class="t_r blue1"><span style="color: red">* </span>允许请求金额区间</td>
+                            <td>
+                                <select  id="edit_in_amount" class="form-control form-control01">
+                                    {foreach $amountSection as $ak=>$voAmout}
+                                    <option value="{$ak}">{$voAmout}</option>
+                                    {/foreach}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>收款间隔时间</td>
+                            <td>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="rest_time" id="edit_rest_time" placeholder="限制通道的轮训时间，如 10 秒轮训一次">
+                                    <span class="input-group-addon bod" id="edit_basic-addon2">秒</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-21 edit-sign-table table01 d_n">
+                        <tr>
+                            <td width="130" class="blue1 t_r">appid</td>
+                            <td>
+                                <input type="text" id="edit-pinduoduo-appid" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr >
+                            <td class="blue1 t_r">密钥key</td>
+                            <td>
+                                <input type="text" id="edit-pinduoduo--key" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="edit-table-channel-9 edit-sign-table table01 d_n">
+                        <tr><td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1011690">支付宝手机网站获取参数教程文档（点击查看）</a></td></tr>
+                        <tr>
+                        <tr>
+                            <td width="130" class="blue1 t_r">appid</td>
+                            <td>
+                                <input type="text" id="edit-appid" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr >
+                            <td class="blue1 t_r">支付宝私钥</td>
+                            <td>
+                                <input type="text" id="edit-rsa-private-key" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr >
+                            <td class="blue1 t_r">支付宝公钥</td>
+                            <td>
+                                <input type="text" id="edit-public-key" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="edit-table-channel-14 edit-sign-table table01 d_n">
+                        <tr>
+                            <td width="130" class="blue1 t_r">商户ID</td>
+                            <td>
+                                <input type="text" id="edit-pooul-merchant-id" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="130" class="blue1 t_r">商户账号</td>
+                            <td>
+                                <input type="text" id="edit-pooul-username" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="130" class="blue1 t_r">商户密码</td>
+                            <td>
+                                <input type="text" id="edit-pooul-pwd" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr >
+                            <td class="blue1 t_r">商户私钥</td>
+                            <td>
+                                <input type="text" id="edit-pooul-private-key" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr >
+                            <td class="blue1 t_r">商户公钥</td>
+                            <td>
+                                <input type="text" id="edit-pooul-public-key" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="edit-table-channel-24 edit-sign-table table01 d_n">
+                        <tr>
+                            <td width="130" class="blue1 t_r">appid</td>
+                            <td>
+                                <input type="text" id="edit-bubugao-appid" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+                        <tr >
+                            <td class="blue1 t_r">密钥</td>
+                            <td>
+                                <input type="text" id="edit-bubugao-key" class="form-control form-control01" value="" placeholder="谨慎修改">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="edit-table-channel-32 edit-sign-table table01 d_n">
+                        <tr><td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1126941">支付宝当面付获取参数教程文档（点击查看）</a></td></tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text"  id="edit-f2fpay-appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户私钥</td>
+                            <td>
+                                <input type="text" id="edit-f2fpay-private-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>支付宝公钥</td>
+                            <td>
+                                <input type="text"  id="edit-f2fpay-public-key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-38 edit-sign-table table01 d_n">
+                        <td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1153550">有赞获取参数教程文档（点击查看）</a></td></tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>店铺ID</td>
+                            <td>
+                                <input type="text"  id="edit-shop-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>client_id</td>
+                            <td>
+                                <input type="text" id="edit-client-id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>client_secret</td>
+                            <td>
+                                <input type="text"  id="edit-client-secret" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-39 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" id="edit_mengpayfast_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_mengpayfast_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-40 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户号</td>
+                            <td>
+                                <input type="text" id="edit_mengpaybank_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_mengpaybank_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-43 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" id="edit_yijiujinfu_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_yijiujinfu_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-44 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" id="edit_jys_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_jys_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-45 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" id="edit_kspdd45_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_kspdd45_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-46 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" id="edit_kspdd46_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_kspdd46_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-48 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" id="edit_HyAlipayH5_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_HyAlipayH5_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户Secret</td>
+                            <td>
+                                <input type="text"  id="edit_HyAlipayH5_secret" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-49 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                            <td>
+                                <input type="text" id="edit_HyPddWechantH5_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>APIKEY</td>
+                            <td>
+                                <input type="text"  id="edit_HyPddWechantH5_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户Secret</td>
+                            <td>
+                                <input type="text"  id="edit_HyPddWechantH5_secret" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-52 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>渠道编号</td>
+                            <td>
+                                <input type="text" id="edit_HZHkerPay_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户编号</td>
+                            <td>
+                                <input type="text"  id="edit_HZHkerPay_appid" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户密钥</td>
+                            <td>
+                                <input type="text"  id="edit_HZHkerPay_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-53 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>手机号码</td>
+                            <td>
+                                <input type="text" id="edit_ksYasewang_phone" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>sign</td>
+                            <td>
+                                <input type="text"  id="edit_ksYasewang_sign" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+
+                    </table>
+                    <table width="100%" class="edit-table-channel-58 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>淘宝代付店铺ID</td>
+                            <td>
+                                <input type="text" id="edit_taobao_shop_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-59 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_pdKuaishanPay_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_pdKuaishanPay_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-60 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_pdKuaishanPayAlipay_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_pdKuaishanPayAlipay_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-63 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_aapddAlipay_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_aapddAlipay_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-64 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_aapddWechat_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_aapddWechat_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-67 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_kstaobao_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_kstaobao_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-68 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_ksdaifu_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_ksdaifu_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-69 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_ksYiBaoPay_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_ksYiBaoPay_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-70 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_ksYiBaoPayw_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_ksYiBaoPayw_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-71 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_ksPassionFruit_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_ksPassionFruit_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-72 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_ksPassionFruitw_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_ksPassionFruitw_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-74 edit-table-channel-84 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_yiwugo_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-75 edit-sign-table table01 d_n">
+                        <tr>
+                        <tr><td class="blue1 t_r" width="120">获取教程</td><td><a target="_blank" class="blue" href="http://doc.hocan.cn/dd_00s_sas11/1126941">支付宝获取参数教程文档（点击查看）</a></td></tr>
+
+                        <td class="blue1 t_r" width="120"><span style="color: red">* </span>APPID</td>
+                        <td>
+                            <input type="text"  id="edit_alipay_red_appid" class="form-control form-control01" value="">
+                        </td>
+                        </tr>
+
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>商户私钥</td>
+                            <td>
+                                <input type="text"  id="edit_alipay_red_private_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r"><span style="color: red">* </span>支付宝公钥</td>
+                            <td>
+                                <input type="text"  id="edit_alipay_red_public_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-76 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_ksjianwen_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_ksjianwen_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-77 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户ID</td>
+                            <td>
+                                <input type="text" id="edit_ksjianwenw_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户key</td>
+                            <td>
+                                <input type="text" id="edit_ksjianwenw_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class="edit-table-channel-79 edit-table-channel-80 edit-table-channel-81 edit-table-channel-83 edit-sign-table table01 d_n">
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户APPID</td>
+                            <td>
+                                <input type="text" id="edit_distribution_id" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r" width="120"><span style="color: red">* </span>商户秘钥</td>
+                            <td>
+                                <input type="text" id="edit_distribution_key" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                    </table>
+                    <table width="100%" class=" d_n table01 sign-table">
+                        <tr>
+                            <td colspan="2" style="text-align: center">
+                                <p style="color:red;font-size: 16px;" id="edit-tips"></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                <button type="button" class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                <button type="button" id="edit-click" class="btn btn-primary pl20 pr20 fr">保存</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+
+
+
+{/block}
+
+{block name="js"}
+<script>
+    $(function(){
+
+        //金额区间开关
+        if('{$isAmount}' == '1'){
+            $('#ws').show();
+            $('#edit_ws').show();
+        }else{
+            $('#ws').hide();
+            $('#edit_ws').hide();
+        }
+
+        //开启轮训
+        $('.x-training-on').click(function(){
+            var account_id = $(this).attr('account-id');
+            var training_type = $(this).attr('training-type')== '1' ? 'common' : 'self';
+            layer.confirm('<h5><b>请确认开启讯轮？</b></h5>', {
+                title:'轮训池',
+                area: ['420px', 'auto'],
+                btn: ['确认开启','取消操作'] //按钮
+            }, function(){
+                $.ajax({
+                    type : "post",
+                    url : "{:url('receiving_account/training')}",
+                    data:{account_id:account_id,type:training_type},
+                    dataType : "json",
+                    success : function(res){
+                        layer.closeAll();
+                        if( res.code == 1 ){
+                            message(res.msg,1,'reload');
+                        }else {
+                            message(res.msg,2);
+                        }
+                    },
+                    error : function (data) {
+                        message('操作异常！请重新操作',2);
+                        timeOut();
+                    }
+                });
+            }, function(){
+                layer.closeAll();
+                message('操作取消',2);
+            });
+        })
+
+        //关闭轮训
+        $('.x-training-off').click(function(){
+            var account_id = $(this).attr('account-id');
+            //var training_type = $(this).attr('training-type')== '1' ? '系统公共轮训池' : $(this).attr('training-type')=='2' ? '码商轮训池' : '没有记录' ;
+            layer.confirm('<h5><b>确认关闭轮训吗？</b></h5>关闭之后将会在轮训池中删除该通道', {
+                title:'操作确认',
+                area: ['420px', 'auto'],
+                btn: ['确定关闭','取消'] //按钮
+            }, function(){
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('receiving_account/training')}",
+                        data:{account_id:account_id},
+                        dataType : "json",
+                        success : function(res){
+                            layer.closeAll();
+                            if( res.code == 1 ){
+                                message(res.msg,1,'reload');
+                            }else {
+                                message(res.msg,2);
+                            }
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作',2);
+                            timeOut();
+                        }
+                    });
+                }
+            ,function(){
+                    layer.closeAll();
+                })
+        })
+
+        var channel_id = $("#channel_id option:selected").val();
+
+        if(channel_id>0){
+            $(".table-channel-9").show();
+        }
+
+        $("#channel_id").change(function(){
+            var channel_id = $("#channel_id option:selected").val();
+            $('.sign-table').hide();
+            $(".table-channel-"+channel_id).show();
+        });
+
+        // 清除数据
+        $("#add-button").click(function(){
+            $("#name").val('');
+            $("#receipt_name").val('');
+            $("#max_money").val(5000);
+            $('#add-tips').html('');
+        });
+
+        // 添加
+        $("#add-submit").click(function(){
+
+            var channel_id = $("#channel_id option:selected").val();
+            var name = $("#name").val();
+            var receipt_name = $("#receipt_name").val();
+            var max_money = $("#max_money").val();
+            var bank_user = $("#bank_user").val();
+            var bank_id = $("#bank_id option:selected").val();
+            var in_amount = $("#in_amount option:selected").val();
+            var rest_time = $("#rest_time").val();
+            if( channel_id == 9 ){
+                var appid = $("#appid").val();
+                var rsa_private_key = $("#rsa_private_key").val();
+                var public_key = $('#public_key').val();
+
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,appid:appid,rsa_private_key:rsa_private_key,public_key:public_key,in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 14 ){
+                var pooul_username = $("#pooul_usernmae").val();
+                var pooul_pwd = $("#pooul_pwd").val();
+                var pooul_merchant_id = $("#pooul_merchant_id").val();
+                var pooul_private_key = $("#pooul_private_key").val();
+                var pooul_public_key = $('#pooul_public_key').val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,pooul_username:pooul_username,pooul_pwd:pooul_pwd,pooul_merchant_id:pooul_merchant_id,pooul_private_key:pooul_private_key,pooul_public_key:pooul_public_key,in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 21 ){
+                var pinduoduo_appid = $("#pinduoduo-appid").val();
+                var pinduoduo_key = $("#pinduoduo-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:pinduoduo_appid,key:pinduoduo_key};
+            }
+            if( channel_id == 24 ){
+                var bubugao_appid = $("#bubugao_appid").val();
+                var bubugao_key = $("#bubugao_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:bubugao_appid,key:bubugao_key};
+            }
+            if( channel_id == 32 ){
+                var f2fpay_appid = $("#f2fpay_appid").val();
+                var f2fpay_private_key = $("#f2fpay_private_key").val();
+                var f2fpay_public_key = $("#f2fpay_public_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:f2fpay_appid,privateKey:f2fpay_private_key,publicKey:f2fpay_public_key};
+            }
+            if( channel_id == 38 ){
+                var shop_id = $("#shop_id").val();
+                var client_id = $("#client_id").val();
+                var client_secret = $("#client_secret").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:shop_id,privateKey:client_id,publicKey:client_secret};
+            }
+            if( channel_id == 39 ){
+                var mengpayfast_appid = $("#mengpayfast_appid").val();
+                var mengpayfast_key = $("#mengpayfast_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:mengpayfast_appid,key:mengpayfast_key};
+            }
+            if( channel_id == 40 ){
+                var mengpaybank_appid = $("#mengpaybank_appid").val();
+                var mengpaybank_key = $("#mengpaybank_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:mengpaybank_appid,key:mengpaybank_key};
+            }
+            if( channel_id == 43 ){
+                var yijiujinfu_appid = $("#yijiujinfu_appid").val();
+                var yijiujinfu_key = $("#yijiujinfu_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:yijiujinfu_appid,key:yijiujinfu_key};
+            }
+            if( channel_id == 44 ){
+                var jys_appid = $("#jys_appid").val();
+                var jys_key = $("#jys_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:jys_appid,key:jys_key};
+            }
+            if( channel_id == 45 ){
+                var kspdd45_appid = $("#kspdd45_appid").val();
+                var kspdd45_key = $("#kspdd45_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:kspdd45_appid,key:kspdd45_key};
+            }
+            if( channel_id == 46 ){
+                var kspdd46_appid = $("#kspdd46_appid").val();
+                var kspdd46_key = $("#kspdd46_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:kspdd46_appid,key:kspdd46_key};
+            }
+            if( channel_id == 48 ){
+                var HyAlipayH5_appid = $("#HyAlipayH5_appid").val();
+                var HyAlipayH5_key = $("#HyAlipayH5_key").val();
+                var HyAlipayH5_secret = $("#HyAlipayH5_secret").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:HyAlipayH5_appid,key:HyAlipayH5_key,secret:HyAlipayH5_secret};
+            }
+            if( channel_id == 49 ){
+                var HyPddWechantH5_appid = $("#HyPddWechantH5_appid").val();
+                var HyPddWechantH5_key = $("#HyPddWechantH5_key").val();
+                var HyPddWechantH5_secret = $("#HyPddWechantH5_secret").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:HyPddWechantH5_appid,key:HyPddWechantH5_key,secret:HyPddWechantH5_secret};
+            }
+            if( channel_id == 52 ){
+                var HZHkerPay_id = $("#HZHkerPay_id").val();
+                var HZHkerPay_appid = $("#HZHkerPay_appid").val();
+                var HZHkerPay_key = $("#HZHkerPay_key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,jid:HZHkerPay_id,appid:HZHkerPay_appid,key:HZHkerPay_key};
+            }
+            if( channel_id == 53 ){
+                var ksYasewang_phone = $("#ksYasewang_phone").val();
+                var ksYasewang_sign = $("#ksYasewang_sign").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,phone:ksYasewang_phone,sign:ksYasewang_sign};
+            }
+            if( channel_id == 58 ){
+                var taobao_shop_id = $("#taobao-shop-id").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,shop_id:taobao_shop_id};
+            }
+            if( channel_id == 59 ){
+                var pdKuaishanPay_id = $("#pdKuaishanPay-id").val();
+                var pdKuaishanPay_key = $("#pdKuaishanPay-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:pdKuaishanPay_id,key:pdKuaishanPay_key};
+            }
+            if( channel_id == 60 ){
+                var pdKuaishanPayAlipay_id = $("#pdKuaishanPayAlipay-id").val();
+                var pdKuaishanPayAlipay_key = $("#pdKuaishanPayAlipay-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:pdKuaishanPayAlipay_id,key:pdKuaishanPayAlipay_key};
+            }
+            if( channel_id == 63 ){
+                var aapddAlipay_id = $("#aapddAlipay-id").val();
+                var aapddAlipay_key = $("#aapddAlipay-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:aapddAlipay_id,key:aapddAlipay_key};
+            }
+            if( channel_id == 64 ){
+                var aapddWechat_id = $("#aapddWechat-id").val();
+                var aapddWechat_key = $("#aapddWechat-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:aapddWechat_id,key:aapddWechat_key};
+            }
+            if( channel_id == 67 ){
+                var kstaobao_id = $("#kstaobao-id").val();
+                var kstaobao_key = $("#kstaobao-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:kstaobao_id,key:kstaobao_key};
+            }
+            if( channel_id == 68 ){
+                var ksdaifu_id = $("#ksdaifu-id").val();
+                var ksdaifu_key = $("#ksdaifu-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:ksdaifu_id,key:ksdaifu_key};
+            }
+            if( channel_id == 69 ){
+                var ksYiBaoPay_id = $("#ksYiBaoPay-id").val();
+                var ksYiBaoPay_key = $("#ksYiBaoPay-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:ksYiBaoPay_id,key:ksYiBaoPay_key};
+            }
+            if( channel_id == 70 ){
+                var ksYiBaoPayw_id = $("#ksYiBaoPayw-id").val();
+                var ksYiBaoPayw_key = $("#ksYiBaoPayw-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:ksYiBaoPayw_id,key:ksYiBaoPayw_key};
+            }
+            if( channel_id == 71 ){
+                var ksPassionFruit_id = $("#ksPassionFruit-id").val();
+                var ksPassionFruit_key = $("#ksPassionFruit-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:ksPassionFruit_id,key:ksPassionFruit_key};
+            }
+            if( channel_id == 72 ){
+                var ksPassionFruitw_id = $("#ksPassionFruitw-id").val();
+                var ksPassionFruitw_key = $("#ksPassionFruitw-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:ksPassionFruitw_id,key:ksPassionFruitw_key};
+            }
+            if( channel_id == 74 || channel_id == 84 ){
+                var public_key = $('#yiwugo-key').val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,key:public_key};
+            }
+            if( channel_id == 75 ){
+                var appid = $("#alipay_red_appid").val();
+                var rsa_private_key = $("#alipay_red_private_key").val();
+                var public_key = $('#alipay_red_public_key').val();
+
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,appid:appid,rsa_private_key:rsa_private_key,public_key:public_key,in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 76 ){
+                var ksjianwen_id = $("#ksjianwen-id").val();
+                var ksjianwen_key = $("#ksjianwen-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:ksjianwen_id,key:ksjianwen_key};
+            }
+            if( channel_id == 77 ){
+                var ksjianwenw_id = $("#ksjianwenw-id").val();
+                var ksjianwenw_key = $("#ksjianwenw-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:ksjianwenw_id,key:ksjianwenw_key};
+            }
+            if( channel_id == 79 || channel_id == 80 || channel_id == 81 || channel_id == 83 ){
+                var distribution_appid = $("#distribution-appid").val();
+                var distribution_key = $("#distribution-key").val();
+                var sign_data = {channel_id:channel_id, name:name, receipt_name:receipt_name, max_money:max_money,in_amount:in_amount,rest_time:rest_time,appid:distribution_appid,key:distribution_key};
+            }
+
+            // 标记
+            var sign = $('#add-submit').attr('sign');
+
+            if ( name == '' ){
+                $('#add-tips').html('请填写账号昵称');
+                return false;
+            }
+
+            if ( receipt_name == '' ){
+                $('#add-tips').html('请填写收款账号');
+                return false;
+            }
+
+            if ( max_money == '' ){
+                $('#add-tips').html('请填写每日收款限额');
+                return false;
+            }
+
+            if(  channel_id == '' ||  bank_id == '' ){
+                $('#add-tips').html('格式不对！请重新输入');
+                return false;
+            }
+
+
+            if( max_money < 1  ){
+                $('#add-tips').html('每日收款限额最少为1');
+                return false;
+            } else if( max_money > 100000000 ){
+                $('#add-tips').html('每日收款限额最大为100000000');
+                return false;
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            $('#add-submit').attr('sign','true');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('member/receiving_account/add')}",
+                data:sign_data,
+                dataType : "json",
+                success : function(res){
+                    $('#add-submit').attr('sign','bool');
+                    console.log(res);
+                    if( res.status == -1 ){
+                        $('#add-tips').html(res.msg);
+                        message(res.msg,2);
+                        timeOut();
+                    }else {
+                        $('#add-tips').hide();
+                        message(res.msg,1);
+                        timeOut();
+                    }
+                },
+                error : function (data) {
+                    message('操作异常！请重新操作',2);
+                    timeOut();
+                }
+            });
+        });
+
+        // 筛选
+        $("#seach-submit").click(function(){
+            var seach_channels = $("#seach_channels option:selected").val();
+            var seach_receiving = $("#seach_receiving option:selected").val();
+            var seach_name = $("#seach_name").val();
+            var seach_sort = $("#seach_sort").val();
+            // 标记
+            var sign = $('#seach-submit').attr('sign');
+
+            if( seach_receiving == '' || seach_channels == '' ){
+                message('操作异常！请重新操作',2);
+                return false;
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            $('#seach-submit').attr('sign','true');
+
+            window.location.href= "{:url('member/receiving_account/signList')}"+'?seach_receiving='+seach_receiving+'&seach_name='+seach_name+'&seach_channels='+seach_channels+'&seach_sort='+seach_sort;
+        });
+
+        // 删除
+        $(".del-click").click(function(){
+            var id = $(this).attr('id_dei');
+            new Vue({
+                created:function(){
+                    this.$confirm('确实要删除吗？', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        if ( id == '' ){
+                            message('异常操作！！',2);
+                            return false;
+                        }
+                        $.ajax({
+                            type : "post",
+                            url : "{:url('member/receiving_account/del')}",
+                            data:{id:id},
+                            dataType : "json",
+                            success : function(res){
+                                if( res.status != 1 ){
+                                    message(res.msg,2);
+                                }else {
+                                    message('删除成功',1,'reload');
+                                }
+                               // history.go(0);
+                            },
+                            error : function (data) {
+                                message('操作异常！请重新操作!',2);
+                                //history.go(0);
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+
+        });
+
+        // 显示修改的信息
+        $(".edit-click").click(function(){
+            var channel_id = $(this).attr('channel-id');
+
+            $('.edit-sign-table').hide();
+            $('.edit-table-channel-'+channel_id).show();
+            // id
+            var e_id = $(this).attr('eid');
+            // 账号
+            var e_name = $(this).attr('name');
+            // 名称
+            var e_nickname = $(this).attr('nickname');
+            // 限额
+            var e_max_money = $(this).attr('max_money');
+            var channel_id = $(this).attr('channel-id');
+            var e_in_amount = $(this).attr('in_amount');
+            var e_rest_time = $(this).attr('rest_time');
+
+            $("#edit_in_amount option[value="+e_in_amount+"]").attr('selected', true);
+
+            $('#edit_channel_id').val(channel_id);
+            $('#edit_id').html(e_id);
+            $('#edit_id').attr('edit_value_id',e_id);
+            $('#edit_name').html(e_name);
+            $('#edit_nickname').val(e_nickname);
+            $('#edit_max_money').val(e_max_money);
+            $('#edit_rest_time').val(e_rest_time);
+
+        });
+
+        // 修改
+        $("#edit-click").click(function(){
+            var channel_id = $('#edit_channel_id').val();
+
+            $('.edit-sign-table').hide();
+            $('.edit-table-channel-'+channel_id).show();
+
+            // id
+            var id = $('#edit_id').attr('edit_value_id');
+            // 名称
+            var name = $('#edit_nickname').val();
+            // 限额
+            var max_money = $('#edit_max_money').val();
+            var in_amount = $("#edit_in_amount option:selected").val();
+            var rest_time = $("#edit_rest_time").val();
+            // 限额
+            if( channel_id == 9 ){
+                var appid = $("#edit-appid").val();
+                var rsa_private_key = $("#edit-rsa-private-key").val();
+                var public_key = $('#edit-public-key').val();
+
+                var sign_data = {id:id, name:name, max_money:max_money,appid:appid,rest_time:rest_time,rsa_private_key:rsa_private_key,public_key:public_key,passwd:'',in_amount:in_amount};
+            }
+            if( channel_id == 14 ){
+                var pooul_username = $("#edit-pooul-username").val();
+                var pooul_pwd = $("#edit-pooul-pwd").val();
+                var pooul_merchant_id = $("#edit-pooul-merchant-id").val();
+                var pooul_private_key = $("#edit-pooul-private-key").val();
+                var pooul_public_key = $('#edit-pooul-public-key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,pooul_username:pooul_username,pooul_pwd:pooul_pwd,pooul_merchant_id:pooul_merchant_id,pooul_public_key:pooul_public_key,pooul_public_key:pooul_public_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 24 ){
+                var bubugao_appid = $("#edit-bubugao-appid").val();
+                var bubugao_key = $('#edit-bubugao-key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:bubugao_appid,key:bubugao_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 32 ){
+                var f2fpay_appid = $("#edit-f2fpay-appid").val();
+                var f2fpay_private_key = $('#edit-f2fpay-private-key').val();
+                var f2fpay_public_key = $('#edit-f2fpay-public-key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:f2fpay_appid,privateKey:f2fpay_private_key,publicKey:f2fpay_public_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 38 ){
+                var f2fpay_appid = $("#edit-shop-id").val();
+                var f2fpay_private_key = $('#edit-client-id').val();
+                var f2fpay_public_key = $('#edit-client-secret').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:f2fpay_appid,privateKey:f2fpay_private_key,publicKey:f2fpay_public_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 39 ){
+                var mengpayfast_appid = $("#edit_mengpayfast_appid").val();
+                var mengpayfast_key = $('#edit_mengpayfast_key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:mengpayfast_appid,key:mengpayfast_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 40 ){
+                var mengpaybank_appid = $("#edit_mengpaybank_appid").val();
+                var mengpaybank_key = $('#edit_mengpaybank_key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:mengpaybank_appid,key:mengpaybank_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 43 ){
+                var yijiujinfu_appid = $("#edit_yijiujinfu_appid").val();
+                var yijiujinfu_key = $('#edit_yijiujinfu_key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:yijiujinfu_appid,key:yijiujinfu_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 44 ){
+                var jys_appid = $("#edit_jys_appid").val();
+                var jys_key = $('#edit_jys_key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:jys_appid,key:jys_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 45 ){
+                var kspdd45_appid = $("#edit_kspdd45_appid").val();
+                var kspdd45_key = $('#edit_kspdd45_key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:kspdd45_appid,key:kspdd45_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 46 ){
+                var kspdd46_appid = $("#edit_kspdd46_appid").val();
+                var kspdd46_key = $('#edit_kspdd46_key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:kspdd46_appid,key:kspdd46_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 48 ){
+                var HyAlipayH5_appid = $("#edit_HyAlipayH5_appid").val();
+                var HyAlipayH5_key = $('#edit_HyAlipayH5_key').val();
+                var HyAlipayH5_secret = $('#edit_HyAlipayH5_secret').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:HyAlipayH5_appid,key:HyAlipayH5_key,secret:HyAlipayH5_secret,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 49 ){
+                var HyPddWechantH5_appid = $("#edit_HyPddWechantH5_appid").val();
+                var HyPddWechantH5_key = $('#edit_HyPddWechantH5_key').val();
+                var HyPddWechantH5_secret = $('#edit_HyPddWechantH5_secret').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:HyPddWechantH5_appid,key:HyPddWechantH5_key,secret:HyPddWechantH5_secret,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 52 ){
+                var HZHkerPay_id = $("#edit_HZHkerPay_id").val();
+                var HZHkerPay_key = $('#edit_HZHkerPay_key').val();
+                var HZHkerPay_appid = $('#edit_HZHkerPay_appid').val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:HZHkerPay_appid,key:HZHkerPay_key,jid:HZHkerPay_id,passwd:'',in_amount:in_amount,rest_time:rest_time};
+                }
+            if( channel_id == 53 ){
+                    var ksYasewang_phone = $("#edit_ksYasewang_phone").val();
+                    var ksYasewang_sign = $("#edit_ksYasewang_sign").val();
+                    var sign_data = {id:id, name:name, max_money:max_money,sign:ksYasewang_sign,phone:ksYasewang_phone,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 58 ){
+                var taobao_shop_id = $("#edit_taobao_shop_id").val();
+                var sign_data = {id:id, name:name, max_money:max_money,shop_id:taobao_shop_id,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 59 ){
+                var pdKuaishanPay_id = $("#edit_pdKuaishanPay_id").val();
+                var pdKuaishanPay_key = $("#edit_pdKuaishanPay_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:pdKuaishanPay_id,key:pdKuaishanPay_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 60 ){
+                var pdKuaishanPayAlipay_id = $("#edit_pdKuaishanPayAlipay_id").val();
+                var pdKuaishanPayAlipay_key = $("#edit_pdKuaishanPayAlipay_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:pdKuaishanPayAlipay_id,key:pdKuaishanPayAlipay_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 63 ){
+                var aapddAlipay_id = $("#edit_aapddAlipay_id").val();
+                var aapddAlipay_key = $("#edit_aapddAlipay_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:aapddAlipay_id,key:aapddAlipay_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 64 ){
+                var aapddWechat_id = $("#edit_aapddWechat_id").val();
+                var aapddWechat_key = $("#edit_aapddWechat_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:aapddWechat_id,key:aapddWechat_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 67 ){
+                var kstaobao_id = $("#edit_kstaobao_id").val();
+                var kstaobao_key = $("#edit_kstaobao_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:kstaobao_id,key:kstaobao_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 68 ){
+                var ksdaifu_id = $("#edit_ksdaifu_id").val();
+                var ksdaifu_key = $("#edit_ksdaifu_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:ksdaifu_id,key:ksdaifu_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 69 ){
+                var ksYiBaoPay_id = $("#edit_ksYiBaoPay_id").val();
+                var ksYiBaoPay_key = $("#edit_ksYiBaoPay_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:ksYiBaoPay_id,key:ksYiBaoPay_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 70 ){
+                var ksYiBaoPayw_id = $("#edit_ksYiBaoPayw_id").val();
+                var ksYiBaoPayw_key = $("#edit_ksYiBaoPayw_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:ksYiBaoPayw_id,key:ksYiBaoPayw_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 71 ){
+                var ksPassionFruit_id = $("#edit_ksPassionFruit_id").val();
+                var ksPassionFruit_key = $("#edit_ksPassionFruit_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:ksPassionFruit_id,key:ksPassionFruit_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 72 ){
+                var ksPassionFruitw_id = $("#edit_ksPassionFruitw_id").val();
+                var ksPassionFruitw_key = $("#edit_ksPassionFruitw_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:ksPassionFruitw_id,key:ksPassionFruitw_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 74 || channel_id == 84  ){
+                var public_key = $('#edit_yiwugo_key').val();
+                var sign_data = {id:id, name:name, max_money:max_money,passwd:'',in_amount:in_amount,rest_time:rest_time,key:public_key};
+            }
+            if( channel_id == 75 ){
+                var appid = $("#edit_alipay_red_appid").val();
+                var rsa_private_key = $("#edit_alipay_red_private_key").val();
+                var public_key = $('#edit_alipay_red_public_key').val();
+
+                var sign_data = {id:id, name:name, max_money:max_money,appid:appid,rest_time:rest_time,rsa_private_key:rsa_private_key,public_key:public_key,passwd:'',in_amount:in_amount};
+            }
+            if( channel_id == 76 ){
+                var ksjianwen_id = $("#edit_ksjianwen_id").val();
+                var ksjianwen_key = $("#edit_ksjianwen_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:ksjianwen_id,key:ksjianwen_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 77 ){
+                var ksjianwenw_id = $("#edit_ksjianwenw_id").val();
+                var ksjianwenw_key = $("#edit_ksjianwenw_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:ksjianwenw_id,key:ksjianwenw_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            if( channel_id == 79 || channel_id == 80 || channel_id == 81 || channel_id == 83 ){
+                var distribution_id = $("#edit_distribution_id").val();
+                var distribution_key = $("#edit_distribution_key").val();
+                var sign_data = {id:id, name:name, max_money:max_money,appid:distribution_id,key:distribution_key,passwd:'',in_amount:in_amount,rest_time:rest_time};
+            }
+            // 标记
+            var sign = $('#edit-click').attr('sign');
+
+            if(  id == '' ){
+                message('操作异常',2);
+                return false;
+            }
+
+            if( max_money != '' && max_money < 1  ){
+                $('#edit-tips').html('每日收款限额最少为1');
+                return false;
+            } else if( max_money != '' && max_money > 1000000000 ){
+                $('#edit-tips').html('每日收款限额最大为1000000000');
+                return false;
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            $('#edit-click').attr('sign','true');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('member/receiving_account/edit')}",
+                data:sign_data,
+                dataType : "json",
+                success : function(res){
+                    $('#edit-click').attr('sign','bool');
+                    if( res.status != 1 ){
+                        message(res.msg,2);
+                    } else {
+                        message(res.msg,1);
+                    }
+                    timeOut();
+                },
+                error : function (data) {
+                    message('操作异常！请重新操作',2);
+                    timeOut();
+                }
+            });
+        });
+
+        // 网关
+        $(".receiving-click").click(function(){
+
+            // 1 开启 2 关闭
+            var active_sign = $(this).attr('active_sign');
+
+            var r_sign = $(this).attr('active_sign');
+            var active_time = $(this).attr('active_time');
+            // 标记
+            var sign = $(this).attr('sign');
+
+            var r_this = $(this);
+
+            // if ( active_time > 30 && r_sign == 1  ){
+            //     message('通道在线才能开启网关哦！',2);
+            //     return false;
+            // }
+            var receiving_id = $(this).attr('receiving_id');
+
+            if( receiving_id == '' ){
+                message('操作异常！请重新操作!',2);
+                return false;
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            //r_this.attr('sign','true');
+
+            if( active_sign == 1 ){
+                var account_ip = $(this).attr('account_ip');
+                var title = '你确定绑定此ip:['+ account_ip +']为通道的回调地址？';
+                new Vue({
+                    created:function(){
+                        this.$confirm(title, '提示', {
+                            confirmButtonText: '确定',
+                            cancelButtonText: '取消',
+                            type: 'info'
+                        }).then(() => {
+                            $.ajax({
+                                type : "post",
+                                url : "{:url('member/receiving_account/editReceivingSign')}",
+                                data:{id:receiving_id},
+                                dataType : "json",
+                                success : function(res){
+                                    r_this.attr('sign','bool');
+                                    if( res.status != 1 ){
+                                        message(res.msg,2);
+                                    } else {
+                                        message(res.msg,1);
+                                    }
+                                    timeOut();
+                                },
+                                error : function (data) {
+                                    message('操作异常！请重新操作!',2);
+                                    timeOut();
+                                }
+                            });
+                        }).catch(() => {
+                            this.$message({
+                                type: 'info',
+                                message: '已取消'
+                            });
+                        });
+                    }
+                });
+            } else {
+                $.ajax({
+                    type : "post",
+                    url : "{:url('member/receiving_account/editReceivingSign')}",
+                    data:{id:receiving_id},
+                    dataType : "json",
+                    success : function(res){
+                        r_this.attr('sign','bool');
+                        if( res.status != 1 ){
+                            message(res.msg,2);
+                        } else {
+                            message(res.msg,1);
+                        }
+                        timeOut();
+                    },
+                    error : function (data) {
+                        message('操作异常！请重新操作!',2);
+                        timeOut();
+                    }
+                });
+            }
+
+
+        });
+
+        // 账号成功率
+        $(".success-click").click(function(){
+            var loadindex = layer.msg('加载中', {icon: 16,shade: 0.7});
+            var successid = $(this).attr('successid');
+            // 标记
+            var sign = $(this).attr('sign');
+
+            var s_this = $(this);
+
+            if ( successid == '' || successid < 1 ){
+                message('操作异常！请重新操作!',2);
+                return false;
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            s_this.attr('sign','true');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('member/receiving_account/accountSuccessRate')}",
+                data:{id:successid},
+                dataType : "json",
+                success : function(res){
+                    s_this.attr('sign','bool');
+                    if( res.status != 1 ){
+                        message('操作异常！请重新操作!',2);
+                        return false;
+                    }
+                    $('.click_recharge').attr('aid',successid);
+                    $('#account_success').html(res.msg.username);
+                    $('#fiveOrderAllNumber').html(res.msg.fiveOrderAllNumber);
+                    $('#fiveOrderSuccessNumber').html(res.msg.fiveOrderSuccessNumber);
+                    $('#fiveOrderfailNumber').html(res.msg.fiveOrderfailNumber);
+                    $('#fiveOrderNowNumber').html(res.msg.fiveOrderNowNumber);
+                    $('#tenOrderAllNumber').html(res.msg.tenOrderAllNumber);
+                    $('#tenOrderSuccessNumber').html(res.msg.tenOrderSuccessNumber);
+                    $('#tenOrderfailNumber').html(res.msg.tenOrderfailNumber);
+                    $('#tenOrderNowNumber').html(res.msg.tenOrderNowNumber);
+                    $('#fifteenOrderAllNumber').html(res.msg.fifteenOrderAllNumber);
+                    $('#fifteenOrderSuccessNumber').html(res.msg.fifteenOrderSuccessNumber);
+                    $('#fifteenOrderfailNumber').html(res.msg.fifteenOrderfailNumber);
+                    $('#fifteenOrderNowNumber').html(res.msg.fifteenOrderNowNumber);
+                    $('#fiveRate').html(res.msg.fiveRate);
+                    $('#tenRate').html(res.msg.tenRate);
+                    $('#fifteenRate').html(res.msg.fifteenRate);
+
+                    layer.close(loadindex);
+                },
+                error : function (data) {
+                    message('操作异常！请重新操作!',2);
+                    history.go(0);
+                }
+            });
+        });
+
+        // 状态  废弃
+        $(".status-click").click(function () {
+            return false;
+
+            var status = $(this).attr('cfg-status');
+
+            if (Number(status) == 2){
+                return false;
+            }
+
+            var statusid = $(this).attr('statusid');
+
+            $('#myModalLabel111').html('请用支付宝扫一扫完成支付！');
+            console.log(status);
+            $.ajax({
+                type : "post",
+                url : "{:url('member/receivingAccount/checkStatus')}",
+                data:{id:statusid},
+                dataType : "json",
+                success : function(res){
+                    console.log(res);
+                    // if( res.status != 1 ){
+                    //     message('操作异常！请重新操作!',2);
+                    //     return false;
+                    // }
+                },
+                error : function (data) {
+                    //message('操作异常！请重新操作!',2);
+                    //history.go(0);
+                }
+            });
+        });
+
+        // 单通道测试
+        $(".click_recharge").click(function(){
+
+            var aid = $(this).attr('aid');
+            var type = $(this).attr('type');
+            // 测试金额
+            var money = $('#money').val();
+
+            // 标记
+            var sign = $(this).attr('sign');
+
+            var r_this = $(this);
+
+            if( aid == 0 ){
+                message('操作异常！请重新操作!',2);
+                timeOut();
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            r_this.attr('sign','true');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('member/receivingAccount/singleChannelTestSian')}",
+                data:{id:aid,type:type,money:money},
+                dataType : "json",
+                success : function(res){
+                    if (res.status == 1) {
+                        r_this.attr('sign','bool');
+                        //location.href = res.url;
+                        // window.open(res.url,"_blank");
+                        thisOrderInfo(res.url,res.key);
+                        $('#myModal').modal('hide');
+                    } else {
+                        message(res.msg,2);
+                        timeOut();
+                    }
+                },
+                error : function (data) {
+                    message('操作异常！请重新操作',2);
+                    timeOut();
+                }
+            });
+        });
+
+        // 子账号记录
+        $('.son-click').click(function () {
+            var parent_id = $(this).attr('parent_id');
+
+            layer.open({
+                type: 2,
+                title: '子账号列表',
+                shadeClose: true,
+                shade: false,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['80%', '90%'],
+                content: "{:url('member/receivingAccount/sonList')}"+"?parent_id=" + parent_id
+            });
+        });
+
+        // 回调ip记录
+        $('.ip-click').click(function () {
+            var id = $(this).attr('id_ip');
+
+            layer.open({
+                type: 2,
+                title: '回调ip记录',
+                shadeClose: true,
+                shade: false,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['80%', '90%'],
+                content: "{:url('member/receivingAccount/ipList')}"+"?id=" + id
+            });
+        });
+
+        /**
+         * 获取订单信息
+         * @param order_id
+         */
+        function thisOrderInfo(url,key){
+            //iframe窗
+            layer.open({
+                type: 2,
+                title: '单通道测试',
+                shadeClose: true,
+                shade: false,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['893px', '600px'],
+                content: url
+            });
+        }
+    });
+</script>
+{/block}

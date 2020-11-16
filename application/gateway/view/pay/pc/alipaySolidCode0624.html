@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Language" content="zh-cn">
+    <meta name="apple-mobile-web-app-capable" content="no">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="format-detection" content="telephone=no,email=no">
+    <meta name="apple-mobile-web-app-status-bar-style" content="white">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Cache-control" content="no-cache">
+    <meta http-equiv="Cache" content="no-cache">
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>支付宝扫码支付- onlinepay</title>
+    <script type="text/javascript" src="_STATIC_/wang_xin/jquery-1.8.3.min.js"></script>
+    <link href="_STATIC_/css/solid/pay.css" rel="stylesheet" media="screen">
+    <link href="//lib.baomitu.com/toastr.js/2.1.4/toastr.min.css" rel="stylesheet">
+    <link href="//lib.baomitu.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"/>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <link id="layuicss-layer" rel="stylesheet" href="_STATIC_/wang_xin/layer.css" media="all">
+    <script src="https://cdn.jsdelivr.net/clipboard.js/1.5.12/clipboard.min.js"></script>
+    <script>
+        var ua = navigator.userAgent;
+        var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+            isIphone =!ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+            isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+            isMobile = isIphone || isAndroid;
+        var userAgent = navigator.userAgent.toLowerCase();
+        if(userAgent.match(/Alipay/i) !="alipay" &&  isMobile){
+            location.href="alipays://platformapi/startapp?appId=20000067&url="+encodeURIComponent(location.href);
+        }
+        if(userAgent.match(/Alipay/i) =="alipay" &&  isMobile){
+            $('.in-weixin').show();
+            $('.showtext').hide();
+            $('.no-alipay').hide();
+        }else{
+            $('.in-weixin').hide();
+        }
+
+    </script>
+</head>
+<body>
+<div class="body">
+    <h1 class="mod-title">
+        <span class="ico_log ico-alipay"></span>
+    </h1>
+
+    <div class="body">
+        <h1 class="mod-title">
+            <div class="amount" id="money" style="position: relative;"><h1><font color="#FF0000">请按页面提示金额付款￥<span class="amount-x"></span>元 否则不到账</font></h1></span>
+        </h1>
+        <div class="mod-ct">
+            <div class="order">
+            </div>
+            <button class="amount" id="x-money" style="position: relative;background:#eeeeee;width: 100%;" data-clipboard-action="copy" data-clipboard-target="#copy_money" ><h5><font color="#FF0000"><span id="copy_money">0.00</span></font></h5>
+                <div style="position: absolute;font-size: 14px;top: 0px;left: 70%;color:#FF0000;">【点击复制金额】</div>
+            </button>
+            <div id="money" style="position: relative;font-weight:bold;color:red;font-size:30px;"><h4>长按识别，切勿重复支付</h4></div>
+            <div class="paybtn" style="display: none;">
+                <!-- <a href="					wxp://f2f0arY0LvXo5-qMODeWwwEFpG_PMK3OQS8x" id="alipaybtn" class="btn btn-primary" target="_blank">启动支付宝App支付</a> -->
+                <form action="" id="alipayform"></form>
+            </div>
+            <div class="qrcode-img-wrapper" data-role="qrPayImgWrapper">
+                <div data-role="qrPayImg" class="qrcode-img-area">
+                    <div class="ui-loading qrcode-loading" data-role="qrPayImgLoading" style="display: none;"></div>
+                    <div style="position: relative;display: inline-block;">
+                        <img id="qrImg" src="_PUBLICSTATIC_/images/loading.gif" width="210" height="210" style="display: block;">
+                        <div id="qrcode" style="display: none;"></div>
+                        <canvas id="imgCanvas" width="210" height="250" style="display: none;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="time-item" style="padding-top: 10px;color:red">
+                <div class="time-item" id="msg2"><h1>此二维码不可多次扫码否则会出现无法到账</h1> </div>
+                <div class="time-item" id="msg2"><h1>请付款<span class="amount-x">1.00</span>元，勿多付少付</h1> </div>
+                <div class="time-item" id="msg2"><h1>请在规定时间内及时付款，失效请勿付款</h1> </div>
+                <br>
+                <strong id="hour_show"><s id="h"></s>0时</strong>
+                <strong id="minute_show"><s></s>10分</strong>
+                <strong id="second_show"><s></s>00秒</strong>
+            </div>
+            <h5> <div class="time-item" id="msg2" style="color: black;">付款10分钟未到账 请联系在线客服</div></h5>
+            <h5> <div class="time-item" id="msg2" style="color: black;">遇到任何问题请咨询平台客服, 不要留言收款号</div></h5>
+            <br>
+
+            <div class="iospayweixinbtn no-alipay " style="display: none;"><a href="weixin://scanqrcode" class="btn btn-primary">* 打开支付宝直接扫码</a></div>
+            <div class="iospayweixinbtn no-alipay " style="display: none;"><a href="weixin://scanqrcode" class="btn btn-primary">* 输入金额</a></div>
+            <!--alipay-->
+            <div class="iospayweixinbtn in-weixin default-img" style="display: none;"><a href="weixin://scanqrcode" class="btn btn-primary">* 点击复制金额</a></div>
+            <div class="iospayweixinbtn in-weixin" style="display: none;"><a href="weixin://scanqrcode" class="btn btn-primary">* 长按二维码识别</a></div>
+            <div class="iospayweixinbtn default-img in-weixin" style="display: none;"><a href="weixin://scanqrcode" class="btn btn-primary">* 粘贴金额，如下图</a>
+                <div ><img src="_STATIC_/css/solid/alipay_default.jpg" alt=""/></div>
+            </div>
+
+            <div class="tip">
+                <div class="ico-scan"></div>
+                <div class="tip-text">
+                    <p id="showtext">打开支付宝支付  [扫一扫]</p>
+                    <p id="in-weixin">长按识别二维码</p>
+                </div>
+            </div>
+            <div class="tip-text">
+            </div>
+            <div class="detail" id="orderDetail">
+                <dl class="detail-ct" id="desc" style="display: none;">
+                    <dt>商品名称</dt><dd>onlinepay</dd>
+                    <dt>商户订单号</dt><dd>20190423144827985352</dd>
+                    <dt>系统订单号</dt><dd>2019042314482733530</dd>
+                    <dt>创建时间</dt><dd>2019-04-23 14:48:41</dd>
+                    <dt>过期时间</dt><dd>2019-04-23 14:52:41</dd>
+                </dl>
+                <a href="javascript:void(0)" class="arrow"><i class="ico-arrow"></i></a>
+            </div>
+        </div>
+        <div class="foot">
+            <div class="inner" style="display:none;">
+                <p>手机用户可保存上方二维码到手机中</p>
+                <p>在支付宝扫一扫中选择“相册”即可</p>
+                <p></p>
+            </div>
+        </div>
+    </div>
+    <div class="copyRight">
+        <p>Powered By Mcode免签约支付</p>
+    </div>
+    <script src="//lib.baomitu.com/clipboard.js/1.7.1/clipboard.min.js"></script>
+    <!-- Toastr -->
+
+    <script>
+
+        var loginId = "84752250@qq.com";
+        var userId = "2088102232072135";
+        var amount = "0.01";
+        //a前面为金额，后面为订单
+        var paysapi_id = "1a848521025";
+        var updateQrImg = 0;
+        var deadline_time = 0;
+        var turl = 0;
+        var is = false;
+
+        $("#btnWx11").click(function () {
+            //window.location.href = "alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=https%3A%2F%2Fanyi666.com%2Fpay%2Fjump%3Fmoney%3D100.00%26trade_no%3D12019030921281316216%26accountId%3D2088802510225595%26mark%3D";
+        })
+        var success_img = '_PUBLICSTATIC_/rec/success.png';
+        var timeout_img = '_PUBLICSTATIC_/rec/timeout.png';
+
+        //订单监控  {订单监控}
+        function order() {
+
+            $.get("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+                if (result.code == '-1') {
+                    document.getElementById("qrImg").src = timeout_img;
+                    clearTimeout(orderlst);
+                    return;
+                }
+
+                $('#copy_money').html(parseFloat(result.data.money));
+                $('.amount-x').html(parseFloat(result.data.money));
+                $('.order_no').html(result.data.order_no);
+                if (is == false) {
+                    deadline_time = result.data.deadline_time;
+                    timer(deadline_time);
+                    is = true;
+                }
+
+                //成功
+                if (result.code == '200') {
+                    document.getElementById("qrImg").src = success_img;
+                    clearTimeout(orderlst);
+                    layer.confirm('支付成功', {
+                        icon: 1,
+                        title: '支付成功',
+                        btn: ['我知道了'] //按钮
+                    }, function () {
+                        location.href = result.data.success_url;
+                    });
+                }
+
+                //支付二维码
+                if (result.code == '100' && updateQrImg == 0) {
+
+                    qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(result.data.qrcode);
+                    $('#qrImg').attr("src", qrcode_img);
+                    $('#downloadbtn').attr("href",qrcode_img);
+                    turl = 1;
+                    updateQrImg = 1;
+
+                    if(result.data.is_default == 1){
+                        $('.default-img').show();
+                    }
+                }
+                //订单已经超时
+                if (result.code == '-1') {
+                    document.getElementById("qrImg").src = timeout_img;
+                    clearTimeout(orderlst);
+                    return;
+                }
+            }, 'json');
+        }
+
+        var orderlst = setInterval("order()", 1000);
+        function timer(intDiff) {
+            var sTotal = parseInt(intDiff);
+            window.setInterval(function () {
+                var minute = 0, second = 0;//时间默认值
+                if (sTotal > 0) {
+                    day = Math.floor(sTotal / (60 * 60 * 24));
+                    hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+                    minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+                    second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+                }
+                if (minute <= 9) minute = '0' + minute;
+                if (second <= 9) second = '0' + second;
+                $('#minute_show').html('<s></s>' + minute + '分');
+                $('#second_show').html('<s></s>' + second + '秒');
+                sTotal--;
+                if (sTotal < 1) {
+                    document.getElementById("qrImg").src = timeout_img;
+                }
+            }, 1000);
+        }
+
+        $(document).ready(function(){
+            var clipboard = new Clipboard('#x-money');
+            clipboard.on('click', function(e) {
+                alert('复制成功');
+                e.clearSelection();
+                console.log(e.clearSelection);
+            });
+            $('#x-money').click(function(){
+                alert('复制成功');
+            });
+        });
+
+
+    </script>
+</body></html>

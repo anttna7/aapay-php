@@ -1,0 +1,112 @@
+<html class="pixel-ratio-1"><head>
+    <title>账户充值</title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <!-- head 中 -->
+    <link rel="stylesheet" href="https://cdn.bootcss.com/weui/1.1.2/style/weui.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/jquery-weui/1.2.0/css/jquery-weui.min.css">
+    <script src="https://cdn.bootcss.com/jquery/1.11.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcss.com/jquery-weui/1.2.1/js/jquery-weui.js"></script>
+    <style type="text/css">
+        .pay-header {
+            text-align: center;
+        }
+    </style>
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+        .h4-title{ border: none;
+            padding: 0;
+            border-top: 1px solid #eee;}
+        .h4-title legend{    margin-left: 20px;
+            padding: 0 10px;
+            font-size: 1em;
+            font-weight: 300;}
+        .h4-title legend a{color: #333;
+            text-decoration: none;}
+        .h4-title-p{font-size:0.8em;color: #333;}
+        .x-hr{border-top:1px solid #eeeeee;height:0px;}
+    </style>
+</head>
+<body>
+<header class="pay-header">
+    <img src="_STATIC_/images/top.png" width="200px">
+
+</header>
+<p style="text-align: center;font-size: 16px;">充值金额：{$money}</p>
+<div class="weui-cells weui-cells_radio">
+    <fieldset class="h4-title"><legend><a name="pane">选择银行卡通道</a></legend></fieldset>
+    {volist name="bank_list" id="vo" }
+    <label class="weui-cell weui-check__label" for="x{$i}">
+        <div class="weui-cell__bd">
+            <p>{$key} {if $i==1}<b style="color: red">推荐</b>{/if} </p>
+        </div>
+        <div class="weui-cell__ft">
+            <input type="radio" class="weui-check" name="bankcode" id="x{$i}" value="{$vo}"  {if $i==1}checked="checked"{/if}>
+            <span class="weui-icon-checked"></span>
+        </div>
+    </label>
+    {/volist}
+
+    <!--<label class="weui-cell weui-check__label" for="x17">-->
+    <!--<div class="weui-cell__bd">-->
+    <!--<p>民生银行</p>-->
+    <!--</div>-->
+    <!--<div class="weui-cell__ft">-->
+    <!--<input type="radio" class="weui-check" name="bankcode" id="x17" value="CMBC">-->
+    <!--<span class="weui-icon-checked"></span>-->
+    <!--</div>-->
+    <!--</label>-->
+
+</div>
+<form action="{:url('gateway/pay/BankCardTransferBankCard')}" id="payForm" method="POST">
+    <input type="hidden" name="amount" id="amount_str" value="{$money}">
+    <input type="hidden" name="order_no" id="order_no" value="{$orderkey}">
+    <input type="hidden" name="bank_sn" id="bank_sn" value="ICBC">
+    <div class="weui-btn-area">
+        <a class="weui-btn weui-btn_primary" id="payNow">下一步</a>
+    </div>
+</form>
+
+
+<!-- body 最后 -->
+<script src="https://cdn.bootcss.com/jquery-weui/1.2.0/js/jquery-weui.min.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<script>
+    layer.msg('建议用IE浏览器完成支付！其他浏览器有可能不支持');
+    // layer.msg('请选择付款方式然后下拉点击下一步！');
+
+    $('#payNow').click(function(){
+        $.showLoading();
+        setTimeout(function() {
+            $.hideLoading();
+        }, 20000)
+
+        var bankCode = $("input[name='bankcode']:checked").val();
+        $('#bank_sn').val(bankCode);
+        $('#payForm').submit();
+    });
+
+</script>
+</body></html>

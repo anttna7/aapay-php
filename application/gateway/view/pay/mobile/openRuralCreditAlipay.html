@@ -1,0 +1,40 @@
+<html><head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="Content-Language" content="zh-cn">
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+    <title>收银台-支付宝在线支付</title>
+    <meta name="__hash__" content="b7f0c73abc260f9af376e76a9dba9b63_9c690cdd0b702c58cfcf6efa28a7b6a7"></head>
+<body>
+
+<!--<!--<script src="http://api.dfpay88.com/static/common/layer/vconsole.min.js"></script>-->-->
+<script type="text/javascript">
+    // var vConsole = new VConsole();
+    function ready(callback) {
+        // 如果 AlipayJSBridge 已经注入则直接调用
+        if (window.AlipayJSBridge) {
+            callback && callback();
+        } else {
+            // 如果没有注入则监听注入的事件
+            document.addEventListener('AlipayJSBridgeReady', callback, false);
+        }
+    }
+
+    ready(function() {
+        var openTra = '{$orderData.qrcode}';
+        // var url = "http://openauth.alipay.com/oauth2/publicAppAuthorize.htm?&app_id=2016101702204378&redirect_uri="+encodeURIComponent(openTra);
+        var url ="alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode="+encodeURIComponent(openTra);
+        // console.log(url);
+
+        AlipayJSBridge.call('pushWindow', {
+            url: url
+        });
+
+        document.addEventListener('resume', function(e) {
+            AlipayJSBridge.call('popWindow');
+        }, false);
+
+        //location.href = "";
+    });
+
+</script></body></html>

@@ -1,0 +1,80 @@
+{extend name="./../application/agent/view/common/default.html" /}
+{block name="web_title"}{/block}
+{block name="main"}
+<div class="contentbox">
+			<DIV class=" p20">
+				<p class="mbx"><a href="#">码商管理 </a> / 交易订单 </p>
+				<div class="bgf p15 mb20">
+					<p>
+						<span class="f16">用户信息</span>
+					</p>
+					<table width="100%" class="table03 f12">
+						<tbody>
+							<tr>
+								<td><span class="c_6">编号：</span> {$merchant.id}</td>
+								<td>登录账号：{$merchant.name}</td>
+								<td>用户账号：{$merchant.phone}</td>
+								<td>最后登录IP：{$merchant.login_ip}</td>
+								<td>费率设置：
+									{volist name="merchant.rates" id="row"}
+									{$channels[$row['channel_id']]}({$row.rate})
+									{/volist}
+								</td>
+								<td>审核状态：
+									{if condition="$merchant.audit_status eq '1'"}
+									<span class="green">已审核</span>
+									{else}
+									<span class="red">未审核</span>
+									{/if}
+								</td>
+							</tr>
+							<tr>
+								<td><span class="c_6">今日收款：</span> <span class="blue">{$merchant.today_money}</span>/{$merchant.today_num}笔</td>
+								<td>昨日收款：<span class="green">{$merchant.yesterday_money}</span>/{$merchant.yesterday_num}笔</td>
+								<td>全部收款：<span class="red">{$merchant.all_money}</span>/{$merchant.all_num}笔</td>
+								<td>账户余额：<span class="orange">{$merchant.balance}</span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="bgf p20">
+					<p class=" pb10">
+						<span class=" f16">交易订单列表</span>
+					</p>
+					<table class="table table01 table-striped f12">
+						<tr>
+							<th>系统订单号</th>
+							<th>商户订单号</th>
+							<th>通道</th>
+							<th>实价/实付</th>
+							<th>条码金额</th>
+							<th>创建时间</th>
+							<th>订单状态</th>
+							<th>回调状态</th>
+							<th>回调内容</th>
+							<th>重试次数</th>
+							<th>操作</th>
+						</tr>
+						{volist name="order" id="vo"}
+						<tr>
+							<td>{$vo.order_no}</td>
+							<td>{$vo.out_trade_no}</td>
+							<td>{$vo.pay_type}</td>
+							<td>{$vo.pricing} / {$vo.money}</td>
+							<td>{$vo.amount}</td>
+							<td>{$vo.create_time}</td>
+							<td><span class="{$vo.status_color}" style="">{$vo.status}</span></td>
+							<td>{$vo.callback_status}</td>
+							<td>{$vo.assists.callback_content}</td>
+							<td>{$vo.assists.callback_count}</td>
+							<td></td>
+						</tr>
+						{/volist}
+					</table>
+					<nav aria-label="Page navigation" class="t_r">
+						{$order->render()}
+					</nav>
+				</div>
+			</DIV>
+		</div>
+{/block}

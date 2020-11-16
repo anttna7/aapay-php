@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>pid</title>
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+</head>
+<body>
+<div style="text-align: center">
+    <h1>请用支付宝扫一扫二维码输入pid</h1>
+    <img class="img" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($url)}" style="display: inline-block;">
+    <br>
+    {if $data['status']==1}
+    <h3 style="text-align: center">当前通道pid：<b style="color: red"> {$data['alipay_user_id']} </b> </h3>
+    {/if}
+    <br>
+    <h1 style="text-align: center">
+        请输入pid: <input type="number" value=""  id="add-button"   class="btn" style="background-color:#f5f5f9">
+        <input type="button" value="提交"   class="btn btn-success del">
+    </h1>
+</div>
+</body>
+<script>
+    // 提交
+    $(".btn-success").click(function () {
+
+        var id = "{$data['id']}";
+        var alipay_user_id = $('#add-button').val();
+
+        // if ( alipay_user_id.length < 1 ){
+        //     alert('格式不对！');
+        //     return false;
+        // }
+
+        $.ajax({
+            type : "post",
+            url : "{:url('member/receivingAccount/addPid')}",
+            data:{id:id,alipay_user_id:alipay_user_id},
+            dataType : "json",
+            success : function(res){
+                history.go(0);
+            },
+        });
+    });
+</script>
+</html>

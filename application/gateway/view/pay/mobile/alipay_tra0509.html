@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<!-- saved from url=(0045)https://abc.85011.cn/order/pay?order_id=80473 -->
+<html style="font-size: 13.5px;">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no,minimal-ui">
+    <meta name="format-detection" content="telephone=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE11">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>支付宝支付</title>
+    <meta name="keywords" content="">
+    <meta name="description " content="">
+    <link rel="shortcut icon" href="https://abc.85011.cn/myweb.ico">
+    <script type="text/javascript" src="_STATIC_/hy/jquery-1.8.3.min.js"></script>
+    <script type="text/javascript" src="_STATIC_/hy/rem.js"></script>
+    <script type="text/javascript" src="_STATIC_/hy/layui.js"></script>
+    <script type="text/javascript" src="_STATIC_/hy/function.js"></script>
+    <link rel="stylesheet" type="text/css" href="_STATIC_/hy/base.css" media="all">
+    <link rel="stylesheet" type="text/css" href="_STATIC_/hy/layui.css" media="all">
+
+
+    <link rel="stylesheet" type="text/css" href="_STATIC_/hy/pay.css" media="all">
+    <link rel="stylesheet" type="text/css" href="_STATIC_/hy/hipay.css" media="all">
+    <link rel="stylesheet" type="text/css" href="_STATIC_/hy/style.css" media="all">
+    <script type="text/javascript" src="_STATIC_/hy/clipboard.min.js"></script>
+    <script src="_STATIC_/hy/alipayjsapi.inc.min.js"></script>
+    <script type="text/javascript" src="_STATIC_/hy/alipay.windows.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <script>
+        //根据屏幕宽度 设置rem基础值
+
+        //获取屏幕宽度
+        var width=$(window).width();
+        $("html").css("font-size",width/26+'px');
+        $(window).bind('resize',function(){
+            var width=$(window).width();
+            $("html").css("font-size",width/26+'px');
+        });
+    </script>
+    <style type="text/css">
+        body{text-align:center}
+        .big_body{
+            margin:0 auto;
+            max-width: 500px;
+            height:100%;
+        }
+        .mybody{
+            margin: 0px auto;text-align: center;
+            margin-top: 0px;
+            padding: 1px 15px;
+        }
+        .grad{
+            background: -webkit-linear-gradient(#2C9BA4, #1C5D95); /* Safari 5.1 - 6.0 */
+            background: -o-linear-gradient(#2C9BA4, #1C5D95); /* Opera 11.1 - 12.0 */
+            background: -moz-linear-gradient(#2C9BA4, #1C5D95); /* Firefox 3.6 - 15 */
+            background: linear-gradient(#2C9BA4, #1C5D95); /* 标准的语法 */
+        }
+        .main{
+            margin-top: 30px;text-align: center;
+            border-radius: 5px;background-color: #FFF;
+            /*box-shadow: 0px 10px 20px #888888;*/
+            position: relative;
+        }
+        .main .head{
+            margin-top: 0px;padding: 0px 15px;
+            text-align: center;
+
+        }
+        .main .imgbody{
+            padding: 15px 10%;
+            text-align: center;
+        }
+        .center{
+            text-align: center;
+        }
+        .left{
+            text-align: left;
+        }
+        .main .img{
+            margin: 0px auto;
+            width: 80%;
+            /*display: none;*/
+        }
+        .main .loading{
+            max-width: 200px;
+            margin: 40px auto;
+            padding: 0px 0px;
+            width: 40%;
+            display: none;
+        }
+        .main .loading .loading_i{
+            font-size: 120px;
+        }
+        .yuan{
+            position: absolute;
+            top: 50%;
+            -webkit-transform: translateX(-50%) translateY(-50%);
+            -webkit-transform: translateX(-50%) translateY(-50%);
+            -moz-transform: translateX(-50%) translateY(-50%);
+            -ms-transform: translateX(-50%) translateY(-50%);
+            transform: translateX(-50%) translateY(-50%);
+            width:20px;
+            height:20px;
+            border-radius: 10px;
+
+        }
+        .grad_yuan{
+            background: -webkit-linear-gradient(#2B879E, #30869D); /* Safari 5.1 - 6.0 */
+            background: -o-linear-gradient(#2B879E, #30869D); /* Opera 11.1 - 12.0 */
+            background: -moz-linear-gradient(#2B879E, #30869D); /* Firefox 3.6 - 15 */
+            background: linear-gradient(#2B879E, #30869D); /* 标准的语法 */
+        }
+        .left_yuan{
+            left: 0px;
+        }
+        .right_yuan{
+            right:-20px;
+        }
+        .yingying{
+            height: 12px;
+            background-color: #7698BD;
+            margin: 0px auto;
+            border-bottom-left-radius:5px;
+            border-bottom-right-radius: 5px;
+        }
+        .span{
+            font-size: 14px;color: #333333;line-height: 26px;display: inline-block;
+            position: relative;
+            top:-2px;
+        }
+        .warning{
+            font-size: 16px;
+        }
+        .zhifubao_wait{
+            position: absolute;
+            left:0;
+            height: 100%;
+            z-index: 999;
+            width:100%;
+            background: #c14443;
+            left:-100%;
+        //display: none;
+        }
+        .am-process,.aui-flex.b-line{
+            text-align: left;
+        }
+
+
+        .zhifubao_wait .a1{
+            width:100%;
+            margin-top: 190px;
+            color: #fff;
+        }
+        .zhifubao_wait .a2{
+            width:80%;
+            margin-top: 0px;
+            border-radius: 8px;
+            font-size: 16px;
+            height: 50px;
+            line-height: 50px;
+        }
+        .zhifubao_wait .a3{
+            width:100%;
+            margin-top: 20px;
+            color: #fff;
+        }
+
+    </style>
+    <link id="layuicss-layer" rel="stylesheet" href="_STATIC_/hy/layer.css" media="all">
+</head>
+<body>
+
+<div class="big_body">
+    <div class="mybody grad">
+        <div class="main">
+            <div class="yuan left_yuan grad_yuan"></div>
+            <div class="yuan right_yuan grad_yuan"></div>
+            <div class="head"><div style="border-bottom: 1px #eee dashed;padding: 15px 0px;">支付宝支付中心</div></div>
+            <div class="imgbody">
+                <div class="center" style="font-size: 24px;color: red;margin-bottom: 4px;"><span class="span"> 支付金额：</span >¥ <span id="money"> 100.00</span></div>
+                <!-- <div class="center" style="font-size: 16px;margin-bottom: 4px;"><span class="span">恭喜您获得代金券：</span>¥0.00</div> -->
+                <div class="center" style="font-size: 14px;margin-bottom: 0px;"><span class="span">订单号：</span><span id="order_no"> B509830834603026</span></div>
+                <img class="loading" src="_STATIC_/hy/loading.gif">
+                <div class="center" style="margin-top:5px;color:#000;font-size: 18px;">
+                    <strong id="hour_show"><s id="h"></s>0时</strong>
+                    <strong id="minute_show"><s></s>09分</strong>
+                    <strong id="second_show"><s></s>41秒</strong>
+                    <!-- <span style="color:red;">请在<span style="color:#000;font-size: 18px;"> <time class="fen" style="margin: 0px 5px;">3</time>分<time class="miao" style="margin: 0px 5px;">36</time>秒 </span> 内支付</span>  -->
+                </div>
+                <div class="pc_hide">
+                    <div class="center" style="margin-top:5px;">
+                        <a id="button_copy" onclick="copy('{$url}')" href="javascript:;" class="layui-btn   zhijiezhifu" style="width:100%;height:46px;line-height: 46px;font-size: 20px;border-radius: 8px;">（点击我复制链接）</a>
+                    </div>
+
+                    <div class="left" style="margin-top:5px;">
+                        <span id="Span1" class="warning"><small>1.点击复制按钮 <br> 2.<t style="color:#FF5722">打开支付宝，进入支付宝通讯录，找到自己或者任一好友，粘贴并发送消息</t><br>3.点击已发送的链接就可以进行支付。</small></span>
+                    </div>
+
+                    <img class="img" src="_STATIC_/alipay_bank/image/p1.png">
+
+                </div>
+            </div>
+        </div>
+        <div class="yingying" style="width:90%"></div>
+        <div class="yingying" style="width:80%;background-color: #3F71A2"></div>
+        <div id="myList1" style="border-top:1500px"></div>
+    </div>
+</div>
+
+<script>
+
+    var deadline_time = 0;
+    var is = false;
+
+    function copy(message) {
+        $('#copyshow').slideDown();
+        var input = document.createElement("input");
+        input.value = message;
+        document.getElementById("myList1").appendChild(input);
+        input.select();
+        input.setSelectionRange(0, input.value.length), document.execCommand('Copy');
+        document.getElementById("myList1").removeChild(input);
+        var html = '<div style="font-size:20px;">复制成功!</div><div style="color:red;">充值流程：<br>1、打开支付宝，将该信息发给任意好友，<br>2、点击发送后的信息进入付款</div>';
+        layer.alert(html, {
+            icon: 6,
+            title: "温馨提示",
+            btn:['我知道了']
+        });
+    }
+
+    function get_order_status(){
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+            $('#order_no').html(result.data.order_no);
+            $('#money').html(result.data.amount);
+
+            if (is == false) {
+                deadline_time = result.data.deadline_time;
+                timer(deadline_time);
+                is = true;
+            }
+
+            if(result.code=='200'){
+                layer.confirm('<span style="font-size:16px;">支付成功！</span>', {
+                    title:'支付信息',
+                    closeBtn: 0,
+                    btn: ['确定'] //可以无限个按钮
+                }, function(index, layero){
+                    location.href = result.data.success_url;
+                });
+
+            }else if(result.code == '-1'){
+                layer.alert('当前订单已经过期，请重新发起支付',function(index){
+                    location=location;
+                    layer.close(index);
+                });
+
+            }else{
+                setTimeout(function () {
+                    get_order_status();
+                }, 1000);
+            }
+
+
+        }, 'json');
+    }
+
+    get_order_status();
+
+    function timer(intDiff) {
+        var sTotal = parseInt(intDiff);
+        window.setInterval(function () {
+            var minute = 0, second = 0;//时间默认值
+            if (sTotal > 0) {
+                day = Math.floor(sTotal / (60 * 60 * 24));
+                hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+                minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#hour_show').html('<s id="h"></s>' + hour + '时');
+            $('#minute_show').html('<s></s>' + minute + '分');
+            $('#second_show').html('<s></s>' + second + '秒');
+            sTotal--;
+            // if (sTotal < 1) {
+            //     document.getElementById("qrImg").src = timeout_img;
+            // }
+        }, 1000);
+    }
+
+</script>
+</body>
+</html>

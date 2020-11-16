@@ -1,0 +1,175 @@
+<html lang="zh-cn" style="font-size:76.53061224489795px !important">
+<head>
+    <title>支付宝</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="keywords" content="" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta name="format-detection" content="telephone=no,email=no,adress=no" />
+    <link rel="stylesheet" href="_STATIC_/tra/style.css" />
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <style>
+        .copy_btn {
+            display: inline-block;
+            width: 95%;
+            height: 0.8rem;
+            font-size: 17px;
+            line-height: 0.8rem;
+            letter-spacing: .05rem;
+            background-color: #f8f8f8;
+            color: red;
+            font-weight: bold;
+            -webkit-box-shadow: 0 .03rem .22rem 0 rgba(239,239,239,.5);
+            -moz-box-shadow: 0 .03rem .22rem 0 rgba(239,239,239,.5);
+            box-shadow: 0 .03rem .22rem 0 rgba(239,239,239,.5);
+            -webkit-border-radius: .1rem;
+            -moz-border-radius: .1rem;
+            border-radius: .1rem;
+        }
+
+        .ico-1 {
+            background: url("_STATIC_/alipay_bank/image/logo_alipay.jpg") no-repeat;
+            background-size:cover;
+            width: 95%;
+        }
+    </style>
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+<body class="alipay">
+<section class="wrap">
+    <!--<div class="top ico-1">-->
+    <!--</div>-->
+    <div class="main">
+        <p class="timeout">支付时间：<em id="minute" style="color: yellow;font-weight: bold;">04</em> 分 <em id="second" style="color: yellow;font-weight: bold;">54</em> 秒</p>
+        <p style="color: yellow">打开 饿了么 | 新浪微博 | 飞猪 | 菜鸟裹裹 | 天猫 | 虾米音乐 [扫一扫]</p>
+        <div class="box">
+            <div class="qrcode">
+                <img  id="qrImg" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($order.alipay_tra)}" />
+                <div id="canvas"></div>
+            </div>
+            <p class="">付款金额￥{$order['money']}</p>
+        </div>
+        <p class="orderid">交易订单号：{$order['order_no']}</p>
+    </div>
+    <div class="main " id="remark" style="">
+        <p class="orderid" style="text-align: left; padding-left: 8%;"> <em style="color: yellow; font-weight: bold; font-size: 16px;"> 付款教程 </em> <br /> 1. 请将二维码截屏保存至相册<br /> 2. 打开 饿了么 | 新浪微博 | 飞猪 | 菜鸟裹裹 | 天猫 | 虾米音乐 其中一个APP扫一扫识别已保存的二维码完成付款 <br /> 3. 没有上述推荐的APP请去应用市场安装<br /> 4. 若无法识别二维码请更换其他推荐APP扫码，直接使用支付宝扫码订单充值成功率低<br /> 5. 若出现风险提示，不要退出，点击确定，通常尝试2次即可支付成功 </p>
+    </div>
+</section>
+<script type="text/javascript">
+
+    var init = true;
+
+    var layer_txt = "<p style='color: red; font-weight: bold;'>打开 饿了么 | 新浪微博 |  飞猪 | 菜鸟裹裹 | 天猫 | 虾米音乐 其中一个APP扫一扫该二维码进行付款充值可秒到账, 若无法识别二维码请更换其他推荐APP扫码，直接使用支付宝扫码订单充值成功率低。</p>";
+
+    layer.alert(layer_txt, {
+        icon: 6,
+        title: "温馨提示",
+        btn:['关闭']
+    });
+
+    var success_img = '_PUBLICSTATIC_/rec/success.png';
+    var timeout_img = '_PUBLICSTATIC_/rec/timeout.png';
+    var deadline_time = 0;
+    var is = false;
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+            if (result.code == '-1') {
+                document.getElementById("qrImg").src = timeout_img;
+                clearTimeout(orderlst);
+                return;
+            }
+
+            $('.order_no').html(result.data.order_no);
+            if (is == false) {
+                deadline_time = result.data.deadline_time;
+                timer(deadline_time);
+                is = true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                document.getElementById("qrImg").src = success_img;
+                clearTimeout(orderlst);
+                layer.confirm('支付成功', {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    location.href = result.data.success_url;
+                });
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+                document.getElementById("qrImg").src = timeout_img;
+                clearTimeout(orderlst);
+                return;
+            }
+        }, 'json');
+    }
+
+    var orderlst = setInterval("order()", 1000);
+
+    $(".copy_btn").click(function(){
+        $('.main .box').show(1000);
+    });
+
+    function timer(intDiff){
+        window.setInterval(function(){
+            var day=0,
+                hour=0,
+                minute=0,
+                second=0;//时间默认值
+            if(intDiff > 0){
+                day = Math.floor(intDiff / (60 * 60 * 24));
+                hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
+                minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+
+                if(minute ==0 && second ==0){
+                    getstatus();
+                    clearInterval(timer);
+                }
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#minute').html(minute);
+            $('#second').html(second);
+            intDiff--;
+            if (intDiff < 1) {
+                document.getElementById("qrImg").src = timeout_img;
+            }
+        }, 1000);
+    }
+
+</script>
+
+</body>
+</html>

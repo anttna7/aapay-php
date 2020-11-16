@@ -1,0 +1,104 @@
+
+{extend name="./../application/member/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}日志{/block}
+<!--网站主体-->
+{block name="main"}
+<div class="contentbox">
+    <DIV class=" p20">
+        <div class="bgf p30">
+            <ul id="myTab" class="nav nav-tabs nav-tabs1 pb10">
+                <li class="active">
+                    <a href="#tab1" data-toggle="tab">
+                        登录日志
+                    </a>
+                </li>
+                <li><a href="#tab2" data-toggle="tab">操作日志</a></li>
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade in active" id="tab1">
+
+                    <table class="table table01 table-striped mt15">
+                        <tbody>
+                        <tr>
+                            <th>登录账号</th>
+                            <th>登陆IP</th>
+                            <th>日志类型</th>
+                            <th>创建时间</th>
+                            <th>其他内容</th>
+                        </tr>
+                        <tr>
+                            <td>124788</td>
+                            <td>116.23.4.15</td>
+                            <td>商家登录日志 </td>
+                            <td>2018/18/18 19:00:00</td>
+                            <td>登录账号</td>
+                        </tr>
+                        <tr>
+                            <td>124788</td>
+                            <td>116.23.4.15</td>
+                            <td>商家登录日志 </td>
+                            <td>2018/18/18 19:00:00</td>
+                            <td>登录账号</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+
+                </div>
+                <div class="tab-pane fade" id="tab2">
+                    <table class="table table01 table-striped mt15">
+                        <tbody>
+                        <tr>
+                            <th>登录账号</th>
+                            <th>登陆IP</th>
+                            <th>日志类型</th>
+                            <th>创建时间</th>
+                            <th>其他内容</th>
+                        </tr>
+                        <tr>
+                            <td>124788</td>
+                            <td>116.23.4.15</td>
+                            <td>商家登录日志 </td>
+                            <td>2018/18/18 19:00:00</td>
+                            <td><a href="#" class="blue">添加账号</a></td>
+                        </tr>
+                        <tr>
+                            <td>124788</td>
+                            <td>116.23.4.15</td>
+                            <td>商家登录日志 </td>
+                            <td>2018/18/18 19:00:00</td>
+                            <td><a href="#" class="blue">修改账号</a></td>
+                        </tr>
+                        <tr>
+                            <td>124788</td>
+                            <td>116.23.4.15</td>
+                            <td>商家登录日志 </td>
+                            <td>2018/18/18 19:00:00</td>
+                            <td><a href="#" class="blue">抢单提现</a></td>
+                        </tr>
+                        <tr>
+                            <td>124788</td>
+                            <td>116.23.4.15</td>
+                            <td>商家登录日志 </td>
+                            <td>2018/18/18 19:00:00</td>
+                            <td><a href="#" class="blue">修改密码</a></td>
+                        </tr>
+                        <tr>
+                            <td>124788</td>
+                            <td>116.23.4.15</td>
+                            <td>商家登录日志 </td>
+                            <td>2018/18/18 19:00:00</td>
+                            <td><a href="#" class="blue">修改SDKKEY</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </DIV>
+</div>
+
+{/block}

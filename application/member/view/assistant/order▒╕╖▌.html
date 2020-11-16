@@ -1,0 +1,213 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>订单列表</title>
+    <meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" name="viewport">
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta content="black" name="apple-mobile-web-app-status-bar-style">
+    <meta content="telephone=no" name="format-detection">
+    <link href="_STATIC_/css/style.css" rel="stylesheet" type="text/css">
+
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+
+    <link href="_PUBLICSTATIC_/js/cxCalendar/css/jquery.cxcalendar.css" type="text/css" rel="stylesheet">
+    <script src="_PUBLICSTATIC_/js/cxCalendar/js/jquery.cxcalendar.min.js"></script>
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+<body>
+<section class="aui-flexView">
+    <header class="aui-navBar aui-navBar-fixed">
+        <div class="aui-center">
+            <span class="aui-center-title">订单列表</span>
+        </div>
+    </header>
+    <section class="aui-scrollView">
+        <div class="aui-order-title">
+            <table width="100%"  class="table03">
+                <tr>
+                    <td><input type="text" class="form-control order_no" value="{:input('order_no')}" placeholder="请输入系统订单号"></td>
+                    <td><input type="text" class="form-control out_trade_no" value="{:input('out_trade_no')}" placeholder="请输入商户订单号"></td>
+                </tr>
+                <tr>
+                    <td><input type="text" class="form-control user_name" value="{:input('user_name')}"  placeholder="请输入盘口账号"></td>
+                    <td><input type="text" class="form-control money" value="{:input('money')}"  placeholder="请输入实付金额"></td>
+                </tr>
+                <tr>
+                    <td><input type="text" class="demo-input form-control" id="date_first" value="{:input('start_time')}"  placeholder="请输入开始时间"/></td>
+                    <td><input type="text" class="demo-input form-control" id="date_last" value="{:input('end_time')}" placeholder="请输入结束时间" /></td>
+                    <td ><input type="button" value="筛选" class="btn btn-primary search"></td>
+                </tr>
+            </table>
+            <br>
+            <br>
+            {volist name="data" id="vo"}
+            <div class="aui-order-box">
+                <a href="javascript:void(0);" class="aui-well-item">
+                    <div class="aui-well-item-bd">
+                        <h3>{$vo.channel_id|get_channels_name}</h3>
+                    </div>
+                    <?php
+                        // 类型
+                        switch ($vo['status']) {
+                            case '1':
+                                echo '<span  style="color: blue">待上传二维码</span>';
+                        break;
+                        case '2':
+                        echo '<span  style="color: #ff3e3b">未支付</span>';
+                        break;
+                        case '3':
+                        echo '<span  style="color: black">订单超时</span>';
+                        break;
+                        case '4':
+                        echo '<span  style="color: green">支付成功</span>';
+                        break;
+                        default:
+                        echo '<span  style="color: #F88">创建订单失败</span>';
+                        break;
+                        }
+                    ?>
+                </a>
+                <p class="aui-order-fl ">
+                    系统订单号：{$vo.order_no} <br/>
+                    商户订单号：{$vo.out_trade_no}
+                </p>
+                <p class="aui-order-fl ">
+                    应付：{$vo.pricing} /
+                    实付：{$vo.money}
+                </p>
+                <p class="aui-order-fl">
+                    盘口账号：
+                    {if $vo.order_status==1}
+                    测试订单
+                    {else /}
+                    {$vo.users.name}
+                    {/if}
+                    <br/>
+                    码商账号： {$vo.merchants.name}
+                </p>
+                <p class="aui-order-fl">
+                    创建时间：{$vo.create_time}<br/>
+                    支付时间：{$vo.pay_time}<br/>
+                    回调时间：{$vo.assists.callback_time}
+                </p>
+                <p class="aui-order-fl">
+                    创建订单IP：{$vo.create_source} 	<br />
+                    回调IP：{$vo.callback_ip}		<br />
+                    回调来源：
+                    {if condition="$vo.status eq '4'"}
+                    {$vo.callback_source}
+                    {/if}
+                    <br />
+                    回调内容：<span style="color: #0bb20c">{$vo.assists.callback_content}</span>
+                </p>
+                {if $vo.status==2}
+                <p style="text-align: center">
+                    <a href="javascript:void(0)" order-no={$vo.order_no}  class="btn btn-success opt-order">确认收款</a>
+                </p>
+                {/if}
+            </div>
+            {/volist}
+            <nav aria-label="Page navigation" class="t_r">
+                {$data->render()}
+            </nav>
+        </div>
+    </section>
+</section>
+</body>
+<script>
+
+    //日期选择器
+    var dateFirst = $('#date_first');
+    var dateLast = $('#date_last');
+    var dateFirstApi;
+    var dateLastApi;
+
+    dateFirst.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+        dateFirstApi = api;
+    });
+
+    dateLast.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+        dateLastApi = api;
+    });
+
+    dateFirst.on('change', function(){
+        var firstTime = parseInt(dateFirstApi.getDate('TIME'), 10);
+        var lastTime = parseInt(dateLastApi.getDate('TIME'), 10);
+
+        if (lastTime < firstTime) {
+            dateLastApi.clearDate();
+        };
+
+        dateLastApi.setOptions({
+            startDate: firstTime
+        });
+
+        dateLastApi.gotoDate(firstTime);
+        dateLastApi.show();
+    });
+
+    //筛选
+    $(".search").click(function(){
+        var order_no = $(".order_no").val();
+        var out_trade_no = $(".out_trade_no").val();
+        var user_name = $(".user_name").val();
+        var money = $(".money").val();
+        var start_time = $("#date_first").val();
+        var end_time = $("#date_last").val();
+        window.location.href="{:url('ShopAssistant/index')}"+"?order_no="+order_no+"&out_trade_no="+out_trade_no+"&user_name="+user_name+"&money="+money+"&start_time="+start_time+"&end_time="+end_time;
+    });
+
+    //补单
+    $('.opt-order').click(function () {
+        var order_no = $(this).attr('order-no');
+        layer.confirm('你确定要手动确认订单到账？', {
+            icon: 1,
+            title: '操作提示',
+            btn: ['确定'] //按钮
+        }, function () {
+            $.ajax({
+                type : "post",
+                url : "{:url('ShopAssistant/suppleOrder')}",
+                data:{order_no:order_no},
+                dataType : "json",
+                success : function(res){
+                    if( res.status == -1 ){
+                        layer.msg(res.msg);
+                    }else {
+                        layer.msg(res.msg);
+                    }
+                    timeOut();
+                },
+                error : function (res) {
+                }
+            });
+        });
+    });
+</script>
+</html>

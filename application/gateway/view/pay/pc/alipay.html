@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<link type="text/css" rel="stylesheet" href="_STATIC_/Solidcode/Pc/css/css.css" />
+	<link type="text/css" rel="stylesheet" href="_STATIC_/Solidcode/Pc/css/font-awesome.min.css" />
+	<script type="text/javascript" src="_STATIC_/Solidcode/Pc/js/jquery-1.7.2.min.js"></script>
+	<script type="text/javascript" src="_STATIC_/Solidcode/Pc/js/base.js"></script>
+	<title>银联</title>
+</head>
+<body>
+<div class="header">
+	<div class="wrapin"> <a href="#" class="logo"> <img src="_STATIC_/Solidcode/Pc/images/logo2.png" alt=""> </a> <img src="_STATIC_/Solidcode/Pc/images/logo_tip.png" alt="" class="logo_tip">
+		<div class="clear"></div>
+	</div>
+</div>
+<div class="head_tip">
+	<div class="cleft">收款商户：{$order.receipt_name}</div>
+	<div class="je"> <span>订单金额：</span> <em>¥<strong>{$order.money}</strong></em>元 </div>
+	<div class="copy">(点击复制金额)</div>
+	<div id="article" style="position: absolute;left:0;top:-3000px;">{$order.money}</div>
+</div>
+<div class="main">
+	<div class="gg">
+		<marquee behavior="" direction="">
+			※十分钟未到账，请速洽平台客服！
+		</marquee>
+	</div>
+	<div class="ins"> <img src="_STATIC_/Solidcode/Pc/images/ico2.png" alt=""> 请打开支付宝APP扫一扫<br>
+		扫描二维码完成交易 </div>
+	<div id="qrImg" class="code">
+		<img  id="img-load" src="_PUBLICSTATIC_/images/loading.gif" />
+	</div>
+	<div class="liang"> <a href="javascript:void(0)" class="btn1" id="btn1" onClick="showa()"><i class="fa fa-check-circle"></i> 付完款请点这里</a> <a href="javascript:void(0)" class="btn2" id="qxzf">取消支付</a> </div>
+	<div class="limit"> <span id="minute_show"></span> <span id="second_show"></span> </div>
+	<div class="tip">若遇风险提示中断支付<br>
+		请更换金额重新发起订单！</div>
+	<div class="step">
+		<div class="cleft">
+			<div class="t1">手机用户扫码支付步骤</div>
+			<ul>
+				<li><img src="_STATIC_/Solidcode/Pc/images/step1.png" alt="">截图二维码到本地图片</li>
+				<li><img src="_STATIC_/Solidcode/Pc/images/step2.png" alt="">打开支付宝app扫一扫识别</li>
+				<li><img src="_STATIC_/Solidcode/Pc/images/step3.png" alt="">输入订单金额并支付：如图</li>
+			</ul>
+		</div>
+		<img src="_STATIC_/Solidcode/Pc/images/zfb.jpg" alt="" class="photo">
+		<div class="clear"></div>
+	</div>
+</div>
+<div class="tip_win" id="tip1">
+	<div class="txt" style="text-align:center">
+		<h2 align="center"  class="red">重要通知</h2>
+		<p>请在<span class="red" id="hour_show"></span>内使用<span class="blue">支付宝</span>扫码足额支付 <br>
+			<span class="red">{$order.money}</span>元</p>
+		<p>支付金额不对会<span class="red">不到账、不退款</span> </p>
+		<p>支付完成请务必点击<span class="blue">我已付款</span>按钮! </p>
+	</div>
+	<div class="ok" id="fuzhi">我知道了</div>
+</div>
+<div class="tip_win" id="tip2" style="display:none"> <i class="closfe"><img src="_STATIC_/Solidcode/Pc/images/box_13.png"></i>
+	<div class="txt">
+		<h2 align="center"  class="red">确认付款</h2>
+		<p>1.请选择填写付款留言,注明您已经完成付款的金额、
+			支付宝昵称，以便可以更快的确认充值到账。 </p>
+		<p>2.请准确填写您的付款支付宝昵称， 填写不正确将导致
+			不到账! </p>
+		<p>3.若您尚未转账给对方，请不要点击「确认已付款」按
+			钮，以免造成充值纠纷以及可能的信用降级。 </p>
+		<p>付款留言<span class="red">（必填）</span></p>
+		<div class="fos">
+			<ul>
+				<li> <span>支付宝转账金额</span><b>
+					<input type="text" placeholder="" id="money" value="{$order.money}">
+				</b> </li>
+				<li> <span>支付宝昵称</span><b>
+					<input type="text" placeholder="长度不超过15位" id="name">
+				</b> </li>
+			</ul>
+		</div>
+	</div>
+	<div class="ok yes" onclick="ok()">确定已付款</div>
+	<div class="qx"><a href="javascript:void()" id="qx">取消</a></div>
+</div>
+<div class="tip_win" id="tip3" style="display:none"> <i class="closfe"><img src="_STATIC_/Solidcode/Pc/images/box_13.png"></i>
+	<div class="txt">
+		<h2 align="center"  class="red">提示</h2>
+		<div style="padding:0 20px">
+			<p>
+				<label>
+					<input type="radio" name="tishi" value="收款二维码异常">
+					收款二维码异常</label>
+			</p>
+			<p>
+				<label>
+					<input type="radio" name="tishi" value="没有显示二维码">
+					没有显示二维码 </label>
+			</p>
+			<p>
+				<label>
+					<input type="radio" name="tishi" value="我想更换金额订单">
+					我想更换金额订单 </label>
+			</p>
+			<p>
+				<label>
+					<input type="radio" name="tishi" value=" 风险提示，支付不了">
+					风险提示，支付不了 </label>
+			</p>
+		</div>
+	</div>
+	<button type="submit"  class="ok yes" onclick="off()">提交</button>
+	<div class="qx "><a href="javascript:void()" class="gbs">取消</a></div>
+</div>
+<div class="alert_flog"></div>
+<script src="_PUBLICSTATIC_/js/jquery.qrcode.min.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<script>
+	var success_img = '_PUBLICSTATIC_/rec/success.png';
+	var timeout_img = '_PUBLICSTATIC_/rec/timeout.png';
+	var is = false;
+	var updateQrImg = 0;
+	var deadline_time = 10000;
+
+	//生成二维码
+	function getQrcode(url,qrcode_with=250,qrcode_height=250){
+		$("#qrImg").qrcode({
+			render: "canvas",
+			width:250,
+			height:250,
+			text: decodeURIComponent(url)
+		});
+		$('#img-load').hide();
+		$('#qrImg').find('canvas').css({'width':qrcode_with,'height':qrcode_height});
+	}
+
+	//订单监控  {订单监控}
+	function order() {
+		$.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+			if (result.code == '-1') {
+				$('#time').html('剩余付款时间(0秒)');
+				document.getElementById("img-load").src = timeout_img;
+				$('#qrImg').find('canvas').hide();
+				$('#img-load').show();
+				clearTimeout(orderlst);
+				return;
+			}
+
+
+			if (is == false && result.code == '100') {
+				deadline_time = result.data.deadline_time;
+				timer(deadline_time);
+				is = true;
+			}
+
+			//成功
+			if (result.code == '200') {
+				$('#time').html('剩余付款时间(0秒)');
+				document.getElementById("img-load").src = success_img;
+				$('#qrImg').find('canvas').hide();
+				$('#img-load').show();
+				clearTimeout(orderlst);
+				layer.confirm('支付成功', {
+					icon: 1,
+					title: '支付成功',
+					btn: ['我知道了'] //按钮
+				});
+				// layer.confirm('支付成功', {
+				//     icon: 1,
+				//     title: '支付成功',
+				//     btn: ['我知道了'] //按钮
+				// }, function () {
+				//     location.href = result.data.success_url;
+				// });
+			}
+
+			//支付二维码
+			if (result.code == '100' && updateQrImg == 0  && result.data.qrcode.length > 5 ) {
+				getQrcode(result.data.qrcode,'100%','100%');
+				turl = 1;
+				updateQrImg = 1;
+			}
+			//订单已经超时
+			if (result.code == '-1') {
+				$('#time').html('剩余付款时间(0秒)');
+				document.getElementById("img-load").src = timeout_img;
+				$('#qrImg').find('canvas').hide();
+				$('#img-load').show();
+				clearTimeout(orderlst);
+				layer.confirm(result.msg, {
+					icon: 2,
+					title: '支付超时',
+					btn: ['确认'] //按钮
+				}, function () {
+					location.href = location.href = result.data.error_url;
+				});
+				return;
+			}
+		}, 'json');
+	}
+
+	var orderlst = setInterval("order()", 1000);
+	function timer(intDiff) {
+		var sTotal = parseInt(intDiff);
+		window.setInterval(function () {
+			var minute = 0, second = 0;//时间默认值
+			if (sTotal > 0) {
+				day = Math.floor(sTotal / (60 * 60 * 24));
+				hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+				minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+				second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+			}
+			if (minute <= 9) minute = '0' + minute;
+			if (second <= 9) second = '0' + second;
+			$('#minute_show').html(minute + '分');
+			$('#second_show').html(second + '秒');
+			$('#hour_show').html( minute +':'+ second);
+			sTotal--;
+			if (sTotal < 1) {
+				document.getElementById("img-load").src = timeout_img;
+				$('#qrImg').find('canvas').hide();
+				$('#img-load').show();
+			}
+		}, 1000);
+	}
+
+	function ok() {
+		var money = $('#money').val();
+		var name = $('#name').val();
+
+		if ( money == undefined || name == undefined ||  money == NaN || name == NaN || name.length < 1 || name.length > 15){
+			layer.msg('请填写正确');
+			return false;
+		}
+		var t = '支付宝昵称：'+name+',提交了'+money+'元';
+		submitOrderData(1,t);
+	}
+
+	function off() {
+		var t = $("input[name='tishi']:checked").val();
+		if ( t == undefined ){
+			layer.msg('请选择');
+			return false;
+		}
+		submitOrderData(2,t);
+	}
+
+	function submitOrderData(s,t) {
+		$.ajax({
+			type: 'POST',
+			url: "{:url('gateway/pay/submitOrderData')}",
+			data: {
+				order_no: "{$order.order_no}",
+				s: s,
+				t: t,
+			},
+			dataType: 'json',
+			success: function(res) {
+				$('.tip_win').hide();
+				if ( res.code == 200 ){
+					if ( res.status == 4 ){
+						layer.confirm('提交成功，请稍等~~~', {
+							icon: 1,
+							title: '温馨提示',
+							btn: ['我知道了'] //按钮
+						}, function () {
+							location.href = res.success_url;
+						});
+					} else {
+						layer.confirm('提交成功，请稍等~~~', {
+							icon: 1,
+							title: '温馨提示',
+							btn: ['我知道了'] //按钮
+						});
+					}
+
+					if (s == 2){
+						setTimeout(function () {
+							history.go(0);
+						},3000);
+					}
+				} else if ( res.code == 201 ) {
+					layer.confirm('已经提交过了', {
+						icon: 1,
+						title: '温馨提示',
+						btn: ['我知道了'] //按钮
+					});
+					if (s == 2){
+						setTimeout(function () {
+							history.go(0);
+						},3000);
+					}
+				} else {
+					layer.msg(res.msg);
+				}
+				console.log(res)
+			}
+		}, 'json');
+	}
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<html xmlns="http://www.w3.org/1999/html"><head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta http-equiv="Content-Language" content="zh-cn">
+    <meta name="apple-mobile-web-app-capable" content="no">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="format-detection" content="telephone=no,email=no">
+    <meta name="apple-mobile-web-app-status-bar-style" content="white">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Cache-control" content="no-cache">
+    <meta http-equiv="Cache" content="no-cache">
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>支付宝 - 扫码支付    </title>
+    <link href="_STATIC_/alipay_bank/css/pay1.css" rel="stylesheet" media="screen" />
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer_mobile/layer.js"></script>
+    <style>
+        .tips{
+            font-size:15px;
+            font-weight: bold;
+
+        }
+        .ico_log {
+            display: inline-block;
+            width: 130px;
+            height: 38px;
+            vertical-align: middle;
+            margin-right: 7px
+        }
+
+        .ico-1 {
+            background: url("_STATIC_/alipay_bank/image/logo_alipay.jpg") no-repeat;
+            background-size:cover;
+        }
+    </style>
+
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+<body>
+<div class="body">
+    <h1 class="mod-title">
+        <span class="ico_log ico-1"></span>
+    </h1>
+    <div class="mod-ct">
+        <div class="order">
+        </div>
+        <!--<div>-->
+        <!--</br>-->
+        <!--</br>-->
+        <!--<h3 style="font-size: 1.3em">注意:必须支付 <b style="font-size: 2.1em;color: red;">{$order['money']}</b>元，否则无法到账！ </h3>-->
+        <!--</div>-->
+        <div class="order">
+        </div>
+        <div class="paybtn" id="alihttp" style="">
+            <br>
+            <h1 style="color:red;font-size:1.5em;"><b>支付金额:{$order['money']}</b></h1>
+            <br>
+            <h1 style="color:red;font-size:1.5em;"><b>验证姓名:{$surname}</b></h1>
+            <br>
+            <!--<br>-->
+            <!--<div style="font-weight:bold;font-size:17px;margin-top:10px;" id="qrcodeshow">-->
+            <!--<span>吱口令为:    {$url} </span>-->
+            <!--</div>-->
+            <br>
+            <br>
+            <div>
+                <span>点击复制支付口令,然后打开手机支付宝支付</span>
+            </div>
+            <br>
+            <br>
+            <a onclick="copy('{$url}')" href="javascript:;" style="font-size:16px;margin:15px 0px 10px;background-color: #0bb20c" class="btn btn-primary"  target="_blank">点击复制支付口令</a>
+        </div>
+        <div class="order">
+        </div>
+        <div class="time-item" style="padding-top: 10px">
+            <div class="time-item"><h1>订单: <b class="order_no">A190429101816864821</b> </h1> </div>
+            <strong id="hour_show"><s id="h"></s>0时</strong>
+            <strong id="minute_show"><s></s>09分</strong>
+            <strong id="second_show"><s></s>41秒</strong>
+        </div>
+
+        <div class="tip-text">
+        </div>
+    </div>
+    <div id="myList1" style="margin-top:1500px">
+
+    </div>
+</div>
+
+<br>
+<script type="text/javascript">
+    function timer(intDiff) {
+        var sTotal = parseInt(intDiff);
+        window.setInterval(function () {
+            var minute = 0, second = 0;//时间默认值
+            if (sTotal > 0) {
+                day = Math.floor(sTotal / (60 * 60 * 24));
+                hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+                minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#hour_show').html('<s id="h"></s>' + hour + '时');
+            $('#minute_show').html('<s></s>' + minute + '分');
+            $('#second_show').html('<s></s>' + second + '秒');
+            sTotal--;
+            // if (sTotal < 1) {
+            //     document.getElementById("qrImg").src = timeout_img;
+            // }
+        }, 1000);
+    }
+
+
+    //显示按钮提示信息
+    function showdiv(){
+        $('#qrcodeshow').slideDown();
+    }
+
+    function copy(message) {
+        $('#copyshow').slideDown();
+        var input = document.createElement("input");
+        input.value = message;
+        document.getElementById("myList1").appendChild(input);
+        input.select();
+        input.setSelectionRange(0, input.value.length), document.execCommand('Copy');
+        document.getElementById("myList1").removeChild(input);
+        var html = '<div style="font-size:1.8em;line-height: 200%">复制成功!</div><br><div style="font-size:1.3em;">充值流程：<br>1、打开支付宝<br>2、点击去转账<br><p>3、输入金额 <b style="color: red;font-size:1.8em;">{$order["money"]}</b> 支付即可！</p><br>4、支付金额为: <b style="color: red;font-size:1.8em;">{$order["money"]}</b> </div>';
+        // layer.alert(html, {
+        //     icon: 6,
+        //     title: "信息",
+        //     btn:['关闭']
+        // });
+        var foolindexeeee = layer.open({
+            content: html,
+            btn: ['我知道了'] //按钮
+            ,yes: function (index) {
+                layer.close(foolindexeeee);
+            }
+        });
+    }
+    var success_img = '_PUBLICSTATIC_/rec/success.png';
+    var timeout_img = '_PUBLICSTATIC_/rec/timeout.png';
+    var updateQrImg = 0;
+    var deadline_time = 0;
+    var turl = 0;
+    var is = false;
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+            if (result.code == '-1') {
+                return;
+            }
+
+            // $('.amount').html(result.data.amount);
+            $('.order_no').html(result.data.order_no);
+            if (is == false) {
+                deadline_time = result.data.deadline_time;
+                timer(deadline_time);
+                is = true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                clearTimeout(orderlst);
+                var foolindexdddddd = layer.open({
+                    content: '支付成功',
+                    btn: ['我知道了'] //按钮
+                    ,yes: function (index) {
+                        location.href = result.data.success_url;
+                        layer.close(foolindexdddddd);
+                    }
+                });
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+                var foolindexcccc = layer.open({
+                    content: '订单超时',
+                    btn: ['我知道了'] //按钮
+                    ,yes: function (index) {
+                        layer.close(foolindexcccc);
+                    }
+                });
+                clearTimeout(orderlst);
+                return;
+            }
+        }, 'json');
+    }
+
+    var orderlst = setInterval("order()", 1000);
+
+    var content1 = '<p style="text-align: center;color: red;font-size: 1.7em;line-height:180%">第一步:点击去转账</p>   <div> <img src="_STATIC_/images/ts6.png" width="300px"  /> </div> ';
+    var content2 = '<p style="text-align: center;color: red;font-size: 1.7em;line-height:180%">第二步:请输入金额 <b style="font-size: 2em"> {$order["money"]} </b> </p>  <div> <img src="_STATIC_/images/ts7.jpg" width="300px"  /></div>';
+
+    function clipboard(){
+        //底部对话框
+        var foolindexaa = layer.open({
+            content: content1
+            ,btn: ['确认']
+            ,skin: 'footer'
+            ,title: '温馨提示'
+            ,shadeClose:false
+            ,yes: function(index){
+                layer.close(foolindexaa);
+                clipboard1();
+            }
+        });
+    }
+
+    function clipboard1(){
+        //底部对话框
+        var foolindexbbbb = layer.open({
+            content: content2
+            ,btn: ['确认']
+            ,skin: 'footer'
+            ,title: '温馨提示'
+            ,shadeClose:false
+            ,yes: function(index){
+                layer.close(foolindexbbbb);
+            }
+        });
+    }
+
+    $(function(){
+        clipboard();
+    });
+</script>
+
+</body>
+</html>

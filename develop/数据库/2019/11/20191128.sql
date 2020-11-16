@@ -1,0 +1,1 @@
+ALTER TABLE `ln_pay_orders` ADD `accumulate_money` VARCHAR(20) NULL DEFAULT NULL COMMENT '微博红包累积回调金额';

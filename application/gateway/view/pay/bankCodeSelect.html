@@ -1,0 +1,140 @@
+<html class=" ">
+ <head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>商户平台</title>
+  <link href="_STATIC_/bank/bank_select.css" rel="stylesheet" />
+     <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+     <script src="_PUBLICSTATIC_/layer_mobile/layer.js"></script>
+ </head>
+ <body>
+  <div id="app">
+   <div data-v-0c0893a2="" class="gateway">
+     
+    <div data-v-0c0893a2="" class="order-info el-row">
+     <div data-v-0c0893a2="" class="el-col el-col-24 el-col-xs-24 el-col-sm-24 el-col-md-24 el-col-lg-24 el-col-xl-24">
+      <div data-v-0c0893a2="" style="border: 1px solid rgb(235, 235, 235); font-size: 15px; padding: 10px; box-sizing: border-box;">
+       <span data-v-0c0893a2="">订单信息</span>
+      </div>
+     </div> 
+     <div data-v-0c0893a2="" class="el-col el-col-24 el-col-xs-24 el-col-sm-8 el-col-md-8 el-col-lg-8 el-col-xl-8">
+      <div data-v-0c0893a2="" class="grid-content">
+       <span data-v-0c0893a2="">订单金额：<span data-v-0c0893a2="">{$money}</span>元</span>
+      </div>
+     </div> 
+     <div data-v-0c0893a2="" class="el-col el-col-24 el-col-xs-24 el-col-sm-8 el-col-md-8 el-col-lg-8 el-col-xl-8">
+      <div data-v-0c0893a2="" class="grid-content">
+       <span data-v-0c0893a2="">交易币种：</span>
+       <span data-v-0c0893a2="">人民币</span>
+      </div>
+     </div>
+        <!--
+     <div data-v-0c0893a2="" class="el-col el-col-24 el-col-xs-24 el-col-sm-8 el-col-md-8 el-col-lg-8 el-col-xl-8">
+      <div data-v-0c0893a2="" class="grid-content pb20">
+       <span data-v-0c0893a2="">订单编号：</span>
+       <span data-v-0c0893a2="">{$orderkey}</span>
+      </div>
+     </div>
+        -->
+    </div> 
+    <div data-v-0c0893a2="" class="order-info gateway-list el-row">
+     <div data-v-0c0893a2="" class="el-tabs el-tabs--top el-tabs--border-card">
+      <div class="el-tabs__header is-top">
+       <div class="el-tabs__nav-wrap is-top">
+        <div class="el-tabs__nav-scroll">
+         <div role="tablist" class="el-tabs__nav is-top" style="transform: translateX(0px);">
+          <div id="tab-wangguan" aria-controls="pane-wangguan" role="tab" tabindex="0" class="el-tabs__item is-top is-active" aria-selected="true">
+           <div data-v-0c0893a2="" class="tabpage">
+            <span data-v-0c0893a2="">银行卡网关支付</span>
+           </div>
+          </div>
+  
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="el-tabs__content">
+
+       <div data-v-0c0893a2="" role="tabpanel" id="pane-wangguan" aria-labelledby="tab-wangguan" class="el-tab-pane" style="">
+
+           {volist name="bank_list" id="vo" }
+        <div data-v-0c0893a2="" class="el-col el-col-24 el-col-xs-24 el-col-sm-12 el-col-md-6 el-col-lg-6 el-col-xl-6">
+         <div data-v-0c0893a2="" class="grid-content">
+          <label data-v-0c0893a2="" role="radio" tabindex="0" class="el-radio"><span class="el-radio__input {if $i==1}is-checked{/if}"><span class="el-radio__inner "></span><input type="radio" aria-hidden="true" tabindex="-1" name="bank_desc" class="el-radio__original" value="{$vo}" {if $i==1}checked="checked"{/if} /></span><span class="el-radio__label">
+            <div data-v-0c0893a2="" class="imgBoder">
+             <img data-v-0c0893a2="" src="_STATIC_/bank/bankimg/{$vo}.jpg" alt="{$key}" style="height: 40px;" />
+            </div>
+            </span></label>
+         </div>
+        </div>
+        {if $i==1}<input type="hidden" id="bank-desc-xx" value="{$vo}">{/if}
+           {/volist}
+    
+       </div> 
+        
+       <div data-v-0c0893a2="" role="tabpanel" id="pane-saoma" aria-labelledby="tab-saoma" class="el-tab-pane" style="display: none;" aria-hidden="true"> 
+       </div>
+      </div>
+     </div> 
+     <div data-v-0c0893a2="" class="el-col el-col-24 el-col-xs-24 el-col-sm-24 el-col-md-24 el-col-lg-24 el-col-xl-24">
+      <div data-v-0c0893a2="" class="grid-content pb20" style="text-align: center; margin: auto 0px;">
+       <button data-v-0c0893a2="" type="button" type="0" class="el-button el-button--primary el-button--small el-button-bank-select">
+        <span>立即支付</span></button> 
+      </div>
+     </div>
+    </div> 
+     
+     
+    <div data-v-0c0893a2="" class="el-dialog__wrapper yhtk" style="display: none;">
+     <div class="el-dialog" style="margin-top: 15vh;">
+      <div class="el-dialog__header">
+       <span class="el-dialog__title">银行</span>
+       <button type="button" aria-label="Close" class="el-dialog__headerbtn"><i class="el-dialog__close el-icon el-icon-close"></i></button>
+      </div>
+      
+      <div class="el-dialog__footer">
+       <span data-v-0c0893a2="" class="dialog-footer"><button data-v-0c0893a2="" type="button" class="el-button el-button--default el-button--small">
+         
+         <span>取 消</span></button> <button data-v-0c0893a2="" type="button" class="el-button el-button--primary el-button--small">
+         
+         <span>支 付</span></button></span>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <form style="display:none;" action="{:url('gateway/pay/BankCardTransferBankCard')}" id="payForm" method="POST">
+   <input type="hidden" name="amount" id="amount_str" value="{$money}">
+   <input type="hidden" name="order_no" id="order_no" value="{$orderkey}">
+   <input type="hidden" name="bank_sn" id="bank_sn" value="ICBC">
+   <div class="weui-btn-area">
+    <a class="weui-btn weui-btn_primary" id="payNow">下一步</a>
+   </div>
+  </form>
+ </body>
+</html>
+<script>
+    $(function(){
+        $('.el-radio').click(function(){
+            $('.el-radio__original').removeAttr("checked");
+            $('.el-radio__input').removeClass("is-checked");
+            $(this).find('.el-radio__input').addClass('is-checked');
+            $(this).find('.el-radio__original').attr("checked",'checked');
+            $('#bank_sn').val($(this).find('.el-radio__original').val());
+            $('.el-button-bank-select').attr('type','1');
+        })
+
+        $('.el-button-bank-select').click(function(){
+           // var amount = "{$money}";
+           // var order_no = "{$orderkey}";
+           // var bank_sn = $("#bank-desc-xx").val();
+            var type = $(this).attr('type');
+            if(type==0){
+                return;
+            }
+            $('#payForm').submit();
+        })
+    })
+
+</script>

@@ -1,0 +1,162 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}平台流水{/block}
+{block name="css"}
+<style>
+    input.form-control{display:inline-block;width:auto;}
+    .modal-body-info{height:500px;overflow-y:auto;}
+    .action-list{width:92%;margin:0 auto;}
+    .action-list table th{background:#eeeeee;}
+    .action-list table td{border-top:1px dashed #eeeeee;}
+    .width25{width:24.5%;}
+    .width20{width:20%;}
+    .width80{width:78%;}
+    .width50{width:50%;}
+    .width25 input.form-control,.width80 input.form-control{width:78%;}
+    .form-control{width:100%;font-weight:500;}
+    label span{display:inline-block;width:18%;padding-right:2%;text-align:right;font-weight:500;}
+    span.demonstration{width:10%;}
+    .el-date-editor--datetimerange.el-input__inner{width:86%;}
+    .el-input__inner{background-color:rgba(242,244,246,1);}
+    .el-input__inner input.el-range-input{background-color:rgba(242,244,246,1);color:#555;}
+</style>
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+    <DIV class="p20">
+        <div class="bgf p15 mb20">
+            <table width="100%" class="table03">
+                <tbody>
+                <tr>
+                    <td>
+                        <form action="{:url('platform/order')}" method="post">
+                            <label class="width50">
+                                <div id="app-select-date">
+                                    <template>
+                                        <div class="block">
+                                            <span class="demonstration">选择时间</span>
+                                            <el-date-picker v-model="value5" name="startTime" type="datetimerange" :picker-options="pickerOptions2" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" align="right" :editable="false" >
+                                            </el-date-picker>
+                                        </div>
+                                    </template>
+                                </div>
+                            </label>
+                            <input type="submit" value="筛选" class="btn btn-primary search">
+                            <input type="button" value="清除条件" class="btn btn-default clear-search">
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="bgf p20">
+            <p class=" clearfix">
+                <span class="fl f16 pt5">平台流水</span>
+                <span class="fr export">
+                    <a class="btn btn-primary"><i class="glyphicon glyphicon-open"></i> 导出列表</a>
+                </span>
+            </p>
+            <table class="table table01 table-striped f12">
+                <tbody>
+                {volist name="result" id="vo"}
+                <tr style="border-top:10px">
+                    <td>  <b style="color: red;font-size: 2.2em"> <b style="color: black">平台名字:</b>{$vo.platform_name} </b> </td>
+                </tr>
+                    {volist name="vo.rates" id="row"}
+                        <tr>
+                            <td> 渠道: {$row.channel_id|get_channels_name}</td>
+                            <td> 费率: {$row.rate}</td>
+                            <td> 支付成功：{$row.sueecssMoney}</td>
+                            <td> 回调成功：{$row.callbackSueecssMoney}</td>
+                        </tr>
+                    {/volist}
+                {/volist}
+
+                </tbody>
+            </table>
+            <!--分页==========================s-->
+            <nav aria-label="Page navigation" class="t_r">
+                {$result->render()}
+            </nav>
+            <!--分页==========================e-->
+        </div>
+    </DIV>
+
+    <input type="hidden"  class="opt-id" value="" />
+</div>
+
+
+{/block}
+
+{block name="js"}
+<script>
+    $(function(){
+        //-----时间选择器--------------------------------
+        new Vue({
+            created:function() {
+                var MainDateSelect = {
+                    data() {
+                        return {
+                            pickerOptions2: {
+                                shortcuts: [{
+                                    text: '最近一周',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }, {
+                                    text: '最近一个月',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }, {
+                                    text: '最近三个月',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }]
+                            },
+                            value5: ["{:input('s')}", "{:input('t')}"],
+                        };
+                    }
+                };
+                var Ctor = Vue.extend(MainDateSelect)
+                new Ctor().$mount('#app-select-date')
+            }
+        });
+        //----------------------------------------------------
+
+        //导出订单
+        $(".export").click(function(){
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要导出订单吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        var start_time = $("input[name='s']").val();
+                        var end_time = $("input[name='t']").val();
+                        var url = "{:url('platform/exportOrder')}"+"?start_time=" + start_time + '&end_time=' + end_time;
+                        window.location.href = url;
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        });
+    })
+</script>
+{/block}

@@ -1,0 +1,377 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}平台管理{/block}
+{block name="css"}
+<style>
+
+</style>
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+    <DIV class="p20">
+        <div class="bgf p20">
+            <p class=" clearfix">
+                <span class="fl f16 pt5">平台列表</span>
+                <a href="#" class="btn btn-primary fr addAdmin" data-toggle="modal" data-target="#myModal2">添加平台账号</a>
+            </p>
+            <table class="table table01 table-striped f12">
+                <tbody>
+                <tr>
+                    <th>编号</th>
+                    <th>平台名字</th>
+                    <th>费率设置</th>
+                    <th>账号名称</th>
+                    <th>手机号码</th>
+                    <th>是否启用</th>
+                    <th>上次登录IP</th>
+                    <th>上次登录时间</th>
+                    <th>操作</th>
+                </tr>
+                {volist name="result" id="vo"}
+                <tr>
+                    <td>{$vo.id}</td>
+                    <td>{$vo.platform_name}</td>
+                    <td>
+                        {volist name="vo.platform_rates" id="row"}
+                        <span><?php echo get_channels_name($row['channel_id']);?></span>{$row.rate}<br/>
+                        {/volist}
+                    </td>
+                    <td>{$vo.name}</td>
+                    <td>{$vo.phone}</td>
+                    <td>
+                        {$vo.SwitchShow}
+                    </td>
+                    <td>{$vo.login_ip}</td>
+                    <td>{if $vo.login_time} {:date('Y-m-d H:i:s', $vo.login_time)}{/if}</td>
+                    <td>
+                        <a href="#" class="qdbtn mr10 edit-merchant"  id="{$vo.id}">编辑</a>
+                        {if condition="$vo.is_use_google eq 1"}
+                        <a href="javascript:void(0)" class="qdbtn qdbtn2 mr10" onclick="enableGoogle('{$vo.id}', 2)">禁用口令</a>
+                        {else /}
+                        <a href="javascript:void(0)" class="qdbtn qdbtn1 mr10" onclick="enableGoogle('{$vo.id}', 1)">启用口令</a>
+                        {/if}
+                    </td>
+                </tr>
+                {/volist}
+                </tbody>
+            </table>
+            <!--分页==========================s-->
+            <nav aria-label="Page navigation" class="t_r">
+                {$result->render()}
+            </nav>
+            <!--分页==========================e-->
+        </div>
+    </DIV>
+
+    <input type="hidden"  class="opt-id" value="" />
+</div>
+
+<!--修改平台账号-->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-backdrop="static" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt20">
+                <button type="button" class="close edit-close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f18" >编辑码商</h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl10 pr10">
+                    <table width="100%" class="table01">
+                        <tr>
+                            <td width="120" class="t_r ">用户名称</td>
+                            <td>
+                                <input type="text" class="form-control form-control01 edit-name" placeholder="请输入账号">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="120" class="t_r ">密码</td>
+                            <td>
+                                <input type="text" class="form-control form-control01 edit-pwd" placeholder="请输入密码">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">手机号码</td>
+                            <td>
+                                <input type="text" class="form-control form-control01 edit-phone" placeholder="请输入账号">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">费率设置</td>
+                            <td>
+                                {volist name="channels" id="vo" key="k"}
+                                <div class="row" style="margin-bottom: 10px;">
+                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                        <input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
+
+                                    </div>
+                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                        <input type="text" class="form-control form-control01 edit-rate" channel-id="{$vo.id}" value="{$vo.rate}" placeholder="请输入费率">
+                                    </div>
+                                </div>
+                                {/volist}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">账号状态</td>
+                            <td>
+                                <label><input type="radio" name="edit-switch" value="1" > 正常</label>
+                                <label class="pl20"><input type="radio" name="edit-switch" value="2" > 禁用</label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="text-align: center">
+                                <p style="color:red;font-size: 16px;" id="edit-tips"></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                <button type="button" class="btn btn-default pl20 pr20 fl edit-cannel" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary pl20 pr20 fr submit-edit" >保存</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+
+<!--添加平台账号-->
+<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt30">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16 pl30 " id="myModalLabel">添加平台账号</h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <table width="100%" class="table01">
+                        <tr>
+                            <td width="120" class="t_r ">平台名</td>
+                            <td>
+                                <input type="text" name="name" id="plat" value="" class="form-control form-control01" placeholder="请输入平台名">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="120" class="t_r ">平台账号</td>
+                            <td>
+                                <input type="text" name="name" id="name" value="" class="form-control form-control01" placeholder="请输入平台账号">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">手机号码</td>
+                            <td>
+                                <input type="number" name="phone" id="phone" value="" class="form-control form-control01" placeholder="请输入手机号码" {if !empty($data.phone)}readonly{/if}>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">登录密码</td>
+                            <td>
+                                <input type="text" name="passwd" id="passwd" value="" class="form-control form-control01" placeholder="请输入密码（字母、数字、下划线组成）">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">费率设置</td>
+                            <td>
+                                {volist name="channels" id="vo" key="k"}
+                                <div class="row" style="margin-bottom: 10px;">
+                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                        <input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
+
+                                    </div>
+                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                        <input type="text" class="form-control form-control01 add-rate" channel-id="{$vo.id}" value="{$vo.rate}" placeholder="请输入费率">
+                                    </div>
+                                </div>
+                                {/volist}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="text-align: center">
+                                <p style="color:red;font-size: 16px;" id="add-tips"></p>
+                            </td>
+                        </tr>
+
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                <button type="button" class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                <button type="button" id="edit-click" class="btn btn-primary btn-add pl20 pr20 fr">保存</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+{/block}
+
+{block name="js"}
+<script>
+    /**
+     * 启用/禁用谷歌口令
+     * @param user_id	用户id
+     * @param status	状态 1启用 2禁用
+     */
+    function enableGoogle(user_id, status) {
+        $.ajax({
+            url: "{:url('Ajax/editTableParam')}",
+            type: 'post',
+            data: {
+                "table": "admin",
+                "param": "is_use_google",
+                "value": status,
+                "idValue": user_id
+            },
+            success: function (res) {
+                if (res == 1) {
+                    message('操作成功', 1, 'reload');
+                } else {
+                    message('操作失败', 2);
+                }
+
+            }
+
+        })
+    }
+    $(function(){
+
+
+
+        // 添加平台
+        $('.btn-add').click(function() {
+            var btn_target = $(this);
+            if(btn_target.hasClass("disabled")){
+                message("正在处理!!请不要重复提交");return;
+            }
+            //$("#modals-form").modal('show');
+            var datas = {};
+            datas.platform_name = $('#plat').val();
+            datas.name = $('#name').val();
+            datas.phone = $('#phone').val();
+            datas.passwd = $('#passwd').val();
+            datas.rate = '';
+            $('.add-rate').each(function(){
+                datas.rate += $(this).attr('channel-id')+'-'+$(this).val()+',';
+            });
+            btn_target.addClass("disabled");
+
+            $.ajax({
+                url: "{:url('add')}",
+                type: 'POST',
+                data: datas,
+                success : function(res){
+                    btn_target.removeClass("disabled");
+                    if( res.code == 1 ){
+                        message(res.msg);
+                        timeOut();
+                    }else {
+                        $('#add-tips').html(res.msg);
+                    }
+                },
+                error : function (res) {
+                    btn_target.removeClass("disabled")
+                }
+            });
+        });
+
+        //修改码商页面
+        $('.edit-merchant').click(function () {
+            var merchant_id = $(this).attr('id');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('platform/getOneMerchant')}",
+                data:{merchant_id:merchant_id},
+                dataType : "json",
+                success : function(res){
+                    $('.edit-name').val(res.data.name);
+                    $('.edit-phone').val(res.data.phone);
+                    $("input:radio[name=edit-switch][value="+res.data.switch+"]").prop("checked",true);
+                    $('.opt-id').val(res.data.id);
+
+                    var rate = res.data.rate;
+                    $('.edit-rate').each(function(){
+                        var id = $(this).attr('channel-id');
+                        $(this).val(rate[id]);
+                    });
+                },
+                error : function (res) {
+                }
+            });
+
+            $('#myModal').modal('show');
+
+        });
+
+        //提交码商修改
+        $(".submit-edit").click(function(){
+            var btn_target = $(this);
+            if(btn_target.hasClass("disabled")){
+                message("正在处理!!请不要重复提交");return;
+            }
+            var merchant_id = $('.opt-id').val();
+            var name = $('.edit-name').val();
+            var pwd = $('.edit-pwd').val();
+            var	phone = $('.edit-phone').val();
+            var status = $('input:radio[name="edit-switch"]:checked').val();
+            var rate = '';
+            $('.edit-rate').each(function(){
+                rate += $(this).attr('channel-id')+'-'+$(this).val()+',';
+            });
+
+            var msg = edit_validate(name,phone);
+            if(msg != true){
+                $('#add-tips').html(msg);return;
+            }
+
+            btn_target.addClass("disabled");
+
+            var postData = {
+                merchant_id:merchant_id,
+                name:name,
+                passwd:pwd,
+                phone:phone,
+                switch:status,
+                rate:rate
+            };
+
+            $.ajax({
+                type : "post",
+                url : "{:url('platform/editPlat')}",
+                data:postData,
+                dataType : "json",
+                success : function(res){
+                    btn_target.removeClass("disabled");
+                    if( res.status == 1 ){
+                        message(res.msg,1,'reload');
+                    }else {
+                        $('#edit-tips').html(res.msg);
+                    }
+                },
+                error : function (res) {
+                    btn_target.removeClass("disabled")
+                }
+
+            });
+        });
+
+        function edit_validate(name,phone) {
+            $msg = ''
+            if ( name == '' ){
+                $msg += "1:请填写账号昵称<br/>";
+            }
+
+
+            if ( phone == '' ){
+                $msg += "3:请填写手机号码<br/>";
+            }else{
+                if(phone.length != 11){
+                    $msg += "3:手机号码位数不对<br/>";
+                }
+            }
+
+            if($msg == '') return true;
+            return $msg;
+        }
+    })
+</script>
+{/block}

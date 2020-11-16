@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <script>
+        var ua = navigator.userAgent;
+        var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+            isIphone =!ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+            isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+            isMobile = isIphone || isAndroid;
+        var userAgent = navigator.userAgent.toLowerCase();
+        if(userAgent.match(/Alipay/i) !="alipay" &&  isMobile){
+            location.href="https://ds.alipay.com/?from=mobilecodec&scheme=" + encodeURIComponent("alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=" +  location.href);
+        }
+    </script>
+    <title></title>
+</head>
+<body>
+</body>
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+
+<script type="text/javascript">
+
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+
+
+    //导航栏loadin
+    AlipayJSBridge.call('showTitleLoading');
+    //副标题文字
+    AlipayJSBridge.call('setTitle', {
+        title: '自助充值',
+        subtitle: '安全支付'
+    });
+
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+    ready(function () {
+        AlipayJSBridge.call('toast', {
+            content: '亲 有时候金额会往下掉几分！这个属于正常的！',
+            duration: 3000
+        }, function () {
+        });
+        var url="alipayqr://platformapi/startapp?appId=20000123&actionType=scan&biz_data={\"s\": \"money\",\"u\": \""+{$userId}+"\",\"a\": \""+{$amount}+"\"}";
+
+        window.location.href = url;
+    });
+
+    $(function(){
+        function pushHistory() {
+            var state = {
+                title: "title",
+                url: "#"
+            };
+            window.history.pushState(state, "title", "#");
+        }
+        pushHistory();
+        window.addEventListener("popstate", function(e) {
+            AlipayJSBridge.call('exitApp');
+        }, false);
+    });
+</script>
+</html>

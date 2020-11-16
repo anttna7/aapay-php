@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>密码</title>
+    <desc>Created with Sketch.</desc>
+    <g id="密码" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill-rule="nonzero">
+            <rect id="Rectangle" x="0" y="0" width="20" height="20"></rect>
+            <path d="M2.8,8.8 L2.8,12 C2.8,15.9764502 6.0235498,19.2 10,19.2 C13.9764502,19.2 17.2,15.9764502 17.2,12 L17.2,8.8 L2.8,8.8 Z" id="Rectangle" stroke="#969FBC" stroke-width="1.6"></path>
+            <rect id="Rectangle" fill="#969FBC" x="8" y="11.5" width="4" height="4"></rect>
+            <path d="M3.85113669,6.2 L16.1488633,6.2 C15.756426,3.15372134 13.1530835,0.8 10,0.8 C6.84691648,0.8 4.24357403,3.15372134 3.85113669,6.2 Z" id="Path" stroke="#969FBC" stroke-width="1.6"></path>
+        </g>
+    </g>
+</svg>

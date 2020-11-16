@@ -1,0 +1,548 @@
+{extend name="./../application/user/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}提现订单列表{/block}
+{block name="css"}
+<style>
+	.modal-body-info{height:500px;overflow-y:auto;}
+	.action-list{width:92%;margin:0 auto;}
+	.action-list table th{background:#eeeeee;}
+	.action-list table td{border-top:1px dashed #eeeeee;}
+	.width25{width:24.5%;}
+	.width20{width:20%;}
+	.width80{width:78%;}
+	.width50{width:50%;}
+	.width25 input.form-control,.width80 input.form-control{width:78%;}
+	.form-control{width:100%;font-weight:500;}
+	label span{display:inline-block;width:20%;text-align:right;font-weight:500;}
+	span.demonstration{width:10%;}
+	.el-date-editor--datetimerange.el-input__inner{width:87%;}
+</style>
+{/block}
+<!--网站主体-->
+{block name="main"}
+<div class="contentbox">
+	<DIV class="p20">
+		<div class="bgf p30">
+			<form action="{:url('user/Withdrawal/index')}" method="post">
+				<label class="width30"><span>订单号</span>
+					<label class="width35">
+						<input type="text" name="order_no" class="demo-input form-control" id="order_no" value="{:input('order_no')}"  />
+					</label>
+				</label>
+				<label class="width30"><span>外部订单号</span>
+					<label class="width35">
+						<input type="text" name="out_order_no" class="demo-input form-control" id="out_order_no" value="{:input('out_order_no')}"  />
+					</label>
+				</label>
+				<label class="width35"><span>订单状态</span>
+					<label class="width40">
+						<select class="form-control type" name="type" >
+							<option value="">全部</option>
+							{volist name="withdrawOrderStatus" id="vo" key="k"}
+							<option value="{$key}" {if condition="input('type') eq $key"}selected{/if}>{$vo}</option>
+							{/volist}
+						</select>
+					</label>
+				</label>
+				<label class="width45">
+					<div id="app-select-date">
+						<template>
+							<div class="block">
+								<span class="demonstration">选择时间 </span>
+								<el-date-picker v-model="value5" name="startTime" type="datetimerange" :picker-options="pickerOptions2" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" align="right" :editable="false">
+								</el-date-picker>
+							</div>
+						</template>
+					</div>
+				</label>
+				<label class="width20"><input  type="submit" value=" 确认筛选 " class="btn btn-info" id="searchData"></label>
+			</form>
+			<h4 class="f18 pb10 ">提现列表</h4>
+			<p class="f16 clearfix">
+				<span class="fl pt5">共有 <span class="red">{$withdrawalList->total()}</span> 条数据</span>
+				<span class="fr">
+					<a href="javascript:void(0)" class="btn btn-danger withdrawal-export" data-toggle="modal" data-target="#myModal2"><i class="glyphicon glyphicon-download-alt"></i>
+						导出列表
+					</a>
+				</span>
+			</p>
+
+			<table class="table table01 mt15 table-striped">
+				<tr>
+					<th>订单号</th>
+					<th>提现金额</th>
+					<th>手续费用</th>
+					<th>提现用户</th>
+					<th>收款姓名</th>
+					<th>到账类型</th>
+					<th>到账账号</th>
+					<th>提交时间</th>
+					<th>打款信息</th>
+					<th>操作</th>
+				</tr>
+				{volist name="withdrawalList" id="list"}
+				<tr>
+					<td>{$list.order_no}</td>
+					<td>{$list.amount|round=2}</td>
+					<td>{$list.fees|round=2}</td>
+					<td>{$list.muser.name}</td>
+					{if $list['is_api']==1}
+					<td>{:json_decode($list['account_info'],true)['name']}</td>
+					{else /}
+					<td>{$list.user_bank.account_name}</td>
+					{/if}
+					{if $list['is_api']==1}
+					<td>{if json_decode($list['account_info'],true)['bank_type']==2}银行卡{else /}支付宝{/if}</td>
+					{else /}
+					<td>{$list.user_bank.bank_type_str}</td>
+					{/if}
+					{if $list['is_api']==1}
+					<td>{:json_decode($list['account_info'],true)['account_number']}</td>
+					{else /}
+					<td>{$list.user_bank.account_number}</td>
+					{/if}
+					<td>{$list.apply_time}</td>
+					<td><span class="{if condition="$list['status'] eq '1'"}blue{else /}red{/if}">{$list.status_str}</span></td>
+					<td>
+						<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn  mr10 get-this-order-info">查看</a>
+						<a href="javascript:void(0)" order-id="{$list.id}"  class="qdbtn  mr10 get-this-order-assists">查看码商抢单</a>
+						{if $list['status'] eq '1' && count($list.assists) <1 }
+							<a order-id="{$list.id}" class="qdbtn on mode-order-action"  href="javascript:void(0)">取消提现</a>
+						{/if}
+
+					</td>
+				</tr>
+				{/volist}
+			</table>
+
+			<nav aria-label="Page navigation" class="t_r">
+				{$withdrawalList->render()}
+			</nav>
+		</div>
+	</DIV>
+</div>
+
+<!--查看详情-->
+<div class="modal fade" id="get-order-info" tabindex="-1" role="dialog" aria-labelledby="get-order-info" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header modal-header1">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f16" id="myModalLabe2">提现抢单详情</h4>
+			</div>
+			<div class="modal-body-info">
+				<div width="100%" class="table03" id="show-this-order-info">
+					没有找到订单信息
+				</div>
+				<div class="hr-line-dashed"></div>
+
+			</div>
+
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal -->
+</div>
+
+<!--取消提现弹窗-->
+<div class="modal fade" id="mode-order-action" tabindex="-1" role="dialog" aria-labelledby="mode-order-action" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header modal-header1">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f16" id="myModalLabel">&nbsp;取消提现订单处理<span style="margin-left:15px;color:#999;font-size:12px;">可点击空白关闭</span></h4>
+			</div>
+			<div class="modal-body">
+				<div class="pl30 pr30">
+					<div id="action_txt_red" style="color:red;"></div>
+					<input id="action-order-id" name="action_order_id" type="hidden" />
+					<table width="100%" class="table01">
+						<tr>
+							<td class="v_t blue1">
+								<div class="pt5">取消订单备注</div>
+							</td>
+							<td width="75%">
+								<div class="form-group">
+									<textarea class="form-control" id="action-txt" name="action_txt" rows="4"></textarea>
+								</div>
+							</td>
+						</tr>
+					</table>
+					<div style="text-align:center;">
+						<button type="button" id="grab-orders-danger" style="width:30%;" class="btn btn-danger">确认取消订单</button>
+					</div>
+				</div>
+			</div>
+
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal -->
+</div>
+<!--第二层警告弹窗-->
+<div class="modal fade" id="grab-orders-return" tabindex="-5" role="dialog" aria-labelledby="grab-orders-tatus" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header modal-header1">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f16" >操作通知</h4>
+			</div>
+			<div class="modal-body">
+				<div class="pl30 pr30 x-txt-return">
+
+				</div>
+			</div>
+
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal -->
+</div>
+
+<!--提现弹窗--------------s-->
+<div class="modal fade" id="users-withdrawal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header modal-header1">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f16" >余额提现</h4>
+			</div>
+			<div class="modal-body">
+				<div class="pl30 pr30">
+					<table width="100%" class="table01">
+						<tr>
+							<td class="v_t blue1 t_r">
+								<div class="pt5 ">提现金额</div>
+							</td>
+							<td><input type="text" id="x-withdrawal-money" onchange="is_withdrawal()" name="withdrawal_money" class="form-control form-control01" placeholder="请输入金额">
+								<div class="f12 pt5 yellow x-txt-return">输入金额</div>
+							</td>
+						</tr>
+						<tr>
+							<td class="v_t blue1 t_r">
+								<div class="pt5 ">选择收款账户类型</div>
+							</td>
+							<td>
+								<select class="form-control form-control01" name="bank_type" id="bank-type" onchange="user_bank()">
+									<option value="0">请选择</option>
+									{volist name="bankType" id="bvo" key="k"}
+									<option value="{$k}">{$bvo}</option>
+									{/volist}
+								</select>
+							</td>
+						</tr>
+						<tr class="user-bank-list d_n">
+							<td class="v_t blue1 t_r">
+								<div class="pt5 ">选择收款账户</div>
+							</td>
+							<td id="td-bank-type">
+								<select class="form-control form-control01" name="user-bank-type" id="user-bank-type">
+									<option value="0">请选择</option>
+								</select>
+							</td>
+						</tr>
+						{if condition="$users.is_use_google eq 1"}
+						<tr>
+							<td class="v_t blue1 t_r">
+								<div class="pt5 ">谷歌令牌</div>
+							</td>
+							<td><input type="text" id="googleCode" name="googleCode" class="form-control form-control01" placeholder="请输入谷歌令牌">
+							</td>
+						</tr>
+						{/if}
+
+					</table>
+				</div>
+			</div>
+			<div class="modal-footer modal-footer1 clearfix">
+				<button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>
+				<span class="fr">
+							<button type="button" id="users-withdrawal-yes" class="btn btn-primary pl20 pr20">确认提现</button>
+						</span>
+			</div>
+		</div>
+	</div>
+</div>
+<!--提现弹窗--------------e-->
+{/block}
+{block name="js"}
+<script>
+	$(function(){
+
+        // 确认到账
+        $('#confirmOk').click(function(){
+            var id = $(this).attr('order-id');
+            new Vue({
+                created:function(){
+                    this.$confirm('确认收到打款了吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+
+                        $.ajax({
+                            url: "{:url('updateStatus')}",
+                            data: {'id': id},
+                            type: 'post',
+                            success: function(res){
+                                if (res.code == 1) {
+                                    message(res.msg, 1, 'reload');
+                                }
+                            }
+                        })
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        })
+
+		$('#confirmNot').click(function(){
+            var id = $(this).attr('order-id');
+            new Vue({
+                created:function(){
+                    this.$confirm('确认未收到打款了吗？（注意到账可能会延迟）', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+
+                        $.ajax({
+                            url: "{:url('updateStatusNot')}",
+                            data: {'id': id},
+                            type: 'post',
+                            success: function(res){
+                                if (res.code == 1) {
+                                    message(res.msg, 1, 'reload');
+                                }
+                            }
+                        })
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+		})
+
+
+        //导出订单
+        $(".withdrawal-export").click(function(){
+            //var url = "{:url('user/Withdrawal/exportOrder',['type'=>input('type'),'s'=>input('s'),'t'=>input('t')])}";
+			var type = $(".type").val();
+			var s = $("input[name='s']").val();
+			var t = $("input[name='t']").val();
+			var url = "{:url('user/Withdrawal/exportOrder')}" + '?type=' + type + '&start=' + s + '&end=' + t;
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要导出订单吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        window.location.href=url;
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+
+        });
+
+//-----时间选择器--------------------------------
+        new Vue({
+            created:function() {
+                var MainDateSelect = {
+                    data() {
+                        return {
+                            pickerOptions2: {
+                                shortcuts: [{
+                                    text: '最近一周',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }, {
+                                    text: '最近一个月',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }, {
+                                    text: '最近三个月',
+                                    onClick(picker) {
+                                        const end = new Date();
+                                        const start = new Date();
+                                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+                                        picker.$emit('pick', [start, end]);
+                                    }
+                                }]
+                            },
+                            value5: ["{:input('s')}", "{:input('t')}"],
+                        };
+                    }
+                };
+                var Ctor = Vue.extend(MainDateSelect)
+                new Ctor().$mount('#app-select-date')
+            }
+        });
+
+
+        //查看订单详情
+        $(".get-this-order-info").click(function () {
+            var order_id = $(this).attr('order-id');
+            var order_status = $(this).attr('order-status');
+
+            thisOrderInfo(order_id);
+        });
+
+        //查看码商抢单订单
+        $(".get-this-order-assists").click(function () {
+            var order_id = $(this).attr('order-id');
+
+            thisOrderInfoAssists(order_id);
+        });
+
+	    //取消订单警告弹窗
+	    $('.mode-order-action').click(function(){
+	        var order_id = $(this).attr('order-id');
+            $('#action-order-id').val(order_id);
+	        $('#mode-order-action').modal('show');
+		});
+
+	    //确认取消订单
+	    $('#grab-orders-danger').click(function(){
+			var order_id = $('#action-order-id').val();
+			var order_txt = $('#action-txt').val();
+            grabOrderAction(order_id,order_txt);
+		});
+
+        //条件筛选处理
+        $('#x-select-a a').click(function(){
+            var type = $(this).attr('rel');
+            //alert(type);return false;
+            window.location.href='{:url("user/withdrawal/index")}?type='+type;
+        });
+
+        $('#grab-orders-return').on('hide.bs.modal', function () {
+            // 执行一些动作...
+            window.location.reload();
+        });
+
+        // 确认提现
+		$('#users-withdrawal-yes').click(function(){
+			var money = $('#x-withdrawal-money').val(),
+					user_bank_id = $('#user-bank-type').val(),
+					bank_type = $('#bank-type').val(),
+					googleCode = $('#googleCode').val(),
+					is_use_google = "{$users.is_use_google}",
+					apiurl = "{:url('user/Withdrawal/withdrawalOrder')}";
+
+			$.ajax({
+				type: "GET",
+				url: apiurl,
+				data: {user_bank_id:user_bank_id,money:money,bank_type:bank_type, is_use_google:is_use_google, googleCode:googleCode},
+				dataType: "json",
+				success: function(res){
+					if (res.code == 0) {
+						message(res.msg, 2);
+						return false;
+					}
+					$('#users-withdrawal').modal('hide');
+					message(res.msg);
+				},
+				error:function(data){
+					console.log('系统异常');
+				}
+			});
+		});
+
+	});
+
+    /**
+     * @author xi
+     * @param order_id 操作数据id ， order_txt 备注，  action_type 操作类型
+     */
+    function  grabOrderAction(order_id,order_txt){
+        //取消订单
+        var apiurl="{:url('user/withdrawal/cancelOrder')}";
+
+        $.ajax({
+            type: "POST",
+            url: apiurl,
+            data: {order_id:order_id,order_txt:order_txt},
+            dataType: "json",
+            success: function(res){
+                $('.x-txt-return').html(res.msg);
+                $('#mode-order-action').modal('hide');
+                $('#grab-orders-return').modal('show');
+                console.log(res.code);
+            },
+            error:function(data){
+                console.log('系统异常');
+            }
+        });
+    }
+
+    /**
+     * 获取订单信息
+     * @param order_id
+     */
+    function thisOrderInfo(order_id){
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '提现抢单详情',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('Withdrawal/getOrderInfo')}"+"?id="+order_id
+        });
+    }
+
+    /**
+     * 获取订单信息
+     * @param order_id
+     */
+    function thisOrderInfoAssists(order_id){
+        //iframe窗
+        var index = layer.open({
+            type: 2,
+            title: '提现抢单详情',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('Withdrawal/merchnatWithdrawal')}"+"?id="+order_id
+        });
+        layer.full(index);
+    }
+
+	//获取类型的账户
+	function user_bank(){
+		var bank_type = $('#bank-type').val(),
+				apiurl = "{:url('user/Withdrawal/userBank')}";
+		$.ajax({
+			type: "GET",
+			url: apiurl,
+			data: {bank_type:bank_type},
+			dataType: "json",
+			success: function(res){
+				$('#user-bank-type').html(res.data);
+				$('.user-bank-list').removeClass('d_n');
+				console.log(res.code);
+			},
+			error:function(data){
+				console.log('系统异常');
+			}
+		});
+	}
+</script>
+{/block}

@@ -1,0 +1,102 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}交易管理-各渠道收入统计{/block}
+<!--网站主体-->
+{block name="main"}
+		<div class="contentbox">
+			<DIV class=" p20">
+				<div class="bgf p15 mb20">
+					<table width="100%" class="table03">
+						<tbody>
+							<tr>
+								<td class="blue1 t_r" width="150">码商 名称/手机号</td>
+								<td width="200"><input type="text" class="form-control merchant_name"  value="{:input('merchant_name')}"  placeholder="请输入"></td>
+								<td class="blue1 t_r" width="80">通道名称</td>
+								<td width="200">
+									<select class="form-control channel_id">
+										<option value="">全部</option>
+										{foreach name="channels" item="vo" key="k"}
+										<option value="{$k}" {if condition="$k eq input('channel_id')" }selected {/if} >{$vo.name}</option>
+										{/foreach}
+									</select>
+								</td>
+								<td>
+									<input type="button" value="筛选" class="btn btn-primary search">
+									<input type="button" value="清除条件" class="btn btn-default clear-search">
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="bgf p20">
+					<p class=" clearfix">
+						<span class="fl f16 pt5">各通道收入统计</span>
+						<span class="fr export">
+							<a  class="btn btn-primary"><i class="glyphicon glyphicon-open"></i> 导出列表</a>
+						</span>
+					</p>
+					<table class="table table01 table-striped f12">
+						<tr>
+							<th>码商</th>
+							<th>收款通道</th>
+							<th>今日收款</th>
+							<th>昨日收款</th>
+							<th>7天收款</th>
+							<th>30天收款</th>
+						</tr>
+						{volist name="data" id="vo"}
+						<tr>
+							<td>{$vo.merchant_name}</td>
+							<td>{$vo.channel_name}</td>
+							<td><span class="blue">¥ {$vo.today_money}/</span>{$vo.today_num}</td>
+							<td><span class="green">¥ {$vo.yesterday_money}/</span>{$vo.yesterday_num}</td>
+							<td><span class="orange">¥ {$vo.weekday_money}/</span>{$vo.weekday_num}</td>
+							<td><span class="red">¥ {$vo.month_money}/</span>{$vo.month_num}</td>
+						</tr>
+						{/volist}
+					</table>
+				</div>
+			</DIV>
+		</div>
+{/block}
+{block name="js"}
+<script>
+    $(function(){
+        //筛选
+        $(".search").click(function(){
+            var merchant_name = $(".merchant_name").val();
+            var channel_id = $(".channel_id").val();
+
+            window.location.href="{:url('order/channel')}"+"?merchant_name="+merchant_name+"&channel_id="+channel_id;
+        });
+
+        //筛选条件清除
+        $(".clear-search").click(function(){
+            window.location.href="{:url('order/channel')}";
+        });
+
+        //导出订单
+        $(".export").click(function(){
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要导出订单吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+						var merchant_name = $(".merchant_name").val();
+						var channel_id = $(".channel_id").val();
+                        window.location.href="{:url('order/exportChannel')}" + '?merchant_name=' + merchant_name + '&channel_id=' + channel_id;
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        });
+    });
+</script>
+{/block}
+

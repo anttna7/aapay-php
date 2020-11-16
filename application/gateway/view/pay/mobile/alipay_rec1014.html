@@ -1,0 +1,410 @@
+<html lang="en" style="font-size: 14.32px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>支付宝收银台</title>
+    <script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
+    <script src="http://api.hocan.cn/static/common/layer/layer.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Helvetica Neue,Helvetica,PingFang SC,Hiragino Sans GB,Microsoft YaHei,SimSun,sans-serif;
+        }
+
+        html {
+            font-size: 30px;
+        }
+
+        body {
+            background: #677FE4;
+        }
+
+        .block {
+            margin: 0.6667rem /* 20/30 */ auto;
+            width: 23.6667rem /* 710/30 */;
+            padding: 2rem /* 60/30 */ 1.3333rem /* 40/30 */;
+            border-radius: 0.6667rem /* 20/30 */;
+            background-color: white;
+        }
+
+        .amount {
+            display: flex;
+            justify-content: space-between;
+            padding: 1.3333rem /* 40/30 */;
+            font-size: 0.9333rem /* 28/30 */;
+            color: #2C2F37;
+            line-height: 1.6667rem /* 50/30 */;
+        }
+
+        #amount {
+            margin-right: 0.3333rem /* 10/30 */;
+            font-size: 1.4667rem /* 44/30 */;
+            color: #D95757;
+            text-align: right;
+            line-height: 1.6667rem /* 50/30 */;
+        }
+
+        .icon-zhi {
+            display: inline-block;
+            margin-right: 0.4667rem /* 14/30 */;
+            width: 1.3333rem /* 40/30 */;
+            height: 1.3333rem /* 40/30 */;
+            background-image: url(_STATIC_/alipay_rec/icon_alipay@3x.png);
+            background-size: 1.3333rem /* 40/30 */ 1.3333rem /* 40/30 */;
+        }
+
+        .main p:first-of-type {
+            text-align: center;
+        }
+
+        .main p > * {
+            vertical-align: middle;
+        }
+
+        .main p > span {
+            font-size: 0.9333rem /* 28/30 */;
+            color: #959BA6;
+        }
+
+        .main p.warn {
+            font-size: 0.8667rem /* 26/30 */;
+            color: #959BA6;
+            line-height: 1.3333rem /* 40/30 */;
+        }
+
+        .main p b {
+            color: #D95757;
+        }
+
+        .main .zhi {
+            position: relative;
+            cursor: pointer;
+            margin: 0.6667rem /* 20/30 */ 0;
+            width: 21rem /* 630/30 */;
+            padding: 0.6667rem /* 20/30 */;
+            background: #F2F3F5;
+            border-radius: 0.3333rem /* 10/30 */;
+            font-size: 1.0667rem /* 32/30 */;
+            color: #2C2F37;
+            line-height: 1.6667rem /* 50/30 */;
+        }
+
+        @keyframes ball-scale-multiple{
+            0% {
+                -webkit-transform: scale(0);
+                transform: scale(0);
+                opacity: 0;
+            }
+            25% {
+                opacity: 1;
+            }
+            100% {
+                -webkit-transform: scale(1);
+                transform: scale(1);
+                opacity: 0;
+            }
+        }
+
+        .main .zhi.ready .clickdot {
+            position: absolute;
+            bottom: 1.3333rem /* 40/30 */;
+            right: 1.3333rem /* 40/30 */;
+            display: block;
+            -webkit-transform: translateY(-1rem /* -30/30 */);
+            transform: translateY(-1rem /* -30/30 */);
+        }
+
+        .clickdot > div {
+            position: absolute;
+            left: -1rem /* -30/30 */;
+            top: 0;
+            opacity: 0;
+            margin: 0;
+            width: 3rem /* 90/30 */;
+            height: 3rem /* 90/30 */;
+            -webkit-animation: ball-scale-multiple 1.5s 0s linear infinite;
+            animation: ball-scale-multiple 1.5s 0s linear infinite;
+            background-color: #D95757;
+            border-radius: 100%;
+        }
+
+        .clickdot > div:nth-child(2) {
+            -webkit-animation-delay: -.4s;
+            animation-delay: -.4s;
+        }
+
+        .clickdot > div:nth-child(3) {
+            -webkit-animation-delay: -.2s;
+            animation-delay: -.2s;
+        }
+
+        .pc, .mobile {
+            display: none;
+            margin: 0.3333rem /* 10/30 */ 0;
+        }
+
+        @media (min-width: 751px) {
+            .main #qrcode {
+                display: block;
+                margin: 1.5rem /* 45/30 */ 0;
+                text-align: center;
+            }
+            .pc {
+                display: block;
+            }
+            .mobile {
+                display:  none;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .main #zhi, .mobile {
+                display: block;
+            }
+            .main #qrcode, .pc {
+                display: none;
+            }
+        }
+
+        .steps {
+            position: relative;
+            padding: 3rem /* 90/30 */ 1.3333rem /* 40/30 */ 1.6667rem /* 50/30 */ 1.3333rem /* 40/30 */;
+        }
+
+        .steps .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin: auto;
+            width: 11.7333rem /* 352/30 */;
+            height: 2rem /* 60/30 */;
+            font-size: 0.9333rem /* 28/30 */;
+            text-align: center;
+            line-height: 2rem /* 60/30 */;
+            color: #677FE4;
+            /*background-image: url(bg1.svg);*/
+            background-size: 11.7333rem /* 352/30 */ 2rem /* 60/30 */;
+        }
+
+        [class*='icon-step'] {
+            display: inline-block;
+            margin-right: 0.5333rem /* 16/30 */;
+            width: 1.3333rem /* 40/30 */;
+            height: 1.3333rem /* 40/30 */;
+            background-size: 1.3333rem /* 40/30 */ 1.3333rem /* 40/30 */;
+        }
+
+        .icon-step1 {
+            background-image: url(_STATIC_/alipay_rec/icon_1.svg);
+        }
+
+        .icon-step2 {
+            background-image: url(_STATIC_/alipay_rec/icon_2.svg);
+        }
+
+        .icon-step3 {
+            background-image: url(_STATIC_/alipay_rec/icon_3.svg);
+        }
+
+        .icon-step4 {
+            background-image: url(_STATIC_/alipay_rec/icon_4.svg);
+        }
+
+        .icon-step5 {
+            background-image: url(_STATIC_/alipay_rec/icon_5.svg);
+        }
+
+        .steps .body {
+            font-size: 0.9333rem /* 28/30 */;
+            color: #959BA6;
+            line-height: 1.3333rem /* 40/30 */;
+        }
+
+        .steps .body > img {
+            width: 100%;
+        }
+
+        .steps .body > p:not(:last-of-type):not(:first-of-type) {
+            margin-bottom: 1rem /* 30/30 */;
+        }
+        .steps .body > p > * {
+            vertical-align: middle;
+        }
+
+        .steps .body .step-title {
+            color: #2C2F37;
+        }
+
+        .steps .body p b {
+            color: #D95757;
+        }
+
+        .start-pay {
+            outline: none;
+            margin: 1rem /* 30/30 */ auto;
+            width: 21rem /* 630/30 */;
+            height: 3.3333rem /* 100/30 */;
+            background: #FFD072;
+            border: none;
+            border-radius: 1.6667rem /* 50/30 */;
+            font-size: 1.0667rem /* 32/30 */;
+            color: white;
+        }
+        .ccc{
+            background:#f0f0f0;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+<div class="block amount">
+    <span>您正在充值：</span>
+    <span><b id="amount">{$order['money']}</b>元</span>
+</div>
+<div class="block main" style="display: none;">
+    <p><i class="icon-zhi"></i><span>复制吱口令，加好友转账</span></p>
+    <div class="zhi" id="zhi-block" data-clipboard-target="#zhi">
+        <p id="zhi">#正在获取支付吱口令，请等待#</p>
+    </div>
+    <div id="qrcode" style="display: none;"></div>
+    <p class="warn"><span>请向机器人</span><b>发送任意消息</b><span>激活，收到回复后才可以转账</span></p>
+</div>
+<div class="block steps">
+    <div class="header">
+        <p>请仔细阅读充值说明</p>
+    </div>
+    <div class="body">
+        <p><i class="icon-step1"></i><span class="step-title">搜索吱口令：</span><span class="step-text">点击支付宝首页最上方搜索，粘贴吱口令添加好友</span></p>
+        <img src="_STATIC_/alipay_rec/step.gif" class="mobile">
+        <img src="_STATIC_/alipay_rec/pay_img_1.png" class="pc">
+        <p><i class="icon-step2"></i><span class="step-title">激活机器人：</span><span class="step-text">点击【发消息】，发送任意信息给机器人</span></p>
+        <p><i class="icon-step3"></i><span class="step-title">付款：</span><span class="step-text"><b>收到机器人回复后再转账</b>，不要发红包</span></p>
+        <p><b>⚠️如果机器人发的收款单和你的下单金额不一样，请不要付款！</b></p>
+        <p><b>支付成功！请您手动把机器人删除好友才能进行下次支付！感谢您的配合，祝老板旗开得胜！</b></p>
+    </div>
+</div>
+<div style="margin: auto; text-align: center;">
+    <button id="pay" class="start-pay">进入支付</button>
+</div>
+<div id="myList1" style="border-top:1500px">
+
+</div>
+<script>
+    var qrcode = '';
+
+    $('#pay').on('click', () => {
+        $('.main').show();
+        $('#pay').hide();
+    });
+
+    function copy(msg) {
+        var input = document.createElement("input");
+        input.value = msg;
+        document.getElementById("myList1").appendChild(input);
+        input.select();
+        input.setSelectionRange(0, input.value.length), document.execCommand('Copy');
+        document.getElementById("myList1").removeChild(input);
+    }
+
+    // 自适应宽度
+    var handleResize = function () {
+        var holdWidth = $(window).width();
+        newPercentage = (($(window).width() / 750) * 30);
+        $("html").css("font-size", newPercentage > 30 ? 20 : newPercentage);
+        if (newPercentage > 30) {
+            if (qrcode) {
+                $('.zhi').hide();
+                $('.warn').hide();
+                $('#qrcode').show();
+                $('#qrcode').text('');
+                $('#qrcode').qrcode({
+                    width: 400 / 30 * 20,
+                    height: 400 / 30 * 20,
+                    text: qrcode
+                });
+            }
+            $('.icon-zhi + span').text('扫描二维码，加好友转账');
+            $('.icon-step1 + span.step-title').text('扫码加好友：');
+            $('.icon-step1 + span.step-title + span.step-text').text('打开支付宝，点开扫一扫，扫描二维码添加好友；');
+        } else {
+            $('.zhi').show();
+            $('#qrcode').hide();
+            $('.icon-zhi + span').text('复制吱口令，加好友转账');
+            $('.icon-step1 + span.step-title').text('搜索吱口令：');
+            $('.icon-step1 + span.step-title + span.step-text').text('点击支付宝首页最上方搜索，粘贴吱口令添加好友');
+        }
+    }
+    handleResize();
+    $(window).on('resize', handleResize);
+
+    var url = "{$order.squeak}";
+    url = decodeURIComponent(url).replace("长按复制","点击").replace("复制","点击");
+
+    $('#zhi-block').on('click', () => {
+        copy(url);
+        alert("复制成功，请打开支付宝搜索。机器人如果不讲话，请给机器人发送随意消息，后添加机器人为好友");
+    });
+
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+            if (result.code == '-2') {
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '温馨提示',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    location.href = result.data.error_url;
+                });
+                return;
+            }
+
+            //成功
+            if (result.code == '200') {
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    location.href = result.data.success_url;
+                });
+            }
+
+            //
+            if (result.code == '100') {
+                if (result.data.obtain_dot_worm_result_number == 1){
+                    $('#zhi').text(url);
+                    $('.zhi').addClass('ready');
+                    $('.ready').append('<div class="clickdot"><div></div><div></div><div></div></div>')
+                }
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    location.href = result.data.error_url;
+                });
+            }
+        },'json');
+    }
+
+    order();
+
+    //周期监听
+    var orderlst = setInterval("order()", 1000);
+</script>
+</body>
+</html>

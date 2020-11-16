@@ -1,0 +1,362 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}系统配置-{$ch_name}{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+<style>
+	.avatar-uploader .el-upload {
+		border: 1px dashed #d9d9d9;
+		border-radius: 6px;
+		cursor: pointer;
+		position: relative;
+		overflow: hidden;
+	}
+	.avatar-uploader .el-upload:hover {
+		border-color: #409EFF;
+	}
+	.avatar-uploader-icon {
+		font-size: 28px;
+		color: #8c939d;
+		width: 178px;
+		height: 178px;
+		line-height: 178px;
+		text-align: center;
+	}
+	.avatar {
+		width: 178px;
+		height: 178px;
+		display: block;
+	}
+	input[type=file] {
+		display: none
+	}
+	.x-table tr{border-top:1px solid #eeeeee;}
+</style>
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class=" p20">
+		<!--<p class="mbx">首页 > 商户配置 </p>-->
+		<div class="bgf p30">
+			<p class="f18 pb10">系统配置<span class="red">修改系统设置之后，请点击右上角【清理缓存】</span></p>
+			<div class="bgcolor  pb15">
+				<p class="f18 blue1 pl15 pt15">{$ch_name}</p>
+				<form id="formVariable" action="" method="post">
+				<table class="table01 x-table" width="600">
+					<tr>
+						<td width="100">网站标题 <span class="red">*</span></td>
+						<td><input type="text" name="title" class="form-control" value="{$data.title}" ></td>
+					</tr>
+					<tr>
+						<td width="100">网站LOGO<span class="red">*</span></td>
+						<td>
+							<div id="app">
+								<el-upload class="avatar-uploader" action="{:url('/admin/Ajax/uploadImgs')}" :show-file-list="false" :on-success="handleAvatarSuccess" :before-upload="beforeAvatarUpload">
+									<img v-if="imageUrl" :src="imageUrl" class="avatar">
+									<i v-else class="el-icon-plus avatar-uploader-icon"></i>
+								</el-upload>
+							</div>
+							<input type="hidden" name="logo" value="{$data.logo}">
+						</td>
+					</tr>
+
+					<tr>
+						<td class="v_t">
+							<div class="pt10">网站描述 </div>
+						</td>
+						<td>
+							<input type="text" name="desc" class="form-control" value="{$data.desc}" >
+						</td>
+					</tr>
+
+					<tr>
+						<td class="v_t">轮询设置<span class="red">*</span></td>
+						<td>
+
+							<label>
+								<input type="radio" name="algorithm" value="queue" checked> 顺序
+							</label>
+
+						</td>
+					</tr>
+					<tr>
+						<td width="120">订单有效时间</td>
+						<td>
+							<div class="input-group">
+								<input type="text" class="form-control" value="{$code_expiration}" name="code_expiration">
+								<span class="input-group-addon bod" id="basic-addon2">秒</span>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td width="120">开启/关闭码商抢单</td>
+						<td>
+							<label>
+								<input type="radio" name="memberGrabSheet" value="1" {if $memberGrabSheet eq '1'}checked{/if}> 开启
+							</label>
+							<label>
+								<input type="radio" name="memberGrabSheet" value="0" {if $memberGrabSheet eq '0'}checked{/if}> 关闭
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<td width="120">开启/关闭金额区间</td>
+						<td>
+							<label>
+								<input type="radio" name="isAmount" value="1" {if $isAmount eq '1'}checked{/if}> 开启
+							</label>
+							<label>
+								<input type="radio" name="isAmount" value="0" {if $isAmount eq '0'}checked{/if}> 关闭
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<td width="120">默认测试商户（盘口）</td>
+						<td>
+							<div class="input-group">
+								<input type="text" class="form-control" value="{$mUser}" name="mUser">
+								<span class="input-group-addon bod" id="basic-addon-muser">编号</span>
+							</div>
+						</td>
+					</tr>
+
+					<tr>
+						<td width="120">盘口提现手续费</td>
+						<td>
+							<div class="input-group">
+								<input type="text" class="form-control" value="{$userFee}" name="userFee">
+								<span class="input-group-addon bod">元</span>
+							</div>
+						</td>
+					</tr>
+					<hr/>
+					<tr>
+						<td width="120">强制开启google口令</td>
+						<td>
+							<label>
+								<input type="radio" name="mustGoogleAuth" value="1" {if $mustGoogleAuth eq '1'}checked{/if}> 开启
+							</label>
+							<label>
+								<input type="radio" name="mustGoogleAuth" value="0" {if $mustGoogleAuth eq '0'}checked{/if}> 关闭
+							</label>
+						</td>
+					</tr>
+
+					<tr>
+						<td width="120">补单验证google口令</td>
+						<td>
+							<label>
+								<input type="radio" name="orderGoogleAuth" value="1" {if $orderGoogleAuth eq '1'}checked{/if}> 开启
+							</label>
+							<label>
+								<input type="radio" name="orderGoogleAuth" value="0" {if $orderGoogleAuth eq '0'}checked{/if}> 关闭
+							</label>
+						</td>
+					</tr>
+
+					<tr>
+						<td width="120">上传接口调用</td>
+						<td>
+							<label>
+								<input type="radio" class="config-uploadTpye" name="uploadTpye" value="0" {if $uploadTpye eq '0'}checked{/if}> 默认上传
+							</label>
+							<label>
+								<input type="radio" class="config-uploadTpye" name="uploadTpye" value="1" {if $uploadTpye eq '1'}checked{/if}> 七牛云（建议使用）
+							</label>
+							<label>
+								<input type="radio" class="config-uploadTpye" name="uploadTpye" value="2" {if $uploadTpye eq '2'}checked{/if}> 阿里云OSS
+							</label>
+						</td>
+					</tr>
+
+
+					<!--<tr>-->
+						<!--<td class="v_t">-->
+							<!--<div class="pt10">老牛云通行证书 </div>-->
+						<!--</td>-->
+						<!--<td>-->
+							<!--<input type="text" name="proxyUser" class="form-control" value="{$proxyUser}" >-->
+						<!--</td>-->
+					<!--</tr>-->
+
+					<!--<tr>-->
+						<!--<td class="v_t">-->
+							<!--<div class="pt10">老牛云通行秘钥 </div>-->
+						<!--</td>-->
+						<!--<td>-->
+							<!--<input type="text" name="proxyPass" class="form-control" value="{$proxyPass}" >-->
+						<!--</td>-->
+					<!--</tr>-->
+
+					<tr>
+						<td class="t_r"></td>
+						<td>
+							<input type="button" id="submitForm" value="保存" class="btn btn-danger">
+						</td>
+					</tr>
+					<input type="hidden" value="{$act}" name="act">
+					<input type="hidden" value="{$ch_name}" name="ch_name">
+				</table>
+				</form>
+
+				<hr>
+				<br>
+				<br>
+				<p class="f18 blue1 pl15 pt15">授权域名设置 <input type="button" value="切换授权域名"  id="switch-list" class="btn btn-primary"> </p>
+				<table class="table01" width="585">
+					<tr>
+						<td width="100">当前使用授权域名 <span class="red">*</span></td>
+						<td><input type="text" name="title" class="form-control" value="{$url}" disabled></td>
+					</tr>
+					<tr>
+						<td width="100"></td>
+						<td><a class="blue" target="_blank" href="http://note.youdao.com/noteshare?id=58e9196e27982e2572fc6a03ff22efc9&sub=70D3EF1E1849438EA2DB60C291D0C8C5">支付宝授权域名教程（点击查看教程）</a></td>
+					</tr>
+				</table>
+
+				<hr>
+				<br>
+				<p class="red">警告：该操作只在停止跑量30分钟以上，才可以操作，否则造成损失后果自负。请勿在不了解作用的情况下操作</p>
+				<p class="f18 blue1 pl15 pt15">清除重要数据缓存 <input type="button" value="清除重要数据缓存"  id="flushdb" class="btn btn-danger"> </p>
+				<!--<br>-->
+				<!--<p class="f18 blue1 pl15 pt15">记录支付宝拦截授权域名配置</p>-->
+				<!--<form id="formVariableTwo" action="" method="post">-->
+					<!--<table class="table01" width="585">-->
+						<!--<tr>-->
+							<!--<td width="100">拦截次数上限 <span class="red">*</span></td>-->
+							<!--<td><input type="text" name="menber" class="form-control" value="{$urlDate.menber}" ></td>-->
+						<!--</tr>-->
+						<!--<tr>-->
+							<!--<td class="v_t">-->
+								<!--<div class="pt10">白域名<span class="red">*</span></div>-->
+							<!--</td>-->
+							<!--<td>-->
+								<!--<input type="text" name="white_url" class="form-control" value="{$urlDate.white_url}" >-->
+							<!--</td>-->
+						<!--</tr>-->
+						<!--<tr>-->
+						<!--<td class="t_r"></td>-->
+						<!--<td>-->
+							<!--<input type="button" id="submitFormTwo" value="保存" class="btn btn-danger">-->
+						<!--</td>-->
+						<!--</tr>-->
+					<!--</table>-->
+				<!--</form>-->
+			</div>
+		</div>
+	</DIV>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+	$(function () {
+
+        // 清除缓存数据
+        $('#flushdb').click(function(){
+            new Vue({
+                created:function(){
+                    this.$confirm('确实要清除缓存操作吗（请认真了解此操作的作用和后果）？', '提示', {
+                        confirmButtonText: '确认风险操作',
+                        cancelButtonText: '取消操作',
+                        type: 'info'
+                    }).then(() => {
+                        $.ajax({
+                            type : "post",
+                            url : "{:url('Variable/flushdb')}",
+                            data:{},
+                            dataType : "json",
+                            success : function(res){
+								message(res.msg, 2);
+                            },
+                            error : function (data) {
+                                message('操作异常！请重新操作!',2);
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        })
+
+
+		// 保存
+		$('#submitFormTwo').click(function () {
+			var data = $("#formVariableTwo").serialize();
+			$.ajax({
+				url: "{:url('addUrlRecords')}",
+				type: 'post',
+				data: data,
+				success: function (res) {
+					message(res.msg);
+				}
+			});
+		});
+
+		// 保存
+		$('#submitForm').click(function () {
+			var data = $("#formVariable").serialize();
+			$.ajax({
+				url: "{:url('addEditValue')}",
+				type: 'post',
+				data: data,
+				success: function (res) {
+					message(res.msg);
+				}
+			});
+		});
+
+		// 上传图片
+		var imageUrl = "{$data.logo}";
+		var Main = {
+			data() {
+				return {
+					imageUrl: imageUrl
+				};
+			},
+			methods: {
+				handleAvatarSuccess(res, file) {
+					console.log(res);
+					if (res.code != 1) {
+						this.$message.error(res.msg);
+						return false;
+					}
+					message(res.msg);
+					this.imageUrl = URL.createObjectURL(file.raw);
+					$("input[name='logo']").val(res.data.path);
+
+				},
+				beforeAvatarUpload(file) {
+					const isLt2M = file.size / 1024 / 1024 < 2;
+					if (!isLt2M) {
+						this.$message.error('上传头像图片大小不能超过 2MB!');
+					}
+					//return isLt2M;
+				}
+			}
+		};
+		var Ctor = Vue.extend(Main);
+		new Ctor().$mount('#app');
+
+		// 列表
+		$('#switch-list').click(function () {
+			layer.open({
+				type: 2,
+				title: '域名授权列表',
+				shadeClose: true,
+				shade: false,
+				maxmin: true, //开启最大化最小化按钮
+				area: ['80%', '90%'],
+				content: "{:url('variable/authorizationUrlList')}"
+			});
+		});
+	})
+
+
+</script>
+{/block}

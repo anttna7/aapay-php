@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title></title>
+</head>
+<body>
+
+</body>
+<script>
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1);
+    }
+
+    ready(function () {
+        var userid = "{$data['alipay_user_id']}";
+        var money = "{$money}";
+        AlipayJSBridge.call('exitApp');
+        go_url='alipays://platformapi/startapp?appId=09999988&actionType=toAccount&goBack=NO&userId='+ userid+'&amount='+ money+'&memo=请勿修改金额与备注,否则订单无效';
+        AlipayJSBridge.call("pushWindow", {
+            url: go_url,
+        });
+    });
+</script>
+</html>

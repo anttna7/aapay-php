@@ -1,0 +1,68 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}交易流水{/block}
+
+{block name="css"}
+
+{/block}
+
+<!--网站主体-->
+{block name="main"}
+<div class="contentbox">
+    <DIV class=" p20">
+        <div class="bgf p30 mt20">
+            <div class="clearF"></div>
+            <table class="table table01 table-striped f12">
+                <tr>
+                    <th>类型</th>
+                    <th>操作之前的金额</th>
+                    <th>金额</th>
+                    <th>操作之后的金额</th>
+                    <th>订单id</th>
+                    <th>备注</th>
+                </tr>
+                {volist name="order" id="vo"}
+                <tr>
+                    <td>
+                        <?php
+                            switch ($vo['scene']) {
+                                case '1':
+                                    echo '交易';
+                                    break;
+                                case '2':
+                                    echo '提现';
+                                    break;
+                                default:
+                                    echo '管理员操作';
+                                    break;
+                            }
+                        ?>
+                    </td>
+                    <td>{$vo.before_money}</td>
+                    <td>{$vo.money}</td>
+                    <td>{$vo.after_money}</td>
+                    <td>{$vo.data_id}</td>
+                    <td>{$vo.remark}</td>
+                </tr>
+                {/volist}
+            </table>
+            <tr>
+                <td colspan="10">
+                    <div style="float: right">
+                        {$order->render()}
+                    </div>
+                </td>
+            </tr>
+            </table>
+        </div>
+    </DIV>
+</div>
+
+
+
+{/block}
+
+{block name="js"}
+<script src="_STATIC_/js/cwn.js"></script>
+
+{/block}

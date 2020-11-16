@@ -1,0 +1,1 @@
+INSERT INTO `ln_channels` VALUES ('32', '支付宝当面付', 'F2FPay', '0.500', '', '1', '/static/admin/images/zfb.png', '0', '0', null, '0.01', '100000.00', 'alipay', '1', '0');

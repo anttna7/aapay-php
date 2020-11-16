@@ -1,0 +1,210 @@
+{extend name="./../application/member/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}子商户首页{/block}
+
+{block name="css"}
+<style>
+    .addDown {
+        float: right;
+    }
+    .clearF {
+        clear: both;
+    }
+
+</style>
+{/block}
+
+<!--网站主体-->
+{block name="main"}
+<div class="contentbox">
+    <DIV class=" p20">
+        <div class="bgf p20">
+
+        </div>
+        <div class="bgf p30 mt20">
+            <p class="addDown">
+                <input type="button" value="添加子商户"  id="add-button"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary">
+            </p>
+            <div class="clearF"></div>
+            <table class="table table01 table-striped">
+                <tr>
+                    <th>编号</th>
+                    <th>登录账号</th>
+                    <th>用户账号</th>
+                    <th>最后登录IP</th>
+                    <th>今日收款</th>
+                    <th>昨日收入</th>
+                    <th>全部收入</th>
+                    <th>最后登录时间</th>
+                    <th>账户余额</th>
+                    <th>账户状态</th>
+                    <th>审核状态</th>
+                </tr>
+                {foreach $data as $vo}
+                <tr>
+                    <td>{$vo.id}</td>
+                    <td>{$vo.name}</td>
+                    <td>{$vo.phone}</td>
+                    <td>{$vo.login_ip}</td>
+                    <td><span class="blue">¥ {$vo.countData.today.order_money_sum|default=0.00}/</span> {$vo.countData.today.order_sum|default=0}笔</td>
+                    <td><span class="green">¥ {$vo.countData.yesterday.order_money_sum|default=0.00}/</span> {$vo.countData.yesterday.order_sum|default=0}笔</td>
+                    <td><span class="red">¥ {$vo.countData.all.order_money_sum|default=0.00}/</span> {$vo.countData.all.order_sum|default=0}笔</td>
+                    <td>{$vo.LoginTimeShow}</td>
+                    <td class="orange">{$vo.users_balance.balance|default=0}</td>
+                    <td >
+                        {if condition="$vo.switch eq '1'"}
+                        <span class="green">正常</span>
+                        {else}
+                        <span class="red">禁用</span>
+                        {/if}
+
+                    </td>
+                    <td class="green">
+                        {if condition="$vo.audit_status eq '1'"}
+                        <span class="green">已审核</span>
+                        {else}
+                        <span class="red">未审核</span>
+                        {/if}
+                    </td>
+
+                </tr>
+                {/foreach}
+                <tr>
+                    <td colspan="10">
+                        <div style="float: right">
+                            {$data->render()}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </DIV>
+</div>
+
+<!--添加账号-->
+<div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt30">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16 pl30 " id="myModalLabel2">添加用户</h4>
+            </div>
+
+            <div class="modal-body">
+                <div class="pl10 pr10">
+                    <table width="100%" class="table01">
+                        <tr>
+                            <td width="120" class="t_r ">用户名称</td>
+                            <td>
+                                <input type="text" name="add_name" class="form-control form-control01" placeholder="请输入用户名称">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">手机号码</td>
+                            <td>
+                                <input type="number" name="add_phone" class="form-control form-control01" placeholder="请输入账号">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">登录密码</td>
+                            <td>
+                                <input type="text" name="add_passwd" class="form-control form-control01" placeholder="请输入密码（字母、数字、下划线组成）">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">账号状态</td>
+                            <td>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="inlineCheckbox3" name="add_status" class="alipay_account" checked value="1"> 正常
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="inlineCheckbox4" name="add_status" class="alipay_account"  value="2"> 禁用
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">审核状态</td>
+                            <td>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="inlineCheckbox1" name="add_auditStatus" class="alipay_account" checked value="1"> 已审核
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="inlineCheckbox2" name="add_auditStatus" class="alipay_account"  value="2"> 未审核
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="t_r">费率设置</td>
+                            <td>
+                                {volist name="channels" id="vo"}
+                                <div class="row" style="margin-bottom: 10px;">
+                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                        <input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
+                                    </div>
+                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                        <input type="text" name="add_channels_rate[]" value="{$vo.rate}" data-channels_id="{$vo.id}" class="form-control form-control01 add-rate" placeholder="请输入费率">
+                                    </div>
+                                </div>
+                                {/volist}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                <button type="button"  class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary pl20 pr20 fr" id="addPreservation">保存</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
+</div>
+
+{/block}
+
+{block name="js"}
+<script src="_STATIC_/js/cwn.js"></script>
+<script>
+    $(function(){
+
+        //添加用户
+        $('#addPreservation').click(function () {
+            loading();
+            var datas = {};
+            var channels = {};
+            var specialStr = /[`~!@#$%^&*+<>{}\/'[\]]/im; // 判断特殊字符
+            $("input[name^='add_channels_rate']").each(function(i, el) {
+                channels[$(this).data('channels_id')] = el.value;
+            });
+
+            datas.name = $("input[name='add_name']").val();
+            datas.phone = $("input[name='add_phone']").val();
+            datas.passwd = $("input[name='add_passwd']").val();
+            datas.switch = $("input[name='add_status']:checked").val();
+            datas.audit_status = $("input[name='add_auditStatus']:checked").val();
+            datas.channels = channels;
+
+            if (specialStr.exec(datas.passwd)) {
+                message('密码不能输入特殊字符');
+                return false;
+            }
+
+            $.ajax({
+                url: "{:url('addUsers')}",
+                type: 'post',
+                data: datas,
+                success: function (res) {
+                    loading(0);
+                    if (res.code == 0) {
+                        message(res.msg, 2);
+                        return false;
+                    }
+                    message(res.msg, 1, 'reload');
+                },
+                error: function () {
+                    message('网络错误');
+                }
+            });
+        });
+    });
+</script>
+{/block}

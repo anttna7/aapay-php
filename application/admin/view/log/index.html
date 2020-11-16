@@ -1,0 +1,56 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}日志{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+{block name="main"}
+<div class="contentbox">
+	<DIV class=" p20">
+		<div class="bgf p30">
+			<ul id="myTab" class="nav nav-tabs nav-tabs1 pb10">
+				<li {if condition="input('act', 'login') eq 'login'"}class="active"{/if}>
+					<a href="{:url('/admin/Log/index', ['act' => 'login'])}">登录日志</a>
+				</li>
+				<li {if condition="input('act', 'login') eq 'action'"}class="active"{/if}>
+					<a href="{:url('/admin/Log/index', ['act' => 'action'])}">操作日志</a>
+				</li>
+			</ul>
+			<div class="tab-content">
+				<div class="tab-pane fade in active">
+
+					<table class="table table01 table-striped mt15">
+						<tbody>
+						<tr>
+							<th>记录ID</th>
+							<th>登陆IP</th>
+							<th>日志类型</th>
+							<th>其他内容</th>
+							<th>操作端口</th>
+							<th>管理员</th>
+							<th>创建时间</th>
+						</tr>
+						{volist name="$list" id="vo"}
+						<tr>
+							<td>{$vo.id}</td>
+							<td>{$vo.ip}</td>
+							<td>{$vo.TypeShow}</td>
+							<td class="blue">{$vo.info}</td>
+							<td>{$vo.PortShow}</td>
+							<td>{$vo.admin.name}</td>
+							<td>{$vo.create_time}</td>
+						</tr>
+						{/volist}
+
+						</tbody>
+					</table>
+
+				</div>
+			</div>
+			<nav aria-label="Page navigation" class="t_r">
+				{$page}
+			</nav>
+		</div>
+	</DIV>
+</div>
+{/block}

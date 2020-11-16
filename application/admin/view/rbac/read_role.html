@@ -1,0 +1,77 @@
+<div class="modal-dialog">
+    <div class="modal-content">
+        <div class="modal-body">
+            <div class="row">
+                <h3 class="m-t-none m-b">
+                    <button class="btn btn-primary all" type="submit">全选权限</button>
+                    <button class="btn btn-primary submitForm" type="submit">保存</button>
+                </h3>
+                <div class="checkbox i-checks">
+                    {volist name="role" id="vo"}
+                    <div class="row">
+                        <div class="col-xs-10">
+                            <label>
+                                <!--<input type="checkbox" value="{$vo.id}" {if $vo.checked == 1}checked{/if}>-->
+                                <strong>{$vo.name}</strong>
+                            </label>
+                        </div>
+                        <div class="col-xs-12">
+                            {volist name="vo.list" id="item"}
+                            <label>
+                                <input class="checkedBox" type="checkbox" value="{$item.id}" {if $item['checked'] == 1}checked{/if}>{$item.name}
+                            </label>
+                            {/volist}
+                        </div>
+                    </div>
+                    <hr/>
+                    {/volist}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function(){
+        // 全选权限
+        $(".all").click(function(){
+            //$("#modals-form .checkbox input").parent().parent().find(".icheckbox_square-green").addClass("checked");
+            $("#modals-form .checkbox input").prop("checked",true);
+            //check();
+        });
+
+        // 保存
+        $(".submitForm").click(function(){
+            check();
+        });
+
+        //获取选中权限并提交请求
+        function check(){
+            var id = "{$id}";
+            var idlist = new Array();
+
+            $.each($('#modals-form input:checkbox:checked'),function(){
+                idlist.push($(this).val());
+            });
+            //console.log(idlist);
+            //ajax修改用户权限
+            $.ajax({
+                type:'post',
+                url: "{:url('Rbac/handleChecked')}",
+                data:{'adminId': id, 'nodeId': idlist},
+                dataType:'json',
+                success:function(data){
+                    if (data.code == 1) {
+                        message(data.msg);
+                    } else {
+                        message(data.msg, 2);
+                    }
+
+                }
+            })
+        }
+
+    })
+
+</script>

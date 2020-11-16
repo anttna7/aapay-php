@@ -1,0 +1,132 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}系统配置-数据管理{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class=" p20">
+		<!--<p class="mbx">首页 > 商户配置 </p>-->
+		<div class="bgf p30">
+			<p class="f18 pb10">系统配置</p>
+			<div class="bgcolor  pb15">
+				<p class="f18 blue1 pl15 pt15">数据管理</p>
+				<form id="formVariable" action="" method="post">
+				<table class="table01" width="585">
+
+					<div id="app-select-date">
+						<template>
+							<div class="block">
+								<span class="demonstration">删除数据时间节点（此操作删除数据不可恢复，请谨慎操作）：</span>
+								<el-date-picker
+										v-model="value"
+										align="right"
+										type="date"
+										placeholder="选择日期"
+										:picker-options="pickerOptions">
+								</el-date-picker>
+							</div>
+						</template>
+					</div>
+
+					<tr>
+						<td class="t_r"></td>
+						<td>
+							<input type="button" id="submitForm" value="删除" class="btn btn-danger">
+						</td>
+					</tr>
+
+				</table>
+				</form>
+			</div>
+
+		</div>
+	</DIV>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+	$(function () {
+		// 时间选择器
+		new Vue({
+			created:function() {
+				var MainDateSelect = {
+					data() {
+						return {
+							pickerOptions: {
+								disabledDate(time) {
+									return time.getTime() > Date.now();
+								},
+								shortcuts: [{
+									text: '一周前',
+									onClick(picker) {
+										const date = new Date();
+										date.setTime(date.getTime() - 3600 * 1000 * 24 * 7);
+										picker.$emit('pick', date);
+									}
+								}, {
+									text: '一月前',
+									onClick(picker) {
+										const date = new Date();
+										date.setTime(date.getTime() - 3600 * 1000 * 24 * 30);
+										picker.$emit('pick', date);
+									}
+								}, {
+									text: '三月前',
+									onClick(picker) {
+										const date = new Date();
+										date.setTime(date.getTime() - 3600 * 1000 * 24 * 90);
+										picker.$emit('pick', date);
+									}
+								}]
+							},
+							//value5: ["{:input('start_time')}", "{:input('end_time')}"],
+							value: '',
+						};
+					}
+				};
+				var Ctor = Vue.extend(MainDateSelect);
+				new Ctor().$mount('#app-select-date');
+			}
+		});
+
+		// 保存
+		$('#submitForm').click(function () {
+			var time = $(".el-input__inner").val();
+
+			new Vue({
+				created:function(){
+					this.$confirm('该时间之前的数据会被清空掉，请谨慎操作', '提示', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						type: 'info'
+					}).then(() => {
+						$.ajax({
+							url: "{:url('data')}",
+							type: 'post',
+							data: {time : time},
+							success: function (res) {
+								if (res.code == 1) {
+									message(res.msg);
+								} else {
+									message(res.msg, 3);
+								}
+
+							}
+						});
+					}).catch(() => {
+						this.$message({
+							type: 'info',
+							message: '已取消'
+						});
+					});
+				}
+			});
+
+		});
+	})
+</script>
+{/block}

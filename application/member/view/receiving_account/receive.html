@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>正在跳转</title>
+</head>
+<body>
+<form name='fr' action="{$data['url']}" method='POST'>
+    <input type='hidden' name='key' value="{$data['key']}">
+</form>
+</body>
+
+<script type="text/javascript">
+
+    document.fr.submit();
+    // setTimeout(function () {
+    //     // window.location.href= url;
+    //     document.fr.submit();
+    // }, 1000);
+
+</script>
+</html>

@@ -1,0 +1,540 @@
+{extend name="./../application/user/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}{$setting.title}-盘口{/block}
+<!--网站主体-->
+{block name="main"}
+<style>
+	.order{
+		padding: 30px;
+		margin: 30px;
+		background: #fff;
+
+	}
+	.order .title{
+		font-size: 24px;
+		color: #000;
+		margin-bottom: 20px;
+	}
+	.order section{
+		display: flex;
+	}
+	.order section>div{
+		flex:1;
+		border: 1px solid #E4EAED;
+		padding: 30px;
+		background: #FBFDFF;
+	}
+	.order section>div:nth-of-type(2n+2){
+		background: #fff;
+		border-right:  none;
+		border-left:  none;
+	}
+	.order section p{
+		font-size: 24px;
+		margin-bottom: 30px;
+	}
+	.order section>div div{
+		font-size: 20px;
+		display: flex;
+		line-height: 24px;
+		color: #666666;
+		margin-bottom: 20px;
+	}
+	.order section i{
+		font-style: normal;
+		width: 110px;
+	}
+	.order section>div span{
+		font-size: 24px;
+		color: #000;
+		font-weight: bold;
+	}
+	.order section>div .num{
+		font-weight: normal;
+		color: #0091FF;
+	}
+	.info{
+		margin: 0 30px;
+	}
+</style>
+
+	<div class="contentbox">
+			<DIV class=" pl30 pr30 pt10 pb20">
+				<div class="clearfix bgf">
+					<div class="fl ">
+						<span class="jbico"></span>
+						<span class="f30 pl10 pr10 v_m">可提现金额：</span>
+						<b class="f40 v_m">¥ {$users.users_balance.balance}</b>
+					</div>
+					<div class="fr pr20 pt20">
+						<!--<a href="{:url('user/order/userRecords')}" class="blue f16"><i class="glyphicon glyphicon-list-alt"></i> 余额明细</a>-->&nbsp;
+						<a href="javascript:" class="blue f16 readBalance"><i class="glyphicon glyphicon-list-alt"></i> 余额明细</a>
+						<a href="javascript:void(0);" class=" btn btn-danger btn_tx ml10" data-toggle="modal" data-target="#users-withdrawal">提现</a>
+					</div>
+				</div>
+			</DIV>
+			<div class="order">
+				<div class="title">交易订单</div>
+				<section>
+					<div>
+						<p>今日收入</p>
+						<div><i>收入金额</i><span>{$money.today_money}</span></div>
+						<div><i>手续费</i><span>{$money.today_fees}</span></div>
+						<div><i>订单数量</i><span>{$money.today_num}</span></div>
+					</div>
+					<div>
+						<p>昨日订单</p>
+						<div><i>收入金额</i><span>{$money.yesterday_money}</span></div>
+						<div><i>手续费</i><span>{$money.yesterday_fees}</span></div>
+						<div><i>订单数量</i><span>{$money.yesterday_num}</span></div>
+					</div>
+					<div>
+						<p>全部收入</p>
+						<div><i>收入金额</i><span>{$money.all_money}</span></div>
+						<div><i>手续费</i><span>{$money.all_fees}</span></div>
+						<div><i>订单数量</i><span>{$money.all_num}</span></div>
+					</div>
+				</section>
+			</div>
+			<div class="order d_n">
+				<div class="title">流水统计</div>
+				<section>
+					<div>
+						<div><i>今日入金总额</i><span>{$cashRecord.today_gold_entry}</span></div>
+						<div><i>今日出金总额</i><span>{$cashRecord.today_gold_yield}</span></div>
+					</div>
+					<div>
+						<div><i>昨日入金总额</i><span>{$cashRecord.yesterday_gold_entry}</span></div>
+						<div><i>昨日出金总额</i><span>{$cashRecord.yesterday_gold_yield}</span></div>
+					</div>
+					<div>
+						<div><i>全部入金总额</i><span>{$cashRecord.gold_entry}</span></div>
+						<div><i>全部出金总额</i><span>{$cashRecord.gold_yield}</span></div>
+					</div>
+					<div>
+						<div><i>提现成功</i><span>{$cashRecord.grab_sheet_ok}</span> / <span class="num">{$cashRecord.grab_sheet_ok_number}笔</span></div>
+						<div><i>提现处理中</i><span>{$cashRecord.grab_sheet_no}</span> / <span class="num">{$cashRecord.grab_sheet_no_number}笔</span></div>
+					</div>
+				</section>
+			</div>
+			<DIV class="info">
+				<div class="row ">
+					<div class="col-lg-4 col-md-4 col-sm-6 pt30">
+						<div class="home_box">
+							<div class=" pb10 clearfix">
+								<span class="fl f20">商户信息</span>
+								<a href="{:url('user/index/userconfig')}" class="fr btn btn-danger" >商户配置</a>
+							</div>
+							<table width="100%" class="table03 mt15">
+								<tr>
+									<td class="t_r" width="100">APPID：</td>
+									<td>{$users.mch_id}</td>
+								</tr>
+								<tr>
+									<td class="t_r">商户密钥：</td>
+									<td><span class="mch_key">********************************</span><span class="btn blue pl10 lookToken"><i class=" glyphicon glyphicon-eye-open" title="查看"></i>显示</span></td>
+								</tr>
+								<tr>
+									<td class="t_r">手机号码：</td>
+									<td>{$users.phone}</td>
+								</tr>
+								<!--<tr>
+									<td class="t_r">登录密码：</td>
+									<td>12345678 <span class="blue pl10"><i class="glyphicon glyphicon-eye-close"></i> 不显示</span></td>
+								</tr>-->
+							</table>
+						</div>
+					</div>
+					<div class="col-lg-4 col-md-4 col-sm-6 pt30">
+						<div class="home_box">
+							<div class=" pb10 clearfix">
+								<span class="fl f20">系统公告</span>
+							</div>
+							<ul class="newslist mt15">
+								{volist name="noticesList" id="vo"}
+									<li>
+										<a href="javascript:" data-toggle="modal" data-target="#myModal{$vo.id}">
+											 {$vo.SubstrTitle}
+										</a>
+										<span style="float: right;">{$vo.create_time}</span>
+									</li>
+								{/volist}
+							</ul>
+						</div>
+					</div>
+
+					{volist name="$noticesList" id="vo"}
+					<div class="modal fade" id="myModal{$vo.id}" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+						<div class="modal-dialog" style="width:60%">
+							<div class="modal-content">
+								<div class="modal-header modal-header1 pt30">
+									<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+									<h4 class="modal-title f16 pl30 ">系统通知公告</h4>
+								</div>
+								<div class="modal-body">
+									<div class="pl30 pr30 lh24">
+										{$vo.content|htmlspecialchars_decode}
+									</div>
+								</div>
+								<div class="modal-footer modal-footer1 t_r pr30 pb30">
+									<button type="button" class="btn btn-primary pl20 pr20" data-dismiss="modal">关闭</button>
+								</div>
+							</div><!-- /.modal-content -->
+						</div><!-- /.modal -->
+					</div>
+					{/volist}
+
+					<div class="col-lg-4 col-md-4 col-sm-6 pt30">
+						<div class="home_box">
+							<div class=" pb10 clearfix">
+								<span class="fl f20">联系客服</span>
+								<!--<a href="#" class="fr btn btn-danger" data-toggle="modal" data-target="#myModal" data-toggle="modal" data-target="#myModal">点击测试</a>-->
+							</div>
+							<dl class="kfdl">
+								<dt class="blue f16"><img src="_STATIC_/images/qq.svg"> <span class="v_m">QQ:{$service.qq_number}</span></dt>
+								<dd>{$service.qq_desc}</dd>
+							</dl>
+							<dl class="kfdl">
+								<dt class="blue f16"><img src="_STATIC_/images/tel.svg"> <span class="v_m">电话：{$service.phone}</span></dt>
+								<dd>{$service.phone_desc}</dd>
+							</dl>
+							<dl class="kfdl">
+								<dt class="blue f16"><img src="_STATIC_/images/email.svg"> <span class="v_m">邮箱：{$service.email}</span></dt>
+								<dd>{$service.email_desc}</dd>
+							</dl>
+						</div>
+					</div>
+					<div class="col-lg-4 col-md-4 col-sm-6 pt30">
+						<div class="home_box">
+							<div class=" pb10 clearfix">
+								<span class="fl f20">接口：<!--{$apiDomain}--></span>
+								<!--<a href="#" class="fr btn btn-danger">重置Token</a>-->
+							</div>
+							<table width="100%" class="table03 mt15">
+								<tr>
+									<td class="t_r" width="100">接口文档：</td>
+									<td><a href="/apidemo.zip" class="btn btn-danger">点击下载</a></td>
+								</tr>
+							</table>
+						</div>
+					</div>
+				</div>
+			</DIV>
+		</div>
+		<!-- 模态框（Modal） -->
+		<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header modal-header1">
+						<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+						<h4 class="modal-title f16" id="myModalLabel">商户请求网关获得支付二维码Demo</h4>
+					</div>
+					<div class="modal-body">
+						<div class="pl30 pr30">
+							<table width="100%" class="table03">
+								<tr>
+									<td width="130" class="t_r">APPID：</td>
+									<td>
+										<input type="text" class="form-control" value="600104750">
+									</td>
+								</tr>
+								<tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5">请求的接口地址：</div>
+									</td>
+									<td><input type="text" class="form-control" value="6425AEAB2C4E5EEFB9D5610B8CD23BDE">
+									</td>
+								</tr>
+								<tr>
+									<td class="blue1 t_r">商户S_KEY：</td>
+									<td>
+										<input type="text" class="form-control" value="6425AEAB2C4E5EEFB9D5610B8CD23BDE">
+									</td>
+								</tr>
+								<tr>
+									<td class="blue1 t_r">支付金额：</td>
+									<td>
+										<input type="text" class="form-control" value="1.00">
+									</td>
+								</tr>
+								<tr>
+									<td class="blue1 t_r v_t">
+										<div class="pt10">支付方式：</div>
+									</td>
+									<td>
+										<input type="text" class="form-control" value="1.00">
+										<div class="f12 blue pt5">这个参数为服务版专用，公开版无需附带此参数</div>
+									</td>
+								</tr>
+								<tr>
+									<td class="blue1 t_r ">请求方式：</td>
+									<td>
+										<input type="text" class="form-control" value="扫码支付">
+									</td>
+								</tr>
+								<tr>
+									<td class="blue1 t_r">请求方式：</td>
+									<td>
+										<input type="text" class="form-control" value="服务版">
+									</td>
+								</tr>
+							</table>
+						</div>
+					</div>
+					<div class="modal-footer modal-footer1 clearfix">
+						<button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>
+						<span class="fr">
+							<button type="button" class="btn btn-danger pl20 pr20">发起支付</button>
+						</span>
+					</div>
+				</div><!-- /.modal-content -->
+			</div><!-- /.modal -->
+		</div>
+
+<div class="modal fade" id="users-withdrawal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header modal-header1">
+						<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+						<h4 class="modal-title f16" >余额提现</h4>
+					</div>
+					<div class="modal-body">
+						<div class="pl30 pr30">
+							<table width="100%" class="table01" id="appTable">
+								<tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">提现金额</div>
+									</td>
+									<td><input type="text" id="x-withdrawal-money" onchange="is_withdrawal()" name="withdrawal_money" class="form-control form-control01" placeholder="请输入金额">
+										<div class="f12 pt5 yellow x-txt-return">输入金额</div>
+									</td>
+								</tr>
+								<tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">是否允许分开抢单</div>
+									</td>
+									<td>
+										<label>
+											<input type="radio" name="is_split" value="1">是
+										</label>
+										<label>
+											<input type="radio" name="is_split" value="0" checked>否
+										</label>
+										<div class="f12 pt5 yellow">金额太大建议选择‘是’</div>
+									</td>
+								</tr>
+								<tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">选择收款账户类型</div>
+									</td>
+									<td>
+										<select class="form-control form-control01" name="bank_type" id="bank-type" @change="checkType">
+											<option value="0">请选择</option>
+											{volist name="bankType" id="bvo" key="k"}
+											<option value="{$k}">{$bvo}</option>
+											{/volist}
+										</select>
+									</td>
+								</tr>
+								<tr class="user-bank-list d_n">
+								<td class="v_t blue1 t_r">
+									<div class="pt5 ">选择收款账户</div>
+								</td>
+								<td id="td-bank-type">
+									<div>
+										<template>
+											<el-select v-model="inputValue" filterable placeholder="请选择">
+												<el-option
+														v-for="item in options"
+														:key="item.value"
+														:label="item.label"
+														:value="item.value">
+												</el-option>
+											</el-select>
+										</template>
+									</div>
+								</td>
+
+								</tr>
+								{if condition="$users.is_use_google eq 1"}
+								<tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">谷歌令牌</div>
+									</td>
+									<td><input type="text" id="googleCode" name="googleCode" class="form-control form-control01" placeholder="请输入谷歌令牌">
+									</td>
+								</tr>
+								{/if}
+
+							</table>
+						</div>
+					</div>
+					<div class="modal-footer modal-footer1 clearfix">
+						<button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>
+						<span class="fr">
+							{if $showIp eq 1}
+							<button type="button" class="btn btn-primary pl20 pr20" onclick="writeIp()">提现白名单申请</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							{/if}
+							<button type="button" id="users-withdrawal-yes" class="btn btn-primary pl20 pr20">确认提现</button>
+						</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+
+{/block}
+{block name="js"}
+<script>
+$(function(){
+	$('#users-withdrawal-yes').click(function(){
+        withdrawal_order();
+	});
+
+	// 公告弹出
+	var isStick = "{$isStick}";
+	if (isStick == 1) {
+		$("#myModal{$stickId}").modal('show');
+	}
+
+	// 查看商户密钥
+	$('.lookToken').click(function(){
+		new Vue({
+			created:function(){
+				this.$prompt('请输入登录密码', '安全验证', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+				}).then(({ value }) => {
+					$.ajax({
+						url: "{:url('Ajax/checkPasswd')}",
+						data: {"passwd": value},
+						type: 'post',
+						success: function (res) {
+							if (res.code == 0) {
+								message(res.msg, 2);
+								return false;
+							}
+							$('.mch_key').text("{$users.mch_key}");
+							$('.lookToken').remove();
+						}
+					});
+				}).catch(() => {
+					this.$message({
+						type: 'info',
+						message: '取消输入'
+					});
+				});
+			}
+		});
+	});
+
+	$('.readBalance').click(function(){
+		var userId = "{:session('users.id')}";
+		layer.open({
+			type: 2,
+			title: '余额明细',
+			shadeClose: true,
+			shade: false,
+			maxmin: true, //开启最大化最小化按钮
+			area: ['80%', '90%'],
+			content: "{:url('index/CommonView/balanceRecords')}"+"?source=2&userId=" + userId
+		});
+	});
+
+});
+
+//校检用户提现金额
+function is_withdrawal(){
+    var money = $('#x-withdrawal-money').val(),
+        apiurl = "{:url('user/Withdrawal/isWithdrawal')}";
+    $.ajax({
+        type: "GET",
+        url: apiurl,
+        data: {money:money},
+        dataType: "json",
+        success: function(res){
+            $('.x-txt-return').html(res.msg);
+            console.log(res.code);
+        },
+        error:function(data){
+            console.log('系统异常');
+        }
+    });
+}
+
+//确认提现
+function withdrawal_order(){
+    var money = $('#x-withdrawal-money').val(),
+		is_split =	$(':radio[name="is_split"]:checked').val(),
+        //user_bank_id = $('#user-bank-type').val(),
+		user_bank_id = appTable.inputValue,
+        bank_type = $('#bank-type').val(),
+		googleCode = $('#googleCode').val(),
+		is_use_google = "{$users.is_use_google}",
+        apiurl = "{:url('user/Withdrawal/withdrawalOrder')}";
+    $.ajax({
+        type: "GET",
+        url: apiurl,
+        data: {user_bank_id:user_bank_id,money:money,bank_type:bank_type, is_use_google:is_use_google, googleCode:googleCode, is_split: is_split},
+        dataType: "json",
+        success: function(res){
+            if (res.code == 0) {
+				message(res.msg, 2);
+				return false;
+			}
+			$('#users-withdrawal').modal('hide');
+            message(res.msg);
+        },
+        error:function(data){
+            console.log('系统异常');
+        }
+    });
+}
+
+function writeIp(){
+    //询问框
+	var ip = "{:getIp()}";
+    layer.confirm('提现需要在已绑定白名单的IP电脑上进行操作，否则无法进行提现。提现前请确认本机是否已绑定白名单。您当前的IP：<b>'+ip+'</b>', {
+        title:'提现需要设置白名单，管理员审核',
+        btn: ['确定申请','取消申请'] //按钮
+    }, function(){
+        $.ajax({
+            type: "POST",
+            url: "{:url('Withdrawal/withdrawalIp')}",
+            data: {ip:ip},
+            dataType: "json",
+            success: function(res){
+                message(res.msg);
+                layer.closeAll();
+            },
+            error:function(data){
+                console.log('系统异常');
+            }
+        });
+    }, function(){
+        layer.closeAll();
+    });
+}
+
+// 账号列表
+var appTable = new Vue({
+	el: '#appTable',
+	data: {
+		options: [],
+		inputValue: ''
+	},
+	methods: {
+		checkType: function() {
+			$('.user-bank-list').removeClass('d_n');
+			var bank_type = $('#bank-type').val();
+			var datas = {$userBankList};
+			//console.log(datas[bank_type]);
+			this.options = datas[bank_type];
+			this.inputValue = '';
+		}
+	}
+})
+
+</script>
+{/block}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" name="viewport">
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta content="black" name="apple-mobile-web-app-status-bar-style">
+    <meta content="telephone=no" name="format-detection">
+    <script src="_PUBLICSTATIC_/rec/jquery.min.js"></script>
+    <script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+    <script src="http://api.hocan.cn/static/common/layer/vconsole.min.js"></script>
+
+    <script>
+       // var vConsole = new VConsole();
+        var userAgent = navigator.userAgent.toLowerCase();
+        if(userAgent.match(/Alipay/i)=="alipay"){
+            var j = "";
+            var a = "";
+            var h = "";
+            var payurl_do = '{:urlencode(url("gateway/pay/openRec",["order_no"=>$data.order_no]))}';
+//alert(payurl_do);
+            //a前面为金额，后面为订单
+            var paysapi_id = "";
+
+            var is_add = 0;
+            var u = navigator.userAgent;
+            var isAndroid = u.indexOf('Android') > -1 || u.indexOf('Adr') > -1; //android终端
+            var isiOS = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/); //ios终端
+
+            function returnApp() {
+                AlipayJSBridge.call("exitApp")
+            }
+
+            function ready(a) {
+                window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+            }
+
+            eval(function(p,a,c,k,e,d){e=function(c){return(c<a?"":e(parseInt(c/a)))+((c=c%a)>35?String.fromCharCode(c+29):c.toString(36))};if(!''.replace(/^/,String)){while(c--)d[e(c)]=k[c]||e(c);k=[function(e){return d[e]}];e=function(){return'\\w+'};c=1;};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p;}('0 i(){f 4=\'1://2/5?8=e&g=h&9=d&c=\'+a+\'&b=\'+j;3(0(){q.r(\'p\',{6:4})},7);3(0(){k.n.m="1://2/5?8=o&6="+l},7)}',28,28,'function|alipays|platformapi|setTimeout|url1|startapp|url|500|appId|source||loginId|userId|by_home|20000186|var|actionType|addfriend|add||window|payurl_do|href|location|20000067|pushWindow|AlipayJSBridge|call'.split('|'),0,{}))
+
+
+            document.addEventListener("resume", function (a) {
+                returnApp();
+            });
+
+            //订单监控  {订单监控}
+            function order() {
+
+                $.get("{:url('gateway/pay/orderQuery', ['order_no' => $data.order_no])}", function (result) {
+
+                    if (result.code == '-2') {
+                        layer.msg(result.msg);
+                        return;
+                    }
+                    //$('#d_time').val(result.data.deadline_time);
+                    $('#amount').html(result.data.amount);
+                    $('#version').html(result.data.version);
+                    $('#order_no').html('订单号：' + result.data.order_no);
+                    // if (is == false) {
+                    //     deadline_time = result.data.deadline_time;
+                    //     console.log(deadline_time);
+                    //     timer(deadline_time);
+                    //     is = true;
+                    // }
+
+                    //成功
+                    if (result.code == '200') {
+                        window.clearInterval(orderlst);
+                        layer.confirm(result.msg, {
+                            icon: 1,
+                            title: '支付成功',
+                            btn: ['我知道了'] //按钮
+                        }, function () {
+                            AlipayJSBridge.call('popWindow');
+                            location.href = result.data.success_url;
+                        });
+                    }
+
+                    //支付二维码
+                    if (result.code == '100' ) {
+                        a = result.data.alipayUserId;
+                        j = result.data.receipt_name;//支付宝账号
+                        h = result.data.amount;
+                        i = result.data.order_no;
+                        f = "请使用【普通红包】\n支付" + result.data.amount + " \n发送红包后会自动上分";
+
+                        if(is_add==0){
+                            add();
+                            is_add = 1;
+                        }
+
+                    }
+                    //订单已经超时
+                    if (result.code == '-1') {
+
+                        window.clearInterval(orderlst);
+                        layer.confirm(result.msg, {
+                            icon: 2,
+                            title: '支付超时',
+                            btn: ['确认'] //按钮
+                        }, function () {
+                            AlipayJSBridge.call('popWindow');
+                            location.href = location.href = result.data.error_url;
+                        });
+                    }
+                }, 'json');
+            }
+
+            var orderlst = setInterval("order()", 1000);
+
+        }else {
+
+        }
+    </script>
+</html>

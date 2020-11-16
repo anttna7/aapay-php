@@ -1,0 +1,232 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}代理提现{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+    <DIV class="p20">
+        <div class="bgf p15 mb20">
+            <div class="form-inline">
+                <div class="form-group">账户名</div>
+                <div class="form-group pl10"><input type="text" id="seach_name" name="seach_name" class="form-control" placeholder="请输入代理名" value="<?php if($stoning['seach_name'] != ''){echo $stoning['seach_name'];}?>"></div>
+                <div class="form-group pl20">状态</div>
+                <div class="form-group pl10">
+                    <select id="seach_receiving" name="seach_receiving" class="form-control" style="width:180px;">
+                        <option>请选择</option>
+                        <option value="1" <?php if($stoning['seach_receiving'] == 1 ){echo 'selected';}?>>已处理</option>
+                        <option value="2" <?php if($stoning['seach_receiving'] == 2 ){echo 'selected';}?>>待处理</option>
+                        <option value="3" <?php if($stoning['seach_receiving'] == 3 ){echo 'selected';}?>>驳回</option>
+                    </select>
+                </div>
+                &nbsp
+                <div class="form-group">
+                    <input type="button" id="seach-submit" value="筛选" class="btn btn-primary">
+                </div>
+            </div>
+        </div>
+        <div class="bgf p20">
+            <p class=" clearfix">
+                <span class="fl f16 pt5">提现列表</span>
+            </p>
+            <table class="table table01 table-striped f12">
+                <tbody>
+                <tr>
+                    <th>编号</th>
+                    <th>代理名称</th>
+                    <th>提现信息</th>
+                    <th>备注</th>
+                    <th>状态</th>
+                    <th>提现额度</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+                {foreach $data as $v}
+                <tr>
+                    <td>{$v['id']}</td>
+                    <td>{$v['name']}</td>
+                    <td>{$v['account_info']}</td>
+                    <td>{$v['remark']}</td>
+                    <td>
+                        <?php
+                            switch ($v['status']) {
+                                case '1':
+                                    echo '<span style="color:blue">已处理</span>';
+                                    break;
+                                case '2':
+                                    echo '<span style="color:#cc00cc">已取消</span>';
+                                    break;
+                                case '3':
+                                    echo '<span style="color:red">驳回</span>';
+                                    break;
+                                default:
+                                    echo '<span style="color:#88ffef">待处理</span>';
+                                    break;
+                            }
+                        ?>
+                    </td>
+                    <td>{$v['amount']}</td>
+                    <td>{$v['create_time']}</td>
+                    <td>
+                        {if $v['status'] == 0 }
+                        <a href="#"  id_dei="{$v['id']}" class="qdbtn success-click" data-toggle="modal" data-target="#myModal2"  >确认打款</a>
+                        <a href="#"  id_dei="{$v['id']}"  data-toggle="modal" data-target="#myModal1" class="qdbtn qdbtn1 error-click">驳回</a>
+                        {/if}
+                    </td>
+                </tr>
+                {/foreach}
+                </tbody>
+            </table>
+            <!--分页==========================s-->
+            <nav aria-label="Page navigation" class="t_r">
+                {$data->render()}
+            </nav>
+            <!--分页==========================e-->
+        </div>
+    </DIV>
+</div>
+
+<!--驳回-->
+<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt30">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16 pl30 " id="myModal211">备注</h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <input type="text" name="success-name" id="success-name" placeholder="请输入备注信息" class="form-control form-control01" value="">
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1  pr30 pb30 ">
+                <button type="button" id="success-name-submit" class="btn btn-primary pl20 pr20 fr">提交</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--驳回-->
+<div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1 pt30">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16 pl30 " id="myModalLabel2">备注</h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <input type="text" name="error-name" id="error-name" placeholder="请输入备注信息" class="form-control form-control01" value="">
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1  pr30 pb30 ">
+                <button type="button" id="error-name-submit" class="btn btn-primary pl20 pr20 fr">提交</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{/block}
+
+{block name="js"}
+<script>
+    $(function(){
+
+        // 添加
+        $(".success-click").click(function(){
+            var aaa = $(this).attr('id_dei');
+            $('#myModal211').attr('value_id',aaa);
+        });
+
+        $(".error-click").click(function(){
+            var aaa = $(this).attr('id_dei');
+            $('#myModalLabel2').attr('value_id',aaa);
+        });
+
+        // 筛选
+        $("#seach-submit").click(function(){
+            var seach_receiving = $("#seach_receiving option:selected").val();
+            var seach_name = $("#seach_name").val();
+            // 标记
+            var sign = $('#seach-submit').attr('sign');
+
+            if( seach_receiving == '' ){
+                message('操作异常！请重新操作',2);
+                return false;
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            $('#seach-submit').attr('sign','true');
+
+            window.location.href= "{:url('admin/agent/withdrawal')}"+'?seach_receiving='+seach_receiving+'&seach_name='+seach_name;
+        });
+
+        // 成功
+        $("#success-name-submit").click(function(){
+
+            var name = $("#success-name").val();
+            var aaa = $('#myModal211').attr('value_id');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('admin/agent/editWithdrawal')}",
+                data:{name:name,id:aaa,type:1},
+                dataType : "json",
+                success : function(res){
+                    console.log(res)
+                    if( res.status == -1 ){
+                        $('#add-tips').html(res.msg);
+                        message(res.msg,2);
+                        timeOut();
+                    }else {
+                        $('#add-tips').hide();
+                        message(res.msg,1);
+                        timeOut();
+                    }
+                },
+                error : function (data) {
+                    message('操作异常！请重新操作',2);
+                    timeOut();
+                }
+            });
+        });
+
+        // 驳回
+        $("#error-name-submit").click(function(){
+
+            var name = $("#error-name").val();
+            var aaa = $('#myModalLabel2').attr('value_id');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('admin/agent/editWithdrawal')}",
+                data:{name:name,id:aaa,type:2},
+                dataType : "json",
+                success : function(res){
+                    console.log(res)
+                    if( res.status == -1 ){
+                        $('#add-tips').html(res.msg);
+                        message(res.msg,2);
+                        timeOut();
+                    }else {
+                        $('#add-tips').hide();
+                        message(res.msg,1);
+                        timeOut();
+                    }
+                },
+                error : function (data) {
+                    message('操作异常！请重新操作',2);
+                    timeOut();
+                }
+            });
+        });
+
+    });
+
+</script>
+{/block}

@@ -1,0 +1,323 @@
+{extend name="./../application/agent/view/common/default.html" /}
+
+{block name="web_title"}
+商户配置
+{/block}
+{block name="main"}
+	<div class="contentbox">
+		<DIV class=" p20">
+			<p class="mbx">首页 > 商户配置 </p>
+			<div class="bgf p30">
+				<p class="f18 pb10">商户配置</p>
+				<div class="bgcolor  pb15">
+					<p class="f18 blue1 pl15 pt15">商户信息</p>
+					<table class="table01" width="585">
+						<!--<tr>
+							<td width="100">APPID <span class="red">*</span></td>
+							<td><input type="text" class="form-control" value="{$data.mch_id}" disabled></td>
+						</tr>
+						<tr>
+							<td class="v_t">
+								<div class="pt10">商户密钥 <span class="red">*</span></div>
+							</td>
+							<td>
+								<input type="text" name="mch_key" id="mch_key" class="form-control" value="{$data.mch_key}" disabled>
+								<div class="btn f12 pt5 blue" id="rendStr">·随机生成</div>
+							</td>
+						</tr>-->
+						<tr>
+							<td>登录密码</td>
+							<td>
+								<input type="password" name="passwd" class="form-control">
+								<div class="f12 pt5 red">·不填表示不修改密码</div>
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r"></td>
+							<td>
+								<input type="button" id="submitForm" value="保存" class="btn btn-danger">
+							</td>
+						</tr>
+					</table>
+				</div>
+
+				<div class="bgcolor  pb15">
+					<p class="f18 blue1 pl15 pt15">谷歌验证</p>
+					<table class="table01" width="585">
+						<tr>
+							<td width="100">第一步：开启谷歌验证 <span class="red">*</span></td>
+							<td>
+								<label class="radio-inline">
+									<input type="radio" name="is_use_google" value="option1" id="openGoogle" {if condition="$data.is_use_google eq 1"}checked{/if}>
+									开启
+								</label>
+								<label class="radio-inline">
+									<input type="radio" name="is_use_google" value="option2" id="closeGoogle" {if condition="$data.is_use_google eq 2"}checked{/if}>
+									禁用
+								</label>
+							</td>
+						</tr>
+						<tr id="googleToken">
+							<td class="v_t">
+								<div class="pt10">第二步：设置GOOGLE动态口令 <span class="red">*</span></div>
+							</td>
+							<td>
+								<input type="text" class="form-control" value="{$data.google_token}" name="google_key" disabled>
+								<div class="btn f12 pt5 blue" id="rendStr1" data-name="google_key">·生成秘钥</div>
+							</td>
+						</tr>
+						<tr id="googleTokenSub">
+							<td class="t_r"></td>
+							<td>
+								<input type="button" id="submitGoogle" value="保存秘钥" class="btn btn-primary">
+							</td>
+						</tr>
+
+						<tr id="getCode">
+							<td class="v_t">
+								<div class="pt10">第三步：扫描二维码绑定GOOGLE口令用户 <span class="red">*</span></div>
+							</td>
+							<td>
+								<div class="f12 pt5">1. 在手机应用里面搜索 Google Authenticator 下载安装</div>
+								<div class="f12 pt5">2. 打开Google动态口令验证器APP扫码录入
+									<!--<a href="javascript:" class="blue" id="getQrcode">点击获取二维码</a>-->
+									<div id="getQrcode">
+										<template>
+											<el-button type="radio" @click="open3">点击获取二维码</el-button>
+										</template>
+									</div>
+								</div>
+
+								<div id="code"></div>
+							</td>
+						</tr>
+
+					</table>
+				</div>
+
+			</div>
+		</DIV>
+	</div>
+
+{/block}
+{block name="js"}
+<script src="_PUBLICSTATIC_/js/jquery.qrcode.min.js"></script>
+<script>
+	$(function () {
+		var datas = {};
+		// 生成商户密钥
+		$('#rendStr').click(function () {
+			new Vue({
+				created:function(){
+					this.$confirm('重新生成密钥会影响线上支付，你确定要修改吗', '提示', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						type: 'info'
+					}).then(() => {
+						$.ajax({
+							url: "{:url('Ajax/randStr')}",
+							type: 'get',
+							success: function (str) {
+								message('密钥生成成功，保存及时生效');
+								$("input[name=mch_key]").val(str);
+							}
+						});
+					}).catch(() => {
+						this.$message({
+							type: 'info',
+							message: '已取消'
+						});
+					});
+				}
+			});
+		});
+
+		// 商户配置保存提交
+		$('#submitForm').click(function () {
+			//datas.mch_id = $("input[name='mch_id']").val();
+			//datas.mch_key = $("input[name='mch_key']").val();
+			datas.passwd = $("input[name='passwd']").val();
+			$.ajax({
+				url: '',
+				data: datas,
+				type: 'post',
+				success: function (res) {
+					message(res.msg);
+				}
+			});
+		});
+
+		// 谷歌验证模块 js  =============================start
+		var is_use_google = "{$data.is_use_google}";
+		googleShow(is_use_google);
+		function googleShow(status){
+			if (status == 1) { // 开启谷歌验证
+				$('#googleToken').show();
+				$('#googleTokenSub').show();
+				$('#getCode').show();
+			} else { // 关闭谷歌验证
+				$('#googleToken').hide();
+				$('#googleTokenSub').hide();
+				$('#getCode').hide();
+			}
+		}
+
+		// 点击开启谷歌验证
+		$('#openGoogle').click(function () {
+			loading();
+			datas.value = 1;
+			datas.table = 'agents';
+			datas.param = 'is_use_google';
+			datas.idValue = "{$data.id}";
+			$.ajax({
+				url: "{:url('Ajax/editTableParam')}",
+				data: datas,
+				type: 'post',
+				success: function (res) {
+					console.log(res);
+					if (res == 1) {
+						loading(0);
+						googleShow(1);
+					}
+				}
+			});
+
+		});
+
+		// 点击关闭谷歌验证
+		$('#closeGoogle').click(function () {
+			var is_use_google ="{$data.is_use_google}";
+			// 已经是禁用状态阻止请求
+			if(is_use_google == 2)
+				return false;
+			new Vue({
+				created:function(){
+					this.$prompt('请输入登录密码', '安全验证', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						//inputPattern: /[\w!#$%&'*+/=?^_`{|}~-]+(?:\.[\w!#$%&'*+/=?^_`{|}~-]+)*@(?:[\w](?:[\w-]*[\w])?\.)+[\w](?:[\w-]*[\w])?/,
+						//inputErrorMessage: '邮箱格式不正确'
+					}).then(({ value }) => {
+						$.ajax({
+							url: "{:url('index/closeGoogle')}",
+							data: {"passwd": value},
+							type: 'post',
+							success: function (res) {
+								if (res.code == 0) {
+									message(res.msg, 2);
+									$("input:radio[name=is_use_google][value=option1]").prop("checked",true);
+									return false;
+								}
+								googleShow(2);
+							}
+						});
+					}).catch(() => {
+						$("input:radio[name=is_use_google][value=option1]").prop("checked",true);
+						this.$message({
+							type: 'info',
+							message: '取消输入'
+						});
+					});
+				}
+			});
+
+		});
+
+		// 生成谷歌密钥 createGoogleSecret
+		$('#rendStr1').click(function () {
+			var name = $(this).data('name');
+			new Vue({
+				created:function(){
+					this.$confirm('重新生成密钥原来的口令将不可再使用，你确定要修改吗', '提示', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						type: 'info'
+					}).then(() => {
+						$.ajax({
+							url: "{:url('Ajax/createGoogleSecret')}",
+							type: 'get',
+							success: function (str) {
+								message('动态口令生成成功，保存就会生效');
+								$("input[name=" + name + "]").val(str);
+							}
+						});
+					}).catch(() => {
+						this.$message({
+							type: 'info',
+							message: '已取消'
+						});
+					});
+				}
+			});
+		});
+
+		// 保存谷歌秘钥 submitGoogle
+		$('#submitGoogle').click(function () {
+			loading();
+			datas.value = $("input[name='google_key']").val();
+			datas.table = 'agents';
+			datas.param = 'google_token';
+			datas.idValue = "{$data.id}";
+
+			$.ajax({
+				url: "{:url('Ajax/editTableParam')}",
+				data: datas,
+				type: 'post',
+				success: function (res) {
+					loading(0);
+					if (res == 1) {
+						message('保存成功');
+					} else {
+						message('重新生成口令才能保存', 3);
+					}
+				}
+			});
+		});
+
+		// 点击获取二维码
+		var Main = {
+			methods: {
+				open3() {
+					this.$prompt('请输入登录密码', '安全验证', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						//inputPattern: /[\w!#$%&'*+/=?^_`{|}~-]+(?:\.[\w!#$%&'*+/=?^_`{|}~-]+)*@(?:[\w](?:[\w-]*[\w])?\.)+[\w](?:[\w-]*[\w])?/,
+						//inputErrorMessage: '邮箱格式不正确'
+					}).then(({ value }) => {
+						$.ajax({
+							url: "{:url('Ajax/getQRCodeGoogleUrl')}",
+							data: {"scene": "agents", "passwd": value},
+							type: 'post',
+							success: function (res) {
+								if (res.code == 0) {
+									message(res.msg, 2);
+									return false;
+								}
+								message('二维码获取成功');
+								$("#code").qrcode({
+									render: "canvas",
+									width: 300,
+									height:300,
+									text: decodeURIComponent(res.data)
+								});
+								$('#getQrcode').remove();
+							}
+						});
+					}).catch(() => {
+						this.$message({
+							type: 'info',
+							message: '取消输入'
+						});
+					});
+				}
+			}
+		};
+		var Ctor = Vue.extend(Main);
+		new Ctor().$mount('#getQrcode');
+
+		// 谷歌验证模块 js  =============================end
+
+	});
+
+</script>
+{/block}

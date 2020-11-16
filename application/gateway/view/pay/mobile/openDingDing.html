@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<!-- saved from url=(0059)https://anyi666.com/alipay/step2/12019030921193853594?one=1 -->
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>安全支付</title>
+
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no">
+    <script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="http://api.hocan.cn/static/common/layer/vconsole.min.js"></script>
+    <script>
+        var ua = navigator.userAgent;
+        var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+            isIphone =!ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+            isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+            isMobile = isIphone || isAndroid;
+        var userAgent = navigator.userAgent.toLowerCase();
+        if(userAgent.match(/Alipay/i) !="alipay" &&  isMobile){
+            //location.href="https://ds.alipay.com/?from=mobilecodec&scheme=" + encodeURIComponent("alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=" +  location.href);
+        }
+    </script>
+    <style type="text/css">
+        body {
+            padding: 0;
+            margin: 0;
+            background-color: #eeeeee;
+            font-family: "microsoft yahei";
+        }
+
+        .pay-main {
+            background-color: #1E9FFF;
+            padding-top: 20px;
+            padding-left: 20px;
+            padding-bottom: 20px;
+        }
+
+        .pay-main img {
+            margin: 0 auto;
+            display: block;
+        }
+
+        .pay-main .lines {
+            margin: 0 auto;
+            text-align: center;
+            color: #54ff00;
+            font-size: 12pt;
+            margin-top: 10px;
+        }
+
+        .tips .img {
+            margin: 20px;
+        }
+
+        .tips .img img {
+            width: 20px;
+        }
+
+        .tips span {
+            vertical-align: top;
+            color: #1e9fff;
+            padding-left: 10px;
+            padding-top: 0px;
+        }
+
+        .action {
+            background: #1D81D1;
+            padding: 10px 0;
+            color: #ffffff;
+            text-align: center;
+            font-size: 14pt;
+            border-radius: 10px 10px;
+            margin: 15px;
+        }
+
+        .action:focus {
+            background: #4cb131;
+        }
+
+        .action.disabled {
+            background-color: #aeaeae;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding-bottom: 20px;
+            font-size: 10pt;
+            color: #aeaeae;
+        }
+
+        .footer .ct-if {
+            margin-top: 6px;
+            font-size: 8pt;
+        }
+
+        .jieguo {
+            top: 20px;
+            line-height: 26px;
+            max-width: 260px;
+            padding: 8px 20px;
+            margin: 0 auto;
+            position: relative;
+            border: 1px #ddd dashed;
+            box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #179cff;
+        }
+        .dis{display:none;}
+    </style>
+</head>
+<body>
+
+<div class="conainer">
+    <div class="pay-main">
+        <img src="_PUBLICSTATIC_/rec/pay_logo.png">
+        <div class="lines"><span id="tips">支付收银台</span></div>
+    </div>
+    <div class="tips">
+        <div class="img">
+
+        </div>
+    </div>
+
+    <div id="jieguo" class="jieguo dis">
+        订单：<span id="order_no" style="color:#008bf3">C0000001</span>
+        <br>金额：<font color="#ff0000" id="amount">0.1元</font>
+        <br/>
+        <div id="okpay" onclick="goAliPay()" class="action ">确认支付</div>
+    </div>
+
+
+    <div id="order_loding">订单信息获取中.请稍候...<font color="red" class="loding-text"></font></div>
+    <script>
+        //var vConsole = new VConsole();
+        var is = false;
+        var amount = '0.1';
+        var order_no = 'C00001';
+        var receipt_name = '152100000001';
+        var dingdingjson = '';
+        var g = ' 确定 ';
+
+        function getDingDingJson() {
+            $.post('{:url("gateway/pay/getDingDingJson")}', {
+                receipt_name:receipt_name,
+                order_no: order_no,
+                amount: amount,
+            }, function (result) {
+                console.log(result);
+
+            });
+        }
+
+        function goAliPay() {
+            //  	var orderStr = ('service="alipay.fund.stdtrustee.order.create.pay"&partner="2088801132166875"&_input_charset="utf-8"&notify_url="https://repay.dingtalk.com/RENotify/alipay_fund_stdtrustee_order_create_pay"&out_order_no="3hnKTRMx_300509187100"&out_request_no="3hnKTRMx_300509187100_s"&product_code="SOCIAL_RED_PACKETS"&scene_code="MERCHANT_COUPON"&amount="0.02"&pay_strategy="CASHIER_PAYMENT"&receipt_strategy="INNER_ACCOUNT_RECEIPTS"&platform="DEFAULT"&channel="APP"&order_title="发送钉钉红包"&master_order_no="2019031010002001700206685416"&order_type="DEDUCT_ORDER"&extra_param="{"payeeShowName":"钉钉红包"}"&pay_timeout="30m"&order_expired_time="60d"&out_context="{"dingtalk_biz_tag":"red_envelop"}"&sign="H6Y4cCf44KLYZ%2FBS0v%2B%2FKr2d%2FFqChu2W4UqWBISR1AZ3v4HzTHQqED2rIbVY%2FGOZh7cDloHhO0MdbDDmchC8VKXAZKqLxZvjxJBBc1vwLeVkJc02RXzaL6Ci%2FYO6WwygwFErjvUANZwS9orjnhz%2FjtYe%2BpWmKrf1JhVHHrVhZTnsZUA8m9WbBCpzQKthyz8gkOlYZmc7Y2seDWYaeXsPQ7P8UdmImQTKhk8oJzWl5sQiCCtTHttEUAF1Qza5RhcOqUih4BGnhOAcMhw36bjdZPWws1zQUYBSWhqVTldHdF1CcEvgAsxCIFOxiFkfLT%2BXiwX8367CO6ZAtmv%2FU56xFg%3D%3D"&sign_type="RSA"')
+            if(dingdingjson.length<=1){
+                AlipayJSBridge.call('alert', {
+                    title: '支付宝提示',
+                    message: '订单信息获取中.请稍候...',
+                    button: g
+                }, function (e) {
+
+                })
+            }
+            var orderStr = dingdingjson;
+            ap.tradePay({
+                orderStr:orderStr
+            }, function(result){
+                if(result.resultCode==9000||result.resultCode=="9000"){
+                    AlipayJSBridge.call('alert', {
+                        title: '支付宝提示',
+                        message: '支付已完成',
+                        button: g
+                    }, function (e) {
+                        AlipayJSBridge.call('exitApp');
+                    })
+                }
+            });
+        }
+        function order() {
+
+
+            $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+
+
+                //成功
+                if (result.code == '200') {
+                    AlipayJSBridge.call('exitApp');
+
+                }
+                //订单已经超时
+                if (result.code == '-1') {
+                    AlipayJSBridge.call('exitApp');
+                }
+                if (result.code == '100'){
+                    amount = result.data.amount;
+                    order_no = result.data.order_no;
+                    receipt_name = result.data.receipt_name;
+                    $('#order_no').html(order_no);
+                    $('#amount').html( amount + '元');
+
+                }
+
+
+                if (result.code == '100'  && result.data.DingDingJson!=null && result.data.DingDingJson!='0'){
+                    dingdingjson = result.data.DingDingJson;
+                    $('#jieguo').show();
+                    $('#order_loding').hide();
+                    if(is==false){
+                        setTimeout(function () {goAliPay();},1000);
+                        is=true;
+                    }
+
+                }else{
+                    getDingDingJson();
+                }
+
+
+            }, 'json');
+        }
+        //order();
+        var orderlst = setInterval("order()", 2000);
+        timer(30);
+
+        function timer(intDiff) {
+            var sTotal = parseInt(intDiff);
+            window.setInterval(function () {
+                var minute = 0, second = 0;//时间默认值
+                if (sTotal > 0) {
+                    day = Math.floor(sTotal / (60 * 60 * 24));
+                    hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+                    minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+                    second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+                }
+                if (minute <= 9) minute = '0' + minute;
+                if (second <= 9) second = '0' + second;
+                $('.loding-text').html('<s></s>' + second + '秒');
+                sTotal--;
+                if (sTotal < 1) {
+                    $('#order_loding').html('订单信息创建失败，请重新创建订单..')
+                    setTimeout(function () {
+                        AlipayJSBridge.call('exitApp');
+                    }, 10000)
+                }
+            }, 1000);
+        }
+    </script>
+
+    <br><br>
+
+
+    <div class="footer">
+        <div class="ct-if"></div>
+    </div>
+
+
+    <div id="appexit" class="action disabled " style="display:none;">关闭页面</div>
+    <div class="footer">
+        <div class="ct-if"></div>
+    </div>
+
+    <script>
+        // var vConsole = new VConsole();
+
+        function H5() {
+            var sUserAgent = navigator.userAgent.toLowerCase();
+            var bIsIpad = sUserAgent.match(/ipad/i) == "ipad";
+            var bIsIphoneOs = sUserAgent.match(/iphone os/i) == "iphone os";
+            var bIsMidp = sUserAgent.match(/midp/i) == "midp";
+            var bIsUc7 = sUserAgent.match(/rv:1.2.3.4/i) == "rv:1.2.3.4";
+            var bIsUc = sUserAgent.match(/ucweb/i) == "ucweb";
+            var bIsAndroid = sUserAgent.match(/android/i) == "android";
+            var bIsCE = sUserAgent.match(/windows ce/i) == "windows ce";
+            var bIsWM = sUserAgent.match(/windows mobile/i) == "windows mobile";
+            if (!(bIsIpad || bIsIphoneOs || bIsMidp || bIsUc7 || bIsUc || bIsAndroid || bIsCE || bIsWM)) {
+                return false;
+            } else {
+                return true;
+            }
+        }
+
+
+        function Android() {
+            var u = navigator.userAgent;
+            if (u.indexOf('Android') > -1 || u.indexOf('Linux') > -1) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+
+        function AlipayClient() {
+            var u = navigator.userAgent;
+            if (u.indexOf('AlipayClient') > -1 || u.indexOf('alipay') > -1) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+    </script>
+
+
+    <script>
+
+        function ready(a) {
+
+            window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+        }
+
+        if (AlipayClient()) {
+
+            var okpay = document.getElementById('okpay');
+            var appexit = document.getElementById('appexit');
+
+            $(document).ready(function () {
+
+                appexit.onclick = function () {
+                    AlipayJSBridge.call('exitApp');
+                }
+
+
+            });
+
+            function returnApp() {
+                AlipayJSBridge.call('exitApp');
+                //window.location.reload();
+                /*
+                var querydd = 'test5abdbc6e46b4ea46';
+                $.get("../query/" + querydd, function (result) {
+
+                    if (result.code == 1) {
+
+
+                        $("#payzt").html("<font color='#48d603'>支付成功</font> ");
+                        $("#tips").html("恭喜您,支付成功!")
+                        $("#okpay").hide();
+                        $("#appexit").show();
+
+
+                    } else {
+                        AlipayJSBridge.call("exitApp");
+                    }
+
+
+                }, "json");
+
+                */
+            }
+
+
+            document.addEventListener("resume", function (a) {
+
+                returnApp();
+            });
+
+
+            AlipayJSBridge.call('setOptionMenu', {
+                title: '返回首页',
+                redDot: '-1',
+                color: '#ff04d801',
+            });
+
+            document.addEventListener('optionMenu', function (a) {
+
+                AlipayJSBridge.call('exitApp');
+            }, false);
+
+        } else {
+            /*
+            $("#okpay").hide();
+            $("#appexit").hide();
+
+            var querydd = 'test5abdbc6e46b4ea46';
+            queryTime = setInterval(chaxundd, 1000);
+
+            function chaxundd() {
+
+                $.get("../query/" + querydd, function (result) {
+
+                    if (result.code != 0) {
+                        clearTimeout(queryTime);
+
+                        $("#payzt").html("<font color='#48d603'>支付成功</font> ");
+                        $("#tips").html("恭喜您,已支付成功!")
+                        $("#okpay").hide();
+                        $("#appexit").show();
+
+
+                    }
+
+
+                }, "json");
+            }
+            */
+
+        }
+
+
+    </script>
+</div>
+
+</body>
+</html>

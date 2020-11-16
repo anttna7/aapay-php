@@ -1,0 +1,50 @@
+{extend name="./../application/admin/view/common/default.html" /}
+{block name="head"}
+<meta name=" viewport" content="width=device-width   initial-scale=1.0  minimum-scale=1.0  miximum=1.0  user-scalable=yes"/>
+{/block}
+{block name="web_title"}提现订单详情/记录{block}
+{block name="css"}
+<style>
+.x-contentbox{width:100%;}
+html,body{min-width:100px;}
+</style>
+{/block}
+{block name="header"}{/block}
+{block name="left"}{/block}
+{block name="main"}
+<div class="x-contentbox">
+	<DIV class=" p20">
+		<div class="bgf">
+			<div class="modal-body-info">
+				<div width="100%" class="table03" id="show-this-order-info">
+
+					<blockquote class="layui-elem-quote">操作记录</blockquote>
+
+					<table class="table table-striped">
+						<thead>
+						<tr>
+							<th>码商</th>
+							<th>用户</th>
+							<th>操作注释</th>
+						</tr>
+						</thead>
+
+						<tbody>
+						{volist name="list" id="vo"}
+						<tr>
+							<td>{if condition="$vo['merchant_id']>0"}{$vo.merchant.name}{/if}</td>
+							<td>{$vo.user.name}</td>
+							<td>{$vo.remark}</td>
+						</tr>
+						{/volist}
+						</tbody>
+					</table>
+
+			</div>
+
+		</DIV>
+	</div>
+</div>
+</div>
+
+{/block}

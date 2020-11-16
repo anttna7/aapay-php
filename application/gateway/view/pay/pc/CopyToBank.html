@@ -1,0 +1,200 @@
+<html><head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,Chrome=1">
+	<meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
+	<meta name="renderer" content="webkit">
+	<title>转账到银行卡</title>
+	<link rel="stylesheet" media="screen" href="_STATIC_/alipay_bank/css/usdt.css">
+	<link rel="stylesheet" media="screen" href="_STATIC_/alipay_bank/css/layer.css">
+	<style>
+		.icon{
+			position: relative;
+			width: 210px;
+			height: 210px;
+		}
+		.icon-alipay{
+			width: 30px;
+			height: 30px;
+			position: absolute;
+			left:50%;
+			top:50%;
+			margin-left: -15px;
+			margin-top: -15px;
+		}
+		.blue{color:blue;margin: 0;}
+		.green{color:green;margin:0;}
+	</style>
+<script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+	<script type="text/javascript" src="_STATIC_/alipay_bank/js/clipboard.min.js"></script>
+<body style="">
+<div class="container">
+	<div class="header">
+		<div class="logo bank" style="background-image: url(_STATIC_/alipay_bank/image/logo-banktobank.png);"></div>
+	</div>
+	<div class="mainbody">
+		<div class="title">
+			<div class="last-time">
+				<div id="timer">
+					支付倒计时：
+					<strong id="hour_show"><s id="h"></s>0时</strong>
+					<strong id="minute_show"><s></s>09分</strong>
+					<strong id="second_show"><s></s>41秒</strong>
+				</div>
+			</div>
+			<p style="font-weight: bold;color: #40649F;font-size: 18px;">转账到银行卡 | 收银台</p>
+			<!--<p style="font-weight:bold;color:red;font-size:15px;">请使用支付宝复制下方收款人银行卡信息完成转账！</p>-->
+		</div>
+		<div class="step1-2">
+			<p>支付金额：<span style="color: red;font-size: 18px;">￥{$order.money}元</span><span class="copy_btn copy0" data-clipboard-text="{$order.money}" onclick="copy_txt('copy0')">复制</span></p>
+			<p style="color: red;font-size: 14px;font-weight:bold;">请在务必5分钟内完成支付{$order.money}元，过期支付或修改金额导致不到帐平台概不负责！</p>
+		</div>
+		<div class="step2-1" style="height:auto;line-height:21px;">
+			<span style="font-weight: bold;font-size: 15px;">收款人银行卡</span><span style="font-weight: bold;font-size: 15px;color:red;">（支付宝、微信、网银转账均可充值成功，同订单若微信限额可改用支付宝转入均可到账）</span>
+		</div>
+		<!--<div class="step2-1" style="height:auto;">
+
+       </div>-->
+		<div class="step2-2">
+			<p>
+				姓名：<span style="font-size: 16px;">{$bankData.bank_user}</span>
+				<span class="copy1" data-clipboard-text="{$bankData.bank_user}" onclick="copy_txt('copy1')">复制</span>
+			</p>
+			<p>
+				银行：<span style="font-size: 16px;">{$bankData.bank_name}</span>
+				<span class="copy2" data-clipboard-text="{$bankData.bank_name}" onclick="copy_txt('copy2')">复制</span>
+			</p>
+			<p>
+				卡号：<span style="font-size: 16px;letter-spacing:2px;font-weight: bold;">{$bankData.receipt_name}</span>
+				<span class="copy3" data-clipboard-text="{$bankData.receipt_name}" onclick="copy_txt('copy3')">复制</span>
+			</p>
+		</div>
+		<div class="step2-1">
+			<span style="font-weight: bold;font-size: 15px;">转账教程</span>
+		</div>
+
+		<div class="step2-2" style="background-color:#FDDD9B;">
+			<p class="blue zfb_zzjc" style="font-weight: bold;">支付宝：<span>（查看视频）</span></p>
+			<p class="blue zfb_zzjc" style="font-weight: bold;">转账-&gt;转到银行卡-&gt;复制银行卡信息完成转账</p>
+		</div>
+
+		<div class="step2-2" style="background-color:#FDDD9B;">
+			<p class="green wx_zzjc" style="font-weight: bold;">微信：<span>（查看视频）</span></p>
+			<p class="green wx_zzjc" style="font-weight: bold;">微信右上角加号-&gt;收付款-&gt;转账到银行卡-&gt;复制银行卡信息完成转账</p>
+		</div>
+
+		<div class="notic">
+			<p>安全交易须知：</p>
+			<p class="red" style="font-weight: bold;">1、请严格按照页面显示的支付金额转账，否则可能无法及时到账！</p>
+			<p>2、每次支付<span class="red">随机匹配</span>的收款人银行卡不同，<span class="red">请按照每次所显示的付款信息打款，</span>请勿直接打款到之前充值过的卡号，<span class="red">否则可能无法到账，</span>造成的损失平台概不负责。</p>
+			<p>3、转账时请勿填写任何备注！否则可能导致收款账户和您的账户被冻结，造成的损失平台概不负责。</p>
+		</div>
+
+		<div class="warning hidden"></div>
+	</div>
+
+</div>
+
+<script>
+	function timer(intDiff) {
+		var sTotal = parseInt(intDiff);
+		window.setInterval(function () {
+			var minute = 0, second = 0;//时间默认值
+			if (sTotal > 0) {
+				day = Math.floor(sTotal / (60 * 60 * 24));
+				hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+				minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+				second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+			}
+			if (minute <= 9) minute = '0' + minute;
+			if (second <= 9) second = '0' + second;
+			$('#hour_show').html('<s id="h"></s>' + hour + '时');
+			$('#minute_show').html('<s></s>' + minute + '分');
+			$('#second_show').html('<s></s>' + second + '秒');
+			sTotal--;
+			if (sTotal < 1) {
+				layer.msg('订单超时');
+			}
+		}, 1000);
+	}
+	var is = false;
+
+	//订单监控  {订单监控}
+	function order() {
+
+		$.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+			if (result.code == '-1') {
+				layer.msg('订单超时');
+				clearTimeout(orderlst);
+				return;
+			}
+
+			if (is == false) {
+				deadline_time = result.data.deadline_time;
+				timer(deadline_time);
+				is = true;
+			}
+
+			//成功
+			if (result.code == '200') {
+				clearTimeout(orderlst);
+				layer.confirm('支付成功', {
+					icon: 1,
+					title: '支付成功',
+					btn: ['我知道了'] //按钮
+				}, function () {
+					location.href = result.data.success_url;
+				});
+			}
+
+			//订单已经超时
+			if (result.code == '-1') {
+				layer.msg('订单超时');
+				clearTimeout(orderlst);
+				return;
+			}
+		}, 'json');
+	}
+
+	var orderlst = setInterval("order()", 1000);
+</script>
+
+<script>
+	function copy_txt(id) {
+		var clipboard = new ClipboardJS('.'+id);
+		clipboard.on('success', function(e) {
+			layer.msg('复制成功');
+			e.clearSelection();
+		});
+		clipboard.on('error', function(e) {
+			layer.alert('复制失败，请手动复制', {icon: 5});
+		});
+	}
+	$('.zfb_zzjc').on('click', function(){
+		layer.open({
+			type: 1,
+			title: '支付宝转账教程',
+			area: ['300px', '600px'],
+			shadeClose: true, //点击遮罩关闭
+			content: "<img src='_STATIC_/alipay_bank/image/zfb_zzjc.gif' width='300'>"
+		});
+	});
+	$('.wx_zzjc').on('click', function(){
+		layer.open({
+			type: 1,
+			title: '微信转账教程',
+			area: ['300px', '600px'],
+			shadeClose: true, //点击遮罩关闭
+			content: "<img src='_STATIC_/alipay_bank/image/wx_zzjc.gif' width='300'>"
+		});
+	});
+</script>
+<script>
+	layer.open({
+		content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！</span>'
+		,btn: '我知道了'
+	});
+</script><div class="layui-layer-move"></div>
+
+</body></html>

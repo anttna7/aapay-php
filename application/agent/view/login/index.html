@@ -1,0 +1,166 @@
+{extend name="./../application/agent/view/common/phoneDefault.html" /}
+<!--网站标题-->
+{block name="web_title"}{$setting.title}-代理登录{/block}
+{block name="css"}
+<link href="_STATIC_/css/login.css" type="text/css" rel="stylesheet">
+<style>
+	.loginbox .form-control {
+		border-right: none;
+		border-left: none;
+		border-top: none
+	}
+</style>
+{/block}
+
+<!--body-->
+{block name="body"}
+
+<body class="bgimg">
+<!--网站主体-->
+{block name="main"}
+<div class="loginbox clearfix">
+	<div class="lo_left fl">
+		<h4 class="f30"><img src="{$setting.logo}" width="100px"> {$setting.title}</h4>
+		<ul>
+			<li>免签约</li>
+			<li>微信收款</li>
+			<li>支付宝收款</li>
+		</ul>
+		<!--<p>咨询QQ： {$qq}</p>-->
+	</div>
+	<div class="lo_right fr pc">
+		<h2 class="f30 ">账号登录/注册</h2>
+		<div class="f12 c_9 pt30 user-name-txt">账号/手机号</div>
+		<div class="login_txt">
+			<input type="text" name="userName" class="form-control" placeholder="用户名">
+		</div>
+		<div class="user-pass">
+			<div class="f12 c_9 pt30 user-pass-txt">密码</div>
+			<div class="login_txt">
+				<input type="password" name="password" class="form-control" placeholder="密码">
+				<!--<span class="eye"></span>-->
+			</div>
+			<div class="google_token" hidden>
+				<div class="f12 c_9 pt30 user-pass-txt">谷歌口令</div>
+				<div class="login_txt">
+					<input type="number" name="googleCo" class="form-control" placeholder="请输入口令">
+				</div>
+			</div>
+			<div class="pt30 mt15">
+				<input type="button" class="submitForm" value="登录/注册" class="btn btn_lo f16 btn-block">
+			</div>
+		</div>
+		<p class="pt30 login-action">
+		</p>
+	</div>
+	<div class="phoneContent">
+		<div class="phone">
+			<h2 class="f15 ">账号登录/注册</h2>
+			<div class="login_txt">
+				<input type="text" name="name" class="form-control" placeholder="用户名">
+			</div>
+			<div class="user-pass">
+				<div class="login_txt">
+					<input type="password" name="passwd" class="form-control" placeholder="密码">
+					<!--<span class="eye"></span>-->
+				</div>
+				<div class="google_token" hidden>
+					<div class="f12 c_9 pt15 user-pass-txt">谷歌口令</div>
+					<div class="login_txt">
+						<input type="number" name="googleCode" class="form-control" placeholder="请输入口令">
+					</div>
+				</div>
+				<div class="pt15 mt15">
+					<input type="button" class="submitForm" value="登录/注册" class="btn btn_lo f14 btn-block">
+				</div>
+			</div>
+			<p class="pt0 login-action">
+				<!--<a href="#" class="blue">忘记密码</a>-->
+			</p>
+		</div>
+	</div>
+	<input type="hidden" id="token" name="__token__" value="{$Request.token}" />
+</div>
+{/block}
+<!--网站主体-->
+</body>
+{/block}
+<!--body-->
+{block name="js"}
+<!--js-->
+<script>
+	$(function () {
+		// 登录按钮
+		$('.submitForm').click(function () {
+			submitForm();
+		});
+
+		// 绑定回车事件
+		document.onkeyup = function (e) {
+			e = e || window.event;
+			if (e.keyCode == 13) {
+				submitForm();
+			}
+		};
+
+		// 提交
+		function submitForm() {
+			var name = $("input[name='name']").val()|| $("input[name='userName']").val(), // 账号
+					passwd = $("input[name='passwd']").val()|| $("input[name='password']").val(), // 密码
+					googleCode = $("input[name='googleCode']").val()|| $("input[name='googleCo']").val(), // 口令
+					specialStr = /[`~!@#$%^&*+<>{}\/'[\]]/im; // 判断特殊字符
+			//校验用户名
+			if ($.trim(name).length < 1) {
+				message('请输入用户名', 2);
+				return false;
+			} else if (specialStr.exec(name)) {
+				message('账号不能输入特殊字符', 2);
+				return false
+			} else {
+				$('#name').parent().removeClass('on');
+			}
+
+			//校验密码
+			if (passwd.length < 6 || passwd.length > 20) {
+				message('请输入6到20位的密码', 2);
+				return false;
+			} else if (specialStr.exec(passwd)) {
+				message('密码不能输入特殊字符', 2);
+				return false
+			} else {
+				$('#passwd').parent().removeClass('on');
+			}
+
+			var datas = {};
+			datas.name = name;
+			datas.passwd = passwd;
+			if (googleCode) {
+				datas.googleCode = googleCode;
+			}
+			datas.__token__ = $('#token').val();
+			$.ajax({
+				url: "{:url('userLogin')}",
+				type: 'post',
+				data: datas,
+				success: function (res) {
+					$('#token').val(res.data);
+					if (res.code == 0) {
+						message(res.msg, 2);
+						return false;
+					} else if (res.code == -1) {
+						$('.google_token').show();
+					} else {
+						message('登录成功');
+						window.location.href = res.data;
+					}
+
+				},
+				error: function () {
+					message('网络错误');
+				}
+			})
+		}
+	});
+</script>
+{/block}
+<!--js-->

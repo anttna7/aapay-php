@@ -1,0 +1,122 @@
+{extend name="./../application/user/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}余额明细{/block}
+{block name="css"}
+<style>
+
+
+	.width25{width:30%;}
+	.width80{width:50%;}
+	.width25 input.form-control,.width80 input.form-control{width:58%;}
+	.form-control{font-weight:500;}
+	label span{display:inline-block;width:20%;text-align:left;font-weight:500;}
+
+</style>
+{/block}
+{block name="main"}
+<div class="contentbox">
+	<DIV class="p20">
+		<div class="bgf p30">
+			<div>
+				<label class="width25"><span>操作场景</span>
+					<label class="width80">
+						<select class="form-control scene" name="scene">
+							<option value="">全部</option>
+							{volist name="scene" id="vo" key="k"}
+								<option value="{$k}" {if condition="$k eq input('scene')"}selected{/if}>{$vo}</option>
+							{/volist}
+						</select>
+					</label>
+				</label>
+				<label class="width25"><span>金额类型</span>
+					<label class="width80">
+						<select class="form-control type" name="type">
+							<option value="">全部</option>
+							<option value="1"{if condition="1 eq input('scene')"}selected{/if}>增加</option>
+							<option value="2" {if condition="2 eq input('scene')"}selected{/if}>扣除</option>
+						</select>
+					</label>
+				</label>
+				<label class="width20"><input type="button" value=" 确认筛选 " class="btn btn-info" id="searchData"></label>
+			</div>
+			<ul id="myTab" class="nav nav-tabs nav-tabs1 pb10">
+				<li>余额明细</li>
+			</ul>
+			<p class="fr">
+				<a href="javascript:void(0)" class="btn btn-danger export"><i class="glyphicon glyphicon-download-alt"></i>
+					导出列表
+				</a>
+			</p>
+			<div class="tab-content">
+				<div class="tab-pane fade in active">
+
+					<table class="table table01 table-striped mt15">
+						<tbody>
+						<tr>
+							<th>操作场景</th>
+							<th>金额类型</th>
+							<th>操作前余额</th>
+							<th>金额</th>
+							<th>操作后余额</th>
+							<th>说明</th>
+						</tr>
+						{volist name="data" id="vo"}
+						<tr>
+							<td>{$vo.scene_str}</td>
+							<td>{$vo.type_str}</td>
+							<td>{$vo.before_money}</td>
+							<td>{$vo.money}</td>
+							<td>{$vo.after_money}</td>
+							<td>{$vo.descript}</td>
+						</tr>
+						{/volist}
+
+						</tbody>
+					</table>
+
+				</div>
+			</div>
+			<nav aria-label="Page navigation" class="t_r">
+				{$data->render()}
+			</nav>
+		</div>
+	</DIV>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+	$(function(){
+		// 筛选
+		$("#searchData").click(function(){
+			var scene = $(".scene").val();
+			var type = $(".type").val();
+			window.location.href = "{:url('order/userRecords')}" + '?type=' + type + '&scene=' + scene;
+		});
+
+		// 导出
+		$(".export").click(function(){
+			new Vue({
+				created:function(){
+					this.$confirm('你确定要导出吗', '提示', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						type: 'info'
+					}).then(() => {
+						var scene = $(".scene").val();
+						var type = $(".type").val();
+						window.location.href = "{:url('order/exportBalancesRecords')}" + '?type=' + type + '&scene=' + scene;
+					}).catch(() => {
+						this.$message({
+							type: 'info',
+							message: '已取消'
+						});
+					});
+				}
+			});
+
+		});
+
+	})
+</script>
+{/block}

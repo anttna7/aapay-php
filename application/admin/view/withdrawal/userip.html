@@ -1,0 +1,380 @@
+{extend name="./../application/admin/view/common/default.html" /}
+{block name="web_title"}抢单管理-提现抢单{/block}
+{block name="css"}
+<style>
+	input.form-control{display:inline-block;width:auto;}
+	.modal-body-info{height:500px;overflow-y:auto;}
+	.action-list{width:92%;margin:0 auto;}
+	.action-list table th{background:#eeeeee;}
+	.action-list table td{border-top:1px dashed #eeeeee;}
+	.width25{width:24.5%;}
+	.width20{width:20%;}
+	.width80{width:78%;}
+	.width50{width:50%;}
+	.width25 input.form-control,.width80 input.form-control{width:78%;}
+	.form-control{width:100%;font-weight:500;}
+	label span{display:inline-block;width:18%;padding-right:2%;text-align:right;font-weight:500;}
+	span.demonstration{width:10%;}
+	.el-date-editor--datetimerange.el-input__inner{width:86%;}
+	.el-input__inner{background-color:rgba(242,244,246,1);}
+	.el-input__inner input.el-range-input{background-color:rgba(242,244,246,1);color:#555;}
+</style>
+{/block}
+{block name="main"}
+		<div class="contentbox">
+			<DIV class=" p20">
+				<div class="bgf">
+					<div class="pl20 pr20">
+
+				</div>
+				</div>
+
+
+				<div class="bgf p30">
+					<p class=" pb10">
+						<span class="f16">提现IP审核</span>
+					</p>
+					<table class="table table01 table-striped f12">
+						<tr>
+							<th>商户编号</th>
+							<th>商户名称</th>
+							<th>提现IP</th>
+							<th>提交时间</th>
+							<th>操作</th>
+						</tr>
+
+						{volist name='list' id='vo'}
+						<tr>
+							<td>{$vo.user.id}</td>
+							<td>{$vo.user.name}</td>
+							<td>{$vo.ip}</td>
+							<td>{$vo.create_time}</td>
+							<td>
+								{if condition="$vo['status'] eq '0'"}
+								<a href="javascript:void(0)" order-id="{$vo.id}" class="qdbtn mr10 " onclick="user_withdrawal_ip('{$vo.user.id}','{$vo.ip}')">审核IP</a>
+								{else /}
+								<a href="javascript:void(0)" order-id="{$vo.id}" class="green">已审核</a>
+								{/if}
+
+							</td>
+						</tr>
+						{/volist}
+					</table>
+					<nav aria-label="Page navigation" class="t_r">
+						{$list->render()}
+					</nav>
+				</div>
+			</DIV>
+		</div>
+
+<input type="hidden" id="set-order-id" value="0">
+
+
+{/block}
+{block name="js"}
+<script>
+$(function() {
+
+    //-----时间选择器--------------------------------
+    new Vue({
+        created:function() {
+            var MainDateSelect = {
+                data() {
+                    return {
+                        pickerOptions2: {
+                            shortcuts: [{
+                                text: '最近一周',
+                                onClick(picker) {
+                                    const end = new Date();
+                                    const start = new Date();
+                                    start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+                                    picker.$emit('pick', [start, end]);
+                                }
+                            }, {
+                                text: '最近一个月',
+                                onClick(picker) {
+                                    const end = new Date();
+                                    const start = new Date();
+                                    start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+                                    picker.$emit('pick', [start, end]);
+                                }
+                            }, {
+                                text: '最近三个月',
+                                onClick(picker) {
+                                    const end = new Date();
+                                    const start = new Date();
+                                    start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+                                    picker.$emit('pick', [start, end]);
+                                }
+                            }]
+                        },
+                        value5: ["{:input('s')}", "{:input('t')}"],
+                    };
+                }
+            };
+            var Ctor = Vue.extend(MainDateSelect)
+            new Ctor().$mount('#app-select-date')
+        }
+    });
+	//----------------------------------------------------
+
+    //查看订单详情
+    $(".get-this-order-info").click(function () {
+        var order_id = $(this).attr('order-id');
+        thisOrderInfo(order_id);
+    });
+
+    //关闭modal框
+    $("#order-but-close").click(function () {
+        $("#get-order-info").modal('hide');
+    });
+
+    //取消码商抢单
+	$('.order-but-cancel').click(function(){
+        var order_id = $(this).attr('order-id');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，取消码商抢单, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    cancleWithdrawalOrder(order_id);
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+
+	});
+
+    //平台直接确认提现
+    $('.adminqueren').click(function(){
+        var order_id = $(this).attr('order-id');
+        var callback = $(this).attr('callback-url');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，由平台直接下发提现?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    adminWithdrawalOrder(order_id,callback);
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+
+    //驳回
+    $('.adminbohui').click(function(){
+        var order_id = $(this).attr('order-id');
+        var callback = $(this).attr('callback-url');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，驳回此提现订单（驳回会删除提现订单）?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    adminWithdrawalOrderbh(order_id,callback);
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+
+	$('.x-review').click(function(){
+        var order_id = $(this).attr('order-id');
+        new Vue({
+            created:function(){
+                this.$confirm('确定已打款，通过订单打款审核', '审核操作', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    review(order_id);
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+
+        });
+
+	});
+
+
+
+
+})
+
+/** 取消码商抢单
+ * author xi
+ * @param order_id
+ */
+	function cancleWithdrawalOrder(order_id){
+		var merchant_id = $('#merchant-'+order_id).val(),
+			 user_id = $('#user-'+order_id).val();
+
+        $.ajax({
+            type: "POST",
+            url: "{:url('Withdraw/cancleWithdrawalOrder')}",
+            data: {id: order_id,merchant_id:merchant_id,user_id:user_id},
+            dataType: "json",
+            success: function (res) {
+                var type = 2;
+                if (res.code == 1) {
+                    type = 1;
+                    $("#get-order-info").modal('hide');
+                }
+                message(res.msg,type);
+            },
+            error: function (data) {
+                console.log('cancleWithdrawalOrder->系统异常');
+            }
+        })
+	}
+
+/** 平台直接确认提现订单
+ * author xi
+ * @param order_id
+ */
+function adminWithdrawalOrder(order_id,callback){
+    $.ajax({
+        type: "POST",
+        url: "{:url('Withdraw/adminWithdrawalOrder')}",
+        data: {id: order_id,callback:callback},
+        dataType: "json",
+        success: function (res) {
+            var type = 2;
+            if (res.code == 1) {
+                type = 1;
+                $("#get-order-info").modal('hide');
+            }
+            message(res.msg,type,'reload');
+        },
+        error: function (data) {
+            console.log('adminWithdrawalOrder->系统异常');
+        }
+    })
+}
+
+/** 平台直接驳回提现订单
+ * author xi
+ * @param order_id
+ */
+function adminWithdrawalOrderbh(order_id,callback){
+    $.ajax({
+        type: "POST",
+        url: "{:url('Withdraw/adminWithdrawalOrderbh')}",
+        data: {id: order_id,callback:callback},
+        dataType: "json",
+        success: function (res) {
+            var type = 2;
+            if (res.code == 1) {
+                type = 1;
+                $("#get-order-info").modal('hide');
+            }
+            message(res.msg,type,'reload');
+        },
+        error: function (data) {
+            console.log('adminWithdrawalOrder->系统异常');
+        }
+    })
+}
+
+/**
+ * 获取订单信息
+ * @param order_id
+ */
+function thisOrderInfo(order_id){
+
+    //iframe窗
+    layer.open({
+        type: 2,
+        title: '提现抢单详情',
+        shadeClose: true,
+        shade: false,
+        maxmin: true, //开启最大化最小化按钮
+        area: ['893px', '600px'],
+        content: "{:url('Withdraw/getOrderInfo')}"+"?id="+order_id
+    });
+}
+
+
+	function review(order_id){
+        $.ajax({
+            type: "POST",
+            url: "{:url('Withdraw/orderReview')}",
+            data: {id: order_id},
+            dataType: "json",
+            success: function (res) {
+				if (res.code == 1) {
+					message(res.msg, 1, 'reload');
+					return false;
+				}
+				message(res.msg, 2);
+            },
+            error: function (data) {
+                console.log('orderInfo->系统异常');
+            }
+        })
+	}
+
+//审核Ip
+function user_withdrawal_ip(user_id,ip){
+    new Vue({
+        created:function(){
+            this.$confirm('确实要允许'+ip+',进行提现操作吗？', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'info'
+            }).then(() => {
+                if ( user_id == '' ){
+                    message('异常操作！！',2);
+                    return false;
+                }
+                $.ajax({
+                    type : "post",
+                    url : "{:url('admin/Withdraw/userWithdrawalIp')}",
+                    data:{user_id:user_id,ip:ip},
+                    dataType : "json",
+                    success : function(res){
+                        //console.log(res);
+                        if( res.code != 1 ){
+                            message(res.msg, 2);
+                        }else {
+                            message(res.msg, 1, 'reload');
+                        }
+                    },
+                    error : function (data) {
+                        message('操作异常！请重新操作!',2);
+                        history.go(0);
+                    }
+                });
+            }).catch(() => {
+                this.$message({
+                    type: 'info',
+                    message: '已取消'
+                });
+            });
+        }
+    });
+}
+
+</script>
+{/block}

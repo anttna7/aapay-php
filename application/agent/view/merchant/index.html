@@ -1,0 +1,357 @@
+{extend name="./../application/agent/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}码商管理{/block}
+<!--网站主体-->
+{block name="main"}
+<div class="contentbox">
+	<DIV class=" p20">
+		<div class="bgf p15 mb20">
+
+			<table width="100%" class="table03">
+				<tbody>
+				<tr>
+					<td class="blue1 t_r" width="120">账号/手机号</td>
+					<td><input type="text" class="form-control search-name" value="{:input('name')}" placeholder="请输入账号/手机号"></td>
+					<td class="blue1 t_r" width="120">账户状态</td>
+					<td>
+						<select class="form-control search-status">
+							<option value="">全部</option>
+							<option value="1" {if condition="'1' eq input('status')" }selected {/if} >正常</option>
+							<option value="2" {if condition="'2' eq input('status')" }selected {/if} >禁用</option>
+						</select>
+					</td>
+					<td class="blue1 t_r" width="120">审核状态</td>
+					<td>
+						<select class="form-control search-audit-status">
+							<option value="">全部</option>
+							<option value="1" {if condition="'1' eq input('audit_status')" }selected {/if} >已审核</option>
+							<option value="2" {if condition="'2' eq input('addit_status')" }selected {/if} >未审核</option>
+						</select>
+					</td>
+					<td>
+						<input type="button" value="筛选" class="btn btn-primary search">
+						<input type="button" value="清除条件" class="btn btn-default clear-search">
+					</td>
+
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="bgf tip p20 tip1" style="margin: 20px">
+			<table width="100%" class="table03 f12">
+				<tbody>
+				<tr>
+					<td><span class="c_6">总收款：{$merchantTotal['money']}</span> <span class="green"></span>/<span class="blue">{$merchantTotal['count']}笔</span></td>
+					<td><span class="c_6">今日总收款：{$merchantTotal['today_money']}</span> <span class="green"></span>/<span class="blue">{$merchantTotal['today_count']}笔</span></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="bgf p20">
+			<p class=" clearfix">
+				<span class="fl f16 pt5">{if !empty($agent)}<b style="color:green">{$agent.name}</b>-下级{/if}码商账号列表</span>
+				<a href="#" class="btn btn-primary fr" id="add-merchant" data-toggle="modal" data-target="#myModal1">添加码商</a>
+			</p>
+			<table class="table table01 table-striped f12">
+				<tr>
+					<th>编号</th>
+					<th>登录账号</th>
+					<th>收入</th>
+					<th>最后登录时间</th>
+					<th>账户余额</th>
+					<th>账户权重</th>
+					<th>账户状态</th>
+					<th>操作</th>
+				</tr>
+				{volist name="data" id="vo"}
+				<tr>
+					<td>{$vo.id}</td>
+					<td>类型：{$vo.merchant_status==1?'系统码商':'独立码商'}<br/>名称：{$vo.name}<br/>手机：{$vo.phone}</td>
+					<td>今日收款：<span class="blue">¥ {$vo.today_money}/</span>{$vo.today_num}笔<br/>
+						昨日收款：<span class="green">¥ {$vo.yesterday_money}/</span>{$vo.yesterday_num}笔<br/>
+						全部收款：<span class="red">¥ {$vo.all_money}/</span>{$vo.all_num}笔</td>
+					<td>最后登录IP：{$vo.login_ip}<br/>
+						最后登录时间：{$vo.create_time}</td>
+					<td class="orange">{$vo.balance}</td>
+					<td>{$vo.weight}</td>
+					<td >
+						账户状态：
+						{if condition="$vo.switch eq '1'"}
+						<span class="green">正常</span>
+						{else}
+						<span class="red">禁用</span>
+						{/if}
+						<br/>审核状态：
+						{if condition="$vo.audit_status eq '1'"}
+						<span class="green">已审核</span>
+						{else}
+						<span class="red">未审核</span>
+						{/if}
+
+					</td>
+
+					<td>
+						<a class="qdbtn mr10 edit-merchant"  id="{$vo.id}">编辑</a>
+						{if $agentInfo['id'] eq $vo.tid.id}
+						<a class="qdbtn mr10 gift"  merchant-id="{$vo.id}">转赠余额</a>
+						{/if}
+						{if condition="$vo.switch eq '1'"}
+						<a class="qdbtn qdbtn1 mr10 toggle-status" merchant-id="{$vo.id}" >禁用</a>
+
+						{else}
+						<a class="qdbtn  mr10 toggle-status" style="background:#999;color:#fff;" merchant-id="{$vo.id}" >开启</a>
+						{/if}
+
+
+					</td>
+				</tr>
+				{/volist}
+			</table>
+			<nav aria-label="Page navigation" class="t_r">
+				{$data->render()}
+			</nav>
+		</div>
+	</DIV>
+</div>
+
+
+<input type="hidden"  class="opt-id" value="" />
+<input type="hidden"  class="opt-balance" value="" />
+
+
+
+{/block}
+{block name="js"}
+
+<script>
+	$(function(){
+
+        //转赠
+        $('.gift').click(function(){
+            var id = $(this).attr('merchant-id');
+            new Vue({
+                created:function(){
+                    this.$prompt('请输入需要转赠的金额', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        inputType: 'number',
+                        inputValidator: function (value) {
+                            return value <= 0 ? false : true;
+                        },
+                        inputErrorMessage: '请输入大于0的正整数!'
+
+                    }).then(({ value }) => {
+                        $.ajax({
+                            url: "{:url('Merchant/gift')}",
+                            data: {"id": id, "money": value},
+                            type: 'post',
+                            success: function (res) {
+                                if (res.code == 0) {
+                                    message(res.msg, 2);
+                                    return false;
+                                }
+                                message(res.msg, 1, 'reload');
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '取消输入'
+                        });
+                    });
+                }
+            });
+        })
+
+
+        //添加码商
+        $('#add-merchant').click(function(){
+            //iframe窗
+            layer.open({
+                type: 2,
+                title: '添加码商',
+                shadeClose: true,
+                shade: false,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['70%', '90%'],
+                content: "{:url('merchant/addMerchnatView')}"
+            });
+        });
+        //编辑码商
+        $('.edit-merchant').click(function(){
+            var merchant_id = $(this).attr('id');
+            //iframe窗
+            layer.open({
+                type: 2,
+                title: '编辑码商',
+                shadeClose: true,
+                shade: false,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['70%', '90%'],
+                content: "{:url('merchant/editMerchnatView')}?merchant_id="+merchant_id,
+            });
+        });
+
+
+		//筛选
+		$(".search").click(function(){
+			var name = $(".search-name").val();
+			var status = $(".search-status").val();
+			var audit_status = $(".search-audit-status").val();
+
+			window.location.href="{:url('merchant/index')}"+"?name="+name+"&status="+status+"&audit_status="+audit_status;
+		});
+		//筛选条件清除
+		$(".clear-search").click(function(){
+			window.location.href="{:url('merchant/index')}";
+		});
+		//跳转到金额日志变动
+		$(".opt-record").click(function(){
+			var id = $('.opt-id').val();
+			window.location.href = "{:url('merchant/record')}" + "?id="+id;
+		});
+
+		//提交码商修改
+		$(".opt-submit").click(function(){
+			var btn_target = $(this);
+			if(btn_target.hasClass("disabled")){
+				alert("正在处理!!请不要重复提交");return;
+			}
+			var merchant_id = $('.opt-id').val();
+			var opt = $('.opt-body').html();
+
+			var money = $('.option-money').val();
+
+			if(opt == '增加'){
+				opt = 'increase';
+			}else if(opt == '扣减'){
+				opt = 'decrease';
+			}
+
+			btn_target.addClass("disabled");
+
+			$.ajax({
+				type : "post",
+				url : "{:url('merchant/editBalance')}",
+				data:{operation:opt,merchant_id:merchant_id,money:money},
+				dataType : "json",
+				success : function(res){
+					btn_target.removeClass("disabled");
+					if( res.status == 1 ){
+						message(res.msg,1,'reload');
+						// window.location.href="{:url('merchant/index')}";
+					}else {
+						$('#opt-tips').html(res.msg);
+					}
+				},
+				error : function (res) {
+					btn_target.removeClass("disabled")
+				}
+
+			});
+		});
+
+
+
+
+		$(".add-cannel,.add-close").click(function () {
+			$('#add-tips').html('');
+		});
+
+		//修改码商账户状态
+		$('.toggle-status').click(function () {
+			var merchant_id = $(this).attr('merchant-id');
+
+			$.ajax({
+				type : "post",
+				url : "{:url('merchant/editSwitch')}",
+				data:{merchant_id:merchant_id},
+				dataType : "json",
+				success : function(res){
+					if( res.status == 1 ){
+						message(res.msg,1,'reload');
+					}else {
+						$('#edit-tips').html(res.msg);
+					}
+				},
+				error : function (res) {
+				}
+			});
+
+		});
+
+
+
+
+		function add_validate(name,pwd,phone) {
+			$msg = ''
+			if ( name == '' ){
+				$msg += "1:请填写账号昵称<br/>";
+			}
+
+			if ( pwd == '' ){
+				$msg += "2:请填写密码<br/>";
+			}else{
+				if( pwd.length < 6 ){
+					$msg += "2:密码最少为6位！<br/>";
+				} else if( pwd.length > 30 ){
+					$msg += "2:密码最多为30位！<br/>";
+				}
+			}
+
+			if ( phone == '' ){
+				$msg += "3:请填写手机号码<br/>";
+			}else{
+				if(phone.length != 11){
+					$msg += "3:手机号码位数不对<br/>";
+				}
+			}
+
+
+			if($msg == '') return true;
+			return $msg;
+		}
+		function edit_validate(name,phone) {
+			$msg = ''
+			if ( name == '' ){
+				$msg += "1:请填写账号昵称<br/>";
+			}
+
+
+			if ( phone == '' ){
+				$msg += "3:请填写手机号码<br/>";
+			}else{
+				if(phone.length != 11){
+					$msg += "3:手机号码位数不对<br/>";
+				}
+			}
+
+			if($msg == '') return true;
+			return $msg;
+		}
+		function isFloat(res){
+			var reg = /^[1-9]\d*$|^[1-9]\d*\.\d\d?$|^0\.\d\d?$/;
+			if (!reg.test(res)) {
+				return '请输入合法的数字';
+			}else{
+				return 1;
+			}
+		}
+
+		// 出入金记录
+		$('.showBalance').click(function () {
+			var userId = $(this).data('user_id');
+			layer.open({
+				type: 2,
+				title: '余额明细',
+				shadeClose: true,
+				shade: false,
+				maxmin: true, //开启最大化最小化按钮
+				area: ['80%', '90%'],
+				content: "{:url('index/CommonView/balanceRecords')}"+"?source=1&userId=" + userId
+			});
+		});
+
+	});
+</script>
+{/block}

@@ -1,0 +1,259 @@
+{extend name="./../application/user/view/common/default.html" /}
+
+{block name="web_title"}交易记录{/block}
+{block name="css"}
+    <link href="_PUBLICSTATIC_/js/cxCalendar/css/jquery.cxcalendar.css" type="text/css" rel="stylesheet">
+{/block}
+{block name="main"}
+<div class="contentbox">
+    <DIV class=" p20">
+        <div class="bgf p15">
+            <table width="100%" class="table03">
+                <tr>
+                    <td class="blue1 t_r" width="100">系统订单号</td>
+                    <td><input type="text" class="form-control order_no" value="{:input('order_no')}" placeholder="请输入系统订单号"></td>
+                    <td class="blue1 t_r" width="100">商户订单号</td>
+                    <td><input type="text" class="form-control out_trade_no" value="{:input('out_trade_no')}" placeholder="请输入商户订单号"></td>
+                    <td class="blue1 t_r" width="50">实付金额</td>
+                    <td><input type="text" class="form-control money" value="{:input('money')}"  placeholder="请输入实付金额"></td>
+                    <td class="blue1 t_r">渠道选择</td>
+                    <td>
+                        <select class="form-control channels">
+                            <<option>请选择</option>
+                            {if !empty($channelsData)}
+                                {foreach $channelsData as $channelsVo}
+                                    <option value="{$channelsVo['id']}" {if condition="$channelsVo['id'] eq input('channels')" }selected {/if} >{$channelsVo['name']}</option>
+                                {/foreach}
+                            {/if}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="blue1 t_r">支付状态</td>
+                    <td style="width: 220px">
+                        <select class="form-control status">
+                            <option value="">全部</option>
+                            {foreach name="config.order_status" item="vo" key="k"}
+                            <option value="{$k}" {if condition="$k eq input('status')" }selected {/if} >{$vo}</option>
+                            {/foreach}
+                        </select>
+                    </td>
+
+                    <td class="blue1 t_r">回调状态</td>
+                    <td style="width: 220px">
+                        <select class="form-control callback_status">
+                            <option value="">全部</option>
+                            {foreach name="config.callback_status" item="vo" key="k"}
+                            <option value="{$k}" {if condition="$k eq input('callback_status')" }selected {/if} >{$vo}</option>
+                            {/foreach}
+                        </select>
+                    </td>
+
+                    <td class="blue1 t_r">开始日期</td>
+                    <td><input type="text" class="demo-input form-control" id="date_first" value="{:input('start_time')}"  /></td>
+                    <td class="blue1 t_r">截止日期</td>
+                    <td><input type="text" class="demo-input form-control" id="date_last" value="{:input('end_time')}"  /></td>
+
+                    <td>
+                        <input type="button" value="筛选" class="btn btn-primary search">
+                        <input type="button" value="清除条件" class="btn btn-default clear-search">
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="bgf p30 mt20">
+            <p class="clearfix">
+                <!--<span class="fl f18">账号列表&nbsp;&nbsp;&nbsp;</span>-->
+                <span class="fl f16">
+                    交易订单  [
+                    <b>今日收入:</b>
+                    <span style="color:red;font-weight:bold;">{$money.today_amount}</span>/
+                    手续费:<span style="color:blue;">{$money.today_fees}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{$money.today_num}</span>
+                        ] - [
+                    <b>昨日收入:</b>
+                     <span style="color:red;font-weight:bold;">{$money.yesterday_amount}</span>/
+                    手续费:<span style="color:blue;">{$money.yesterday_fees}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{$money.yesterday_num}</span>
+                        ] - [
+                    <b>一周收入:</b>
+                   <span style="color:red;font-weight:bold;">{$money.all_amount}</span>/
+                    手续费:<span style="color:blue;">{$money.all_fees}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{$money.all_num}</span>
+                       ]
+                </span>
+            </p><br>
+            <p class="clearfix">
+                <span class="fl f16">
+                    流水统计  [
+                    <b>今日入金总额:</b>
+                    <span style="color:red;font-weight:bold;">{$cashRecord.today_gold_entry}</span>
+                    -
+                    <b>今日出金总额:</b>
+                    <span style="color:red;font-weight:bold;">{$cashRecord.today_gold_yield}</span>
+                        ] - [
+                    <b>昨日入金总额:</b>
+                    <span style="color:red;font-weight:bold;">{$cashRecord.yesterday_gold_entry}</span>
+                    -
+                    <b>昨日出金总额:</b>
+                    <span style="color:red;font-weight:bold;">{$cashRecord.yesterday_gold_yield}</span>
+                        ] - [
+                    <b>一周入金总额:</b>
+                    <span style="color:red;font-weight:bold;">{$cashRecord.gold_entry}</span>
+                        ] - [
+                    <b>一周出金总额:</b>
+                     <span style="color:red;font-weight:bold;">{$cashRecord.gold_yield}</span>
+                        ] - [
+                    <b>提现处理成功/笔数:</b>
+                   <span style="color:red;font-weight:bold;">{$cashRecord.grab_sheet_ok}</span> /
+                   <span style="color:blue;font-weight:bold;">{$cashRecord.grab_sheet_ok_number}</span>
+                       ] - [
+                    <b>提现处理中/笔数:</b>
+                   <span style="color:red;font-weight:bold;">{$cashRecord.grab_sheet_no}</span> /
+                   <span style="color:blue;font-weight:bold;">{$cashRecord.grab_sheet_no_number}</span>
+                        ]
+                </span>
+            </p><br>
+            <h4 class="f18 pb10">历史订单</h4>
+            <p class="f16 clearfix">
+                <span class="fl pt5">共有 <span class="red">{$order->total()}</span> 条数据</span>
+                <span class="fr">
+                    <a href="javascript:void(0)" class="btn btn-danger export" ><i
+                            class="glyphicon glyphicon-open "></i>
+                        导出列表</a>
+                </span>
+            </p>
+            <table class="table table01 table-striped">
+                <tr>
+                    <th>系统订单号</th>
+                    <th>商户订单号</th>
+                    <th>通道</th>
+                    <th>应付/实付</th>
+                    <th>条码金额</th>
+                    <th>费率</th>
+                    <th>费用</th>
+                    <th>创建时间</th>
+                    <th>支付时间</th>
+                    <th>回调时间</th>
+                    <th>订单/回调状态</th>
+                    <th>回调内容</th>
+                    <th>重试次数</th>
+                </tr>
+                {volist name="order" id="vo"}
+                <tr>
+                    <td>{$vo.order_no}</td>
+                    <td>{$vo.out_trade_no}</td>
+                    <td>{$vo.channel_id}</td>
+                    <td>{$vo.pricing}/{$vo.money}</td>
+                    <td>{$vo.amount}</td>
+                    <td>{$vo.user_rate}
+                    </td>
+                    <td>
+                        接口费用：{$vo.fees}<br/>
+                        获取利润：{$vo.amount-$vo.fees}
+                    </td>
+                    <td>{$vo.create_time}</td>
+                    <td>{$vo.pay_time}</td>
+                    <td>{$vo.assists.callback_time}</td>
+                    <td>
+                        <span class="{$vo.status_color}" style="">{$vo.status_str}</span>/
+                        <span class="{$vo.callback_color}">{$vo.callback_status_str}</span>
+                    </td>
+                    <td>{$vo.assists.callback_content}</td>
+                    <td>{$vo.assists.callback_count}</td>
+                </tr>
+                {/volist}
+            </table>
+            <nav aria-label="Page navigation" class="t_r">
+                {$order->render()}
+            </nav>
+        </div>
+    </DIV>
+</div>
+{/block}
+{block name="js"}
+<script src="_PUBLICSTATIC_/js/cxCalendar/js/jquery.cxcalendar.min.js"></script>
+<script>
+    $(function(){
+        //日期选择器
+        var dateFirst = $('#date_first');
+        var dateLast = $('#date_last');
+        var dateFirstApi;
+        var dateLastApi;
+
+        dateFirst.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+            dateFirstApi = api;
+        });
+
+        dateLast.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+            dateLastApi = api;
+        });
+
+        dateFirst.on('change', function(){
+            var firstTime = parseInt(dateFirstApi.getDate('TIME'), 10);
+            var lastTime = parseInt(dateLastApi.getDate('TIME'), 10);
+
+            if (lastTime < firstTime) {
+                dateLastApi.clearDate();
+            };
+
+            dateLastApi.setOptions({
+                startDate: firstTime
+            });
+
+            dateLastApi.gotoDate(firstTime);
+            dateLastApi.show();
+        });
+
+        //筛选
+        $(".search").click(function(){
+            var order_no = $(".order_no").val();
+            var out_trade_no = $(".out_trade_no").val();
+            var money = $(".money").val();
+            var status = $(".status").val();
+            var callback_status = $(".callback_status").val();
+            var start_time = $("#date_first").val();
+            var end_time = $("#date_last").val();
+            var channels = $(".channels").val();
+
+            window.location.href="{:url('order/index')}"+"?order_no="+order_no+"&out_trade_no="+out_trade_no+"&money="+money+"&status="+status+"&start_time="+start_time+"&end_time="+end_time+"&channels="+channels + "&callback_status=" + callback_status;
+        });
+
+        //筛选条件清除
+        $(".clear-search").click(function(){
+            window.location.href="{:url('order/index')}";
+        });
+
+        //导出订单
+        $(".export").click(function(){
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要导出订单吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        var order_no = $(".order_no").val();
+                        var out_trade_no = $(".out_trade_no").val();
+                        var money = $(".money").val();
+                        var channels = $(".channels").val();
+                        var status = $(".status").val();
+                        var callback_status = $(".callback_status").val();
+                        var start_time = $("#date_first").val();
+                        var end_time = $("#date_last").val();
+                        window.location.href="{:url('order/exportOrder')}"+"?order_no="+order_no+"&out_trade_no="+out_trade_no+"&money="+money+"&status="+status+"&start_time="+start_time+"&end_time="+end_time+"&channels="+channels + "&callback_status=" + callback_status;
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+
+        });
+    });
+
+
+</script>
+{/block}

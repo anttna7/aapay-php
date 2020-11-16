@@ -1,0 +1,348 @@
+﻿/*通用类*/
+*{
+	margin:0;		
+	padding:0;
+}
+
+/*兼容老设备的rem-px基准*/
+html{
+	font-size:42.6667px;	
+}
+@media screen and (max-width: 320px){ 
+  html{
+  	font-size:42.6667px;
+  }
+}
+@media screen and (min-width: 321px) and (max-width: 360px){ 
+  html{
+  	font-size:48px;
+  }
+}
+@media screen and (min-width: 361px) and (max-width: 375px){ 
+  html{
+  	font-size:50px;
+  }
+}
+@media screen and (min-width: 376px) and (max-width: 414px){ 
+  html{
+  	font-size:55px;
+  }
+}
+@media screen and (min-width: 415px) and (max-width: 484px){ 
+  html{
+  	font-size:64px;
+  }
+}
+@media screen and (min-width: 485px) and (max-width: 720px){ 
+  html{
+  	font-size:96px;
+  }
+}
+@media screen and (min-width: 721px) and (max-width: 768px){ 
+  html{
+  	font-size:102px;
+  }
+}
+@media screen and (min-width: 769px) and (max-width: 1080px){ 
+  html{
+  	font-size:144px;
+  }
+}
+@media screen and (min-width: 1080px){ 
+  html{
+  	font-size:144px;
+  }
+}
+/*新设备的rem-vw标准*/
+html{	
+	overflow-x:hidden;
+	font-size:13.3333333333vw;	/*一便rem.js失效，这里起作用*/
+}
+
+body{		
+	width:100%;	
+	min-width:320px;
+	min-height: 100vh;
+	margin:0 auto;	
+	font-family:PingFang SC,Hiragino Sans GB,Microsoft YaHei UI,Microsoft YaHei,Source Han Sans CN,sans-serif;
+	background:#fff;
+	overflow-x:hidden;
+	text-align:left;	
+	position:relative;
+	font-size:0.24rem;
+}
+
+img{
+	border:none;	
+}
+h1,h2,h3{
+	font-weight:normal;	
+}
+a{
+	color:#6b6b6b;
+	text-decoration:none;	
+	-webkit-tap-highlight-color: rgba(0,0,0,0);
+	-webkit-tap-highlight-color:transparent;
+	outline:none；
+}
+input,textarea,select{
+	font-family:PingFang SC,Hiragino Sans GB,Microsoft YaHei UI,Microsoft YaHei,Source Han Sans CN,sans-serif;
+	font-size:1em;
+	outline:none;
+	margin:0;
+	padding:0;
+}
+input::-webkit-input-placeholder {
+	color: #a0a0a0 !important;
+}
+textarea::-webkit-input-placeholder {
+	color: #a0a0a0 !important;
+}
+input[type='button'],input[type='text'],input[type='search'], input[type='submit'], input[type='reset'],input[type='date'],input[type='time'],input[type='number'] {
+	-webkit-appearance: none;
+}
+select{
+	-webkit-appearance: none;	
+}
+textarea{ 
+	-webkit-appearance: none;
+}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{
+    -webkit-appearance: none !important;
+    margin: 0;
+}
+ul,ol{
+	padding:0;
+	list-style-type:none;	
+}
+em{
+	font-style:normal;	
+}
+.lt{
+	float:left;	
+}
+.rt{
+	float:right;	
+}
+input.sub,label{
+	border:none;	
+	cursor:pointer;
+}
+input,textarea{
+	font-family:PingFang SC,Hiragino Sans GB,Microsoft YaHei UI,Microsoft YaHei,Source Han Sans CN,sans-serif;
+	outline:none;	
+	margin:0;
+	padding:0;
+}
+table{
+	border-collapse:collapse;	
+}
+td,th{
+	padding:0;	
+}
+div.clear{
+	font: 0px Arial; line-height:0;
+	height:0; 
+	overflow:hidden;	
+	clear:both;	
+}
+.cm_photo{
+	display:block;
+	position:relative;
+	overflow:hidden;	
+}
+.cm_photo .thumb{
+	display:block;
+	width:100%;
+	height:100%;
+	position:absolute;
+	left:0;
+	top:0;
+	z-index:10;	
+}
+.cm_photo .zw{
+	display:block;
+	height:auto;	
+	width:100%;
+}
+
+.banner{
+	width:100%;
+	margin-bottom:0.8rem;
+}
+.banner .swiper-slide{
+	width:100%;
+}
+.banner .swiper-slide img{
+	display: block;
+	width:5rem;
+	height:auto;
+	margin:0 auto;
+}
+.banner .swiper-pagination-bullet{
+	opacity:1;
+	background:#ccc;
+}
+.banner .swiper-pagination-bullet-active{
+	background:#d43e35;
+}
+.banner .cbtn{
+	width: 1.1rem;
+	height: 1.1rem;
+	position: absolute;
+	top: 50%;
+	margin-top:-0.55rem;
+	z-index: 20;
+}
+.banner .my-prev{
+	left: 0.1rem;
+	background:url("../images/my-prev.png") no-repeat center center;
+	background-size:0.7rem auto;
+}
+.banner .my-next{
+	right: 0.1rem;
+	background:url("../images/my-next.png") no-repeat center center;
+	background-size:0.7rem auto;
+}
+.text1{ padding:0.3rem 0.5rem }
+.t2{
+	
+	
+	font-size:0.32rem;
+
+}
+.je{
+	height: 2.38rem;
+	background:url("../images/je.png") no-repeat top center;
+	background-size:100% 100%;
+}
+.je dl{
+	color:#fff;
+	text-align: center;
+}
+.je dt{
+	height: 0.64rem;
+	padding-top:0.5rem;
+	font-size:0.32rem;
+}
+.je dd{
+	height: 1rem;
+	line-height: 1rem;
+	font-size:0.8rem;
+}
+.je dd span{
+	font-size:0.46rem;
+}
+.t1{
+	text-align: center;
+	height: 1rem;
+	line-height: 1rem;
+	font-size:0.4rem;
+	color:#ff4398;
+	font-weight: bold;
+}
+.fm{
+	width: 6.8rem;
+	margin:0 auto;
+	background:#fff;
+	border-radius:0.2rem;
+	box-shadow:0 0 0.45rem #ddd;
+	box-sizing:border-box;
+	padding:0 0.4rem 0.4rem 0.4rem;
+}
+.fm li{ position:relative; height:.5rem; padding:0.15rem 0;	border-bottom:1px solid #e4e4e4;}
+.fm .s1{
+	position:absolute; font-weight:bold;
+
+	font-size:0.32rem;
+}
+.inss{  border:none}
+.fm .in{
+	 margin-left:2rem; 
+
+	font-size:0.3rem;
+	color:#cf1b6f;
+}
+.banner H2{ text-align:center; font-weight:bold; color:#ff00fc; padding:0.2rem 0 0.1rem 0 ; font-size:0.65rem}
+.banner2 H2{ text-align:center; font-weight:bold; color:#ff00fc; padding:0.2rem 0 0.1rem 0 ; font-size:0.65rem}
+.btns{ background:#ee7272; color:#fff; padding:0.14rem 0; width:5.5rem; border-radius:0.1rem; margin:0.4rem 0; margin-bottom:0; border:none}
+.alert_flog{
+	width: 100%;
+	height: 100%;
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 200;
+	background:#000;
+	opacity: 0.8;
+	display: none;
+}
+.center{ text-align:center}
+
+.txc{ position:fixed; width:100%; z-index:555; top:0; left:0; display:flex; align-items:center; height:100%}
+.txc>.center{ width:100%}
+.text22{ background:#eee; width:4rem; padding:1rem; margin:0 auto;border-radius:0.1rem; }
+.seu{ background:#ff0000; color:#fff; font-size:21px; display:inline-block;  border-radius:0.1rem; padding:0.1rem 0.5rem; margin:0 auto; margin-top:0.2rem }
+.fm_win{
+	width: 100%;
+	position: fixed;
+	left: 0;
+	top: -20000px;
+	z-index: 220;
+}
+.fm_win .title{
+	width: 100%;
+	display: block;
+}
+.fm_win .close{
+	display: block;
+	width: 3.2rem;
+	height: 0.6rem;
+	line-height: 0.6rem;
+	text-align: center;
+	border-radius:0.2rem;
+	background:#1d81cf;
+	color:#fff;
+	margin:0 auto;
+}
+
+.banner2{
+	width:100%;	
+	margin-bottom:0.4rem;
+}
+.banner2 .swiper-slide{
+	width:100%;
+}
+.banner2 .swiper-slide img{
+	display: block;
+	width:4.4rem;
+	height:auto;
+	margin:0 auto;
+}
+.banner2 .swiper-pagination-bullet{
+	opacity:1;
+	background:#ccc;
+}
+.banner2 .swiper-pagination-bullet-active{
+	background:#d43e35;
+}
+.banner2 .cbtn{
+	width: 1.1rem;
+	height: 1.1rem;
+	position: absolute;
+	top: 50%;
+	margin-top:-0.55rem;
+	z-index: 20;
+}
+.banner2 .my-prev{
+	left: 0.1rem;
+	background:url("../images/my-prev.png") no-repeat center center;
+	background-size:0.7rem auto;
+}
+.banner2 .my-next{
+	right: 0.1rem;
+	background:url("../images/my-next.png") no-repeat center center;
+	background-size:0.7rem auto;
+}
+
+.red{ color:#FF0000}

@@ -1,0 +1,180 @@
+<html><head>
+    <title>支付宝收银台</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" type="text/css" href="_STATIC_/alipay_bank/css/QRCode.css">
+    <script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <link id="layuicss-layer" rel="stylesheet" href="_STATIC_/wang_xin/layer.css" media="all">
+    <style>
+        .button {
+            display: inline-block;
+            zoom: 1; /* zoom and *display = ie7 hack for display:inline-block */
+            *display: inline;
+            vertical-align: baseline;
+            outline: none;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            font: 14px/100% Arial, Helvetica, sans-serif;
+            padding: .5em 2em .55em;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+            -webkit-border-radius: .5em;
+            -moz-border-radius: .5em;
+            border-radius: .5em;
+            -webkit-box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+            -moz-box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+        }
+
+        /* blue */
+        .blue {
+            margin: 0 auto;
+            color: #ffffff;
+            border: solid 1px #0076a3;
+            background: #0095cd;
+            background: -webkit-gradient(linear, left top, left bottom, from(#00adee), to(#0078a5));
+            background: -moz-linear-gradient(top, #00adee, #0078a5);
+            filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#00adee', endColorstr='#0078a5');
+        }
+
+        .blue:hover {
+            background: #007ead;
+            background: -webkit-gradient(linear, left top, left bottom, from(#0095cc), to(#00678e));
+            background: -moz-linear-gradient(top, #0095cc, #00678e);
+            filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#0095cc', endColorstr='#00678e');
+        }
+
+        .blue:active {
+            color: #80bed6;
+            background: -webkit-gradient(linear, left top, left bottom, from(#0078a5), to(#00adee));
+            background: -moz-linear-gradient(top, #0078a5, #00adee);
+            filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#0078a5', endColorstr='#00adee');
+        }
+
+
+    </style>
+
+</head>
+<body onload="start()" style="">
+
+<div style="width: 100%; text-align: center;font-family:微软雅黑;">
+    <div id="panelWrap" class="panel-wrap">
+        <!-- CUSTOM LOGO -->
+        <div class="panel-heading">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <img src="_STATIC_/images/alipay.png" alt="Logo-QQPay" class="img-responsive center-block" style="height: 30px;">
+                </div>
+
+            </div>
+        </div>
+        <!-- PANEL TlogoEMPLATE START -->
+        <div class="panel panel-easypay">
+            <!-- PANEL HEADER -->
+            <div class="panel-heading" style=" padding: 0 15px;">
+                <span><b>请按照下方金额付款，不要修改金额</b></span>
+                <div class="money">
+                    <span class="price" style="font-size: 2.2rem;">299.99</span>
+                    <span class="currency">元</span>
+                </div>
+            </div>
+            <br>
+            <div id="btnTime" class="panel-footer" style="background: #ffff99;border:2px solid;border-radius:25px;-moz-border-radius:25px;border-color:#000000;width: 90%;padding:20px 8px;margin: 0 auto;">
+                <span style="color: red;font-size: 1.1rem"><b>先开”飞行模式“，再点”立即支付按钮“，跳转3秒后关闭飞行模式</b></span>
+                <br>
+                <button class="button blue" type="button" style="width: 90%;height: 3rem"><b style="color: #fff;font-size: 1.1rem">已开”飞行模式“，点我立即支付</b></button>
+            </div>
+
+            <br>
+        </div>
+    </div>
+
+
+    <div style="text-align: center; margin-top: 10px"><img src="_STATIC_/alipay_bank/image/feixing.png" alt="" width="90%"></div>
+</div>
+
+<script type="text/javascript" src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+
+
+
+<script>
+
+    //立即支付 判断是否有开启飞行模式
+    $('#btnTime').click(function () {
+
+        goPay();
+
+    });
+
+
+    function goPay() {
+        ap.getNetworkType(function (res) {
+            networkAvailable = res.networkAvailable;
+            // alert(networkAvailable);
+            if (networkAvailable) {
+                layer.confirm('<div style="color:red; font-size:18px">网络还是通的，必须先开启手机“飞行模式”关闭网络，再点击立即支付</div>', {
+                    icon: 1,
+                    title: '充值提示',
+                    btn: ['明白了，去开启飞行'] //按钮
+                }, function (index) {
+                    layer.close(index);
+                })
+            } else {
+
+                layer.confirm('<div style="color:red; font-size:18px">跳转后请关闭飞行模式!!!<br /><br />跳转后请关闭飞行模式!!!<br /><br />跳转后请关闭飞行模式!!!<br/><br><span style="color: blue">如未跳转，请等待10秒哦~</span></div>', {
+
+                    icon: 1,
+                    title: '充值提示',
+                    btn: ['我知道了'] //按钮
+                }, function (index) {
+                    layer.close(index);
+                    setTimeout(function () {
+                        scanQR();
+                    }, 50);
+                });
+
+            }
+        });
+    }
+
+    var cardNo = "请关闭飞行模式****";
+    var bankName = "{$data['bank_user']}";
+    var bankMark = "{$data['bank_desc']}";
+    var amount = "{$data['money']}";
+    var cardIndex = "{$data['card_id']}";
+    var bankAccount = "{$data['bank_user']}";
+
+    function goJsPay() {
+        AlipayJSBridge.call('exitApp');
+        var a = {
+            actionType: "toCard",
+            sourceId:"bill",
+            cardNo:cardNo,
+            bankAccount:bankAccount,
+            money:amount,
+            amount:amount,
+            bankMark:bankMark,
+            bankName:bankName,
+            cardIndex:cardIndex,
+            cardChannel:"HISTORY_CARD",
+            cardNoHidden:"true"
+        };
+
+        setTimeout(function () {
+            AlipayJSBridge.call("startApp", {
+                appId: "09999988",
+                param: a
+            }, function (a) { });
+        }, 50)
+    }
+
+
+    function scanQR() {
+        // ap.scan(function (res) {
+        setTimeout(function () { goJsPay(); }, 50);
+        // });
+    };
+
+</script>
+</body></html>

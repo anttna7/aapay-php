@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+	<meta charset="UTF-8" />
+	<!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+	{block name="head"}{/block}
+	<title>{block name="web_title"}首页{/block}</title>
+	<link href="STATIC_INDEX/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+	<link href="STATIC_INDEX/css/base_cwn.css" type="text/css" rel="stylesheet">
+	<script src="STATIC_INDEX/js/jquery.min.js"></script>
+	<script src="STATIC_INDEX/js/bootstrap.min.js"></script>
+
+</head>
+<body>
+<!--左边菜单栏-->
+{block name="left"}
+<div class="leftmenu">
+	<div class="logo">
+		<img src="STATIC_INDEX/images/ln.svg"> 老牛支付
+	</div>
+	<ul>
+		<li><a href="/" class="on"><i class="glyphicon glyphicon-home "></i> <span>首页</span></a></li>
+		<li><a href="#"><img src="STATIC_INDEX/images/card.svg"><span>银行卡管理</span></a></li>
+		<li><a href="#"><i class="glyphicon glyphicon-usd"></i> <span>交易记录</span></a></li>
+		<li><a href="#"><i class="glyphicon glyphicon-open"></i> <span>提现管理</span></a></li>
+		<li><a href="#"><i class="glyphicon glyphicon-book"></i> <span>日志</span></a></li>
+	</ul>
+</div>
+{/block}
+<!--网站头部-->
+{block name="header"}
+<div class="header">
+	<div class="clearfix pl20 pr20">
+		<div class="fr">
+			<a href="#">
+				<i class="glyphicon glyphicon-user red"></i>
+				19817519956
+			</a>
+			<a href="#" class="red pl10">退出登录</a>
+		</div>
+	</div>
+</div>
+{/block}
+<!--网站主体-->
+{block name="main"}{/block}
+</body>
+</html>

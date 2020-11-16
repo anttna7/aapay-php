@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>回调ip列表</title>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/element/index.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <style>
+        .addDown {
+            float: right;
+        }
+    </style>
+</head>
+<body>
+<DIV class=" p20">
+    <div class="bgf p30">
+        <div class="bgf p20">
+            <div class="form-inline">
+                <div class="form-group">昵称</div>
+                <div class="form-group pl10"><input type="text" id="seach_name" name="seach_name" class="form-control" placeholder="请输入昵称" value="{:input('seach_name')}"></div>
+                <!--<div class="form-group pl20">角色</div>-->
+                <!--<div class="form-group pl10">-->
+                    <!--<select id="seach_receiving" name="seach_receiving" class="form-control" style="width:180px;">-->
+                        <!--<option>请选择</option>-->
+                        <!--<option value="1" {if condition="input('seach_receiving') eq 1"}selected{/if}>店长</option>-->
+                        <!--<option value="2" {if condition="input('seach_receiving') eq 2"}selected{/if}>店员</option>-->
+                    <!--</select>-->
+                <!--</div>-->
+                &nbsp
+                <div class="form-group">
+                    <input type="button" id="seach-submit" value="筛选" class="btn btn-primary">
+                </div>
+            </div>
+        </div>
+        <div class="tab-content">
+            <p class="addDown">
+                <input type="button" value="添加店员"  id="add-button"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary">
+            </p>
+            <div class="tab-pane fade in active">
+                <table class="table table01 table-striped mt15">
+                    <tbody>
+                    <tr>
+                        <th>编号</th>
+                        <th>手机设备keyID(登录账号)</th>
+                        <th>昵称</th>
+                        <th>类型</th>
+                        <th>软件收款</th>
+                        <th>最后一次关闭原因</th>
+                        <th>回调IP</th>
+                        <th>连接状态</th>
+                        <th>操作</th>
+                    </tr>
+                    {foreach $data as $key=>$vo}
+                    <tr>
+                        <td>{$vo['id']}</td>
+                        <td>{$vo['username']}</td>
+                        <td>{$vo['nick']}</td>
+                        <td>
+                            {if $vo['type']==2}
+                                <span style="color: #cc00cc">店员</span>
+                            {else /}
+                                <span style="color: #0bb20c">店长</span>
+                            {/if}
+                        </td>
+                        <td>
+                            {if $vo['type'] == 2 }
+                                {if $vo['receipt_confirmation']==0}
+                                    <a href="javascript:void(0);" class="qdbtn qdbtn3 software-click" receiving_id="{$vo['id']}">关闭</a>
+                                {else /}
+                                    <a href="javascript:void(0);" class="qdbtn on software-click"  receiving_id="{$vo['id']}">开启</a>
+                                {/if}
+                            {/if}
+                        </td>
+                        <td>
+                            {$vo['last_off_desc']}
+                        </td>
+                        <td>
+                            {if (time() - $vo['active_time']) < 30 && $vo['active_time'] != 50 }
+                                {$vo['ip']}
+                            {/if}
+                        </td>
+                        <td>
+                            {if (time() - $vo['active_time']) < 30 && $vo['active_time'] != 50 }
+                                <span style="color: #33d876"><i class="glyphicon glyphicon-ok-sign" ></i> </span>
+                            {else /}
+                                <span class="blue1"><i class="glyphicon glyphicon-ok-sign " ></i> </span>
+                            {/if}
+                        </td>
+                        <td>
+                            <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" nick="{$vo['nick']}" eid="{$vo['id']}" username="{$vo['username']}" >修改</a>
+                            <!--<a href="#" class="qdbtn on bind-account-list" nick="{$vo['id']}" >绑定通道</a>-->
+                            <!--{if $vo['type']==2}-->
+                                <!--<a href="#" class="qdbtn qdbtn3 bind-shop-manager" nick="{$vo['id']}" >绑定店长</a>-->
+                            <!--{else /}-->
+                            <!--{/if}-->
+                            <a href="#" class="qdbtn qdbtn2 order-list" >登录</a>
+                            <a href="javascript:void(0);"  id_dei="{$vo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
+                            <!--{if $vo['type']==2}-->
+                                <!--{if $vo['is_bind']==1}-->
+                                    <!--<a href="#" class="qdbtn on is_bind" nick="{$vo['id']}" >确认已绑定了店长</a>-->
+                                <!--{/if}-->
+                            <!--{else /}-->
+                                <!--{if $vo['is_bind']==1}-->
+                                    <!--<a href="#" class="qdbtn on is_bind" nick="{$vo['id']}" >确认已绑定了店员</a>-->
+                                <!--{/if}-->
+                            <!--{/if}-->
+                        </td>
+                    </tr>
+                    {/foreach}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+        <nav aria-label="Page navigation" class="t_r">
+            {$data->render()}
+        </nav>
+    </div>
+    <!--添加账号-->
+    <div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header1 pt30">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title f16 pl30 " id="myModalLabel2">添加店员（监控账号）</h4>
+                </div>
+
+                <div class="modal-body">
+                    <div class="pl30 pr30">
+                        <input type="hidden" id="_token" value="{$Request.token}" />
+                        <table width="100%" class="table01">
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>昵称(<a style="color: blue" href='http://note.youdao.com/noteshare?id=91c7395c295c457df96558c8dea15e68&sub=456204E3CD11409F89BAB0F490A0640E' target='_blank'>点击查看如何获取</a>)</td>
+                                <td>
+                                    <input type="text" name="name" id="name" class="form-control form-control01" value="" placeholder="请点击链接查看获取昵称方式">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>登录账号(手机设备keyID)</td>
+                                <td>
+                                    <input type="name" name="user" id="user" class="form-control " value="" placeholder="登录查询订单用到的账号">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>登录密码</td>
+                                <td>
+                                    <input type="password" name="password" id="password" class="form-control " value="" placeholder="登录查询订单用到的密码">
+                                </td>
+                            </tr>
+                            <!--<tr id="nail-type" >-->
+                                <!--<td class="blue1 t_r">类型</td>-->
+                                <!--<td>-->
+                                    <!--<label class="checkbox-inline">-->
+                                        <!--<input type="radio" id="inlineCheckbox1" name="is_alipay_account" class="alipay_account" checked value="1"> 店长-->
+                                    <!--</label>-->
+                                    <!--<label class="checkbox-inline">-->
+                                        <!--<input type="radio" id="inlineCheckbox2" name="is_alipay_account" class="alipay_account" value="2"> 店员-->
+                                    <!--</label>-->
+                                <!--</td>-->
+                            <!--</tr>-->
+                            <tr id="receipt-confirmation-td" >
+                                <td class="blue1 t_r">是否自动回调</td>
+                                <td>
+                                    <label class="checkbox-inline">
+                                        <input type="radio" id="inlineCheckbox3" name="receipt-confirmation" class="alipay_account_two" checked value="0"> 软件确认
+                                    </label>
+                                    <label class="checkbox-inline">
+                                        <input type="radio" id="inlineCheckbox4" name="receipt-confirmation" class="alipay_account_two" value="1"> 手动确认
+                                    </label>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="2" style="text-align: center">
+                                    <p style="color:red;font-size: 16px;" id="add-tips"></p>
+                                </td>
+                            </tr>
+
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                    <button type="button"  class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                    <button type="button" id="add-submit" class="btn btn-primary pl20 pr20 fr">保存</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal -->
+    </div>
+    <!--修改账号-->
+    <div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header1 pt30">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title f16 pl30 " id="myModalLabel">修改</h4>
+                    <input type="hidden" id="edit_channel_id" value="">
+                </div>
+                <div class="modal-body">
+                    <div class="pl30 pr30">
+                        <table width="100%" class="table01">
+                            <tr>
+                                <td width="130" class="t_r blue1">账户ID：</td>
+                                <td id="edit_id" edit_value_id="">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="130" class="t_r blue1">登录账号(手机设备keyID)：</td>
+                                <td id="e_username">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="blue1 t_r">昵称：</td>
+                                <td>
+                                    <input type="text" id="edit_nickname" class="form-control form-control01" value="">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="blue1 t_r">密码：</td>
+                                <td>
+                                    <input type="password" id="edit_password" class="form-control form-control01" value="">
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                    <button type="button" class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                    <button type="button" id="edit-click" class="btn btn-primary pl20 pr20 fr">保存</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal -->
+    </div>
+</DIV>
+</body>
+<script>
+
+    // $("#nail-type").change(function(){
+    //     var nail_type = $(".alipay_account:checked").val();
+    //
+    //     if( parseInt(nail_type) == 2 ){
+    //         $("#receipt-confirmation-td").show();
+    //     } else {
+    //         $("#receipt-confirmation-td").hide();
+    //     }
+    // });
+
+    // 添加
+    $("#add-submit").click(function(){
+
+        var name = $("#name").val();
+        var user = $("#user").val();
+        var password = $("#password").val();
+        var nail_type = 2;
+        var receipt_confirmatio = $(".alipay_account_two:checked").val();
+
+        // 标记
+        var sign = $('#add-submit').attr('sign');
+
+        if ( name == '' ){
+            $('#add-tips').html('请填写账号昵称');
+            return false;
+        }
+
+        if(  nail_type == '' || receipt_confirmatio == '' || user == '' ){
+            $('#add-tips').html('格式不对！请重新输入');
+            return false;
+        }
+
+        if ( password == ''  ){
+            $('#add-tips').html('密码格式不对！请重新输入');
+            return false;
+        }
+
+        if ( password.length < 6 ||  password.length > 18){
+            $('#add-tips').html('手动确认收款的登录密码6到18位');
+            return false;
+        }
+
+        if ( sign == 'true' ){
+            return false;
+        }
+
+        $('#add-submit').attr('sign','true');
+
+        $.ajax({
+            type : "post",
+            url : "{:url('receiving_account/addShopAssistant')}",
+            data:{ nick:name, type:nail_type,receipt_confirmation:receipt_confirmatio,password:password,username:user},
+            dataType : "json",
+            success : function(res){
+                $('#add-submit').attr('sign','bool');
+                if( res.status == -1 ){
+                    $('#add-tips').html(res.msg);
+                    message(res.msg,2);
+                    timeOut();
+                }else {
+                    $('#add-tips').hide();
+                    message(res.msg,1);
+                    timeOut();
+                }
+            },
+            error : function (data) {
+                message('操作异常！请重新操作',2);
+                timeOut();
+            }
+        });
+    });
+
+    // 删除
+    $(".del-click").click(function(){
+        var id = $(this).attr('id_dei');
+        new Vue({
+            created:function(){
+                this.$confirm('确实要删除吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'info'
+                }).then(() => {
+                    if ( id == '' ){
+                        message('异常操作！！',2);
+                        return false;
+                    }
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('receiving_account/delShopAssistant')}",
+                        data:{id:id},
+                        dataType : "json",
+                        success : function(res){
+                            if( res.status != 1 ){
+                                message(res.msg,2);
+                            }else {
+                                message('删除成功',1,'reload');
+                            }
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作!',2);
+                        }
+                    });
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消'
+                    });
+                });
+            }
+        });
+
+    });
+
+    // 筛选
+    $("#seach-submit").click(function(){
+        // var seach_receiving = $("#seach_receiving option:selected").val();
+        var seach_name = $("#seach_name").val();
+        // 标记
+        var sign = $('#seach-submit').attr('sign');
+
+
+        if ( sign == 'true' ){
+            return false;
+        }
+
+        $('#seach-submit').attr('sign','true');
+
+        window.location.href= "{:url('member/receiving_account/shopAssistantList')}"+'?&seach_name='+seach_name;
+    });
+
+    // 显示修改的信息
+    $(".edit-click").click(function(){
+
+        $('.edit-sign-table').hide();
+        // id
+        var e_id = $(this).attr('eid');
+        // 名称
+        var e_nickname = $(this).attr('nick');
+        // 账号
+        var e_username = $(this).attr('username');
+
+        $('#edit_id').html(e_id);
+        $('#edit_id').attr('edit_value_id',e_id);
+        $('#edit_nickname').val(e_nickname);
+        $('#e_username').html(e_username);
+    });
+
+    // 修改
+    $("#edit-click").click(function(){
+
+        // id
+        var id = $('#edit_id').attr('edit_value_id');
+        // 名称
+        var name = $('#edit_nickname').val();
+        // 密码
+        var password = $('#edit_password').val();
+
+        var sign_data = {id:id, nick:name,password:password};
+        // 标记
+        var sign = $('#edit-click').attr('sign');
+
+        if(  id == '' ){
+            message('操作异常',2);
+            return false;
+        }
+
+        if ( sign == 'true' ){
+            return false;
+        }
+
+        $('#edit-click').attr('sign','true');
+
+        $.ajax({
+            type : "post",
+            url : "{:url('receiving_account/editShopAssistant')}",
+            data:sign_data,
+            dataType : "json",
+            success : function(res){
+                $('#edit-click').attr('sign','bool');
+                if( res.status != 1 ){
+                    message(res.msg,2);
+                } else {
+                    message(res.msg,1);
+                }
+                timeOut();
+            },
+            error : function (data) {
+                message('操作异常！请重新操作',2);
+                timeOut();
+            }
+        });
+    });
+
+    //绑定店长列表
+    $('.bind-shop-manager').click(function(){
+        var id = $(this).attr('nick');
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '绑定店长列表',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['80%', '90%'],
+            content: "{:url('receiving_account/bindShopManagerList')}"+"?id="+id
+        });
+    });
+
+    //绑定通道列表
+    $('.bind-account-list').click(function(){
+        var id = $(this).attr('nick');
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '绑定通道列表',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['80%', '90%'],
+            content: "{:url('receiving_account/bindAccountList')}"+"?id="+id
+        });
+    });
+
+    // 登录订单
+    $(".order-list").click(function(){
+
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '请用手机浏览器扫一扫',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['30%', '48%'],
+            content: "{:url('receiving_account/getOrderListUrl')}"
+        });
+    });
+
+    // 软件收款
+    $(".software-click").click(function(){
+
+        var receiving_id = $(this).attr('receiving_id');
+
+        if( receiving_id == '' ){
+            message('操作异常！请重新操作!',2);
+            return false;
+        }
+
+        $.ajax({
+            type : "post",
+            url : "{:url('member/receiving_account/editSoftware')}",
+            data:{id:receiving_id},
+            dataType : "json",
+            success : function(res){
+                if( res.status != 1 ){
+                    message(res.msg,2);
+                } else {
+                    message(res.msg,1);
+                }
+                timeOut();
+            },
+            error : function (data) {
+                message('操作异常！请重新操作!',2);
+                timeOut();
+            }
+        });
+    });
+
+    //确认绑定关系
+    $('.is_bind').click(function(){
+        var id = $(this).attr('nick');
+        if( id == '' ){
+            message('操作异常！请重新操作!',2);
+            return false;
+        }
+
+        $.ajax({
+            type : "post",
+            url : "{:url('receiving_account/bindingRelationship')}",
+            data:{id:id},
+            dataType : "json",
+            success : function(res){
+                if( res.status != 1 ){
+                    message(res.msg,2);
+                } else {
+                    message(res.msg,1);
+                }
+                timeOut();
+            },
+            error : function (data) {
+                message('操作异常！请重新操作!',2);
+                timeOut();
+            }
+        });
+    });
+</script>
+</html>

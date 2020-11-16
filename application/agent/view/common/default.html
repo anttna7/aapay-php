@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+	<meta charset="UTF-8" />
+	<!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+	<meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+	<title>{block name="web_title"}{$setting.title}{/block}</title>
+	{block name="head"}{/block}
+	<link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+	<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+	<!--element css-->
+	<link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+	<!--element css-->
+	{block name="css"}{/block}
+</head>
+{block name="body"}
+<body>
+<!--左边菜单栏-->
+{block name="left"}
+<div class="leftmenu">
+	<a href="{:url('agent/index/index')}">
+	<div class="logo">
+		<!--<img src="_STATIC_/images/ln.svg"> 老牛支付-->
+		<img src="{$setting.logo}"> {$setting.title}
+	</div>
+	</a>
+	<ul>
+		<li><a id="agent_index_index" href="{:url('index/index')}"><i class="glyphicon glyphicon-home "></i> <span>首页</span></a></li>
+		{if $agentInfo['is_tid'] eq '1'}
+		<li><a id="agent_agent_index" href="{:url('agent/agent/index')}"><img src="_STATIC_/images/card.svg"><span>下级代理管理</span></a></li>
+		{/if}
+		<li><a id="agent_merchant_index" href="{:url('agent/merchant/index')}"><img src="_STATIC_/images/card.svg"><span>码商管理</span></a></li>
+		<!--<li><a id="agent_user_index" href="{:url('agent/users/index')}"><img src="_STATIC_/images/card.svg"><span>商户管理</span></a></li>-->
+        <li><a id="agent_order_index" href="{:url('agent/order/index')}"><i class="glyphicon glyphicon-usd"></i> <span>交易记录</span></a></li>
+		<li><a id="agent_bank_index" href="{:url('bank/index')}"><i class="glyphicon glyphicon-open"></i> <span>提现账号管理</span></a></li>
+		<li><a id="agent_withdrawal_index" href="{:url('withdrawal/index')}"><i class="glyphicon glyphicon-open"></i> <span>提现管理</span></a></li>
+		<!--<li><a id="agent_log_index" href="{:url('log/index')}"><i class="glyphicon glyphicon-book"></i> <span>日志</span></a></li>-->
+	</ul>
+</div>
+{/block}
+<!--网站头部-->
+{block name="header"}
+<div class="header">
+	<div class="clearfix pl20 pr20">
+		<div class="fr">
+			{if isset($setting.mustGoogleAuth) && $setting.mustGoogleAuth == 1  && session('agents.noGoogleAuth')==1}<span class="red">请重新开启设置google口令，否则下次将无法登陆!!!</span>{/if}
+			<a href="javascript:" id="clearCache">
+				<i class="glyphicon glyphicon-refresh blue1" title="清除缓存"></i>
+				清除缓存
+			</a>
+			<a href="{:url('/agent/index/userconfig')}" class="pl10">
+				<i class="glyphicon glyphicon-user red"></i>
+				{:session('agents.name')}
+			</a>
+			<a href="{:url('/agent/Login/logout')}" class="red pl10">退出登录</a>
+		</div>
+	</div>
+</div>
+{/block}
+<!--网站主体-->
+{block name="main"}{/block}
+
+</body>
+{/block}
+
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+<script src="_PUBLICSTATIC_/js/common.js"></script>
+<!--element js-->
+<script src="_PUBLICSTATIC_/vue/vue.js"></script>
+<script src="_PUBLICSTATIC_/element/index.js"></script>
+<!--element js-->
+<!--layer-->
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<!--layer-->
+<script>
+    $(function(){
+        setRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+        selectRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+		// 清除缓存
+		$('#clearCache').click(function(){
+			$.ajax({
+				url: "{:url('index/clearCache')}",
+				success: function (e) {
+					if (e.code == 1) {
+						message('清除缓存成功');
+					}
+				}
+			});
+		})
+    });
+</script>
+{block name="js"}{/block}
+<script src="_PUBLICSTATIC_/js/jquery.cookie.js"></script>
+
+
+</html>

@@ -1,0 +1,215 @@
+<link href="_STATIC_/css/backend.min.css" type="text/css" rel="stylesheet">
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+<script src="_PUBLICSTATIC_/js/common.js"></script>
+<script src="_PUBLICSTATIC_/deqrcode/reqrcode.js"></script>
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+
+<!--element js-->
+<script src="_PUBLICSTATIC_/vue/vue.js"></script>
+<script src="_PUBLICSTATIC_/element/index.js"></script>
+<link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+<!--element js-->
+<script src="_PUBLICSTATIC_/js/common.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<style>
+    #code-list{width:650px;margin-top:10px;}
+    #code-list li{float:left;margin:5px;width:120px;}
+    #code-list li p img{max-width:100%;}
+    #code-list li input{width:60px;border:1px solid #999999;height:25px;line-height:25px;}
+    .input-group .input-group-addon .btn{text-align: left;}
+    .qrcode-url a{display:inline-block;width:100px;background:#ebcdcd;color:#b94a48;padding:5px;text-align:center;}
+    .input-group-addon, .input-group-btn, .input-group .form-control{display:inline-block;}
+</style>
+
+<form id="add-form" class="form-horizontal" role="form" data-toggle="validator" method="POST" action="">
+    <div class="alert alert-info-light">
+        {if in_array(input('channel_id'),[16,13,47]) }
+        只能上传一张无固定金额的收款二维码<br>
+        {else /}
+        一次最多可以同时上传10张图片<br>
+        图片名称，可以设置金额，如 1.jpg(png) 默认会识别为 1元 30.jpn(png) 是被为 30 元<br>
+        如果上传的二维码识别金额失败，请手动修改金额<br>
+        {/if}
+        如果上传的二维码识别失败，请手动去草料二维码 解析 ，复制结果到url地址（<a href="https://cli.im/deqr" target="_blank">草料二维码解析</a>）<br>
+        必须上传一张 无固定金额的收款二维码 ,手动修改金额为（大写字母） ‘NO’，点击上传即可<br>
+        如果上传报-200错误，请查看是否图片过大或启用了第三方云储存而未配置导致
+    </div>
+    {if $is_default eq 0}
+    <div class="alert alert-danger-light">
+        请补全<span class="label label-danger">无固定金额</span>个人收款二维码，注意必须是 <b>无固定金额(扫码后没有金额的)</b> 的个人收款二维码
+    </div>
+    {/if}
+    <div class="alert alert-danger-light">
+        每个收款账号必须上传一张无固定金额收款二维码图片
+    </div>
+
+    <div class="form-group">
+        <label class="control-label col-xs-12 col-sm-2">'收款二维码'</label>
+        <div class="col-xs-12 col-sm-8">
+            <div class="input-group">
+                <div class="input-group-addon no-border no-padding">
+                    <span><button type="button" id="plupload-qrcode" class="btn btn-danger plupload"
+                                  data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp"
+                                  data-multiple="true"><i class="fa fa-upload"></i> 点击上传收款二维码</button></span>
+                    <form method="post" enctype="multipart/form-data" id="qrcode-from">
+                        <input type="hidden" id="account-id" value="{:input('id')}" />
+                        <input type="file" id="x-uploadCode" onchange="uploadCode(this)" style="display:none;" name="image[]" multiple/>
+
+                    <ul id="code-list">
+
+                    </ul>
+                    </form>
+                </div>
+                <span class="msg-box n-right" for="c-qrcode"></span>
+            </div>
+            <ul class="row list-inline plupload-preview" id="p-qrcode">
+
+            </ul>
+        </div>
+    </div>
+    <div class="form-group layer-footer" >
+        <label class="control-label col-xs-12 col-sm-2"></label>
+        <div class="col-xs-12 col-sm-8">
+            <button type="submit" class="btn btn-success btn-embossed ">确定</button>
+        </div>
+    </div>
+</form>
+<input type="hidden" id="is-qrcode-url" value="">
+<script>
+$(function(){
+    $('#plupload-qrcode').click(function(){
+        $("#x-uploadCode").trigger("click");
+    });
+
+
+    //清空
+    $('.btn-success').click(function(){
+        window.parent.location.reload();
+        var index = parent.layer.getFrameIndex(window.name);
+        parent.layer.close(index);
+    })
+
+})
+
+function on_decode_url(obj){
+    var code_id = $(obj).attr('code-id'),
+        img_url = $(obj).attr('img-url'),
+        money =$('#qrcode-money-'+code_id).val();
+    if(money<=0 && money!='all'){
+        message('请填入二维码金额,无金额二维码请填入‘NO’');return;
+    }
+    deqrcode('#qrcode-url-'+code_id,img_url);
+    $(obj).html('<span style="color:green;">解析成功</span>');
+
+}
+
+//自动上传
+function uploadCode(e){
+    console.log(e);
+    if( e.value == "" ) {
+        alert('文件上传出错');
+        return;
+    }
+
+    /*
+    简单的获取选择文件的名字
+    currentTarget:获取到的是绑定事件的对象
+    e.currentTarget.files 是一个数组，如果支持多个文件，则需要遍历
+    */
+    var account_id = $('#account-id').val();
+    var formdata = new FormData();
+    var arr = ['15','20','35','36','50','78','85'];
+
+    if($(e)[0].files.length > 10 && arr.indexOf("{:input('channel_id')}")>=0){
+        message('一次最多上传10张图片',2);
+        return false;
+    }else if($(e)[0].files.length > 1 && arr.indexOf("{:input('channel_id')}")<0){
+        message('只能上传一张无固定金额收款码',2);
+        return false;
+    }
+    for(var i=0;i<$(e)[0].files.length;i++){
+        formdata.append("image[]" , $(e)[0].files[i]);//获取文件
+        //qrcode.decode(getObjectURL(e.files[i]));
+        //qrcode.callback = function (imgMsg) {
+        //    alert("二维码解析：" + imgMsg)
+       // }
+    }
+    var loadindex = layer.msg('加载中', {icon: 16,shade: 0.7});
+    formdata.append("account_id" , account_id);//获取文件
+    //console.log($(e)[0].files);
+    $.ajax({
+        type : 'post',
+        url : "{:url('receiving_account/uploadCode')}", // 上传图片的接口地址
+        data : formdata,
+        cache : false,
+        processData : false, // 不处理发送的数据，因为data值是Formdata对象，不需要对数据做处理
+        contentType : false, // 不设置Content-type请求头
+        success : function(response){
+            layer.close(loadindex);
+            if(response.code==1){
+                console.log(response.data);
+                var istrue = ulImghtml(response.data);
+
+                //ulImghtml(response.data);
+            }
+
+        }
+    })
+}
+
+//解析后执行提交修改
+function code_url_change(obj){
+    //alert(1);return;
+    var code_id = $(obj).attr('code-id'),
+        account_id = $('#account-id').val();
+        money =$('#qrcode-money-'+code_id).val();
+    if(money<=0 && money!='all'){
+        message('请填入二维码金额,无金额二维码请填入‘NO’');return;
+    }
+    var code_url = $(obj).val();
+    $.ajax({
+        type: "POST",
+        url: "{:url('receiving_account/updateCodeUrl')}",
+        data: {account_id:account_id,code_id:code_id,code_url:code_url,money:money},
+        dataType: "json",
+        success: function (res) {
+            if (res.code == 1) {
+
+            }
+        }
+     })
+}
+
+
+function ulImghtml(data){
+    var html='';
+    for(var i=0;i<data.length;i++){
+
+        html += '<li class="code-li" >';
+        html += '<p><img height="130px" src="'+data[i]['img']+'"></p>';
+        html += '<p>条码金额：<input type="text"  id="qrcode-money-'+data[i]['id']+'" value="'+data[i]['money']+'"></p>';
+        html += '<p class="qrcode-url" onclick="on_decode_url(this)" img-url="'+data[i]['img']+'" code-id="'+data[i]['id']+'"><a href="javascript:void(0)">点击解析二维码</a></p>';
+        html += '<input type="text" style="width:130px" placeholder="解析二维码url" class="qrcode-url-hid" onchange="code_url_change(this)" code-id="'+data[i]['id']+'" id="qrcode-url-'+data[i]['id']+'" value="">';
+        html += '</li>';
+        if((i+1)%5==0){
+            html += '<div style="clear:both"></div>';
+        }
+    }
+    $('#code-list').html(html+'<div style="clear:both"></div>');
+    return true;
+}
+
+function deqrcode(enid,url){
+    qrcode.decode(url);
+    qrcode.callback = function (imgMsg) {
+        if(imgMsg != 'error decoding QR Code'){
+            $(enid).val(imgMsg);
+            code_url_change(enid);
+        }
+    };
+}
+
+
+</script>
+

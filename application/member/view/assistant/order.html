@@ -1,0 +1,132 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <title>订单列表</title>
+    <link href="_PUBLICSTATIC_/css/bootstrap.css" type="text/css" rel="stylesheet">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <style media="screen">
+        .table{text-align: center;}
+        .add {
+            border: 1px solid #eee;
+            margin: 10px 0;
+            padding: 15px;
+        }
+    </style>
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+<body>
+<DIV class=" p20">
+    <h1>订单列表</h1>
+    <section class="aui-flexView">
+        <table width="100%"  class="table03">
+            <tr>
+                <td><input type="text" class="demo-input form-control money" id="date_first" value="{:input('money')}"  placeholder="请输入实付金额"/></td>
+                <td>
+                    <select class="form-control status">
+                        <option value="">全部</option>
+                        {foreach name="config" item="vo" key="k"}
+                        <option value="{$k}" {if condition="$k eq input('status')" }selected {/if} >{$vo}</option>
+                        {/foreach}
+                    </select>
+                </td>
+                <td ><input type="button" value="筛选" class="btn btn-primary search"></td>
+            </tr>
+        </table>
+        <br>
+        <table class="table table-bordered table-hover">
+            <tbody>
+            <tr class="info">
+                <td>通道</td>
+                <td>金额</td>
+                <td>时间</td>
+                <td>操作</td>
+            </tr>
+            {volist name="data" id="vo"}
+                <tr index="0">
+                    <td>{$vo.channel_id|get_channels_name}<br/>{$vo.merchant_account_id|order_shop_assistant}</td>
+                    <td> 应付：{$vo.pricing} <br> 实付：<span style="color:red">{$vo.money}</span></td>
+                    <td>
+                        创建时间：{$vo.create_time}<br/>
+                        支付时间：{$vo.pay_time}
+                    </td>
+                    <td style="text-align: center;" >
+                        {if $vo['status'] == 4}
+                        <span style="color:{$vo['callback_color']};">{$vo.callback_status_str}</span>
+                        {/if}
+                        {if $vo['status'] == 2}
+                            <button class="btn btn-danger btn-sm opt-order"  order-no={$vo.order_no}>确认收款</button>
+                        {/if}
+                    </td>
+                </tr>
+            {/volist}
+            </tbody>
+        </table>
+        <nav aria-label="Page navigation" class="t_r">
+            {$data->render()}
+        </nav>
+    </section>
+</DIV>
+
+</body>
+<script>
+    //筛选
+    $(".search").click(function(){
+        var status = $(".status").val();
+        var money = $(".money").val();
+        window.location.href="{:url('ShopAssistant/index')}"+"?status="+status+"&money="+money;
+    });
+
+    //补单
+    $('.opt-order').click(function () {
+        var order_no = $(this).attr('order-no');
+        layer.confirm('你确定要手动确认订单到账？', {
+            icon: 1,
+            title: '操作提示',
+            offset: '30%',
+            btn: ['确定'] //按钮
+        }, function () {
+            $.ajax({
+                type : "post",
+                url : "{:url('ShopAssistant/suppleOrder')}",
+                data:{order_no:order_no},
+                dataType : "json",
+                success : function(res){
+                    if( res.status == -1 ){
+                        layer.msg(res.msg,{offset: '30%'});
+                    }else {
+                        layer.msg(res.msg,{offset: '30%'});
+                    }
+                    timeOut();
+                },
+                error : function (res) {
+                    timeOut();
+                }
+            });
+        });
+    });
+</script>
+</html>

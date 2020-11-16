@@ -1,0 +1,505 @@
+<html><head>
+    <meta charset="UTF-8">
+    <title></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/clipboard.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer_mobile/layer.js"></script>
+    <!--<link href="_STATIC_/css/hipay.css?t=1" rel="stylesheet" type="text/css" media="all">-->
+    <!--<link href="_STATIC_/css/style.css?t=2" rel="stylesheet" type="text/css" media="all">-->
+    <!--<link rel="stylesheet" href="_STATIC_/css/layer.css?v=3.1.1" id="layuicss-layer">-->
+    <!--<script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>-->
+    <!--<link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">-->
+    <!--<!--<script src="http://api.dfpay88.com/static/common/layer/vconsole.min.js"></script>-->-->
+    <!--<script>-->
+    <!--var vConsole = new VConsole();-->
+    <!--</script>-->
+    <style>
+        *{
+            margin: 0;
+            padding: 0
+        }
+        .logo{
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.2vw;
+            padding: 13.333333vw 0;
+        }
+        .logo img{
+            width: 16vw;
+            height: 16vw;
+            border-radius: 1.333333vw;
+            margin-bottom: 1.333333vw;
+        }
+
+        .yesIDo{
+            width: 88vw;
+            height: 10.666667vw;
+            line-height: 10.666667vw;
+            border-radius: 1.333333vw;
+            background: #398ffe;
+            margin: 2.666667vw auto 6.6667vw;
+            text-align: center;
+            color: #fff;
+        }
+
+        .bg{
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: -1;
+        }
+        .title{
+            font-size: 1.6vw;
+            padding-left: 5.3333vw;
+        }
+        .moneyInput input{
+            border:none;
+            height: 6.6667vw;
+            width: 80vw;
+            font-size: 4vw;
+        }
+        .moneyInput{
+            border-bottom: 1px solid #eee;
+            margin:0 5.3333vw;
+            font-size: 1.6vw;
+        }
+        .remark{
+            margin:0 5.3333vw
+        }
+        .remark input{
+            width: 100%;
+            height: 8vw;
+            border: none;
+            border-bottom: 1px solid #eee;
+        }
+        .user{
+            font-size: 3.2vw;
+            text-align: center;
+            padding: 2.6667vw;
+            margin-top: 2.6667vw;
+            border-top: 0.8vw solid #eee;
+        }
+        .userA{
+            font-size: 3.2vw;
+            text-align: center;
+            padding: 2.6667vw;
+            margin-top: 2.6667vw;
+        }
+        .tips{
+            padding: 5.3333vw;
+            font-size: 3.2vw;
+            line-height: 6.4vw;
+            border-top: 0.8vw solid #eee;
+
+        }
+        .tipTitle{
+            color: orange
+        }
+        .alert,.copy{
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+        .main{
+            width: 80vw;
+            background: #fff;
+            padding-top: 10px ;
+            border-radius: 1.3333vw;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%);
+            margin-top: -20vw;
+        }
+        .mainTitle{
+            font-size: 4vw;
+            color: #000;
+            text-align: center;
+            padding-bottom: 1.3333vw;
+            padding: 2.6667vw;
+        }
+        .bref{
+            font-size: 3.2vw;
+            padding:0 2.6667vw;
+        }
+        .payBtn{
+            color: #409EFF;
+            text-align: center;
+            height: 40px;
+            line-height: 40px;
+            margin-top: 2.6667vw;
+            border-top: 1px solid #ddd;
+        }
+        .alert,.copy{
+            display: none;
+        }
+        .copyMain{
+            display: flex;
+            width: 80vw;
+            padding: 4vw 2.6667vw;
+            background: #fff;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 1.3333vw;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%);
+            margin-top: -20vw;
+        }
+        .copyBtn{
+            margin-top: 2.6667vw;
+            background:  #409EFF;
+            width: 53.3333vw;
+            height: 10.6667vw;
+            line-height: 10.6667vw;
+            border-radius: 1.3333vw;
+            text-align: center;
+            color: #fff;
+
+        }
+    </style>
+</head>
+
+
+<body>
+<div class="bg"></div>
+<div style="text-align: center;">
+    <p class="user" style="font-size: 1.5em">收款账户：<b style="color: red" id="surname"></b>  {$surname} </p>
+    <p class="user" style="font-size: 1.5em">付款金额：<b style="color: red;font-size: 1.8em" >{$money} </b></p>
+</div>
+<div style="text-align: center;">
+    <img src="_STATIC_/images/g2.gif" alt="" width="75%">
+</div>
+<div class="yesIDo" onclick="openAlipay()">点击支付</div>
+<!--<section class="tips">-->
+<!--<p class="tipTitle">付款总额 请勿手动输入金额</p>-->
+<!--<p style="color: red;font-size: 2em">1.点击下面立即支付</p>-->
+<!--<p style="color: red;font-size: 2em">2.支付页面 在输入金额框里面长按出现粘贴点击粘贴</p>-->
+<!--<p style="color: red;font-size: 2em">3.点击支付后不要修改金额，后面点击两下确定，即可完成付款</p>-->
+<!--</section>-->
+
+<!-- 弹出层 -->
+<!--<div class="alert">-->
+<!--<div class="main">-->
+<!--&lt;!&ndash;<div class="mainTitle">收款账户：<b style="color: red">{$surname}</b></div>&ndash;&gt;-->
+<!--&lt;!&ndash;<div class="mainTitle">付款金额：<b style="color: red">{$money}</b></div>&ndash;&gt;-->
+<!--&lt;!&ndash;<div class="mainTitle">请输入金额{$money}！金额不一致将会导致订单失败，请勿输错金额</div>&ndash;&gt;-->
+<!--<div class="mainTitle" style="font-size: 1.5em"><b style="color: red;font-size: 1.8em">{$money}</b>复制成功</div>-->
+<!--<div class="mainTitle" style="font-size: 1.5em">长按粘贴即可！</div>-->
+<!--&lt;!&ndash;<div class="bref">已经自动为您复制金额，如复制失败，请手动输入金额{$money}！付款页面长按<b style="color: red">粘贴</b>金额再进行支付</div>&ndash;&gt;-->
+<!--<div class="payBtn" onClick="openAlipayW()">确定</div>-->
+<!--</div>-->
+<!--</div>-->
+<!--<div class="copy">-->
+<!--<div class="copyMain">-->
+<!--<p>请先复制充值金额</p>-->
+<!--<div class="copyBtn" onClick="pay()">点击复制</div>-->
+<!--</div>-->
+<!--</div>-->
+<button class="btn btn-info" id="x-money" style="position: relative;background:#eeeeee;width: 100%;" data-clipboard-action="copy" data-clipboard-target="#copy_money" ><span id="copy_money">{$money}</span>
+</button>
+</body>
+
+<!--<script src="_PUBLICSTATIC_/layer/layer.js"></script>-->
+<script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+<!--<script src="http://api.dfpay88.com/static/common/layer/vconsole.min.js"></script>-->
+<script src="//lib.baomitu.com/clipboard.js/1.7.1/clipboard.min.js"></script>
+<script>
+    // var vConsole = new VConsole();
+
+    AlipayJSBridge.call("setTitleColor", {
+        color: parseInt('ffffff', 16),
+        reset: false // (可选,默认为false)  是否重置title颜色为默认颜色。
+    });
+    //导航栏loadin
+    AlipayJSBridge.call('showTitleLoading');
+    //副标题文字
+    AlipayJSBridge.call('setTitle', {
+        title: '自助充值',
+        subtitle: '安全支付'
+    });
+
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+    document.addEventListener('popMenuClick', function (e) {
+        // alert(JSON.stringify(e.data));
+        //AlipayJSBridge.call('exitApp');
+    }, false);
+
+    document.addEventListener('resume', function (event) {
+        // window.location.href="alipays://platformapi/startapp?appId=20000186&actionType=delfriend&userId=" + a + "&loginId=" + j + "&source=by_f_v&alert=true"
+        // AlipayJSBridge.call('exitApp');
+        // history.go(0);
+    });
+
+    var clipboard = new Clipboard('#x-money');
+
+    clipboard.on('click', function(e) {
+        // alert('复制成功');
+        e.clearSelection();
+        console.log(e.clearSelection);
+    });
+    $('#x-money').click(function(){
+        alert('复制金额成功！请前往支付');
+        // pay();
+        AlipayJSBridge.call("pushWindow", {
+            url: bbb,
+            param: {}
+        });
+    });
+
+    // 更新收款步骤
+    function postStep(v) {
+        $.post('{:url("gateway/pay/updateRecStepTwo")}', {
+            order_no: '{$order_no}',
+            number: v,
+        }, function (result) {
+            console.log(result);
+        });
+    }
+
+    function openAlipay() {
+        // clipboard();
+        postStep(5);
+        $("#x-money").trigger('click');
+        //底部对话框
+        // var foolindexbbbb = layer.open({
+        //     content: content2
+        //     ,btn: ['确认']
+        //     ,skin: 'footer'
+        //     ,title: '温馨提示'
+        //     ,shadeClose:false
+        //     ,yes: function(index){
+        //         layer.close(foolindexbbbb);
+        //         $("#x-money").trigger('click');
+        //     }
+        // });
+
+
+
+        // $('.alert').show();
+        // AlipayJSBridge.call("pushWindow", {
+        //     url: bbb,
+        //     param: {}
+        // });
+    }
+
+    function openAlipayW() {
+        AlipayJSBridge.call("pushWindow", {
+            url: bbb,
+            param: {}
+        });
+        // $('.alert').hide();
+        // clipboard();
+        // $('.copy').show();
+
+        // AlipayJSBridge.call("pushWindow", {
+        //     url: bbb,
+        //     param: {}
+        // });
+    }
+
+    function pay() {
+        // $('.copy').hide();
+        AlipayJSBridge.call("pushWindow", {
+            url: bbb,
+            param: {}
+        });
+    }
+
+    var deadline_time = 0;
+    var is = false;
+    var updateQrImg = 0;
+
+    var bbb = '';
+    var is_loding = true;
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+
+            if (result.code == '-2') {
+                layer.open({
+                    content: '温馨提示',
+                    btn: ['我知道了'] //按钮
+                    ,yes: function (index) {
+                        AlipayJSBridge.call('exitApp');
+                    }
+                });
+                return;
+            }
+
+            //成功
+            if (result.code == '200') {
+                postStep(6);
+                window.clearInterval(orderlst);
+                layer.open({
+                    content: '支付成功',
+                    btn: ['我知道了'] //按钮
+                    ,yes: function (index) {
+                        AlipayJSBridge.call('exitApp');
+                    }
+                });
+            }
+
+            //支付二维码
+            if ((result.code == '100' || result.code == '200') && updateQrImg == 0 && result.data.qrcode != 'null') {
+                bbb = 'alipays://platformapi/startapp?appId=20001003&keyword='+  result.data.receipt_name;
+                $('#surname').html(result.data.receipt_name);
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+
+                window.clearInterval(orderlst);
+                layer.open({
+                    content: '支付超时',
+                    btn: ['确认'] //按钮
+                    ,yes: function (index) {
+                        AlipayJSBridge.call('exitApp');
+                    }
+                });
+            }
+        },'json');
+    }
+
+    //周期监听
+    var orderlst = setInterval("order()", 1000);
+
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+
+    var content1 = '<p style="text-align: center;color: red;font-size: 2em;line-height:180%">第一步:点击转账</p>   <div> <img src="_STATIC_/images/ts4.png" width="300px"  /> </div> ';
+    var content2 = '<p style="text-align: center;color: red;font-size: 2em;line-height:180%">第二步:长按粘贴</p>  <div> <img src="_STATIC_/images/ts5.png" width="300px"  /></div>';
+
+
+    function loding() {
+        if (is_loding) {
+            AlipayJSBridge.call('showLoading', {
+                text: 'Loading',
+            });
+            hideLoding();
+        } else {
+            hideLoding();
+        }
+    }
+
+    function hideLoding() {
+        is_loding = false;
+        setTimeout(function () {
+            AlipayJSBridge.call('hideLoading');
+        }, 2000);
+    }
+
+    ready(function () {
+        order();
+        // loding();
+        AlipayJSBridge.call('alert', {
+            title: '如果提示收款账户异常怎么办？',
+            message: '只需停在付款界面等待120秒，再支付即可成功！',
+            button: '我知道了'
+        }, function (e) {
+
+        })
+        // openAlipay();
+    });
+
+    function clipboard(){
+        //底部对话框
+        var foolindexaa = layer.open({
+            content: content1
+            ,btn: ['确认']
+            ,skin: 'footer'
+            ,title: '温馨提示'
+            ,shadeClose:false
+            ,yes: function(index){
+                layer.close(foolindexaa);
+                clipboard1();
+            }
+        });
+
+
+    }
+
+    function clipboard1(){
+        var clipboard = new Clipboard('#x-money');
+        //底部对话框
+        var foolindexbbbb = layer.open({
+            content: content2
+            ,btn: ['确认']
+            ,skin: 'footer'
+            ,title: '温馨提示'
+            ,shadeClose:false
+            ,yes: function(index){
+                layer.close(foolindexbbbb);
+                $("#x-money").trigger('click');
+            }
+        });
+
+        clipboard.on('click', function(e) {
+            // alert('复制成功');
+            e.clearSelection();
+            console.log(e.clearSelection);
+        });
+        $('#x-money').click(function(){
+            // alert('复制成功');
+            alert('复制金额成功！请前往支付');
+            pay();
+        });
+    }
+
+    $(function(){
+        function pushHistory() {
+            var state = {
+                title: "title",
+                url: "#"
+            };
+            window.history.pushState(state, "title", "#");
+        }
+        pushHistory();
+        window.addEventListener("popstate", function(e) {
+            AlipayJSBridge.call('exitApp');
+        }, false);
+    });
+
+
+</script>
+
+
+</html>

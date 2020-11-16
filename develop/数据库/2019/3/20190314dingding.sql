@@ -1,0 +1,2 @@
+ALTER TABLE `ln_merchants_accounts` ADD `parent_id` INT(11) NOT NULL DEFAULT '0' COMMENT '父级ID' AFTER `equipment_id`;
+ALTER TABLE `ln_merchants_accounts` ADD `receive_red` INT(11) NOT NULL DEFAULT '1' COMMENT ' 是否领取红包 1 是 2否' AFTER `parent_id`;

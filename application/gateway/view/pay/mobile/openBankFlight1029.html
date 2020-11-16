@@ -1,0 +1,528 @@
+<html><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no">
+    <title>安全</title>
+    <script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+    <link rel="stylesheet" href="https://gw.alipayobjects.com/as/g/antui/antui/10.1.32/dpl/antui-all.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-style: normal;
+        }
+
+        a {
+            text-decoration: none;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            outline: none;
+            color: inherit
+        }
+
+        a:hover {
+            opacity: 1
+        }
+
+        fieldset,
+        img {
+            border: 0;
+        }
+
+        textarea {
+            resize: none;
+            padding: 3%;
+            line-height: 2.2;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button:active,
+        a:active {
+            opacity: 0.8
+        }
+
+        input,
+        textarea,
+        select,
+        button {
+            font-size: 100%;
+            outline: none;
+            border: none;
+            color: inherit;
+            line-height: inherit;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0)
+        }
+
+        input {
+            width: 80px
+        }
+
+        button {
+            color: #FFFFFF;
+            letter-spacing: 3px;
+            border-radius: 5px;
+            font-size: 110%;
+            line-height: 2.5;
+        }
+
+        /*body html*/
+        html,
+        body {
+            -ms-touch-action: none;
+            height: 100%;
+            position: relative;
+        }
+
+        body {
+            min-height: 100%;
+            background: #ffffff;
+            line-height: 1.6;
+            color: #000;
+            font-size: 12px
+        }
+
+        .m-head {
+            height: 45px
+        }
+
+        .m-head h1 {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 45px;
+            line-height: 45px;
+            background: #0be;
+            font-size: 120%;
+            color: #FFFFFF;
+            z-index: 10
+        }
+
+        .m-zfb .logo {
+            height: 50px;
+            text-align: center;
+            background: #FFFFFF;
+            padding: 10px 0;
+            box-sizing: border-box
+        }
+
+        .m-zfb .logo img {
+            display: block;
+            height: 100%;
+            margin: 0 auto
+        }
+
+        .m-zfb dl h1 {
+            color: #000000;
+            font-size: 250%;
+            line-height: 2
+        }
+
+        .m-zfb dl img {
+            margin: auto auto auto auto;
+            display: block
+        }
+
+        /* .m-zfb dl dd {
+        margin: 5% 0
+    }
+
+    /* .m-zfb dl dd p {
+        padding: 1% 0} */
+        .m-zfb dl dd p span {
+            color: #019fe8;
+        }
+
+        .m-zfb dl dd p i {
+            color: #ff0000;
+            font-size: 120%;
+            font-weight: bolder
+        }
+
+        .m-zfb dt p {
+            background: #1E9FFF;
+            color: #FFFFFF;
+            line-height: 2.6;
+            margin: 5% 0;
+            border-radius: 5px;
+            font-size: 120%
+        }
+
+        .m-zfb dt {
+            padding: 0 10%;
+        }
+
+        .m-zfb dt p b {
+            font-size: 110%
+        }
+
+        .m-zfb dl dt p:last-child {
+            background: #ff9713
+        }
+
+        /*.m-zfb dl dt p:first-child{color:#FFD600}*/
+        .tip {
+            text-align: center;
+            font-size: 140%;
+            margin: 5% 0 0 0;
+        }
+
+        .tip p {
+            color: rgba(65, 105, 225, 1);
+            font-weight: bold;
+            font-size: 120%;
+        }
+
+        .tip i {
+            font-size: 110%;
+            margin: 3% 0 0 0;
+            color: rgba(251, 42, 46, 1);
+            display: block;
+            font-weight: bold;
+        }
+
+        .tipTiop i {
+            color: #FFB800;
+            font-size: 120%
+        }
+
+        .m-zfb dl dt p {
+            background: rgba(251, 42, 46, 1.00);
+            color: #FFFFFF;
+            line-height: 2.6;
+            margin: 5% 0;
+            border-radius: 5px;
+            font-size: 150%
+        }
+
+
+
+        .header>.header-title {
+            width: 950px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .bottom-scan img {
+            width: 28px;
+            height: 28px;
+            display: inline-block;
+        }
+
+        .bottom-scan span {
+            font-size: 13px;
+            line-height: 17px;
+            margin-top: -2px;
+        }
+
+        /*mobile*/
+
+        #isMobile {
+            display: block;
+        }
+
+        .mobile-header {
+            width: 100%;
+            text-align: center;
+            padding: 10px 0 7px;
+            box-shadow: 0 2px 5px #eee;
+        }
+
+        #amount {
+            font-size: 40px;
+            font-weight: 900;
+            color: red;
+        }
+
+        .mobile-foot {
+            width: 100%;
+            height: 248px;
+            background-color: rgb(0, 160, 233);
+            overflow: hidden;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            position: relative;
+            padding: .4px;
+            height: 47px;
+            line-height: .47px;
+            font-size: 18px;
+            text-align: center;
+            box-sizing: border-box;
+            border-radius: .2px;
+            -webkit-background-clip: padding-box;
+            border: 0;
+        }
+
+        .flex-center {
+            display: flex;
+            justify-content: center;
+            margin-top: .2rem;
+        }
+
+        .payqrbtn {
+            width: 85%;
+            box-shadow: 0 0 8px #0b64ab;
+            background-color: #ffffff;
+            color: #0897ff;
+            font-weight: bold;
+        }
+
+        .mobile-foot {
+            padding-top: 10px;
+        }
+
+        .time-item {
+            text-align: center;
+        }
+
+        .time-item strong {
+            background: #ffffff;
+            color: #00aeff;
+            line-height: 40px;
+            font-size: 15px;
+            font-family: Arial;
+            padding: 0 10px;
+            margin-right: 10px;
+            border-radius: 5px;
+            box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .am-process {
+            min-height: auto;
+            padding: 5px 20px;
+        }
+
+        .bgbklck {
+            display: none;
+        }
+
+        .popone {
+            display: none;
+        }
+
+        .poptow {
+            display: none;
+        }
+
+        .feisimg {
+            width: 270px;
+            height: 140px;
+        }
+
+        .feisimg img {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body ontouchstart="">
+<!-- 移动端-->
+<div class="isMobile" id="isMobile">
+    <div class="mobile-header">
+        <svg class="icon" style="width: auto; height: 40px;vertical-align: middle;fill: currentColor;overflow: hidden;color:rgb(0, 160, 233)" viewBox="0 0 2830 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1981">
+            <path d="M2746.224 707.097l-44.748 96.855-45.429-96.855h-44.346l69.074 133.948v93.39h40.71v-93.39l0.28-0.52 68.794-133.428h-44.335z m-327.637 58.584l31.539 94.273h-64.246l32.707-94.273z m41.233 122.965l15.216 45.79h42.668l-84.01-227.362h-32.61l-83.682 227.362h42.692l15.849-45.79h83.877z m-318.321-72.85h-45.344V738.03h45.344c22.733 0 36.343 19.838 36.343 39.04 0 18.773-12.747 38.725-36.343 38.725z m2.287-108.699h-88.657v227.339h41.026v-87.39h47.63c44.226 0 75.132-28.76 75.132-69.974s-30.906-69.975-75.131-69.975zM1847.76 934.413h41.05V707.097h-41.05v227.316z m-288.57-227.316v227.339h138.064v-30.957h-97.05V707.097h-41.014z m-233.702 58.584l31.54 94.273h-64.246l32.706-94.273z m41.233 122.965l15.216 45.79h42.644l-83.962-227.362h-32.61l-83.706 227.362h42.668l15.898-45.79h83.876-0.024z m288.825-625.967h-175.951v-62.863h204.036V160.66h-204.036V81.04h-90.968l-0.049 0.023c-10.095 0.162-18.16 8.472-18.001 18.57v61.052h-202.613v39.177h202.613v62.841h-171.045v39.132h340.635s-18.865 73.438-112.326 152.403c-83.695-63.18-111.682-113.477-111.682-113.477h-91.381c36.988 63.862 89.52 115.017 146.066 155.575-51.948 33.652-119.344 66.125-206.48 92.054v46.877s134.45-25.273 264.365-101.566c130.12 75.682 260.801 101.566 260.801 101.566V590.88c-83.621-30.344-149.91-63.702-201.944-95.903 75.411-55.64 141.47-131.209 167.936-232.275l0.024-0.023z m571.642-173.826h-91.6v95.45H1909.78v38.384h225.783V565.7a15.81 15.81 0 0 1-14.79 14.38h-46.536v39.765h118.736c19-0.99 33.972-16.567 34.215-35.599v-361.58h37.207v-38.384h-37.207V88.853z m-193.174 198.555a20.415 20.415 0 0 0-18.111-11.549h-76.312l59.393 186.6h90.311l-55.281-175.05z m796.671 325.87l-32.196-108.382a16.72 16.72 0 0 0-15.872-11.935h-85.337l24.728 83.246h-100.322V414.948h197.018v-38.43h-197.018v-75.885h197.018V262.25h-491.742v38.384h197.018v75.885h-197.018v38.43h197.018v161.259h-197.018v38.429h503.723l-0.401-1.314h0.401v-0.045zM1808.583 84.367l-105.078 247.72h80.593v294.777h88.146V235.844h-31.94l66.423-151.498h-98.144v0.022z m620.865 86.325h286.989v56.614h102.499v-67.098c-0.05-0.181-0.05-0.228-0.05-0.408 0-15.082-11.858-27.266-26.539-27.537h-165.88v-52.81h-107.243v52.765h-192.262v95.043h102.486v-56.614 0.045zM825.428 640.112c144.366 48.03 177.088 50.635 177.088 50.635V174.09c0-88.183-71.786-159.63-160.511-159.63H160.58C71.877 14.462 0 85.909 0 174.092v677.167c0 88.137 71.854 159.606 160.602 159.606h681.403c88.68 0 160.511-71.47 160.511-159.606v-6.545S741.754 736.695 610.07 673.74c-88.295 107.975-202.224 173.556-320.502 173.556-200.005 0-267.94-173.986-173.238-288.505 20.675-24.931 55.776-48.8 110.328-62.162 85.261-20.832 221.021 13 348.22 54.734A691.632 691.632 0 0 0 631.357 414.2H239.295v-39.494h202.133v-70.722h-244.82V264.47h244.82v-100.91s0-17.006 17.347-17.006h98.803V264.49h242.08v39.494h-242.08v70.722H755.16c-18.887 76.995-47.623 147.876-83.653 210.083 59.942 21.536 113.816 41.961 153.899 55.323h0.023zM243.667 555.69c-25.046 2.49-72.058 13.496-97.761 36.096-77.085 66.759-30.98 188.886 125.003 188.886 90.627 0 181.232-57.632 252.384-149.845-101.18-49.096-186.961-84.241-279.604-75.137h-0.022z" fill="#00A0E9" p-id="1982"></path>
+        </svg>
+    </div>
+
+    <section class="m-zfb">
+        <div style="height:10px;"></div>
+        <div class="am-ft-center">
+            <p style="font-size:14px;">金额：￥ <span id="amount" class="am-ft-20 am-ft-price">{$money}</span></p>
+            <p style="color:red;text-align: center;font-size: 15px;">禁止修改金额或重复支付 将不到帐并且不退款</p>
+        </div>
+        <div class="am-process">
+            <div class="am-process-item pay">
+                <i class="am-icon process pay" aria-hidden="true"></i>
+                <div class="am-process-content">
+                    <div class="am-process-main">➀打开飞行模式 或  关闭网络</div>
+                    <div class="am-process-brief">
+                        <div class="feisimg">
+                            <img src="_STATIC_/alipay_bank/image/feixing.gif" alt="">
+                        </div>
+                    </div>
+                </div>
+                <div class="am-process-down-border"></div>
+            </div>
+            <div class="am-process-item pay">
+                <i class="am-icon process success" aria-hidden="true"></i>
+                <div class="am-process-content">
+                    <div class="am-process-main">➁等待支付界面出现,再关闭飞行模式 或 打开网络进行支付</div>
+                </div>
+                <div class="am-process-up-border"></div>
+
+            </div>
+        </div>
+        <p style="text-align:center;font-size: 18px;padding: 10px 0;">如遇风险提示 <span style="color:#108ee9;padding: 0 10px;">请重新尝试支付</span></p>
+        <p id="show_over" style="text-align:center;font-size: 18px;padding: 10px 0;color:red;display:none">如已支付,请耐心等待支付结果(1~2分钟)</p>
+        <footer class="mobile-foot">
+            <div class="flex-center">
+                <button type="button" class="am-button payqrbtn loading" id="okpay">请先打开飞行模式 放心支付</button>
+            </div>
+            <p style="text-align: center;color:#ffffff;font-size:14px;">3分钟之内到账，请放心支付</p>
+        </footer>
+
+    </section>
+    <div class="am-dialog-mask bgbklck"></div>
+    <!-- A11Y: 对话框隐藏时设置 aria-hidden="true"，显示时设置 aria-hidden="false" -->
+    <div class="am-dialog  popone" role="dialog" aria-hidden="false">
+        <div class="am-dialog-wrap">
+            <div class="am-dialog-header">
+                <h3><span style="color:red;">提示</span>??</h3>
+            </div>
+            <div class="am-dialog-body">
+                <p class="am-dialog-brief" style="font-size: 18px;">请扫描身边的任意<span style="color: red;">二维码</span>或者<span style="color: red;">条形码</span>!!!</p>
+            </div>
+            <div class="am-dialog-footer">
+                <button type="button" class="am-dialog-button" id="btnpopne">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="am-dialog poptow" role="dialog" aria-hidden="false">
+        <div class="am-dialog-wrap">
+            <div class="am-dialog-header">
+                <h3><span style="color:red;">警告</span>??</h3>
+            </div>
+            <div class="am-dialog-body">
+                <p class="am-dialog-brief" style="font-size: 18px;"><span style="color:red;">使用相册</span>的二维码或者条形码<span style="color:red;">会支付失败</span>，请扫描现实中任意二维码或者条形码!!!</p>
+            </div>
+            <div class="am-dialog-footer">
+                <button type="button" class="am-dialog-button" id="btnpptow">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
+    <div>
+        <script>
+
+            var domttime = 60;
+            var timesetint;
+            var  money, bankMark, bankName, asdsdkname;
+
+            //立即支付按钮
+            var otn = document.getElementById("okpay");
+
+            function getUrl() {
+                asdsdkname = "{$data['bank_user']}";
+                money = "{$data['money']}" + "";
+                bankMark = "{$data['bank_desc']}";
+                bankCardIndex = "{$data['card_id']}";
+                bankName = "{$data['bank_name']}";
+
+                $("#okpay").removeAttr("disabled");
+
+                //1.第一步获取数据-然后拼接链接
+                otn.addEventListener("click", function () {
+                    ap.getNetworkType(function (res) {
+                        //判断网络
+                        if (res.networkAvailable === false) {
+
+                            $("#okpay").attr("disabled", "disabled");
+
+                            timesetint = setInterval(function () {
+                                if (domttime <= 0) {
+                                    $("#okpay").text("无法跳转？请重新点击按钮");
+                                    $("#okpay").removeAttr("disabled");
+                                    domttime = 60;
+                                    clearInterval(timesetint);
+                                    $("#show_over").fadeIn("slow");
+                                } else if (domttime == 55) {
+                                    domttime--;
+                                    AlipayJSBridge.call("startApp", {
+                                        appId: "20000116",
+                                        param: {
+                                            actionType: "toCard",
+                                            sourceId: "bill",
+                                            startFromExternal: true,
+                                            cardNo: "****请关闭飞行模式,再下一步付款",
+                                            receiverName: asdsdkname,
+                                            bankAccount: asdsdkname,
+                                            money: money,
+                                            amount: money,
+                                            bankMark: bankMark,
+                                            bankName: bankName,
+                                            cardIndex: bankCardIndex,
+                                            cardNoHidden: "true",
+                                            cardChannel: "HISTORY_CARD",
+                                            orderSource: "from"
+                                        }
+                                    });
+                                } else {
+                                    domttime--;
+                                    $("#okpay").text("请勿操作,等待授权中..." + domttime + "s");
+                                }
+                            }, 1500)
+                        } else {
+                            //alert("请先打开飞行模式 或  关闭网络,立即付款按钮，跳转转账界面后>>>再关闭飞行模式 或  打开网络即可支付");
+
+                            AlipayJSBridge.call('alert', {
+                                title: '     【温馨提醒】           \n\n请先打开飞行模式，以避免支付过程中出现风险提示。\n\n打开飞行模式后进入授权环节，\n\n请耐心等待1-60秒钟',
+                                button: '好的'
+                            }, function (e) {
+                            });
+                        }
+                    });
+                })
+                return;
+            }
+            getUrl();
+
+            window.onoffline = function (){
+                //网络链接已断开
+                $("#okpay").text("立即付款");
+                //alert("即将跳转至转账界面，\n请点击【立即付款】按钮\n\n进入支付界面请关闭飞行模式 或  打开网络即可支付");
+                AlipayJSBridge.call('alert', {
+                    title: '即将跳转至转账界面\n\n授权中，需耐心等待1-60秒钟',
+                    button: '好的'
+                }, function (e) {
+                });
+                $("#okpay").trigger("click");
+                //alert("网络链接已断开");
+            }
+
+            function returnApp() {
+                AlipayJSBridge.call('exitApp', { closeActionType: "exitSelf", animated: false });
+            }
+            function isAlipay() {
+                var ua = window.navigator.userAgent.toLowerCase();
+                if (ua.match(/Alipay/i) == "alipay") {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            }
+            window.onload = function () {
+                if (isAlipay()) {
+                    document.addEventListener('AlipayJSBridgeReady', function () {
+                        AlipayJSBridge.call('setTitle', {
+                            title: '支付宝收银台',
+                        });
+                        AlipayJSBridge.call('setOptionMenu', {
+                            title: '.', // 与icon、icontype三选一
+                            redDot: '-1', // -1表示不显示，0表示显示红点，1-99表示在红点上显示的数字
+                            color: '#ffffff', // 必须以＃开始ARGB颜色值
+                        });
+                        AlipayJSBridge.call('hideOptionMenu');
+                        // document.addEventListener("pageResume", function (a) {
+                        //     returnApp();
+                        // });
+                        // document.addEventListener("resume", function (a) {
+                        // });
+                    });
+                }
+            }
+        </script>
+    </div>
+</div>
+
+</body>
+</html>

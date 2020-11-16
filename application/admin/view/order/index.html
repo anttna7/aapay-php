@@ -1,0 +1,527 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}交易管理-历史订单{/block}
+<!--网站主体-->
+{block name="main"}
+
+<div class="contentbox">
+	<DIV class=" p20">
+		<div class="bgf p15 mb20">
+			<table width="100%" class="table03">
+				<tbody>
+				<tr>
+					<td colspan="4">
+						<label style="margin-left: 1%">
+							<div id="app-select-date">
+								<template>
+									<div class="block">
+										<span class="demonstration">选择时间</span>
+										<el-date-picker v-model="value5" name="startTime" type="datetimerange" :picker-options="pickerOptions2" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" align="right" :editable="false" >
+										</el-date-picker>
+									</div>
+								</template>
+							</div>
+						</label>
+					</td>
+					<label>
+						<td class="blue1 t_r" width="100">交易订单号</td>
+						<td width="200"><input type="text" class="form-control pay_trade_no" value="{:input('pay_trade_no')}"  placeholder="请输入"></td>
+					</label>
+					<label>
+						<td class="blue1 t_r" width="80">平台账号</td>
+						<td width="130"><input type="text" class="form-control unit_id" value="{:input('unit_id')}"  placeholder="请输入"></td>
+					</label>
+					<label>
+						<td class="blue1 t_r" width="80">收款账号</td>
+						<td width="130"><input type="text" class="form-control account" value="{:input('account')}"  placeholder="请输入"></td>
+					</label>
+
+					<td width="100">
+						<select class="form-control callback_status">
+							<option value="">订单状态</option>
+							{foreach name="config.callback_status" item="vo" key="k"}
+							<option value="{$k}" {if condition="$k eq input('callback_status')" }selected {/if} >{$vo}</option>
+							{/foreach}
+						</select>
+					</td>
+
+				</tr>
+				<tr>
+					<td class="blue1 t_r" width="100">系统订单号</td>
+					<td width="200"><input type="text" class="form-control order_no" value="{:input('order_no')}"  placeholder="请输入"></td>
+					<td class="blue1 t_r" width="100">商户订单号</td>
+					<td width="200"><input type="text" class="form-control out_trade_no" value="{:input('out_trade_no')}"  placeholder="请输入"></td>
+					<td class="blue1 t_r" width="50">盘口</td>
+					<td width="150"><input type="text" class="form-control user_name" value="{:input('user_name')}"  placeholder="请输入 名称/手机号"></td>
+					<td class="blue1 t_r" width="50">码商</td>
+					<td width="150"><input type="text" class="form-control merchant_name"  value="{:input('merchant_name')}"  placeholder="请输入 名称/手机号"></td>
+					<td class="blue1 t_r" width="50">通道</td>
+					<td width="100">
+						<select class="form-control channel_id">
+							<option value="">全部</option>
+							{foreach name="channels" item="vo" key="k"}
+							<option value="{$k}" {if condition="$k eq input('channel_id')" }selected {/if} >{$vo.name}</option>
+							{/foreach}
+						</select>
+					</td>
+
+					<td>
+						<input type="button" value="筛选" class="btn btn-primary search">
+						<input type="button" value="清除条件" class="btn btn-default clear-search">
+					</td>
+
+				</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="bgf p15 mb20">
+			<table width="100%" class="table03 f12">
+				<tbody>
+				<tr>
+					<td><span class="c_6">今日订单：</span>
+						订单应付金额 <span class="green">{$money.today_amount}</span> /
+						订单实付金额 <span class="green">{$money.today_money}</span> /
+						优惠金额 <span class="green"><?php echo number_format($money['today_amount']-$money['today_money'],3,'.','');?></span> /
+						订单数量 <span class="blue">{$money.today_num}</span> /
+						补单数 <span class="blue">{$cashRecord.today_complement_odd_number}</span> /
+						平台盈利 <span class="green">{$money.today_platform_gain}</span>
+					</td>
+					<td><span class="c_6">昨日订单：</span>
+						订单应付金额 <span class="green">{$money.yesterday_amount}</span> /
+						订单实付金额 <span class="green">{$money.yesterday_money}</span> /
+						优惠金额 <span class="green"><?php echo number_format($money['yesterday_amount']-$money['yesterday_money'],3,'.','');?></span> /
+						订单数量 <span class="blue">{$money.yesterday_num}</span> /
+						补单数 <span class="blue">{$cashRecord.merchant_complement_odd_number}</span> /
+						平台盈利 <span class="green">{$money.yesterday_platform_gain}</span>
+					</td>
+					<td><span class="c_6">一周订单：</span>
+						订单应付金额 <span class="green">{$money.all_amount}</span> /
+						订单实付金额 <span class="green">{$money.all_money}</span> /
+						优惠金额 <span class="green"><?php echo number_format($money['all_amount']-$money['all_money'],3,'.','');?></span> /
+						订单数量 <span class="blue">{$money.all_num} </span>/
+						补单数 <span class="blue">{$cashRecord.all_complement_odd_number}</span> /
+						平台盈利 <span class="green">{$money.all_platform_gain}</span>
+					</td>
+				</tr>
+				<tr>
+					<td><span class="c_6">15分钟成功率：</span>
+						<span class="blue">{$orderSuccessOne['successOrder']}</span> /
+						关闭 <span class="blue">{$orderSuccessOne['failOrder']}</span> /
+						订单总数 <span class="blue">{$orderSuccessOne['successOrder']+$orderSuccessOne['failOrder']}</span> /
+						成功率 <span class="blue">{$orderSuccessOne['successRate']}</span>%
+					</td>
+					<td><span class="c_6">30分钟成功率：</span>
+						<span class="blue">{$orderSuccessTwo['successOrder']}</span> /
+						关闭 <span class="blue">{$orderSuccessTwo['failOrder']}</span> /
+						订单总数 <span class="blue">{$orderSuccessTwo['successOrder']+$orderSuccessTwo['failOrder']}</span> /
+						成功率 <span class="blue">{$orderSuccessTwo['successRate']}</span>%
+					</td>
+					<td><span class="c_6">60分钟成功率：</span>
+						<span class="blue">{$orderSuccessThree['successOrder']}</span> /
+						关闭 <span class="blue">{$orderSuccessThree['failOrder']}</span> /
+						订单总数 <span class="blue">{$orderSuccessThree['successOrder']+$orderSuccessThree['failOrder']}</span> /
+						成功率 <span class="blue">{$orderSuccessThree['successRate']}</span>%
+					</td>
+				</tr>
+
+				<tr>
+					<td>
+						盘口今日入金：<span class="green">{$cashRecord.user_today_gold_entry}</span> /
+						昨日入金 <span class="green">{$cashRecord.user_yesterday_gold_entry}</span> /
+						总入金 <span class="green">{$cashRecord.user_gold_entry}</span>
+					</td>
+					<td>
+						盘口今日出金：<span class="green">{$cashRecord.user_gold_yield}</span> /
+						昨日出金 <span class="green">{$cashRecord.user_yesterday_gold_yield}</span> /
+						总出金 <span class="green">{$cashRecord.user_gold_yield}</span>
+					</td>
+					<td>提现统计 <span class="green">{$cashRecord.grab_sheet_ok}</span>/ 笔数 <span class="blue">{$cashRecord.grab_sheet_ok_number}</span></td>
+
+				</tr>
+				<tr>
+					<td>
+						码商今日入金：<span class="green">{$cashRecord.merchant_today_gold_entry}</span> /
+						昨日入金 <span class="green">{$cashRecord.merchant_yesterday_gold_entry}</span> /
+						总入金 <span class="green">{$cashRecord.merchant_gold_entry}</span>
+					</td>
+					<td>
+						码商今日出金：<span class="green">{$cashRecord.merchant_today_gold_yield}</span> /
+						昨日出金 <span class="green">{$cashRecord.merchant_yesterday_gold_yield}</span> /
+						总出金 <span class="green">{$cashRecord.merchant_gold_yield}</span>
+					</td>
+
+				</tr>
+
+				<tr>
+					<td>
+						码商总余额：<span class="green">{$merchantBalance}</span>
+					</td>
+					<td>
+						码商预充值余额：<span class="green">{$rechargeBalance}</span>
+					</td>
+					<td>
+						盘口总余额：<span class="green">{$userBalance}</span>
+					</td>
+				</tr>
+
+				</tbody>
+			</table>
+		</div>
+
+		<div class="bgf p20">
+			<p class=" clearfix">
+				<span class="fl f16 pt5">历史订单</span>
+				<span class="fr export">
+							<a class="btn btn-primary"><i class="glyphicon glyphicon-open"></i> 导出列表</a>
+						</span>
+			</p>
+			<table class="table table01 table-striped f12">
+				<tr>
+					<th>订单号</th>
+					<th>账户信息</th>
+					<th>收款信息</th>
+					<th>应付/实付</th>
+					<th>费用</th>
+					<th>时间</th>
+					<th>授权状态</th>
+					<th>回调信息</th>
+					<th>支付状态/回调状态</th>
+					<th>手机类型</th>
+					<th>收款步骤</th>
+					<th>用户提交信息</th>
+					<th>重试次数</th>
+					<th>操作</th>
+				</tr>
+				{volist name="order" id="vo"}
+				<tr>
+					<td>
+						系统订单号：<br/>{$vo.order_no} <br/>
+						商户订单号：<br/>{$vo.out_trade_no}
+						{if !empty($vo['pay_trade_no'])}
+						<br/>
+						官方订单号：<br/>{$vo.pay_trade_no}
+						{/if}
+					</td>
+					<td>
+						盘口账号：
+						{if $vo.order_status==1}
+						测试订单
+						{else /}
+						<a href="{:url('order/index',['user_name'=>$vo.users.name])}"  style="cursor:pointer; color: blue" >{$vo.users.name}</a>
+						{/if}
+						<br/>
+						码商账号：
+						<a href="{:url('order/index',['merchant_name'=>$vo.merchants.name])}"  style="cursor:pointer; color: blue" >
+							{$vo.merchants.name}
+						</a>
+					</td>
+					<td>
+						通道昵称：{$vo.accounts.name}
+						<br>
+						<a href="{:url('account/index',['seach_name'=>$vo.accounts.receipt_name])}" style="cursor:pointer; color: blue">
+							收款账号：{$vo.accounts.receipt_name}
+						</a>
+						<br />
+						收款通道：{$vo['channel_id']|get_channels_name}
+					</td>
+					<td>{$vo.pricing} <br/> <span class="red">{$vo.money}</span></td>
+					<td>
+						盘口手续费：{$vo.fees}（{$vo.user_rate}）<br/>
+						码商扣除：{$vo.merchant_gain}（{$vo.mer_rate}）<br/>
+						平台盈利：{$vo.platform_gain}
+					</td>
+					<td>
+						创建时间：{$vo.create_time}<br/>
+						支付时间：{$vo.pay_time}<br/>
+						回调时间：{$vo.assists.callback_time}
+					</td>
+					<td>
+						{if $vo.channel_id == '5'}
+						<?php
+								if( strlen($vo['obtain_dot_worm_result_number']) == 1 ){
+						echo '<span style="color: green">成功</span>';
+						} else {
+						echo '<span style="color: red">失败</span>';
+						}
+						?>
+						{else /}
+						{if $vo.channel_id == '7'}
+						<?php
+									if( strlen($vo['DingDingJson']) > 5 ){
+						echo '<span style="color: green">成功</span>';
+						} else {
+						echo '<span style="color: red">失败</span>';
+						}
+						?>
+						{else /}
+						<span style="color: green">成功</span>
+						{/if}
+						{/if}
+					</td>
+					<td>
+						创建订单IP：{$vo.create_source} 	<br />
+						回调IP：{$vo.callback_ip}		<br />
+						回调来源：
+						{if condition="$vo.callback_status eq '2'"}
+						{$vo.callback_source}
+						{/if}
+						<br />
+						回调内容：<span style="color: #0bb20c" title="{$vo.assists.callback_content}">{:mb_substr($vo.assists.callback_content,0,15)}</span>
+					</td>
+					<td>
+						<span class="{$vo.status_color}" style="">
+							{$vo.status_str}
+							{if $vo.status_str == '订单创建失败'}
+								<b style="color: red">  {$vo.err_msg}</b>
+							{/if}
+						</span><br/>
+						<span class="{$vo.callback_color}">{$vo.callback_status_str}</span>
+					</td>
+					<td>
+						{if $vo.channel_id==13 || $vo.channel_id==6}
+						<span >{$vo.order_no|get_order_phone_type}</span>
+						{/if}
+					</td>
+					<td>
+						{if $vo.channel_id==13 || $vo.channel_id==6}
+						<span >{$vo.order_no|get_step}</span>
+						{/if}
+					</td>
+					<td>{$vo.assists.abnormal_content}</td>
+					<td>{$vo.assists.callback_count}</td>
+					<td>
+						{if condition="$vo.callback_status eq '1'"}
+						<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn opt-order">手动补单</a>
+						{/if}
+						{if condition="$vo.callback_status eq '2' and $vo.status eq 4"}
+						<a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn2 notify-order">补发通知</a>
+						{/if}
+						{if condition="$vo.assists.balance_count >= 3  and $vo.is_balance eq 0"}
+						<a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn opt-order-balance">手动结算</a>
+						{/if}
+					</td>
+				</tr>
+				{/volist}
+			</table>
+			<nav aria-label="Page navigation" class="t_r">
+				<?php if($order): ?>
+				{$order->render()}
+				<?php endif; ?>
+			</nav>
+		</div>
+	</DIV>
+</div>
+{/block}
+{block name="js"}
+<script>
+
+	$(function(){
+		//筛选
+		$(".search").click(function(){
+			var unit_id = $(".unit_id").val();
+			var account = $(".account").val();
+			var user_name = $(".user_name").val();
+			var merchant_name = $(".merchant_name").val();
+			var channel_id = $(".channel_id").val();
+			var callback_status = $(".callback_status").val();
+			var order_no = $(".order_no").val();
+			var out_trade_no = $(".out_trade_no").val();
+			var pay_trade_no = $(".pay_trade_no").val();
+			var start_time = $("input[name='s']").val();
+			var end_time = $("input[name='t']").val();
+
+			window.location.href = "{:url('order/index')}"+"?user_name=" + user_name + "&merchant_name=" + merchant_name +
+					"&channel_id=" + channel_id + '&order_no=' + order_no + '&out_trade_no=' + out_trade_no +
+					'&pay_trade_no=' + pay_trade_no + '&start_time=' + start_time + '&end_time=' + end_time +
+					'&unit_id=' + unit_id + '&account=' + account + '&callback_status=' + callback_status;
+		});
+
+		//筛选条件清除
+		$(".clear-search").click(function(){
+			window.location.href="{:url('order/index')}";
+		});
+
+		//导出订单
+		$(".export").click(function(){
+			new Vue({
+				created:function(){
+					this.$confirm('你确定要导出订单吗', '提示', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						type: 'info'
+					}).then(() => {
+						var user_name = $(".user_name").val();
+						var merchant_name = $(".merchant_name").val();
+						var channel_id = $(".channel_id").val();
+						var callback_status = $(".callback_status").val();
+						var order_no = $(".order_no").val();
+						var out_trade_no = $(".out_trade_no").val();
+						var start_time = $("input[name='s']").val();
+						var end_time = $("input[name='t']").val();
+                        var unit_id = $(".unit_id").val();
+                        var account = $(".account").val();
+						var url = "{:url('order/exportOrder')}"+"?user_name="+user_name+"&merchant_name="+merchant_name+"&channel_id="+channel_id +
+								'&order_no=' + order_no + '&out_trade_no=' + out_trade_no + '&start_time=' + start_time + '&end_time=' + end_time +
+								'&unit_id=' + unit_id + '&account=' + account + '&callback_status=' + callback_status;
+
+						window.location.href = url;
+					}).catch(() => {
+						this.$message({
+							type: 'info',
+							message: '已取消'
+						});
+					});
+				}
+			});
+		});
+
+
+        //补单
+        $('.opt-order').click(function () {
+            var order_no = $(this).attr('order-no');
+
+            if({$orderGoogleAuth} == '1'){
+                new Vue({
+                    created:function(){
+                        this.$prompt('你确定要手工补单吗?请输入google口令', '安全验证', {
+                            confirmButtonText: '确定',
+                            cancelButtonText: '取消',
+                        }).then(({ value }) => {
+                            $.ajax({
+                                url : "{:url('order/suppleOrder')}",
+                                data: {order_no:order_no,google_auth: value},
+                                type: 'post',
+                                success: function (res) {
+                                    if (res.code == 0) {
+                                        message(res.msg, 2);
+                                        return false;
+                                    }
+                                    message(res.msg, 1, 'reload');
+                                }
+                            });
+                        }).catch(() => {
+                            this.$message({
+                                type: 'info',
+                                message: '取消输入'
+                            });
+                        });
+                    }
+                });
+            }else{
+                new Vue({
+                    created:function(){
+                        this.$confirm('你确定要手工补单吗', '提示', {
+                            confirmButtonText: '确定',
+                            cancelButtonText: '取消',
+                            type: 'info'
+                        }).then(() => {
+                            $.ajax({
+                                type : "post",
+                                url : "{:url('order/suppleOrder')}",
+                                data:{order_no:order_no},
+                                dataType : "json",
+                                success : function(res){
+                                    if (res.code == 0) {
+                                        message(res.msg, 2);
+                                        return false;
+                                    }
+                                    message(res.msg, 1, 'reload');
+                                },
+                                error : function (res) {
+                                }
+                            });
+                        }).catch(() => {
+                            this.$message({
+                                type: 'info',
+                                message: '已取消'
+                            });
+                        });
+                    }
+                });
+            }
+        });
+
+		//-----时间选择器--------------------------------
+		new Vue({
+			created:function() {
+				var MainDateSelect = {
+					data() {
+						return {
+							pickerOptions2: {
+								shortcuts: [{
+									text: '最近一周',
+									onClick(picker) {
+										const end = new Date();
+										const start = new Date();
+										start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+										picker.$emit('pick', [start, end]);
+									}
+								}, {
+									text: '最近一个月',
+									onClick(picker) {
+										const end = new Date();
+										const start = new Date();
+										start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+										picker.$emit('pick', [start, end]);
+									}
+								}, {
+									text: '最近三个月',
+									onClick(picker) {
+										const end = new Date();
+										const start = new Date();
+										start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+										picker.$emit('pick', [start, end]);
+									}
+								}]
+							},
+                            value5: ["{:input('start_time')}", "{:input('end_time')}"],
+						};
+					}
+				};
+				var Ctor = Vue.extend(MainDateSelect)
+				new Ctor().$mount('#app-select-date')
+			}
+		});
+		//----------------------------------------------------
+
+        //补单
+        $('.notify-order').click(function () {
+            var order_id = $(this).attr('order-id');
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要补发通知吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        $.ajax({
+                            type : "post",
+                            url : "{:url('order/notifyOrder')}",
+                            data:{order_id:order_id},
+                            dataType : "json",
+                            success : function(res){
+                                if (res.code == 0) {
+                                    message(res.msg, 2);
+                                    return false;
+                                }
+                                message(res.msg, 1, 'reload');
+                            },
+                            error : function (res) {
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        });
+
+	});
+</script>
+{/block}
+
+

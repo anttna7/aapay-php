@@ -1,0 +1,1 @@
+ALTER TABLE `ln_merchants_accounts` ADD `alipay_account_user_qr` VARCHAR(150) NOT NULL DEFAULT '0' COMMENT '个人转账上传的收款固码';

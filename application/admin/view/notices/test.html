@@ -1,0 +1,32 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}系统公告{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+{block name="main"}
+<div class="contentbox">
+<div id="app">
+    <template>
+        <el-button type="text" @click="open5">点击打开 Message Box</el-button>
+    </template>
+</div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+    var Main = {
+        methods: {
+            open5() {
+                this.$alert('<strong>这是 <i>HTML</i> 片段</strong>', 'HTML 片段', {
+                    dangerouslyUseHTMLString: true
+                });
+            }
+        }
+    }
+    var Ctor = Vue.extend(Main);
+    new Ctor().$mount('#app');
+
+</script>
+{/block}

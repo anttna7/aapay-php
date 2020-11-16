@@ -1,0 +1,3 @@
+INSERT INTO `ln_role_node` (`id`, `name`, `pid`, `controller`, `action`, `is_left`, `sort`, `icon`, `create_time`) VALUES (118, '修改通道多少笔下线', '5', 'account', 'updateOrderNumber', '2', '50', '', '0');
+INSERT INTO `ln_role_node` (`id`, `name`, `pid`, `controller`, `action`, `is_left`, `sort`, `icon`, `create_time`) VALUES (119, '修改通道浮动开关', '5', 'account', 'floatStatus', '2', '50', '', '0');
+INSERT INTO `ln_channels` (`id`, `name`, `code_name`, `rate`, `number`, `switch`, `logo`, `create_time`, `update_time`, `delete_time`, `min_amount`, `max_amount`, `type`, `sign`, `is_float`, `order_time`, `order_number`) VALUES (82, '微信手机转账', 'wechatMobileTransfer', '0.200', '', '1', '/static/admin/images/wx.png', '0', '0', NULL, '0.01', '10000.00', 'wechat', '0', '0', '0', '0');

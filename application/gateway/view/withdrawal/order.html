@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" name="viewport">
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta content="black" name="apple-mobile-web-app-status-bar-style">
+    <meta content="telephone=no" name="format-detection">
+    <script src="_PUBLICSTATIC_/rec/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <link rel="stylesheet" href="_STATIC_/css/order.css">
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <title>提现申请api</title>
+</head>
+<body>
+    <div class="body">
+        <div class="top">
+            <div class="logo">
+                <img src="{$sysInfo.logo}" alt="{$sysInfo.title}"/>
+                <p>{$sysInfo.title}</p>
+            </div>
+            <div class="urers">
+                <p>商户：{$userBalance.name}</p>
+                <p ><span id="balance">余额：{$userBalance.balance}</span></p>
+            </div>
+            <div class="clear"></div>
+        </div>
+
+        <div class="account-list">
+            <blockquote class="layui-elem-quote">收款账号</blockquote>
+            <p class="txt-right"><a id="add-account" href="javascript:void(0)">添加新的收款账号</a></p>
+            <table class="table table-striped">
+                <tbody>
+                <tr>
+                    <td>选择</td>
+                    <td>账号</td>
+                    <td>姓名</td>
+                    <td>类型</td>
+                    <td>银行名称</td>
+                </tr>
+                {if count($accountList)>=1}
+                {volist name="$accountList" id="vo"}
+                <tr>
+                    <td><input type="radio" name="account_id" value="{$vo.id}" style="width:1.2em;height:1.2em;"></td>
+                    <td>{$vo.account_number}</td>
+                    <td>{$vo.account_name}</td>
+                    <td>{if $vo['bank_type'] == 2}
+                        银行卡
+                        {else /}
+                        支付宝
+                        {/if}
+                    </td>
+                    <td>{if $vo['bank_type'] == 2}
+                        {$bankList[$vo['bank_id']]}
+                        {else /}
+                        支付宝
+                        {/if}
+                    </td>
+                </tr>
+                {/volist}
+                {/if}
+                </tbody>
+            </table>
+        </div>
+        <p class="money">提现金额：￥{:sprintf("%.2f", $data.money)}</p>
+        <p style="text-align:center;"><a id="sub-withdrawal" href="javascript:void(0)">点击确认提现</a></p>
+
+    </div>
+
+
+
+<script>
+    $(function(){
+        var tips='';
+        $('#balance').hover(
+            function(){
+                tips = layer.tips('可提现余额：{$userBalance.balance}<br/>总余额：{$userBalance.total_money}<br/>已使用余额：{$userBalance.use_money}', '#balance');
+            },function(){
+                layer.close(tips);
+            }
+        )
+
+        //添加账号
+        $('#add-account').click(function(){
+            //页面层-自定义
+            layer.open({
+                type: 1,
+                title: '添加提现账号',
+                closeBtn: 0,
+                shadeClose: true,
+                skin: 'yourclass',
+                content: '<table><tr><td>选择账号类型</td><td><select name="bank_type" id="bank_type" onchange="banktype()"><option value="1">支付宝</option><option value="2">银行卡</option></select></td></tr><tr><td>账号</td><td><input name="account_number" id="account_number" type="text" class="form-control"/></td></tr><tr><td>姓名</td><td><input name="account_name" id="account_name" type="text" class="form-control"/></td></tr><tr><td>银行</td><td><select name="bank_id" id="bank_id">'+
+                    '{volist name="bankList" id="v" key="k"} <option value="{$k}">{$v}</option>{/volist}' +
+                    '</select></td></tr></table>'
+            });
+        })
+
+    })
+
+    function banktype(){
+        var bank_type = $('#bank_type option:selected').val();
+        $('#bank_type').change(function(){
+            if(bank_type==1){
+                //alert(bank_type);
+                $('#bank_id').hide();
+            }else{
+                $('#bank_id').show();
+            }
+        })
+    }
+</script>
+
+</body>
+</html>

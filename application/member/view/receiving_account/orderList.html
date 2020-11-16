@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>订单列表</title>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/element/index.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <link href="_PUBLICSTATIC_/js/cxCalendar/css/jquery.cxcalendar.css" type="text/css" rel="stylesheet">
+</head>
+<body>
+<DIV class=" p20">
+    <div class="bgf p30">
+        <div class="bgf p20">
+            <table width="100%" class="table03">
+                <tr>
+                    <td class="blue1 t_r" width="100">系统订单号</td>
+                    <td><input type="text" class="form-control order_no" value="{:input('order_no')}" placeholder="请输入系统订单号"></td>
+                    <td class="blue1 t_r" width="100">商户订单号</td>
+                    <td><input type="text" class="form-control out_trade_no" value="{:input('out_trade_no')}" placeholder="请输入订单号"></td>
+                    <td class="blue1 t_r" width="100">盘口账号</td>
+                    <td><input type="text" class="form-control user_name" value="{:input('user_name')}"  placeholder="请输入盘口账号"></td>
+                    <td class="blue1 t_r" width="100">实付金额</td>
+                    <td><input type="text" class="form-control money" value="{:input('money')}"  placeholder="请输入实付金额"></td>
+                </tr>
+                <tr>
+                    <td class="blue1 t_r">支付状态</td>
+                    <td>
+                        <select class="form-control status">
+                            <option value="">全部</option>
+                            {foreach name="config" item="vo" key="k"}
+                            <option value="{$k}" {if condition="$k eq input('status')" }selected {/if} >{$vo}</option>
+                            {/foreach}
+                        </select>
+                    </td>
+                    <td class="blue1 t_r">开始日期</td>
+                    <td><input type="text" class="demo-input form-control" id="date_first" value="{:input('start_time')}"  /></td>
+                    <td class="blue1 t_r">截止日期</td>
+                    <td><input type="text" class="demo-input form-control" id="date_last" value="{:input('end_time')}"  /></td>
+                    <td><input type="button" value="筛选" class="btn btn-primary search"></td>
+                </tr>
+
+            </table>
+        </div>
+        <div class="tab-content">
+            <div class="tab-pane fade in active">
+                <table class="table table01 table-striped" style="word-wrap: break-word; word-break: break-all;">
+                    <tr>
+                        <th>订单号</th>
+                        <th>通道类型</th>
+                        <th>账号</th>
+                        <th>应付/实付</th>
+                        <th>费率</th>
+                        <th>手续费</th>
+                        <th>时间</th>
+                        <th>订单/回调状态</th>
+                        <th>回调ip</th>
+                        <th>回调来源</th>
+                        <th>回调url</th>
+                        <th>回调内容</th>
+                        <th>重试次数</th>
+                        <th width="8%">操作</th>
+                    </tr>
+                    {volist name="data" id="vo"}
+                    <tr>
+                        <td>
+                            系统订单号：{$vo.order_no} <br/>
+                            商户订单号：{$vo.out_trade_no}
+                        </td>
+                        <td><?php echo get_channels_name($vo['channel_id']);?></td>
+                        <td>{$vo.merchant_account_id|get_account_name}</td>
+                        <td>{$vo.pricing} / {$vo.money}</td>
+                        <td>
+                            {$vo.mer_rate}
+                        </td>
+                        <td>
+                            {if condition="$vo.order_status eq 1"}
+                            测试订单
+                            {else/}
+                            {$vo.amount-$vo.merchant_gain}
+                            {/if}
+                        </td>
+                        <td>
+                            创建时间：{$vo.create_time}<br/>
+                            支付时间：{$vo.pay_time}<br/>
+                            回调时间：{$vo.assists.callback_time}
+                        </td>
+                        <td>
+                            <span class="{$vo.status_color}" style="">{$vo.status_str}</span><br/>
+                            <span class="{$vo.callback_color}">{$vo.callback_status_str}</span>
+                        </td>
+                        <td>{$vo.callback_ip}</td>
+                        <td>
+                            {if condition="$vo.status eq '4'"}
+                                {$vo.callback_source}
+                            {/if}
+                        </td>
+                        <td width="8%">
+                            {$vo.assists.callback_url}
+                        </td>
+                        <td>{$vo.assists.callback_content}</td>
+                        <td>{$vo.assists.callback_count}</td>
+                        <td>
+                            {if $vo['status'] == 2}
+                            <a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn opt-order">确认收款</a>
+                            {/if}
+                        </td>
+                    </tr>
+                    {/volist}
+
+                </table>
+                <nav aria-label="Page navigation" class="t_r">
+                    {$data->render()}
+                </nav>
+            </div>
+        </div>
+    </div>
+    <input type="hidden" id="aid" value="{$id}">
+</DIV>
+</body>
+<script src="_PUBLICSTATIC_/js/cxCalendar/js/jquery.cxcalendar.min.js"></script>
+<script>
+
+    $(function(){
+        // 添加
+        $("#add-submit").click(function(){
+
+            var name = $("#name").val();
+            var nail_type = $("input[type='radio']:checked").val();
+
+            // 标记
+            var sign = $('#add-submit').attr('sign');
+
+            if ( name == '' ){
+                $('#add-tips').html('请填写账号昵称');
+                return false;
+            }
+
+            if(  nail_type == ''){
+                $('#add-tips').html('格式不对！请重新输入');
+                return false;
+            }
+
+            if ( sign == 'true' ){
+                return false;
+            }
+
+            $('#add-submit').attr('sign','true');
+
+            $.ajax({
+                type : "post",
+                url : "{:url('receiving_account/addShopAssistant')}",
+                data:{ nick:name, type:nail_type},
+                dataType : "json",
+                success : function(res){
+                    $('#add-submit').attr('sign','bool');
+                    console.log(res);
+                    if( res.status == -1 ){
+                        $('#add-tips').html(res.msg);
+                        message(res.msg,2);
+                        timeOut();
+                    }else {
+                        $('#add-tips').hide();
+                        message(res.msg,1);
+                        timeOut();
+                    }
+                },
+                // error : function (data) {
+                //     message('操作异常！请重新操作',2);
+                //     timeOut();
+                // }
+            });
+        });
+
+        //日期选择器
+        var dateFirst = $('#date_first');
+        var dateLast = $('#date_last');
+        var dateFirstApi;
+        var dateLastApi;
+
+        dateFirst.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+            dateFirstApi = api;
+        });
+
+        dateLast.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+            dateLastApi = api;
+        });
+
+        dateFirst.on('change', function(){
+            var firstTime = parseInt(dateFirstApi.getDate('TIME'), 10);
+            var lastTime = parseInt(dateLastApi.getDate('TIME'), 10);
+
+            if (lastTime < firstTime) {
+                dateLastApi.clearDate();
+            };
+
+            dateLastApi.setOptions({
+                startDate: firstTime
+            });
+
+            dateLastApi.gotoDate(firstTime);
+            dateLastApi.show();
+        });
+
+        //筛选
+        $(".search").click(function(){
+            var id = $("#aid").val();
+            var order_no = $(".order_no").val();
+            var out_trade_no = $(".out_trade_no").val();
+            var user_name = $(".user_name").val();
+            var money = $(".money").val();
+            var status = $(".status").val();
+            var start_time = $("#date_first").val();
+            var end_time = $("#date_last").val();
+            window.location.href="{:url('ReceivingAccount/orderList')}"+"?id="+id+"&order_no="+order_no+"&out_trade_no="+out_trade_no+"&user_name="+user_name+"&money="+money+"&status="+status+"&start_time="+start_time+"&end_time="+end_time;
+        });
+
+        //补单
+        $('.opt-order').click(function () {
+            var order_no = $(this).attr('order-no');
+            var id = $("#aid").val();
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要手动确认订单到账？', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        $.ajax({
+                            type : "post",
+                            url : "{:url('ReceivingAccount/suppleOrder')}",
+                            data:{order_no:order_no,id:id},
+                            dataType : "json",
+                            success : function(res){
+                                if( res.status == -1 ){
+                                    message(res.msg,2);
+                                }else {
+                                    message(res.msg,1);
+                                }
+                                timeOut();
+                            },
+                            error : function (res) {
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        });
+
+    });
+
+</script>
+</html>

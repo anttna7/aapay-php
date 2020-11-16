@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Language" content="zh-cn">
+    <meta name="renderer" content="webkit">
+    <title>支付中...</title>
+    <link href="_STATIC_/css/StyleSheet1.css" rel="stylesheet" />
+    <script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <script src="_PUBLICSTATIC_/js/jquery.qrcode.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/qrcode.js"></script>
+</head>
+<body style="background-color: #118eea;">
+<div class="body" style="background-color: #118eea;">
+    <h1 class="mod-title">
+        <span class="ico_log ico-1"></span>
+    </h1>
+    <div class="mod-ct">
+        <div class="order"></div>
+        <div class="amount" id="money">￥{$money}</div>
+        <div class="tip">
+            <a onclick="refreshPage()" class="open_client" style="width: 90%;height:80px;font-size: 22px; line-height: 80px;">
+                点击后等待3秒,不要操作
+            </a>
+        </div>
+        <a href="alipayqr://platformapi/startapp?saId=10000007">
+            <d id="btn_click"></d>
+        </a>
+        <div class="qrcode-img-wrapper" data-role="qrPayImgWrapper">
+            <div data-role="qrPayImg" class="qrcode-img-area">
+                <div id="qrcode" style="position: relative; display: inline-block; width: 100%;" >
+                </div>
+            </div>
+        </div>
+        <div class="time-item" style = "padding-top: 10px">
+            <div style="font-size: 14px; font-weight: bold;">订单:{$order_no}</div>
+            <div style="color:red;font-size:20px; display: block; margin: 10px 0;">请不要重复扫码，只到账一次！</div>
+            <div class="time-item" id="msg">
+                <p>如未跳转，请截图保存二维码，重新打开支付宝，打开扫一扫，选择相册后点击刚刚截图的二维码</p>
+            </div>
+        </div>
+        <div class="tip-text"></div>
+    </div>
+    <div class="foot">
+        <div class="inner" style="display:block;">
+            <p></p>
+        </div>
+    </div>
+</div>
+<!--<script src="http://api.dfpay88.com/static/common/layer/vconsole.min.js"></script>-->
+<script>
+    // var vConsole = new VConsole();
+    window.times = 30;
+    var amount = "{$money}";
+    var userId = "{$alipayUserId}";
+    var memo = "638153";
+    // var go_url = "alipays://platformapi/startapp?appId=20000123&actionType=scan&biz_data=%7b%22a%22%3a%2299.80%22%2c%22s%22%3a%22money%22%2c%22u%22%3a%222088432902763730%22%2c%22m%22%3a%22%22%7d";
+    // var data = "{\"s\": \"money\",\"u\": \""+userId+"\",\"a\": \""+amount+"\"}";
+    var go_url = "alipays://platformapi/startapp?appId=20000123&actionType=scan&biz_data="+encodeURIComponent('{"a":"{$money}","s":"money","u":"{$alipayUserId}","m":""}');
+    // var go_url="alipays://platformapi/startapp?appId=20000123&actionType=scan&biz_data="+encodeURIComponent(data);
+
+    jQuery(function () {
+        var u = navigator.userAgent;
+        var isAndroid = u.indexOf('Android') > -1 || u.indexOf('Adr') > -1; //android终端
+        var isiOS = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/); //ios终端
+
+        if (isAndroid) {
+            var op_type = 'android';
+        } else if (isiOS) {
+            var op_type = 'ios';
+        } else {
+            var op_type = 'other';
+        }
+
+        window.is_resume = false;
+        document.addEventListener("resume", function (a) {
+            window.is_resume = true;
+        });
+
+        if (!window.is_resume) {
+            window.myTimer = window.setTimeout(function () {
+                location.href = go_url;
+            }, 888);
+        }
+        var qrcode = $('#qrcode').qrcode(go_url);
+        var canvas = qrcode.find('canvas').get(0);
+        $('#qrcode').html("<img class='code' src='" + canvas.toDataURL('image/jpg') + "'>");
+    });
+
+    function returnApp() {
+        AlipayJSBridge.call("exitApp");
+    }
+
+    function ready(a) {
+        window.__a = a;
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1);
+    }
+
+    function startSecondPage() {
+        clearInterval(window.myTimer);
+        window.myTimer = window.setTimeout(function () {
+            window.location.href = go_url;
+        }, 888);
+    }
+
+    function refreshPage() {
+        $('#btn_click').trigger("click");
+        window.myTimer = window.setTimeout(function () {
+            location.href = go_url;
+        }, 3000);
+    }
+
+</script>
+</body>
+</html>

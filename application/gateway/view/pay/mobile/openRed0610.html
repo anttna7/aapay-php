@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" name="viewport">
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta content="black" name="apple-mobile-web-app-status-bar-style">
+    <meta content="telephone=no" name="format-detection">
+    <link href="_STATIC_/red/hipay.css" rel="stylesheet" type="text/css">
+    <link href="_STATIC_/red/style.css" rel="stylesheet" type="text/css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <script src="_PUBLICSTATIC_/alipay/alipayjsapi.inc.min.js"></script>
+    <!--<script src="http://api.dfpay88.com/static/common/layer/vconsole.min.js"></script>-->
+    <script>
+        var ua = navigator.userAgent;
+        var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+            isIphone =!ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+            isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+            isMobile = isIphone || isAndroid;
+        var userAgent = navigator.userAgent.toLowerCase();
+        if(userAgent.match(/Alipay/i) !="alipay" &&  isMobile){
+            location.href="https://ds.alipay.com/?from=mobilecodec&scheme=" + encodeURIComponent("alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=" +  location.href);
+        }
+    </script>
+    <script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+    <style type="text/css">
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #c14443;
+            overflow: hidden;
+        }
+    </style>
+    <style>
+        .demo {
+            margin: 1em 0;
+            padding: 1em 1em 2em;
+            background: #fff;
+        }
+
+        .demo h1 {
+            padding-left: 8px;
+            font-size: 24px;
+            line-height: 1.2;
+            border-left: 3px solid #108EE9;
+        }
+
+        .demo h1,
+        .demo p {
+            margin: 1em 0;
+        }
+
+        .demo .am-button + .am-button,
+        .demo .btn + .btn,
+        .demo .btn:first-child {
+            margin-top: 10px;
+        }
+
+        .fn-hide {
+            display: none !important;
+        }
+
+        input {
+            display: block;
+            padding: 4px 10px;
+            margin: 10px 0;
+            line-height: 28px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #ProgressBarBackgroundTwo
+        {
+            border:1px solid #ffffff;
+            background-color: rgba(255, 62, 59);
+            /*background-color: #e3dbff;*/
+            height:21px;
+            width:300px;
+            font-size: 1.2em;
+        }
+        #ProgressBarTwo
+        {
+            background-color: rgb(122, 255, 71);
+            /*background-color: #ffffff;*/
+            height:21px;
+            width:60%;
+            font-size: 1.2em;
+            color: #0d0d0d;
+        }
+    </style>
+</head>
+<div class="aui-free-head">
+    <div class="aui-flex b-line">
+        <div class="aui-user-img">
+            <img src="_STATIC_/red/tx.jpeg" alt="">
+        </div>
+
+        <div class="aui-flex-box">
+            <h5>Ai充值机器人</h5>
+            <p>请使用普通红包直接付款</p>
+            <!--<p>请耐心等待，40秒给你带来好运</p>-->
+            <p id="xxxx">付款成功后将自动充值到账</p>
+        </div>
+    </div>
+    <div id="xxx" class="aui-flex aui-flex-text aui-flex-tex">
+        <div class="aui-flex-box">
+            <h2>充值金额</h2>
+            <h3 id="amount"></h3>
+            <p id="order_no">充单号：{$order_no}</p>
+        </div>
+    </div>
+
+    <a href="javascript:javascript()" id="is_true" is_true="true" class="aui-button dis" >
+        <button id="gopay">立即支付</button>
+    </a>
+
+</div>
+
+<div class="am-process">
+    <div class="am-process-item pay">
+        <i class="am-icon process pay" aria-hidden="true"></i>
+        <div class="am-process-content">
+            <div class="am-process-main">①立即支付 选择 普通红包</div>
+            <div class="am-process-brief">等待授权结束后，请点击“立即支付”</div>
+        </div>
+        <div class="am-process-down-border"></div>
+    </div>
+    <div class="am-process-item pay">
+        <i class="am-icon process success" aria-hidden="true"></i>
+        <div class="am-process-content">
+            <div class="am-process-main">②塞钱进红包</div>
+            <div class="am-process-brief">若提示对方无法收款，请多试几次“塞钱进红包”！</div>
+        </div>
+        <div class="am-process-up-border"></div>
+        <div class="am-process-down-border"></div>
+    </div>
+    <div class="am-process-item success">
+        <i class="am-icon process success" aria-hidden="true"></i>
+        <div class="am-process-content">
+            <div class="am-process-main">③支付成功</div>
+            <div class="am-process-brief">若提示账户风险，请等待20秒再次付款即可！</div>
+        </div>
+        <div class="am-process-up-border"></div>
+    </div>
+    <footer class="am-footer am-fixed am-fixed-bottom">
+        <div class="am-footer-interlink am-footer-top">
+            <a class="am-footer-link" href="javascript:javascrip()">刷新页面</a>
+        </div>
+        <div class="am-footer-copyright">Copyright © 2008-2016 AliPay</div>
+    </footer>
+</div>
+</body>
+
+<script type="text/javascript">
+    // var vConsole = new VConsole();
+
+    $('#gopay').disabled = true;
+    var can_pay = false;
+    var count = 60;
+    //gopay
+    var payInt = window.setInterval(function () {
+        if (count <= 0) {
+            can_pay = true;
+            $('#gopay').disabled = false;
+            $('#gopay').text("立即支付");
+            window.clearInterval(payInt);
+            return true;
+        }
+        can_pay = false;
+        $('#gopay').disabled = true;
+        $('#gopay').text("支付宝授权中,请稍后(" + count + ")");
+        count--;
+    }, 2000);
+
+    var deadline_time = 0;
+    var is = false;
+    var is_add = 0;
+
+    AlipayJSBridge.call("setTitleColor", {
+        color: parseInt('c14443', 16),
+        reset: false // (可选,默认为false)  是否重置title颜色为默认颜色。
+    });
+    //导航栏loadin
+    AlipayJSBridge.call('showTitleLoading');
+    //副标题文字
+    AlipayJSBridge.call('setTitle', {
+        title: '红包自助充值',
+        subtitle: '安全支付'
+    });
+
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+
+
+    var a = ""; //很重要,userid
+    var d = "alipay";
+    var e = "亲";
+    var f = "请勿修改金额和祝福语，否则不会到账！";
+    var g = "确定";
+    var h = "";
+    var i = "";
+    var j = "";   //很重要，支付宝账号,部分安卓手机是通过这个找到好友
+    var agent = navigator.userAgent;
+    var isAndroid = agent.indexOf('Android') > -1 || agent.indexOf('Adr') > -1; //android终端
+
+    function javascript() {
+
+        if ( can_pay == false ){
+            return false;
+        }
+        var u = navigator.userAgent;
+        var isAndroid = u.indexOf('ndroid') > -1 || u.indexOf('inux') > -1;
+
+        if(isAndroid){
+            var addFriendUrl = 'alipays://platformapi/startapp?appId=20000186&actionType=addfriend&appClearTop=false&source=by_home&userId=' + a + '&loginId=' + j;
+            AlipayJSBridge.call("pushWindow", {
+                url: addFriendUrl,
+                param: {}
+            });
+        } else {
+            var addFriendUrl = 'alipays://platformapi/startapp?appId=20000186&actionType=addfriend&appClearTop=false&source=by_home&userId=' + a + '&loginId=' + j;
+            AlipayJSBridge.call("pushWindow", {
+                url: addFriendUrl,
+                param: {}
+            });
+        }
+
+        if (isAndroid) {
+            ap.alert({
+                title: e,
+                content: f,
+                buttonText: g
+            }, function() {
+                // AlipayJSBridge.call('exitApp');
+                // setTimeout(function() {
+                ap.redirectTo({
+                    url: "alipays://platformapi/startapp?appId=88886666&money=" + h + "&amount=" + h + "&chatUserType=1chatUserName=x&entryMode=personalStage&schemaMode=portalInside&target=personal&chatUserId=" + a + "&canSearch=false&prevBiz=chat&chatLoginId=" + j + "&remark=" + i + "&appLaunchMode=3",
+                    data: {}
+                });
+                // },500);
+
+            })
+        } else {
+            AlipayJSBridge.call('alert', {
+                title: e,
+                message: f,
+                button: g
+            }, function(e) {
+                // AlipayJSBridge.call('exitApp');
+                // setTimeout(function() {
+                var url = "alipays://platformapi/startapp?appId=88886666&appLaunchMode=3&canSearch=false&chatLoginId=qq11224&chatUserId=" + a + "&chatUserName=x&chatUserType=1&entryMode=personalStage&prevBiz=chat&schemaMode=portalInside&target=personal&money=" + h + "&amount=" + h + "&remark=" + i;
+                ap.redirectTo({
+                    url: url,
+                    data: {}
+                })
+                // },500);
+            })
+        }
+    }
+
+
+    var updateQrImg = 0;
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+
+            if (result.code == '-2') {
+                layer.msg(result.msg);
+                return;
+            }
+            $('#amount').html(result.data.amount);
+            $('#version').html(result.data.version);
+            $('#order_no').html('订单号：' + result.data.order_no);
+
+            //成功
+            if (result.code == '200') {
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+            }
+
+            //支付二维码
+            if (result.code == '100' && updateQrImg == 0) {
+                a = result.data.alipayUserId;
+                j = result.data.receipt_name;//支付宝账号
+                h = result.data.amount;
+                i = result.data.order_no;
+                f = "请使用【普通红包】\n支付" + result.data.amount + " \n发送红包后会自动上分";
+                updateQrImg = 1;
+            }
+            //订单已经超时
+            if (result.code == '-1') {
+
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+            }
+        }, 'json');
+    }
+
+    var orderlst = setInterval("order()", 1000);
+
+    //周期监听
+
+    var intDiff = parseInt(deadline_time);//倒计时总秒数量
+    function timer(intDiff) {
+
+        window.setInterval(function () {
+            var day = 0,
+                hour = 0,
+                minute = 0,
+                second = 0;//时间默认值
+            if (intDiff > 0) {
+                day = Math.floor(intDiff / (60 * 60 * 24));
+                hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
+                minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#deadline_time').html(hour + '时' + minute + '分' + second + '秒');
+            intDiff--;
+        }, 1000);
+    }
+</script>
+<script>
+    var pageWidth = window.innerWidth;
+    var pageHeight = window.innerHeight;
+
+    if (typeof pageWidth != "number") {
+        //在标准模式下面
+        if (document.compatMode == "CSS1Compat") {
+            pageWidth = document.documentElement.clientWidth;
+            pageHeight = document.documentElement.clientHeight;
+        } else {
+            pageWidth = document.body.clientWidth;
+            pageHeight = window.body.clientHeight;
+        }
+    }
+    $('body').height(pageHeight);
+</script>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>回调ip列表</title>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/element/index.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <style>
+        .addDown {
+            float: right;
+        }
+    </style>
+</head>
+<body>
+<DIV class=" p20">
+    <div class="bgf p30">
+        <div class="tab-content">
+            <div class="tab-pane fade in active">
+                <table class="table table01 table-striped mt15">
+                    <tbody>
+                    <tr>
+                        <th>编号</th>
+                        <th>昵称</th>
+                        <th>类型</th>
+                        <th>状态</th>
+                        <th>时间</th>
+                        <th>操作</th>
+                    </tr>
+                    {foreach $data as $key=>$vo}
+                    <tr>
+                        <td>{$key+1}</td>
+                        <td>{$vo['nick']}</td>
+                        <td>
+                            <span style="color: blue">店长</span>
+                        </td>
+                        <td>
+                            {if $vo['bind_id']>0}
+                                <span style="color: #cc00cc">已绑定</span>
+                            {else /}
+                                <span style="color: #0bb20c">未绑定</span>
+                            {/if}
+                        </td>
+                        <td>{$vo['create_time']}</td>
+                        <td>
+                            {if $vo['bind_id']>0}
+                                <a href="#" class="qdbtn qdbtn3 relieve" nick="{$vo['id']}" >解除绑定</a>
+                            {else /}
+                                <a href="#" class="qdbtn on bind" nick="{$vo['id']}" >点击绑定</a>
+                            {/if}
+                        </td>
+                    </tr>
+                    {/foreach}
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <nav aria-label="Page navigation" class="t_r">
+            {$data->render()}
+        </nav>
+        <input type="hidden" id="ipt" value="{$id}">
+    </div>
+</DIV>
+</body>
+<script>
+
+    // 绑定店长
+    $(".bind").click(function(){
+        // id
+        var z_id = $(this).attr('nick');
+        var y_id = $('#ipt').val();
+
+        if(  z_id == '' || y_id == '' ){
+            message('操作异常',2);
+            return false;
+        }
+        $.ajax({
+            type : "post",
+            url : "{:url('receiving_account/bindShopManager')}",
+            data:{z_id:z_id,y_id:y_id},
+            dataType : "json",
+            success : function(res){
+                if( res.status != 1 ){
+                    message(res.msg,2);
+                } else {
+                    message(res.msg,1);
+                }
+                timeOut();
+            },
+            error : function (data) {
+                message('操作异常！请重新操作',2);
+                timeOut();
+            }
+        });
+    });
+
+    // 解除绑定店长
+    $(".relieve").click(function(){
+        // id
+        var z_id = $(this).attr('nick');
+        var y_id = $('#ipt').val();
+
+        if(  z_id == '' || y_id == '' ){
+            message('操作异常',2);
+            return false;
+        }
+        $.ajax({
+            type : "post",
+            url : "{:url('receiving_account/relieveShopManager')}",
+            data:{z_id:z_id,y_id:y_id},
+            dataType : "json",
+            success : function(res){
+                if( res.status != 1 ){
+                    message(res.msg,2);
+                } else {
+                    message(res.msg,1);
+                }
+                timeOut();
+            },
+            error : function (data) {
+                message('操作异常！请重新操作',2);
+                timeOut();
+            }
+        });
+    });
+
+</script>
+</html>

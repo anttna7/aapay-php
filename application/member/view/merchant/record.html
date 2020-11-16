@@ -1,0 +1,66 @@
+{extend name="./../application/member/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}交易流水{/block}
+
+{block name="css"}
+<style>
+    .addDown {
+        float: right;
+    }
+    .clearF {
+        clear: both;
+    }
+
+</style>
+{/block}
+
+<!--网站主体-->
+{block name="main"}
+<div class="contentbox">
+    <DIV class=" p20">
+        <div class="bgf p20">
+        </div>
+        <div class="bgf p30 mt20">
+            <div class="clearF"></div>
+            <table class="table table01 table-striped f12">
+                <tr>
+                    <th>类型</th>
+                    <th>操作之前的金额</th>
+                    <th>金额</th>
+                    <th>操作之后的金额</th>
+                    <th>订单id</th>
+                    <th>备注</th>
+                    <th>记录时间</th>
+                </tr>
+                {volist name="order" id="vo"}
+                <tr>
+                    <td>{$vo.type_str}</td>
+                    <td>{$vo.before_money}</td>
+                    <td>{$vo.money}</td>
+                    <td>{$vo.after_money}</td>
+                    <td>{$vo.data_id}</td>
+                    <td>{$vo.descript}</td>
+                    <td>{$vo.create_time}</td>
+                </tr>
+                {/volist}
+            </table>
+            <tr>
+                <td colspan="10">
+                    <div style="float: right">
+                        {$order->render()}
+                    </div>
+                </td>
+            </tr>
+            </table>
+        </div>
+    </DIV>
+</div>
+
+
+
+{/block}
+
+{block name="js"}
+<script src="_STATIC_/js/cwn.js"></script>
+
+{/block}

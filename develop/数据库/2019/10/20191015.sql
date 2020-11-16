@@ -1,0 +1,1 @@
+ALTER TABLE `ln_rates` CHANGE `rate` `rate` DECIMAL(6,4) NOT NULL DEFAULT '0.0000' COMMENT '费率';

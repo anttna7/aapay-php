@@ -1,0 +1,314 @@
+<html style="font-size: 100px;"><head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
+    <title>在线支付 - 支付宝 - 网上支付 安全快速！</title>
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/jquery.qrcode.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <link rel="stylesheet" type="text/css" href="_STATIC_/wang_xin/layui.css"  id="layui_layer_skinlayercss" media="all">
+    <script>
+        var doc = document;
+
+        function isPC() {
+            var ua = navigator.userAgent;
+            var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+                isIphone = !ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+                isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+                isMobile = isIphone || isAndroid;
+            return !isMobile
+        }
+
+        var docEl = doc.documentElement;
+        var clientWidth = docEl.clientWidth - 0 || 360;
+        if (clientWidth) {
+            if (!isPC) {
+                var devicePixelRatio = window.devicePixelRatio;
+                devicePixelRatio < 1 ? devicePixelRatio = 1 : (devicePixelRatio > 3 ? devicePixelRatio = 3 : '');
+                docEl.style.fontSize = 100 * (clientWidth * devicePixelRatio / 360) + 'px';
+                var viewport = doc.querySelector("meta[name=viewport]");
+                //下面是根据设备像素设置viewport
+                var scale = 1 / devicePixelRatio;
+                window.scale = scale;
+                viewport.setAttribute('content', 'width=device-width,initial-scale=' + scale + ', maximum-scale=' + scale + ', minimum-scale=' + scale + ', user-scalable=no');
+            } else {
+                docEl.style.fontSize = '100px';
+            }
+        }
+    </script>
+    <style>
+        body,html{width:100%;box-shadow:border-box;margin:0;padding:0}
+        body{font-size:.16rem}
+        button,input{outline:0;border:none}
+        .self-container{background-color:#fff}
+        .self-container .self-header{border-bottom:1px dotted #aaa}
+        .self-header__logo{width:1.14rem;height:.4rem;background:url(_STATIC_/search_code/zfb_T1HHFG.png) no-repeat center center;background-size:100% 100%;margin:.1rem auto}
+        .self-info{height:1.1rem;margin:.1rem}
+        .self-info__txt{text-align:center;font-size:.16rem;color:#666;line-height:.3rem}
+        .self-info__txt.strong{color: #f50;font-size: 0.22rem;font-weight: 600;margin: 0.1rem auto 0.2rem;}
+        .self-info__price{text-align:center}
+        .self-info__price span{color:#f50;font-size:.26rem;margin-right:.06rem}
+        .self-submit{padding:0 .15rem;margin: 0.1rem auto;position: relative;}
+        .self-submit__btn{display:block;width:100%;background-color:#39c;color:#fff;font-size:.18rem;line-height:.44rem;border-radius:.04rem;border: none;padding: 0;}
+        .self-submit__btn:disabled{background-color: #aaa;}
+        .self-tips b{display:block;width:100%;text-align:center;line-height:.24rem}
+        .self-qrcode img{display:none;width:1.6rem;height:1.6rem;margin:0 auto}
+        .self-footer{color:#111;text-align:left;font-weight:600;padding:.05rem}
+        .self-layer{display:none;z-index:111;background-color:rgba(0,0,0,.3);top:0;left:0;width:100%;height:100%;position:fixed;pointer-events:auto}
+        .self-layer.active{display:block}
+        .self-layer__dialog{position:absolute;left:.2rem;top:0.2rem;top:calc((100% - 4rem)/6);width:3.2rem;background-color:#fff;-webkit-background-clip:content;border-radius:2px;box-shadow:1px 1px 50px rgba(0,0,0,.3);margin:0;padding:0}
+        .self-layer__title{background-color:#f8f8f8;border-bottom:1px solid #eee;height:.4rem;line-height:.4rem;color:#333;font-size:.14rem;padding:0 .2rem}
+        .self-layer__title .title{display: block;text-align: center;color: red;font-size: 0.22rem}
+        .self-layer__title .close{position:absolute;top:0;right:0.1rem;font-size:.18rem;color:#888}
+        .self-layer__content{font-size:.14rem;font-weight:500;padding:.2rem}
+        .self-layer__action{padding:0}
+
+        .self-container__progress{position:absolute;top:0;height:.44rem;display: block;width: 0%;background-color: #eace99;line-height: 0.44rem;color: #111;border-top-left-radius: .04rem;border-bottom-left-radius: .04rem;text-align: center;font-weight: 600}
+        .self-layer__sure{font-size:.14rem;background-color:#1E9FFF;color:#fff;float:right;padding:.1rem 0;width: 100%;}
+        .self-layer__sure:disabled{background-color: #aaa;}
+        .clearfix{overflow:auto;zoom:1}
+        .self-img{margin: 0 auto 0.1rem;}
+        .self-img img{display:block;width: 100%;margin: 0 auto;}
+        .title{ margin: 0.3rem; color:#666;}
+        .title>div{font-size: 0.2rem;color: red;font-weight: 600;text-align: center;margin-bottom: 0.1rem;}
+        .title .valid-dt{font-size: 0.16rem; color:#666}
+        .title .valid-dt span{ color:red }
+    </style>
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }</style>
+</head>
+
+<body>
+<div class="self-container">
+    <div class="self-header">
+        <div class="self-header__logo"></div>
+    </div>
+    <div class="self-info">
+
+        <div class="self-info__txt">充值金额</div>
+        <div class="self-info__price"><span>{$money}</span>元</div>
+        <div class="self-info__txt strong" id="code" style="display: none">支付码:<span class="code"></span></div>
+    </div>
+    <div class="self-submit">
+        <button type="button" class="self-submit__btn pay_type" >立即支付</button>
+        <span class="self-container__progress" style="display: none;"></span>
+    </div>
+    <div class="title">
+        <div class="time-item" style="padding-top: 10px">
+            <strong id="hour_show"><s id="h"></s>0时</strong>
+            <strong id="minute_show"><s></s>09分</strong>
+            <strong id="second_show"><s></s>41秒</strong>
+        </div>
+
+        <div>修改金额、重复支付、超时支付</div>
+
+
+        <div style="font-size:0.24rem;">都不能上分</div>
+        <p><b>* <span>请确认支付宝未启动，如有启动，请先结束支付宝</span></b></p>
+
+
+        <p><b>* 如无法支付请联系客服解决</b></p>
+    </div>
+</div>
+<div class="self-layer">
+    <div class="self-layer__dialog">
+        <div class="self-layer__title"><span class="title">支付码已复制</span><span class="close">X</span></div>
+        <div class="self-layer__content">
+            <div class="self-footer">1：点击搜索框</div>
+            <div class="self-img">
+                <img src="_STATIC_/search_code/step_1.jpg" alt="">
+            </div>
+            <div class="self-footer">2：粘贴 “<span style="color: red" class="code"></span>”</div>
+            <div class="self-img">
+                <img src="_STATIC_/search_code/step_2.jpg" alt="">
+            </div>
+            <div class="self-footer">3：点击</div>
+            <div class="self-img">
+                <img src="_STATIC_/search_code/tyj_jc.jpg" alt="">
+                <!--<img src="_STATIC_/search_code/step_3.jpg" alt="">-->
+            </div>
+            <div>
+                <div class="self-layer__action clearfix" >
+                    <button class="self-layer__sure" >请查看操作提示</button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+<div id="myList1" style="border-top:1500px"></div>
+
+<script>
+
+    var deadline_time = 0;
+    var is = false;
+    var sign = false;
+
+    function timer(intDiff) {
+        var sTotal = parseInt(intDiff);
+        window.setInterval(function () {
+            var minute = 0, second = 0;//时间默认值
+            if (sTotal > 0) {
+                day = Math.floor(sTotal / (60 * 60 * 24));
+                hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+                minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#hour_show').html('<s id="h"></s>' + hour + '时');
+            $('#minute_show').html('<s></s>' + minute + '分');
+            $('#second_show').html('<s></s>' + second + '秒');
+            sTotal--;
+            if (sTotal < 1) {
+                // document.getElementById("qrImg").src = timeout_img;
+            }
+        }, 1000);
+    }
+
+    var sTotal = 60;
+    var title = setInterval("timerqq(sTotal)", 1000);
+
+    function timerqq(intDiff) {
+        sTotal = parseInt(intDiff);
+        var minute = 0, second = 0;//时间默认值
+        if (sTotal > 0) {
+            day = Math.floor(sTotal / (60 * 60 * 24));
+            hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+            minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+            second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+        }
+        if (minute <= 9) minute = '0' + minute;
+        if (second <= 9) second = '0' + second;
+        $('.pay_type').html('正在申请授权' + second);
+        sTotal--;
+        if (sTotal < 1) {
+            $('.pay_type').html('订单信息创建失败，请重新创建订单..')
+        }
+    }
+
+    $('.pay_type').click(function(){
+        if ( sign == false ){
+            return false;
+        }
+        paytitle()
+    });
+
+    $('.close').click(function(){
+        $('.self-layer').hide();
+    });
+
+    var code = $('.code').html();
+    var code_sign = false;
+
+    function paytitle(){
+        $('.self-layer').show();
+
+        copy(code);
+        var mTotal = parseInt(5);
+        var ttt = window.setInterval(function () {
+            $('.self-layer__sure').html('请查看操作提示....剩余' + mTotal + '秒');
+            mTotal--;
+            $('.clearfix').css('background-color','#666');
+            if (mTotal < 1) {
+                $('.self-layer__sure').html('我知道了，继续支付');
+                // $('.clearfix').css('background-color','blue');
+                code_sign = true;
+                clearTimeout(ttt);
+            }
+        }, 1000);
+    }
+
+    $('.self-layer__sure').click(function () {
+        if ( code_sign == false ){
+            return false;
+        }
+
+        $('.self-layer').hide();
+    })
+
+    function copy(message) {
+        console.log(message)
+        var input = document.createElement("input");
+        input.value = message;
+        document.getElementById("myList1").appendChild(input);
+        input.select();
+        input.setSelectionRange(0, input.value.length), document.execCommand('Copy');
+        document.getElementById("myList1").removeChild(input);
+    }
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/codeQuery', ['order_no' => $order_no])}", function (result) {
+
+            if (result.code == '-1') {
+                clearTimeout(orderlst);
+                return;
+            }
+
+            // $('.amount').html(result.data.amount);
+            $('.order_no').html(result.data.order_no);
+            if (is == false) {
+                deadline_time = result.data.deadline_time;
+                timer(deadline_time);
+                is = true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                window.clearInterval(orderlst);
+                layer.confirm('支付成功', {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    location.href = result.data.success_url;
+                });
+            }
+
+            //获取成功
+            if (result.code == '100' && result.searchCode != '0' &&  result.searchCode != 0) {
+                code = '体验金'+result.searchCode;
+                sign = true;
+                window.clearInterval(title);
+                $('.pay_type').html('立即支付');
+                $('.code').html('体验金'+result.searchCode);
+                $('.code').html('体验金'+result.searchCode);
+                $('#code').show();
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+                window.clearInterval(orderlst);
+                return;
+            }
+        }, 'json');
+    }
+
+    var orderlst = setInterval("order()", 1000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}系统配置-{$ch_name}{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class=" p20">
+		<!--<p class="mbx">首页 > 商户配置 </p>-->
+		<div class="bgf p30">
+			<p class="f18 pb10">系统配置</p>
+			<div class="bgcolor  pb15">
+				<p class="f18 blue1 pl15 pt15">{$ch_name}</p>
+				<form id="formVariable" action="" method="post">
+				<table class="table01" width="585">
+
+					<tr>
+						<td width="100">当前版本 <span class="red">*</span></td>
+						<td><input type="text" name="version" class="form-control" value="{$data.version}" ></td>
+					</tr>
+					<tr>
+						<td class="v_t">
+							<div class="pt10">APP版本 <span class="red">*</span></div>
+						</td>
+						<td>
+							<input type="text" name="appVersion" class="form-control" value="{$data.appVersion}" >
+						</td>
+					</tr>
+
+					<tr>
+						<td class="t_r"></td>
+						<td>
+							<input type="button" id="submitForm" value="保存" class="btn btn-danger">
+						</td>
+					</tr>
+					<input type="hidden" value="{$act}" name="act">
+					<input type="hidden" value="{$ch_name}" name="ch_name">
+				</table>
+				</form>
+			</div>
+
+		</div>
+	</DIV>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+	$(function () {
+		// 保存
+		$('#submitForm').click(function () {
+			var data = $("#formVariable").serialize();
+			$.ajax({
+				url: "{:url('addEditValue')}",
+				type: 'post',
+				data: data,
+				success: function (res) {
+					message(res.msg);
+				}
+			});
+		});
+	})
+</script>
+{/block}

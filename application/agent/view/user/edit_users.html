@@ -1,0 +1,74 @@
+<div class="modal-dialog">
+    <div class="modal-content">
+        <div class="modal-header modal-header1 pt20">
+            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h4 class="modal-title f18">编辑用户</h4>
+        </div>
+        <div class="modal-body">
+            <div class="pl10 pr10">
+                <table width="100%" class="table01">
+                    <tr>
+                        <td width="120" class="t_r ">用户名称</td>
+                        <td>
+                            <input type="text" name="name{$id}" value="{$data.name}" class="form-control form-control01" placeholder="请输入用户名称" disabled>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t_r">手机号码</td>
+                        <td>
+                            <input type="number" name="phone{$id}" value="{$data.phone}" class="form-control form-control01" placeholder="请输入账号" disabled>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t_r">登录密码</td>
+                        <td>
+                            <input type="text" name="passwd{$id}" value="" class="form-control form-control01" placeholder="请输入密码（字母、数字、下划线组成）">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t_r">账号状态</td>
+                        <td>
+                            {volist name="status" id="row" key="k"}
+                            <label>
+                                <input type="radio" name="status{$id}" value="{$k}" {if condition="$k eq $data.switch"}checked{/if}>
+                                {$row}
+                            </label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            {/volist}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t_r">审核状态</td>
+                        <td>
+                            {volist name="auditStatus" id="row" key="auditStatusKey"}
+                            <label>
+                                <input type="radio" name="audit_status{$id}" value="{$auditStatusKey}" {if condition="$auditStatusKey eq $data.audit_status"}checked{/if}>
+                                {$row}
+                            </label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            {/volist}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="t_r">费率设置</td>
+                        <td>
+                            {volist name="channels" id="rates"}
+                            <div class="row" style="margin-bottom: 10px;">
+                                <div class="col-lg-6 col-md-6 col-sm-6">
+                                    <input type="button" class="form-control form-control01" value="{$rates['name']}" disabled >
+                                </div>
+                                <div class="col-lg-6 col-md-6 col-sm-6">
+                                    <input type="text" name="edit_channels_rate{$id}[]" value="{$rates.rate}" data-channel_id="{$rates.id}" class="form-control form-control01 add-rate" placeholder="请输入费率">
+                                </div>
+                            </div>
+                            {/volist}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+            <button type="button" class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+            <button type="button" class="btn btn-primary pl20 pr20 fr" onclick="editPreservation('{$id}')">保存</button>
+        </div>
+    </div><!-- /.modal-content -->
+</div><!-- /.modal -->

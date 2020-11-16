@@ -1,0 +1,221 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}收款账号管理{/block}
+{block name="css"}
+<link href="_STATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+<style>
+    .qdbtn1 {
+        background: rgba(46,204,113,0.2);
+        color: #1ABC9C;
+    }
+    .qdbtn2 {
+        background: rgba(231,76,60,0.2);
+        color: #E74C3C;
+    }
+</style>
+{/block}
+<!--网站主体-->
+{block name="main"}
+
+<div class="contentbox">
+    <DIV class=" p20">
+
+        <div class="bgf p30 mt20">
+            <p class="clearfix">
+                <span class="fl f16 pt5">账号列表（总记录：{$total}）</span>
+            </p>
+
+            <table class="table table01 table-striped">
+                <tr>
+                    <th>编号</th>
+                    <th>名称</th>
+                    <th>代号名字（接口标识）</th>
+                    <th>基础费率</th>
+                    <th>是否启用</th>
+                    <th>最小支付金额</th>
+                    <th>最大支付金额</th>
+                    <th>订单过期时间</th>
+                    <th>多少笔未支付下线通道</th>
+                    <th>浮动开关</th>
+                </tr>
+                {volist name='list' id="vo"}
+                <tr>
+                    <td>{$vo.id}</td>
+                    <td>{$vo.name}</td>
+                    <td>{$vo.code_name}</td>
+                    <td>{$vo.rate}</td>
+                    <td>
+                        <a href="javascript:" class="qdbtn qdbtn{$vo.switch} editSwitch" data-switch_value="{$vo.switch}" data-id="{$vo.id}">{$vo.SwitchStr}</a>
+                    </td>
+                    <td>{$vo.min_amount}</td>
+                    <td>{$vo.max_amount}</td>
+                    <td><a class="update-order-time" channel-id="{$vo.id}" href="javascript:void(0)" style="color:dodgerblue;">{$vo.order_time}【点击修改】</a></td>
+                    <td><a class="update-order-number" channel-id="{$vo.id}" href="javascript:void(0)" style="color:dodgerblue;">{$vo.order_number}【点击修改】</a></td>
+                    <td>
+                        <a class="update-order-float" channel-id="{$vo.id}" status="{$vo.is_float}"  href="javascript:void(0)" style="color:dodgerblue;">
+                            {if $vo.is_float eq 1}
+                                <span class="red">浮动</span>
+                            {else /}
+                                <span>不浮动</span>
+                            {/if}
+                        【点击修改】</a>
+                    </td>
+                </tr>
+                {/volist}
+                <tr>
+                    <td colspan="11">
+                        <div style="float: right">
+                            {$page}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </DIV>
+</div>
+
+
+{/block}
+
+{block name="js"}
+<script>
+    $(function(){
+        // 显示修改的信息
+        $(".editSwitch").click(function(){
+            var datas = {};
+            datas.switch = $(this).data('switch_value');
+            datas.id = $(this).data('id');
+            $.ajax({
+                url: "{:url('Account/editChannelsSwitch')}",
+                data: datas,
+                type: 'post',
+                success: function (res) {
+                    if (res.code == 1) {
+                        message(res.msg, 1, 'reload');
+                        return false;
+                    }
+                    message(res.msg, 2);
+                }
+            })
+
+        });
+
+        $('.update-order-float').click(function(){
+            var id = $(this).attr('channel-id');
+            var status = $(this).attr('status');
+            layer.closeAll();
+            new Vue({
+                created:function(){
+                    this.$confirm('确实要更改浮动状态吗？', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        if ( id == '' ){
+                            message('异常操作！！',2);
+                            return false;
+                        }
+                        $.ajax({
+                            type : "post",
+                            url : "{:url('Account/floatStatus')}",
+                            data:{id:id,status:status},
+                            dataType : "json",
+                            success : function(res){
+                                if( res.code != 1 ){
+                                    message(res.msg,2);
+                                }else {
+                                    message('修改成功',1,'reload');
+                                }
+                                // history.go(0);
+                            },
+                            error : function (data) {
+                                message('操作异常！请重新操作!',2);
+                                //history.go(0);
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+        })
+
+        $('.update-order-time').click(function(){
+            var id = $(this).attr('channel-id');
+            new Vue({
+                created:function(){
+                    this.$prompt('请输入订单过期的时间', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        inputType: 'number',
+                        inputValidator: function (value) {
+                            return value < 0 ? false : true;
+                        },
+                        inputErrorMessage: '输入0或者大于0的正整数!'
+
+                    }).then(({ value }) => {
+                        $.ajax({
+                            url: "{:url('Account/updateOrderTime')}",
+                            data: {"id": id, "order_time": value},
+                            type: 'post',
+                            success: function (res) {
+                                if (res.code == 0) {
+                                    message(res.msg, 2);
+                                    return false;
+                                }
+                                message(res.msg, 1, 'reload');
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '取消输入'
+                        });
+                    });
+                }
+            });
+        })
+
+        $('.update-order-number').click(function(){
+            var id = $(this).attr('channel-id');
+            new Vue({
+                created:function(){
+                    this.$prompt('请输入连续多少笔未支付关闭通道', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        inputType: 'number',
+                        inputValidator: function (value) {
+                            return value < 0 ? false : true;
+                        },
+                        inputErrorMessage: '输入0或者大于0的正整数!'
+
+                    }).then(({ value }) => {
+                        $.ajax({
+                            url: "{:url('Account/updateOrderNumber')}",
+                            data: {"id": id, "order_number": value},
+                            type: 'post',
+                            success: function (res) {
+                                if (res.code == 0) {
+                                    message(res.msg, 2);
+                                    return false;
+                                }
+                                message(res.msg, 1, 'reload');
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '取消输入'
+                        });
+                    });
+                }
+            });
+        })
+
+    });
+</script>
+{/block}

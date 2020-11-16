@@ -1,0 +1,268 @@
+<html><head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Language" content="zh-cn">
+    <meta name="apple-mobile-web-app-capable" content="no">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="format-detection" content="telephone=no,email=no">
+    <meta name="apple-mobile-web-app-status-bar-style" content="white">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Cache-control" content="no-cache">
+    <meta http-equiv="Cache" content="no-cache">
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>支付宝</title>
+    <link href="_STATIC_/jdke/pay1.css" rel="stylesheet" media="screen">
+    <link rel="stylesheet" href="_STATIC_/jdke/laydate.css?v=5.0.8" id="layuicss-laydate">
+    <link rel="stylesheet" href="_STATIC_/jdke/layer.css?v=3.1.1" id="layuicss-layer"></head>
+
+<body>
+
+<div class="body">
+    <h1 class="mod-title">
+        <span class="ico_log ico-1"></span>
+    </h1>
+    <div class="mod-ct">
+        <div class="order">
+        </div>
+        <div class="amount" id="money">￥{$order.money}</div>
+
+        <div class="qrcode-img-wrapper" data-role="qrPayImgWrapper">
+            <div data-role="qrPayImg" class="qrcode-img-area">
+                <div class="ui-loading qrcode-loading" data-role="qrPayImgLoading"></div>
+                <div style="position: relative;display: inline-block;">
+                    <img id="show_qrcode" src="_PUBLICSTATIC_/images/loading.gif" style="display: block;">
+                </div>
+            </div>
+        </div>
+
+        <div class="time-item" style="padding-top: 10px">
+            <!--其他手机浏览器+支付宝支付-->
+
+            <button class="btn btn-primary" id="btn-copy" type="button" onClick="pay()">点击复制金额并跳转支付宝</button>
+
+            <div class="time-item" id="msg" style="text-align: left;"><h1 style="font-size:20px;">重要提醒：<span style="color:#f00;">进入付款页面后请输入金额{$order.money}元，否则无法到账！付款只接受即时到账，所有特殊情况须在4小时内联系平台客服，否则后果自负！若遇不能成功跳转到支付宝支付 请截图二维码到支付宝扫一扫进行支付！</span><br>
+                1：请勿重复扫码和修改金额，无法到账，概不负责<br>
+                <span style="color:#1e9fff;">2：需要多次付款，请重复发起订单</span><br>
+                3：截图保存相册，打开支付宝扫一扫，从相册选取二维码支付</h1></div>
+            <div class="time-item"><h1>订单:{$order.order_no}</h1> </div>
+            <strong id="hour_show"><s id="h"></s>0时</strong>
+            <strong id="minute_show"><s></s>04分</strong>
+            <strong id="second_show"><s></s>52秒</strong>
+        </div>
+
+        <div class="tip">
+            <div class="ico-scan"></div>
+            <div class="tip-text">
+                <!--在PC里-->
+                <p id="showtext">打开支付宝 [扫一扫]</p>
+            </div>
+        </div>
+
+        <div class="tip-text"></div>
+    </div>
+    <div class="foot">
+        <div class="inner" style="display:none;">
+            <p>手机用户可保存上方二维码到手机中</p>
+            <p>在微信扫一扫中选择“相册”即可</p>
+            <p></p>
+        </div>
+    </div>
+</div>
+<div id="myList1"></div>
+<style type="text/css">
+    .con-bank{
+        text-align: left;
+    }
+    .form-control{
+        background-color: #FFF;
+        background-image: none;
+        border: 1px solid #e5e6e7;
+        border-radius: 1px;
+        color: inherit;
+        display: block;
+        padding: 6px 12px;
+        -webkit-transition: border-color .15s ease-in-out 0s,box-shadow .15s ease-in-out 0s;
+        transition: border-color .15s ease-in-out 0s,box-shadow .15s ease-in-out 0s;
+        width: 90%;
+        font-size: 14px;
+    }
+    .btn-primary{
+        margin-top: 10px;
+    }
+    .mod-ct{
+        margin-top: 0px;
+    }
+    .mod-ct .amount{
+        margin-top: 0px;
+    }
+    #show_qrcode{
+        width: 250px;
+    }
+</style>
+<script type="text/javascript" src="_STATIC_/jdke/jquery-3.1.1.min.js"></script>
+<script type="text/javascript" src="_STATIC_/jdke/jquery.qrcode.min.js"></script>
+<script type="text/javascript" src="_STATIC_/jdke/clipboard.min.js"></script>
+<script type="text/javascript" src="_STATIC_/jdke/laydate.js"></script>
+<script type="text/javascript" src="_STATIC_/jdke/layer.js?v=3.0"></script>
+<script type="text/javascript">
+
+    var myTimer;
+    var strcode = "";
+    var outTime = "300";
+    var intDiff = "300";
+    var goTimerBegin =  new Date().getTime();
+
+    $(document).on('visibilitychange', function (e) {
+        if (e.target.visibilityState === "visible") {
+            var s = Math.floor((parseInt(new Date().getTime())-parseInt(goTimerBegin))/1000);
+            intDiff = outTime-s;
+            $("#show_qrcode").attr("src",$("#show_qrcode").attr("src"));
+        }
+    });
+
+    function goTimer(intDiff) {
+        myTimer = window.setInterval(function () {
+            var day = 0,
+                hour = 0,
+                minute = 0,
+                second = 0;//时间默认值
+            if (intDiff > 0) {
+                day = Math.floor(intDiff / (60 * 60 * 24));
+                hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
+                minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#hour_show').html('<s id="h"></s>' + hour + '时');
+            $('#minute_show').html('<s></s>' + minute + '分');
+            $('#second_show').html('<s></s>' + second + '秒');
+            if (hour <= 0 && minute <= 0 && second <= 0) {
+                qrcode_timeout();
+                clearInterval(myTimer);
+            }
+            intDiff = intDiff-2;
+
+
+
+        }, 2000);
+    }
+
+
+    function qrcode_timeout(){
+        $('#show_qrcode').attr("src","_STATIC_/jdke/qrcode_timeout.png");
+        $("#show_qrcode").css({height:'250px'});
+        $("#use").hide();
+        $('#msg').html("<h1>请刷新本页</h1>");
+        $("button").attr("disabled","true");
+        $("#show_qrcode").show();
+        $("#output").hide();
+    }
+
+    //是否在手机端
+    function is_mobile(){
+        var regex_match = /(nokia|iphone|android|motorola|^mot-|softbank|foma|docomo|kddi|up.browser|up.link|htc|dopod|blazer|netfront|helio|hosin|huawei|novarra|CoolPad|webos|techfaith|palmsource|blackberry|alcatel|amoi|ktouch|nexian|samsung|^sam-|s[cg]h|^lge|ericsson|philips|sagem|wellcom|bunjalloo|maui|symbian|smartphone|midp|wap|phone|windows ce|iemobile|^spice|^bird|^zte-|longcos|pantech|gionee|^sie-|portalmmm|jigs browser|hiptop|^benq|haier|^lct|operas*mobi|opera*mini|320x320|240x320|176x220)/i;
+        var u = navigator.userAgent;
+        if (null == u) {
+            return true;
+        }
+        var result = regex_match.exec(u);
+        if (null == result) {
+            return false
+        } else {
+            return true
+        }
+    }
+
+    // 是否在微信浏览器
+    function is_weixn(){
+        var ua = navigator.userAgent.toLowerCase();
+        if(ua.match(/MicroMessenger/i)=="micromessenger") {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+
+    var success_img = '_PUBLICSTATIC_/rec/success.png';
+    var timeout_img = '_PUBLICSTATIC_/rec/timeout.png';
+    var is = false;
+    var updateQrImg = 0;
+    var deadline_time = 10000;
+    var alipayh5url = '';
+
+    //订单监控  {订单监控}
+    function order() {
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+            if (is == false && result.code == '100') {
+                deadline_time = result.data.deadline_time;
+                goTimer(deadline_time);
+                is = true;
+            }
+
+            if (result.code == '200') {
+                document.getElementById("show_qrcode").src = success_img;
+                $("#show_qrcode").css({height:'250px'});
+                clearTimeout(orderlst);
+                layer.confirm('支付成功', {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                });
+            }
+
+            //支付二维码
+            if (result.code == '100' && updateQrImg == 0  && result.data.qrcode.length > 5 ) {
+                $('#show_qrcode').attr("src",result.data.img);
+                alipayh5url = result.data.qrcode;
+                turl = 1;
+                updateQrImg = 1;
+            }
+            //订单已经超时
+            if (result.code == '-1') {
+                clearTimeout(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    location.href = location.href = result.data.error_url;
+                });
+                return;
+            }
+        }, 'json');
+    }
+
+    var orderlst = setInterval("order()", 1000);
+
+
+
+    function pay() {
+        var urlxx ="{$order.payUrl}";
+        if (urlxx.length > 10 && urlxx != undefined) {
+            var _alipayh5url = "alipays://platformapi/startapp?appId=20000067&url=" + urlxx;
+            location.href=_alipayh5url;
+        } else {
+            copy("{$order.money}");
+            location.href=alipayh5url;
+        }
+    }
+
+    function copy(message) {
+        var input = document.createElement("input");
+        input.value = message;
+        document.getElementById("myList1").appendChild(input);
+        input.select();
+        input.setSelectionRange(0, input.value.length), document.execCommand('Copy');
+        document.getElementById("myList1").removeChild(input);
+        layer.msg('复制成功');
+    }
+
+</script>
+
+
+
+</body></html>

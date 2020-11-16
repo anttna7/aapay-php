@@ -1,0 +1,119 @@
+{extend name="./../application/admin/view/common/default.html" /}
+{block name="head"}
+<meta name=" viewport" content="width=device-width   initial-scale=1.0  minimum-scale=1.0  miximum=1.0  user-scalable=yes"/>
+{/block}
+{block name="web_title"}提现订单详情/记录{block}
+{block name="css"}
+<style>
+    .x-contentbox{width:100%;}
+    html,body{min-width:100px;}
+</style>
+{/block}
+{block name="header"}{/block}
+{block name="left"}{/block}
+{block name="main"}
+<div class="x-contentbox">
+    <DIV class=" p20">
+        <div class="bgf">
+            <div class="modal-body-info">
+                <div width="100%" class="table03" id="show-this-order-info">
+                    <blockquote class="layui-elem-quote">已绑定码商列表</blockquote>
+
+                    <div class="bgf p15 mb20">
+                        <table width="100%" class="table03">
+                            <tbody>
+                            <tr>
+                                <td class="blue1 t_r" width="120">码商别名/手机号</td>
+                                <td width="200"><input type="text" name="name" class="form-control" value="{:input('name')}" placeholder="请输入码商别名/手机号"></td>
+                                <td><input type="button" value="筛选" class="btn btn-primary" id="searchData"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <table class="table table-striped">
+                        <tbody>
+                        {volist name="$list" id="vo"}
+                        <tr>
+                            <td>码商ID : {$vo.merchant_id}</td>
+                            <td>码商别名 ：{$vo.merchant.name}</td>
+                            <td>账号 ：{$vo.merchant.phone} </td>
+                            <td>
+                                {if $vo.status==0}
+                                <a href="javascript:void(0)" did="{$vo.id}" d-status="{$vo.status}" m-id="{$vo.merchant_id}" class="qdbtn qdbtn2 mr10 statusMerchnat">开启 </a>
+                                {/if}
+                                {if $vo.status==1}
+                                <a href="javascript:void(0)" did="{$vo.id}" d-status="{$vo.status}" m-id="{$vo.merchant_id}" class="qdbtn qdbtn1 mr10 statusMerchnat">关闭 </a>
+                                {/if}
+                                <a href="javascript:void(0)" did="{$vo.id}" m-id="{$vo.merchant_id}" class="qdbtn mr10 qMerchnat">取消绑定码商 </a>
+                            </td>
+                        </tr>
+                        {/volist}
+                        </tbody>
+                    </table>
+
+                    <div class="hr-line-dashed"></div>
+                </div>
+
+            </DIV>
+        </div>
+    </div>
+    <input type="hidden" id="user-id" value="{$userid}">
+{/block}
+{block name="js"}
+<script>
+$(function(){
+    // 搜索筛选
+    $('#searchData').click(function () {
+    var name = $("input[name='name']").val(),
+        uid = $('#user-id').val();
+    url = "{:url('admin/Designation/getMerchant')}";
+
+    window.location.href = url + '?name=' + name+'&id='+uid;
+    });
+
+    $('.qMerchnat').click(function(){
+        var id = $(this).attr('did'),
+            uid = $('#user-id').val(),
+            mid = $(this).attr('m-id');
+        //alert(id);
+        $.ajax({
+            type: "POST",
+            url: "{:url('admin/Designation/qMerchnat')}",
+            data: {id:id,uid:uid,mid:mid},
+            dataType: "json",
+            success: function (res) {
+                message(res.msg,'1',"{:url('admin/Designation/getMerchant')}"+'?id='+uid);
+            },
+            error: function (data) {
+                console.log('系统异常');
+            }
+        })
+
+    });
+
+    $('.statusMerchnat').click(function(){
+        var id = $(this).attr('did'),
+            uid = $('#user-id').val(),
+            mid = $(this).attr('m-id'),
+            status = $(this).attr('d-status');
+        //alert(id);
+        $.ajax({
+            type: "POST",
+            url: "{:url('admin/Designation/statusMerchnat')}",
+            data: {id:id,mid:mid,uid:uid,status:status},
+            dataType: "json",
+            success: function (res) {
+                message(res.msg,'1',"{:url('admin/Designation/getMerchant')}"+'?id='+uid);
+            },
+            error: function (data) {
+                console.log('系统异常');
+            }
+        })
+
+    });
+
+
+});
+</script>
+{/block}

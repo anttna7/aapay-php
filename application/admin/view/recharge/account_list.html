@@ -1,0 +1,261 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}收款账号管理{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class="p20">
+		<div class="bgf p15 mb20">
+			<table width="100%" class="table03">
+				<tbody>
+				<tr style="display:none">
+					<td class="blue1 t_r" width="120">码商账号/手机号</td>
+					<td width="200"><input type="text" name="merchant_name" class="form-control" value="{:input('merchant_name')}" placeholder="码商账号/手机号"></td>
+					<td><input type="button" value="筛选" class="btn btn-primary" id="searchData"></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+
+
+		<div class="bgf p20">
+			<p class=" clearfix">
+				<span class="fl f16 pt5">账号列表</span>
+				<a href="#" class="btn btn-primary fr" data-toggle="modal" data-target="#myModal1">添加收款账户</a>
+
+			</p>
+			<table class="table table01 table-striped f12">
+				<tbody>
+				<tr>
+					<th>编号</th>
+					<th>姓名</th>
+					<th>收款账号</th>
+					<th>账号类型</th>
+					<th>银行</th>
+					<th>统计收款</th>
+					<th>操作</th>
+				</tr>
+				{volist name="list" id="vo"}
+				<tr>
+					<td>{$vo.id}</td>
+					<td>{$vo.name}</td>
+					<td>
+						{if condition="$vo.type eq '3'"}
+						<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={$vo.account}"/><br/>
+						{/if}
+						{$vo.account}
+					</td>
+					<td >
+						{if condition="$vo.type eq '1'"}
+							支付宝
+						{/if}
+						{if condition="$vo.type eq '2'"}
+						银行卡
+						{/if}
+						{if condition="$vo.type eq '3'"}
+						USDT-ERC20
+						{/if}
+
+					</td>
+					<td class="green">
+						{volist name="bankList" id="vo2"}
+						{if condition="$vo.bank_id eq $vo2.id"}
+							{$vo2.name}
+						{/if}
+						{/volist}
+					</td>
+					<td>{$vo.account_count_money}</td>
+					<td>
+						<a href="javascript:void(0);" class="qdbtn qdbtn1 mr10 toggle-status del-click" id-dei="{$vo.id}">删除</a>
+					</td>
+				</tr>
+				{/volist}
+				</tbody>
+			</table>
+			<!--分页==========================s-->
+			<nav aria-label="Page navigation" class="t_r">
+				{$page}
+			</nav>
+			<!--分页==========================e-->
+		</div>
+	</DIV>
+</div>
+
+
+<div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-backdrop="static" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header modal-header1 pt20">
+				<button type="button" class="close add-close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f18" id="myModalLabel">添加收款账号</h4>
+			</div>
+			<div class="modal-body">
+				<div class="pl10 pr10">
+					<table width="100%" class="table01">
+						<tr>
+							<td width="120" class="t_r ">收款姓名</td>
+							<td>
+								<input type="text" class="form-control form-control01 " id="add-name" placeholder="收款真实姓名">
+							</td>
+						</tr>
+						<tr>
+							<td width="120" class="t_r ">收款账号</td>
+							<td>
+								<input type="text" class="form-control form-control01" id="add-account" placeholder="收款账号">
+							</td>
+						</tr>
+
+						<tr>
+							<td width="120" class="t_r ">收款类型</td>
+							<td>
+								<select id="add-type" class="form-control search-status">
+									<option value="1"  >支付宝</option>
+									<option value="2"  >银行卡</option>
+									<option value="3"  >USDT-ERC20</option>
+								</select>
+							</td>
+						</tr>
+
+
+						<tr style="display:none" id="tr-add-bank">
+							<td class="t_r">选择银行</td>
+							<td>
+								<select id="add-bank"  class="form-control search-status">
+									{volist name="bankList" id="vo"}
+									<option value="{$vo.id}"  >{$vo.name}</option>
+									{/volist}
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r">备注</td>
+							<td>
+								<textarea class="form-control" rows="3" id="add-txt"></textarea>
+							</td>
+						</tr>
+
+						<tr>
+							<td colspan="2" style="text-align: center">
+								<p style="color:red;font-size: 16px;" id="add-tips"></p>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+			<div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+				<button type="button" class="btn btn-default pl20 pr20 fl add-cannel" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-primary pl20 pr20 fr add-merchant">保存</button>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal -->
+</div>
+
+{/block}
+
+{block name="js"}
+<script>
+	$(function(){
+
+
+
+		$('#add-type').change(function(){
+            var type = $('#add-type option:selected').val();
+            if(type == '2'){
+                $('#tr-add-bank').show();
+			}else{
+                $('#tr-add-bank').hide();
+			}
+		});
+
+		//添加
+		$('.add-merchant').click(function(){
+            var name = $('#add-name').val();
+            var account = $('#add-account').val();
+            var type = $('#add-type option:selected').val();
+            var bank = $('#add-bank option:selected').val();
+            var txt = $('#add-txt').val();
+
+            if(type == '1'){
+                bank = 0;
+			}
+            $.ajax({
+                type : "post",
+                url : "{:url('Recharge/addAccount')}",
+                data:{name:name,account:account,type:type,bank:bank,txt:txt},
+                dataType : "json",
+                success : function(res){
+                    if( res.code == 1 ){
+                        message(res.msg);
+                        window.location.href="{:url('Recharge/account')}";
+                    }else {
+                        $('#add-tips').html(res.msg);
+                    }
+                }
+
+            });
+		});
+
+		//删除
+        $('.del-click').click(function(){
+            var id = $(this).attr('id-dei');
+            layer.confirm('<h5><b>确认删除收款账号信息吗？</b></h5>', {
+                title:'删除操作',
+                area: ['420px', 'auto'],
+                btn: ['确认删除','取消操作'] //按钮
+            }, function() {
+                $.ajax({
+                    type: "post",
+                    url: "{:url('Recharge/delAccount')}",
+                    data: {id: id},
+                    dataType: "json",
+                    success: function (res) {
+                        layer.closeAll();
+                        if (res.code == 1) {
+                            message(res.msg);
+                        }
+                        window.location.href = "{:url('Recharge/account')}";
+                    }
+
+                })
+            })
+        });
+	});
+
+    /**
+     * 获取订单信息
+     * @param order_id
+     */
+    function setMerchant(id){
+
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '指定码商通道',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('Designation/setMerchant')}"+"?id="+id
+        });
+    }
+
+
+    function getMerchant(id){
+
+        //iframe窗
+        layer.open({
+            type: 2,
+            title: '已指定的码商通道',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('Designation/getMerchant')}"+"?id="+id
+        });
+    }
+
+</script>
+{/block}

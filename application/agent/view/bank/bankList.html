@@ -1,0 +1,259 @@
+{extend name="./../application/agent/view/common/default.html" /}
+{block name="web_title"}银行卡管理{/block}
+{block name="main"}
+		<div class="contentbox">
+			<DIV class=" p20">
+				<div class="bgf p30">
+					<h4 class="f18 pb10">银行卡管理</h4>
+					<p class="f16 clearfix">
+						<span class="fl pt5">共有 <span class="red">{$accountList->total()}</span> 条数据</span>
+						<span class="fr">
+							<a href="#" class="btn btn-primary" data-toggle="modal" data-target="#myModal1">+添加银行卡</a>
+
+						</span>
+					</p>
+					<table class="table table01 table-striped">
+						<tr>
+							<th>ID</th>
+							<th>到账类型</th>
+							<th>到账账号</th>
+							<th>银行卡信息</th>
+							<th>到账用户</th>
+							<th>操作</th>
+						</tr>
+						{volist name="accountList" id="list"}
+						<tr>
+							<td>{$list.id}</td>
+							<td>{$list.bank_type_str}</td>
+							<td>{$list.account_number}</td>
+							<td>{$list.banks.name}</td>
+							<td>{$list.account_name}</td>
+							<td>
+								<a href="#" class="qdbtn qdbtn1 ml10 del-account" account-id="{$list.id}" data-toggle="modal" data-target="#myModal2">删除</a>
+							</td>
+						</tr>
+						{/volist}
+
+					</table>
+					<nav aria-label="Page navigation" class="t_r">
+						{$accountList->render()}
+					</nav>
+				</div>
+			</DIV>
+		</div>
+		<!-- 模态框（Modal）添加 -->
+		<div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header modal-header1 pt20">
+						<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+						<h4 class="modal-title f16 pl30 " id="myModalLabel">添加支付宝账号</h4>
+					</div>
+					<div class="modal-body">
+						<div class="pl10 pr10">
+							<table width="100%" class="table01">
+								<tr>
+									<td width="120" class="t_r ">到账类型</td>
+									<td>
+										<select id="account_type" onchange="account_type()" class="form-control form-control01">
+											<option value="0">选择账号类型</option>
+											{volist name="bankTypeList" id="vo" key="k"}
+											<option value="{$k}">{$vo}</option>
+											{/volist}
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<td class="t_r">账号</td>
+									<td>
+										<input type="text" id="account_number" class="form-control form-control01" placeholder="请输入账号">
+									</td>
+								</tr>
+								<tr class="d_n" id="bank-type">
+									<td class="t_r">银行</td>
+									<td>
+										<select name="bank_id" id="bank_id" class="form-control form-control01">
+											<option value="0">请选择银行</option>
+											{volist name="bankList" id="vo"}
+											<option value="{$vo.id}">{$vo.name}</option>
+											{/volist}
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<td class="t_r">到账用户</td>
+									<td>
+										<input type="text" id="account_name" class="form-control form-control01" placeholder="请输入用户名">
+									</td>
+								</tr>
+							</table>
+						</div>
+					</div>
+					<div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+						<button type="button" class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+						<button type="button" id="add-user-account" class="btn btn-danger pl20 pr20 fr">保存</button>
+					</div>
+				</div><!-- /.modal-content -->
+			</div><!-- /.modal -->
+		</div>
+
+
+		<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog01">
+				<div class="modal-content">
+					<div class="modal-body">
+						<div class=" pt20 pl30 pr30">
+							<div class="media">
+								<div class="media-left">
+									<i class="glyphicon glyphicon-exclamation-sign f36 orange"></i>
+								</div>
+								<div class="media-body">
+									<h4 class="media-heading f18">温馨提示</h4>
+									<div class="c_6">此操作将永久删除该记录, 是否继续?</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<input id="del-id" value="0" type="hidden">
+					<div class="modal-footer modal-footer1 clearfix">
+						<button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>
+						<span class="fr">
+							<button type="button" id="del-user-account" class="btn btn-danger pl20 pr20">删除</button>
+						</span>
+					</div>
+				</div><!-- /.modal-content -->
+			</div><!-- /.modal -->
+		</div>
+{/block}
+{block name="js"}
+<script>
+	$(function(){
+	    //点击添加收款账号
+		$('#add-user-account').click(function(){
+            addAccount();
+		});
+
+
+        $('#del-user-account').click(function(){
+            var del_id = $('#del-id').val();
+            delAccount(del_id);
+        });
+
+        $('.del-account').click(function(){
+            var edit_id = $(this).attr('account-id');
+            $('#del-id').val(edit_id);
+        });
+
+	});
+
+    /**
+	 * 添加账户
+     * @returns {boolean}
+     */
+	function addAccount(){
+        var account_type = $('#account_type').val(),
+            account_number = $('#account_number').val(),
+			bank_id = $('#bank_id').val(),
+			account_name = $('#account_name').val();
+
+        if(account_type=='0' || account_type==null){
+            message('请选择选择账号类型',2);
+            $('#account_type').focus();return false;
+        }
+        if(account_number=='' || account_number==null){
+            message('请输入收款账号',2);
+            $('#account_number').focus();return false;
+        }else{
+            //验证账号唯一
+            is_one_account_number(account_number,account_type);
+		}
+        if(account_type=='2') {
+            if (bank_id == '0' || bank_id == null) {
+                message('请选择收款账号所属银行',2);
+                $('#bank_id').focus();return false;
+            }
+        }
+        if(account_name=='' || account_name==null){
+            message('收款人姓名不能为空',2);
+            $('#account_name').focus();return false;
+        }
+        //ajax post
+		//alert(bank_id);return;
+        $.ajax({
+            type: "POST",
+            url: '{:url("Bank/addAcount")}',
+            data: {account_type:account_type,account_number:account_number,bank_id:bank_id,account_name:account_name},
+            dataType: "json",
+            success: function(res){
+                message(res.msg,1,'reload');
+                console.log(res.code);
+            },
+            error:function(data){
+                console.log('系统异常');
+            }
+        });
+	}
+
+	/**
+	 * 验证收款账号唯一
+	 * */
+	function is_one_account_number(account_number,account_type){
+        $.ajax({
+            type: "POST",
+            url: '{:url("Bank/isAccountNumber")}',
+            data: {account_number:account_number,account_type:account_type},
+            dataType: "json",
+            success: function(res){
+                if(res.code!=1){
+                    message(res.msg,2);
+                    return false;
+				}
+                console.log(res.code);
+            },
+            error:function(data){
+                console.log('系统异常');
+            }
+        });
+	}
+
+    /**显示银行列表
+	 * account_type
+     */
+	function account_type(){
+        var account_type = $('#account_type').val();
+        var account_type_edit = $('#account_type-edit').val();
+	    if(account_type == '2'){
+            $('#bank-type').removeClass('d_n');
+		}else{
+            $('#bank-type').addClass('d_n');
+		}
+		if(account_type_edit == '2'){
+            $('#bank-type-edit').removeClass('d_n');
+		}else{
+            $('#bank-type-edit').addClass('d_n');
+		}
+	}
+
+
+
+	function delAccount(id){
+	   // alert(id);return false;
+        $.ajax({
+            type: "GET",
+            url: '{:url("Bank/delAcount")}',
+            data: {id:id},
+            dataType: "json",
+            success: function(res){
+                message(res.msg);
+                console.log(res.code);
+                if(res.code == '1'){
+                    window.location.reload();
+                }
+            },
+            error:function(data){
+                console.log('系统异常');
+            }
+        });
+	}
+</script>
+{/block}

@@ -1,0 +1,47 @@
+html,body{
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+*, :after, :before {
+  /* box-sizing: border-box; */
+}
+.fn-clear:after {
+  content: "\0200";
+  visibility: hidden;
+  display: block;
+  font-size: 0;
+  clear: both;
+  height: 0;
+}
+
+.fn-hide {
+  display: none;
+}
+
+.fn-left {
+  float: left;
+}
+
+.fn-right {
+  float: right;
+}
+
+.am-content {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.am-fixed {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  width: 100%;
+}
+
+.am-fixed-bottom {
+  top: inherit;
+  bottom: 0;
+}

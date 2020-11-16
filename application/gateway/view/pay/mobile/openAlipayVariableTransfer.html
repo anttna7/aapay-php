@@ -1,0 +1,304 @@
+<html >
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="_STATIC_/css/reset.css">
+    <link rel="stylesheet" href="_STATIC_/css/mpaycodeTwo.css">
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <link rel="stylesheet" href="_STATIC_/css/layer.css?v=3.1.1" id="layuicss-layer">
+    <title>⽀付宝官⽅在线充值</title>
+<body>
+<script>
+    (function (doc, win) {
+        var docEl = doc.documentElement,
+            resizeEvt = 'orientationchange' in window ? 'orientationchange' : 'resize',
+            recalc = function () {
+                var clientWidth = docEl.clientWidth;
+                if (!clientWidth)
+                    return;
+                docEl.style.fontSize = parseInt(100 * ((clientWidth > 750 ? 750 : clientWidth) / 750)) + 'px';
+            };
+        if (!doc.addEventListener)
+            return;
+        win.addEventListener(resizeEvt, recalc, false);
+        doc.addEventListener('DOMContentLoaded', recalc, false);
+    })(document, window);
+</script>
+<div class="paytotalbox">
+    <div class="ordernumber" >风控提示需等待<span class="ttt">10</span>秒左右再付款</div>
+    <br>
+    <div class="ordernumber" style="font-size: 1.5em">如遇补全对方姓名，请输入: <b style="color: #70FFF7">{$surname}</b></div>
+    <br>
+    <div class="ordernumber">订单号：{$order_no}</div>
+    <br>
+    <div class="paynumbox">
+        <div class="paynumtitle">充值⾦额：</div>
+        <div class="paynumber"><span class="moneyicon">¥</span><span
+                id="moneynum">{$money}</span></div>
+    </div>
+    <br>
+    <div class="copybutton" style="background-color: rgb(204, 204, 204); color: rgb(119, 119, 119);">
+        <span></span>
+        <div id="fill" style="width: 1%;"></div>
+        <div id="showNumber">1%</div>
+    </div>
+    <div class="paytimehint paynumber" style="font-size:16px;color:#FFFFFF;">正在授权，请耐⼼等待</div>
+
+</div>
+<!-- 分割线 -->
+<div class="line"></div>
+<!-- 说明部分 -->
+<div class="explainbox">
+    <div class="explainitem">
+        <div class="explainicon explainiconone"></div>
+        <div class="explaintext">①正在授权，请耐⼼等待</div>
+        <div class="explainLine"></div>
+    </div>
+    <div class="explainitem">
+        <div class="explainicon explainicontwo"></div>
+        <div class="explaintext">②点击“⽴即⽀付”按钮</div>
+        <div class="explainLine"></div>
+    </div>
+    <div class="explainitem explainitemtwo">
+        <div class="explainicon explainicontwo"></div>
+        <div class="explaintext">③⽀付完成</div>
+    </div>
+    <!-- 温馨提示 -->
+    <div class="hintTitlebox">
+        <div class="hintTitletext">温馨提示</div>
+        <div class="hintLine"></div>
+    </div>
+    <div class="hintdesc">①请确认<span>⾦额⼀致</span>，否则会导致⽀付不到账 </div>
+    <div class="hintdesc">④若已⽀付，请勿重复⽀付，否则订单⽆效</div>
+    <input type="hidden" value="" class="url">
+</div>
+</body>
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+<!--<script src="http://api.dfpay88.com/static/common/layer/vconsole.min.js"></script>-->
+<script>
+
+    // var vConsole = new VConsole();
+    function returnApp(url) {
+        AlipayJSBridge.call("pushWindow", {
+            url: url,
+            param: {}
+        });
+    }
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+    var go_url = '';
+    var updateQrImg = 0;
+
+    var userId = "1";
+    var amount = "1";
+
+    function add2() {
+        if ( go_url.length < 10 ){
+            updateQrImg = 0;
+            order();
+            return false;
+        }
+        returnApp(go_url);
+    }
+    $('.copybutton').on('click', function () {
+        if ( go_url.length < 10 ){
+            updateQrImg = 0;
+            order();
+            return false;
+        }
+        returnApp(go_url);
+    });
+    ap.setNavigationBar({
+        title: '⾃助充值',
+        backgroundColor: '#D03B41'
+    });
+
+
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+    // 解决渲染⻚⾯缩放
+    setTimeout(function () {
+        document.querySelector("body").style.visibility = "visible"
+        document.querySelector("html").style.visibility = "visible"
+    }, 0);
+    //成功获取到url后更改按钮样式
+    function timeInterval() {
+        $('.copybutton').text("⽴即⽀付");
+        $('.copybutton').css({
+            'background-color': '#EDCD90',
+            'color': '#333333'
+        });
+    }
+    // 加载js进度条
+
+    var fill = document.getElementById('fill');
+    var showNumber = document.getElementById('showNumber');
+    var count = 0;
+    initthree()
+    // suctime();
+    function initone() {
+        $('.copybutton').css({
+            'backgroundColor': '#CCCCCC',
+            'color': '#777777'
+        })
+        $('.copybutton>span').text('');
+        var timerone = setInterval(function () {
+            count++;
+            showNumber.innerHTML = count + '%';
+            fill.style.width = count + '%';
+            if (count === 30) {
+                clearInterval(timerone);
+                inittwo();
+            }
+        }, 10)
+    }
+    function inittwo() {
+        var timertwo = setInterval(function (e) {
+            count++;
+            showNumber.innerHTML = count + '%';
+            fill.style.width = count + '%';
+            if (count === 50) {
+                clearInterval(timertwo);
+                initthree()
+            }
+        }, 10);
+    }
+    function initthree() {
+        var timerthree = setInterval(function (e) {
+            count++;
+            showNumber.innerHTML = count + '%';
+            fill.style.width = count + '%';
+            if (count === 80) {
+                clearInterval(timerthree);
+                initfour();
+            }
+        }, 10);
+    }
+    function initfour() {
+        var timerfour = setInterval(function (e) {
+            count++;
+            showNumber.innerHTML = count + '%';
+            fill.style.width = count + '%';
+            if (count > 99) {
+                clearInterval(timerfour);
+                suctime();
+            }
+        }, 250);
+    }
+
+    function suctime(){
+        showNumber.innerHTML = "⽀付不了请使劲戳我"
+        $('.copybutton').css({
+            'background-color': '#EDCD90',
+            'color': '#333333'
+        });
+        add2();
+    }
+
+
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+
+            if (result.code == '-2') {
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '温馨提示',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+                AlipayJSBridge.call('exitApp');
+                return;
+            }
+
+            //$('#d_time').val(result.data.deadline_time);
+            $('#moneynum').html(result.data.money);
+            $('#order_no').html(result.data.order_no);
+
+            //支付二维码
+            if ((result.code == '100' || result.code == '200') && updateQrImg == 0 && result.data.qrcode != 'null') {
+                // $('#qr-opt').hide();
+                userId = result.data.alipayUserId;
+                amount = result.data.money;
+                updateQrImg = 1;
+
+                go_url='alipays://platformapi/startapp?appId=09999988&actionType=toAccount&goBack=NO&userId='+ userId+'&amount='+ amount;
+            }
+
+            //成功
+            if (result.code == '200') {
+                postStep(6);
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                    //location.href = result.data.success_url;
+                });
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+            }
+        },'json');
+    }
+
+    ready(function () {
+        order();
+    });
+
+    //周期监听
+    var orderlst = setInterval("order()", 1000);
+
+    $(function(){
+        function pushHistory() {
+            var state = {
+                title: "title",
+                url: "#"
+            };
+            window.history.pushState(state, "title", "#");
+        }
+        pushHistory();
+        window.addEventListener("popstate", function(e) {
+            AlipayJSBridge.call('exitApp');
+        }, false);
+    });
+</script>
+
+</html>

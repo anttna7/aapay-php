@@ -1,0 +1,519 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}盘口用户管理{/block}
+{block name="css"}
+<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class="p20">
+		<div class="bgf p15 mb20">
+			<table width="100%" class="table03">
+				<tbody>
+				<tr>
+					<td class="blue1 t_r" width="120">账号/手机号</td>
+					<td width="200"><input type="text" name="name" class="form-control" value="{:input('name')}" placeholder="请输入账号/手机号"></td>
+					<td class="blue1 t_r" width="120">账户状态</td>
+					<td width="200">
+						<select class="form-control" name="status" id="status">
+							<option value="">全部</option>
+							{volist name="status" id="vo" key="k"}
+							<option value="{$k}" {if condition="input('status') eq $k"}selected{/if}>{$vo}</option>
+							{/volist}
+						</select>
+					</td>
+					<td class="blue1 t_r" width="120">审核状态</td>
+					<td width="200">
+						<select class="form-control" name="status" id="audit_status">
+							<option value="">全部</option>
+							{volist name="auditStatus" id="vo" key="k"}
+							<option value="{$k}" {if condition="input('audit_status') eq $k"}selected{/if}>{$vo}</option>
+							{/volist}
+						</select>
+					</td>
+					<td><input type="button" value="筛选" class="btn btn-primary" id="searchData"></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="bgf p20">
+			<p class=" clearfix">
+				<span class="fl f16 pt5">账号列表</span>
+				<span class="fr">
+							<a href="#" class="btn btn-primary" data-toggle="modal" data-target="#addUsers">+添加用户</a>
+						</span>
+			</p>
+			<table class="table table01 table-striped f12">
+				<tbody>
+				<tr>
+					<th>编号</th>
+					<th>登录账号</th>
+					<th>用户账号</th>
+					<th>用户APPID</th>
+					<th>最后登录IP</th>
+					<th>收款统计</th>
+					<th>账户余额</th>
+					<th>账户状态</th>
+					<th>操作</th>
+				</tr>
+				{volist name="list" id="vo"}
+				<tr>
+					<td>{$vo.id}</td>
+					<td>{$vo.name}
+						{if $vo.agent_id > '0'}
+						<br/>父码商编号：{$vo.agent_id}
+						{/if}
+					</td>
+					<td>{$vo.phone}</td>
+					<td>{$vo.mch_id}</td>
+					<td>IP：{$vo.login_ip}<br/>时间：{$vo.LoginTimeShow}</td>
+					<td>今日收款：<span class="blue">¥ {$vo.countData.today.order_money_sum|default=0.00}/</span> {$vo.countData.today.order_sum|default=0}笔<br/>
+						昨日收款：<span class="green">¥ {$vo.countData.yesterday.order_money_sum|default=0.00}/</span> {$vo.countData.yesterday.order_sum|default=0}笔<br/>
+						七天收款：<span class="red">¥ {$vo.countData.all.order_money_sum|default=0.00}/</span> {$vo.countData.all.order_sum|default=0}笔</td>
+					<td class="orange">{$vo.users_balance.balance|default=0}</td>
+					<td>
+						{if condition="$vo.switch eq '1'"}
+						<span class="green">正常</span>
+						{else}
+						<span class="red">禁用</span>
+						{/if}
+						<br/>
+						{if condition="$vo.audit_status eq '1'"}
+						<span class="green">已审核</span>
+						{else}
+						<span class="red">未审核</span>
+						{/if}
+
+					</td>
+
+					<td>
+						<a href="#" class="qdbtn mr10 editUsers" data-id="{$vo.id}" >编辑</a>
+						{if condition="$vo.switch eq 1"}
+							<a href="#" class="qdbtn qdbtn2 mr10" onclick="enableOperation('{$vo.id}', 2)">禁用</a>
+						{else /}
+							<a href="#" class="qdbtn qdbtn1 mr10" onclick="enableOperation('{$vo.id}', 1)">启用</a>
+						{/if}
+						<a href="{:url('/admin/order/index', ['user_name' => $vo.name])}" class="qdbtn qdbtn2 mr10">交易订单</a>
+						<a href="javascript:" class="qdbtn qdbtn3 mr10 showBalance" data-user_id="{$vo.id}">出入金记录</a>
+						{if condition="$vo.is_use_google eq 1"}
+						<a href="#" class="qdbtn qdbtn2 mr10" onclick="enableGoogle('{$vo.id}', 2)">禁用口令</a>
+						{else /}
+						<a href="#" class="qdbtn qdbtn1 mr10" onclick="enableGoogle('{$vo.id}', 1)">启用口令</a>
+						{/if}
+						<a href="javascript:void(0);" class="qdbtn qdbtn1 mr10 toggle-status del-click" id-dei="{$vo.id}">删除</a>
+					</td>
+					</td>
+				</tr>
+				{/volist}
+				</tbody>
+			</table>
+			<!--分页==========================s-->
+			<nav aria-label="Page navigation" class="t_r">
+				{$page}
+			</nav>
+			<!--分页==========================e-->
+		</div>
+	</DIV>
+</div>
+<!-- 模态框（Modal） -->
+
+<div class="modal fade showEditUsers" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<!--编辑内容-->
+</div>
+
+<div class="modal fade" id="addUsers" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header modal-header1 pt20">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f18" id="myModalLabel">添加用户</h4>
+			</div>
+			<div class="modal-body">
+				<div class="pl10 pr10">
+					<table width="100%" class="table01">
+						<tr>
+							<td width="120" class="t_r ">用户名称</td>
+							<td>
+								<input type="text" name="add_name" class="form-control form-control01" placeholder="请输入用户名称">
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r">手机号码</td>
+							<td>
+								<input type="number" name="add_phone" class="form-control form-control01" placeholder="请输入账号">
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r">登录密码</td>
+							<td>
+								<input type="text" name="add_passwd" class="form-control form-control01" placeholder="请输入密码（字母、数字、下划线组成）">
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r">账号状态</td>
+							<td>
+								{volist name="status" id="addRow" key="addKey"}
+								<label>
+									<input type="radio" name="add_status" value="{$addKey}" {if condition="$addKey eq 1"}checked{/if}>
+									{$addRow}
+								</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+								{/volist}
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r">审核状态</td>
+							<td>
+								{volist name="auditStatus" id="addRow" key="addKey"}
+								<label>
+									<input type="radio" name="add_auditStatus" value="{$addKey}" {if condition="$addKey eq 1"}checked{/if}>
+									{$addRow}
+								</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+								{/volist}
+							</td>
+						</tr>
+
+						<tr>
+							<td class="t_r">请求单笔最小金额</td>
+							<td>
+								<input type="number" name="add_min_money" class="form-control form-control01" placeholder="请输入金额">
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r">请求单笔最大金额</td>
+							<td>
+								<input type="number" name="add_max_money" class="form-control form-control01" placeholder="请输入金额">
+							</td>
+						</tr>
+
+						<tr>
+							<td class="t_r">费率设置</td>
+							<td>
+								{volist name="channels" id="vo"}
+								<div class="row" style="margin-bottom: 10px;">
+									<div class="col-lg-6 col-md-6 col-sm-6">
+										<input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
+									</div>
+									<div class="col-lg-6 col-md-6 col-sm-6">
+										<input type="text" name="add_channels_rate[]" value="{$vo.rate}" data-channels_id="{$vo.id}" class="form-control form-control01 add-rate" placeholder="请输入费率">
+									</div>
+								</div>
+								{/volist}
+							</td>
+						</tr>
+
+					</table>
+				</div>
+			</div>
+			<div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+				<button type="button" class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-primary pl20 pr20 fr" id="addPreservation">保存</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="balance" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog01">
+		<div class="modal-content">
+			<div class="modal-header modal-header1 pt20">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f18">增加/扣减账户金额</h4>
+			</div>
+			<div class="modal-body">
+				<div class="pl10 pr10">
+					<table width="100%" class="table01">
+						<tr>
+							<td width="120" class="t_r">账户余额</td>
+							<td>
+								<span id="modalBalance"></span>
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r ">增加/扣减</td>
+							<td>
+								<input type="number" name="editBalance" class="form-control form-control01" placeholder="请输入">
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r opt-body" >操作说明</td>
+							<td>
+								<input type="text" name="ecitTxt" class="form-control form-control01" placeholder="请输入">
+							</td>
+						</tr>
+						<input type="hidden" value="add" name="balanceAct">
+						<input type="hidden" value="add" name="balanceUserId">
+					</table>
+				</div>
+			</div>
+			<div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+				<button type="button" class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-primary pl20 pr20 fr" id="operationBalance">保存</button>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal -->
+</div>
+
+
+{/block}
+
+{block name="js"}
+<script>
+	$(function(){
+		// 搜索筛选
+		$('#searchData').click(function () {
+			var name = $("input[name='name']").val(),
+				audit_status = $("#audit_status").val(),
+			    status = $("#status option:selected").val(),
+				url = "{:url('admin/User/index')}";
+
+			window.location.href = url + '?name=' + name + '&audit_staus=' + audit_status + '&status=' + status;
+		});
+
+		//添加用户
+		$('#addPreservation').click(function () {
+			loading();
+			var datas = {};
+			var specialStr = /[`~!@#$%^&*+<>{}\/'[\]]/im; // 判断特殊字符
+			var channels = {};
+			$("input[name^='add_channels_rate']").each(function(i, el) {
+				channels[$(this).data('channels_id')] = el.value;
+			});
+
+			datas.name = $("input[name='add_name']").val();
+			datas.phone = $("input[name='add_phone']").val();
+			datas.min_money = $("input[name='add_min_money']").val();
+			datas.max_money = $("input[name='add_max_money']").val();
+			datas.passwd = $("input[name='add_passwd']").val();
+			datas.switch = $("input[name='add_status']:checked").val();
+			datas.audit_status = $("input[name='add_auditStatus']:checked").val();
+			datas.channels = channels;
+
+			if (specialStr.exec(datas.passwd)) {
+				message('密码不能输入特殊字符');
+				return false;
+			}
+
+			$.ajax({
+				url: "{:url('addUsers')}",
+				type: 'post',
+				data: datas,
+				success: function (res) {
+					loading(0);
+					if (res.code == 0) {
+						message(res.msg, 2);
+						return false;
+					}
+					message(res.msg, 1, 'reload');
+				},
+				error: function () {
+					message('网络错误', 2);
+				}
+			});
+		});
+
+		// 增加/减少余额操作
+		$('#operationBalance').click(function () {
+			var balanceData = {};
+			balanceData.act = $("input[name='balanceAct']").val();
+			balanceData.balance = $("input[name='editBalance']").val();
+            balanceData.user_id = $("input[name='balanceUserId']").val();
+            balanceData.txt = $("input[name='editTxt']").val();
+			$.ajax({
+				url: "{:url('operationBalance')}",
+				type: 'post',
+				data: balanceData,
+				success: function (res) {
+					//console.log(res);
+					message(res.msg);
+				}
+			})
+		});
+
+		// 增加/减少余额弹出窗时的数据处理
+		$('#balance').on('show.bs.modal', function (e) {
+			var balance = $(e.relatedTarget).data('balance');
+			var act = $(e.relatedTarget).data('act');
+			var user_id = $(e.relatedTarget).data('user_id');
+			$("input[name='balanceAct']").val(act);
+			$("input[name='balanceUserId']").val(user_id);
+			$('#modalBalance').text(balance);
+
+		});
+
+		// 出入金记录
+		$('.showBalance').click(function () {
+			var userId = $(this).data('user_id');
+			layer.open({
+				type: 2,
+				title: '余额明细',
+				shadeClose: true,
+				shade: false,
+				maxmin: true, //开启最大化最小化按钮
+				area: ['80%', '90%'],
+				content: "{:url('index/CommonView/balanceRecords')}"+"?source=2&userId=" + userId
+			});
+		});
+
+		// 删除
+		$(".del-click").click(function(){
+			var id = $(this).attr('id-dei');
+			new Vue({
+				created:function(){
+					this.$confirm('确实要删除吗？', '提示', {
+						confirmButtonText: '确定',
+						cancelButtonText: '取消',
+						type: 'info'
+					}).then(() => {
+						if ( id == '' ){
+							message('异常操作！！',2);
+							return false;
+						}
+						$.ajax({
+							type : "post",
+							url : "{:url('user/del')}",
+							data:{id:id},
+							dataType : "json",
+							success : function(res){
+								//console.log(res);
+								if( res.code != 1 ){
+									message(res.msg, 2);
+								}else {
+									message(res.msg, 1, 'reload');
+								}
+							},
+							error : function (data) {
+								message('操作异常！请重新操作!',2);
+								history.go(0);
+							}
+						});
+					}).catch(() => {
+						this.$message({
+							type: 'info',
+							message: '已取消'
+						});
+					});
+				}
+			});
+
+		});
+
+		// 编辑用户
+		$('.editUsers').click(function(){
+			var id = $(this).data('id');
+			$.ajax({
+				url: "{:url('User/editUsers')}",
+				data: {"id": id},
+				success: function (res) {
+					if (res.code == 0) {
+						message(res.msg, 2);
+						return false;
+					}
+					$('.showEditUsers').empty();
+					$('.showEditUsers').append(res.msg);
+					$('.showEditUsers').modal('show');
+
+				}
+			})
+		});
+
+
+	});
+
+	/**
+	 * 启用/禁用函数
+	 * @param user_id	用户id
+	 * @param status	状态 1启用 2禁用
+	 */
+	function enableOperation(user_id, status) {
+		$.ajax({
+			url: "{:url('Ajax/editTableParam')}",
+			type: 'post',
+			data: {
+				"table": "users",
+				"param": "switch",
+				"value": status,
+				"idValue": user_id
+			},
+			success: function (res) {
+				if (res == 1) {
+					message('操作成功', 1, 'reload');
+				} else {
+					message('操作失败', 2);
+				}
+
+			}
+
+		})
+	}
+
+	/**
+	 * 启用/禁用谷歌口令
+	 * @param user_id	用户id
+	 * @param status	状态 1启用 2禁用
+	 */
+	function enableGoogle(user_id, status) {
+		$.ajax({
+			url: "{:url('Ajax/editTableParam')}",
+			type: 'post',
+			data: {
+				"table": "users",
+				"param": "is_use_google",
+				"value": status,
+				"idValue": user_id
+			},
+			success: function (res) {
+				if (res == 1) {
+					message('操作成功', 1, 'reload');
+				} else {
+					message('操作失败', 2);
+				}
+
+			}
+
+		})
+	}
+
+	// 编辑用户-提交资料
+	function editPreservation(id) {
+		loading();
+		var datas = {};
+		var specialStr = /[`~!@#$%^&*+<>{}\/'[\]]/im; // 判断特殊字符
+		var channels = {};
+		$("input[name^=edit_channels_rate" + id + "]").each(function(i, el) {
+			channels[$(this).data('channel_id')] = el.value;
+		});
+		datas.id = id;
+		datas.name = $("input[name=name" + id + "]").val();
+		datas.phone = $("input[name=phone" + id + "]").val();
+		datas.passwd = $("input[name=passwd" + id + "]").val();
+		datas.switch = $("input[name=status" + id +"]:checked").val();
+		datas.audit_status = $("input[name=audit_status" + id +"]:checked").val();
+		datas.channels = channels;
+		//console.log(datas); return false;
+
+		if (specialStr.exec(datas.passwd)) {
+			message('密码不能输入特殊字符', 2);
+			return false;
+		}
+
+		$.ajax({
+			url: "{:url('editUsers')}",
+			type: 'post',
+			data: datas,
+			success: function (res) {
+				loading(0);
+				if (res.code == 1) {
+					message(res.msg, 1, 'reload');
+				} else {
+					message(res.msg, 2);
+				}
+			},
+			error: function () {
+				message('网络错误', 2);
+			}
+		});
+	};
+
+</script>
+{/block}

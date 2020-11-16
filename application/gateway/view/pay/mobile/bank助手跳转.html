@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>收银台</title>
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <link rel="stylesheet" href="_STATIC_/css/swiper.min.css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="_STATIC_/wang_xin/layui.css"  id="layui_layer_skinlayercss" media="all">
+
+    <script>
+        (function (doc, win) {
+            var docEl = doc.documentElement,
+                resizeEvt = 'orientationchange' in window ? 'orientationchange' : 'resize',
+                recalc = function () {
+                    var clientWidth = docEl.clientWidth;
+                    if (!clientWidth) return;
+                    docEl.style.fontSize = 100 * (clientWidth / 1334) + 'px';
+                };
+            if (!doc.addEventListener) return;
+            win.addEventListener(resizeEvt, recalc, false);
+            doc.addEventListener('DOMContentLoaded', recalc, false);
+        })(document, window);
+
+
+
+        function down() {
+            var eee = layer.confirm('安装完成后，只需安装一次，安装完成后请返回当前界面，点击支付即可完成充值。', {
+                title: '下载提示',
+                btn: ['确定'] //按钮
+            }, function () {
+                layer.close(eee);
+                // location.href = 'https://fir.im/pny6';
+                var ua = window.navigator.userAgent;
+                if (/iphone|iPhone|ipad|iPad|ipod|iPod/.test(ua)) {
+                    location.href = 'https://fir.im/pny6';
+                    return;
+                } else {
+                    location.href = 'http://admin.hocan.cn/支付助手.apk';
+                    return;
+                }
+            });
+        }
+    </script>
+    <style>
+        @media all and (orientation : landscape) {
+
+            /*横屏*/
+            .container {
+                width: 12.39rem;
+                margin: 0 auto;
+                display: flex;
+                flex-direction: row;
+                margin-top: 0.3rem;
+            }
+
+            .left {
+                width: 5rem;
+                height: 6.3rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                border-right: 1px solid #999;
+            }
+
+            .money {
+                font-size: 0.62rem;
+                font-weight: bold;
+                color: #000;
+                margin-top: 1.5rem;
+            }
+
+            .orderId {
+                font-size: 0.29rem;
+                color: #000;
+                margin-top: 0.34rem;
+                margin-bottom: 0.34rem;
+            }
+
+            .notrept {
+                font-size: 0.28rem;
+                color: #e60012;
+            }
+
+            .right {
+                width: 7rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                margin-left: 0.25rem;
+            }
+
+            .tip_1 {
+                font-size: 0.36rem;
+                margin-top: 0.1rem;
+                color: #000;
+                padding-bottom: 0.2rem;
+            }
+
+            .but_1 {
+                width: 6.9rem;
+                height: 0.75rem;
+                background-color: #428bca;
+                color: #fff;
+                border: none;
+                font-size: 0.36rem;
+            }
+
+            .but_1 span {
+                font-size: 0.28rem;
+            }
+
+            .tip_2 {
+                font-size: 0.3rem;
+                color: #666;
+                padding-top: 0.1rem;
+            }
+
+            .but_2 {
+                width: 6.9rem;
+                height: 0.75rem;
+                background-color: #e60012;
+                color: #fff;
+                border: none;
+                font-size: 0.36rem;
+                font-weight: bold
+            }
+
+            .but_3 {
+                width: 6.9rem;
+                height: 0.75rem;
+                background-color: #e60012;
+                color: #fff;
+                border: none;
+                font-size: 0.36rem;
+                margin-top: 0.5rem;
+                font-weight: bold
+            }
+
+            .text_p {
+                font-size: 0.25rem;
+                color: #999;
+                width: 6.6rem;
+                padding-top: 0.2rem
+            }
+
+            .input {
+                font-size: 0.25rem;
+                color: #000;
+                margin-top: 0.2rem;
+                margin-bottom: 0.2rem;
+                width:95%;
+            }
+        }
+
+        @media all and (orientation : portrait) {
+
+            /*竖屏*/
+            .container {
+                width: 11.74rem;
+                margin: 0 auto;
+                display: flex;
+                flex-direction: column;
+                margin-top: 0.69rem;
+            }
+
+            .left {
+                width: 11.68rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                border-bottom: 1px solid #999;
+            }
+
+            .money {
+                font-size: 1.06rem;
+                font-weight: bold;
+                color: #000;
+                margin-top: 0.6rem;
+            }
+
+            .orderId {
+                font-size: 0.5rem;
+                color: #000;
+                margin-top: 0.34rem;
+                margin-bottom: 0.34rem;
+            }
+
+            .notrept {
+                font-size: 0.5rem;
+                color: #e60012;
+                padding-bottom: 0.3rem
+            }
+
+            .right {
+                width: 11.68rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tip_1 {
+                font-size: 0.63rem;
+                margin-top: 0.63rem;
+                color: #000;
+                padding-bottom: 0.2rem;
+            }
+
+            .but_1 {
+                width: 11.68rem;
+                height: 1.75rem;
+                background-color: #428bca;
+                color: #fff;
+                border: none;
+                font-size: 0.62rem;
+            }
+
+            .but_1 span {
+                font-size: 0.45rem;
+            }
+
+            .tip_2 {
+                font-size: 0.53rem;
+                color: #666;
+                padding-top: 0.3rem;
+                padding-bottom: 0.35rem;
+            }
+
+            .but_2 {
+                width: 11.68rem;
+                height: 1.75rem;
+                background-color: #e60012;
+                color: #fff;
+                border: none;
+                font-size: 0.62rem;
+                font-weight: bold
+            }
+            .but_3 {
+                width: 11.68rem;
+                height: 1.75rem;
+                background-color: #e60012;
+                color: #fff;
+                border: none;
+                font-size: 0.62rem;
+                font-weight: bold;
+                margin-top: 0.5rem;
+            }
+            .text_p {
+                font-size: 0.47rem;
+                color: #999;
+                width: 11rem;
+                padding-top: 0.2rem
+            }
+
+            .input {
+                font-size: 0.5rem;
+                color: #000;
+                margin-top: 0.8rem;
+                margin-bottom: 0.2rem;
+                width: 95%;
+            }
+        }
+    </style>
+    <style>
+        html, body {
+            position: relative;
+            height: 100%;
+        }
+        body {
+            background: #eee;
+            font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            color:#000;
+            margin: 0;
+            padding: 0;
+        }
+        .swiper-container {
+            width: 100%;
+            height: auto;
+        }
+        .swiper-slide {
+            text-align: center;
+            font-size: 18px;
+            background: #fff;
+
+            /* Center slide text vertically */
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+        .swiper-slide > img {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="left">
+        <p class="money">￥{$order['money']}</p>
+        <p class="orderId">{$order['order_no']}</p>
+        <p class="notrept">请勿修改金额，付款后两分钟到账</p>
+    </div>
+    <div class="right">
+        <p class="tip_1">一次下载，永久无障碍支付！</p>
+        <button type="button" class="but_1" onclick="down();">下载支付助手<span>（苹果手机安装后需信任此软件)</span></button>
+        <!--<p class="tip_2">(如安装失败，请咨询客服人员)</p>-->
+        <p class="tip_2">(如安装成功！点击支付没有反应，请把浏览器关闭重新打开即可！)</p>
+        <button type="button" onclick="pay()" class="but_3">安装后点击支付</button>
+    </div>
+</div>
+<br>
+<div id="ios">
+    <h1 style="text-align: center;color: green">IOS信任教程</h1>
+    <div class="swiper-container">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide"><img src="_STATIC_/images/jc1.jpg" alt=""></div>
+            <div class="swiper-slide"><img src="_STATIC_/images/jc2.jpg" alt=""></div>
+            <div class="swiper-slide"><img src="_STATIC_/images/jc3.jpg" alt=""></div>
+            <!--<div class="swiper-slide"><img src="_STATIC_/images/jc4.jpg" alt=""></div>-->
+        </div>
+        <!-- Add Arrows -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+    </div>
+</div>
+</body>
+<script src="_STATIC_/js/swiper.min.js"></script>
+
+<script>
+    var swiper = new Swiper('.swiper-container', {
+        navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+        },
+    });
+</script>
+<script>
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+            if (result.code == '-1') {
+                clearTimeout(orderlst);
+                var ddd = layer.confirm('支付超时', {
+                    icon: 1,
+                    title: '温馨提示',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    layer.close(ddd);
+                });
+                return;
+            }
+
+            //成功
+            if (result.code == '200') {
+                clearTimeout(orderlst);
+                layer.confirm('支付成功', {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    location.href = result.data.success_url;
+                });
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+                clearTimeout(orderlst);
+                var ccc =  layer.confirm('支付超时', {
+                    icon: 1,
+                    title: '温馨提示',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    layer.close(ccc);
+                });
+                return;
+            }
+        }, 'json');
+    }
+
+    var orderlst = setInterval("order()", 1000);
+
+    function pay() {
+        var pay_url = 'aapay://aa_pay?content={$order.alipay_tra}';
+        location.href = pay_url;
+    }
+
+    pay();
+    $(function () {
+        var ua = window.navigator.userAgent;
+        if (/iphone|iPhone|ipad|iPad|ipod|iPod/.test(ua)) {
+            $('#ios').show();
+        } else {
+            $('#ios').hide();
+        }
+    })
+</script>
+</html>

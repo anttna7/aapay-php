@@ -1,0 +1,252 @@
+<html class="pixel-ratio-1"><head>
+    <title>账户充值</title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <!-- head 中 -->
+    <link rel="stylesheet" href="https://cdn.bootcss.com/weui/1.1.2/style/weui.min.css">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/jquery-weui/1.2.0/css/jquery-weui.min.css">
+    <script src="https://cdn.bootcss.com/jquery/1.11.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcss.com/jquery-weui/1.2.1/js/jquery-weui.js"></script>
+    <style type="text/css">
+        .pay-header {
+            text-align: center;
+        }
+    </style>
+    <style id="tsbrowser_video_independent_player_style" type="text/css">
+        [tsbrowser_force_max_size] {
+            width: 100% !important;
+            height: 100% !important;
+            left: 0px !important;
+            top: 0px !important;
+            margin: 0px !important;
+            padding: 0px !important;
+        }
+        [tsbrowser_force_fixed] {
+            position: fixed !important;
+            z-index: 9999 !important;
+            background: black !important;
+        }
+        [tsbrowser_force_hidden] {
+            opacity: 0 !important;
+            z-index: 0 !important;
+        }
+        [tsbrowser_hide_scrollbar] {
+            overflow: hidden !important;
+        }
+        .h4-title{ border: none;
+            padding: 0;
+            border-top: 1px solid #eee;}
+        .h4-title legend{    margin-left: 20px;
+            padding: 0 10px;
+            font-size: 1em;
+            font-weight: 300;}
+        .h4-title legend a{color: #333;
+            text-decoration: none;}
+        .h4-title-p{font-size:0.8em;color: #333;}
+        .x-hr{border-top:1px solid #eeeeee;height:0px;}
+    </style>
+</head>
+<body>
+<!--<header class="pay-header">-->
+<!--<img src="_STATIC_/images/top.png" width="200px">-->
+<!--</header>-->
+<!--<p style="text-align: center;font-size: 16px;">充值金额：{$order.money}</p>-->
+<!--<div class="weui-cells weui-cells_radio">-->
+<!--<fieldset class="h4-title"><legend><a name="pane">手机支付</a></legend></fieldset>-->
+<!--<label class="weui-cell weui-check__label" for="x2">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>建设银行 <b style="color: red">推荐</b> </p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x2" value="CCB"  checked="checked">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<div class="x-hr" ></div>-->
+<!--<fieldset class="h4-title"><legend><a name="pane">以下银行只支持电脑支付</a></legend></fieldset>-->
+<!--<p class="h4-title-p">（需要复制链接，打开电脑的IE浏览器，粘贴访问，进行支付）</p>-->
+<!--<label class="weui-cell weui-check__label" for="x1">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>工商银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x1" value="ICBC">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--&lt;!&ndash; 	<label class="weui-cell weui-check__label" for="x3">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>交通银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x3" value="BOCM">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label> &ndash;&gt;-->
+<!--<label class="weui-cell weui-check__label" for="x4">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>中国银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x4" value="BOC">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x5">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>招商银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x5" value="CMB">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x6">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>邮政储蓄银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x6" value="PSBC">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x7">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>兴业银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x7" value="CIB">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x8">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>广发银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x8" value="GDB">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x9">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>中信银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x9" value="CITIC">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x10">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>上海浦东发展银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x10" value="SPDB">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x11">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>光大银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x11" value="CEB">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--<label class="weui-cell weui-check__label" for="x12">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>平安银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x12" value="SPABANK">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--&lt;!&ndash; <label class="weui-cell weui-check__label" for="x13">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>北京银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x13" value="BOB">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label> &ndash;&gt;-->
+<!--&lt;!&ndash; <label class="weui-cell weui-check__label" for="x14">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>上海银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x14" value="BOS">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label> &ndash;&gt;-->
+<!--&lt;!&ndash;<label class="weui-cell weui-check__label" for="x15">&ndash;&gt;-->
+<!--&lt;!&ndash;<div class="weui-cell__bd">&ndash;&gt;-->
+<!--&lt;!&ndash;<p>农业银行</p>&ndash;&gt;-->
+<!--&lt;!&ndash;</div>&ndash;&gt;-->
+<!--&lt;!&ndash;<div class="weui-cell__ft">&ndash;&gt;-->
+<!--&lt;!&ndash;<input type="radio" class="weui-check" name="bankcode" id="x15" value="ABC">&ndash;&gt;-->
+<!--&lt;!&ndash;<span class="weui-icon-checked"></span>&ndash;&gt;-->
+<!--&lt;!&ndash;</div>&ndash;&gt;-->
+<!--&lt;!&ndash;</label>&ndash;&gt;-->
+
+<!--<label class="weui-cell weui-check__label" for="x16">-->
+<!--<div class="weui-cell__bd">-->
+<!--<p>交通银行</p>-->
+<!--</div>-->
+<!--<div class="weui-cell__ft">-->
+<!--<input type="radio" class="weui-check" name="bankcode" id="x16" value="COMM">-->
+<!--<span class="weui-icon-checked"></span>-->
+<!--</div>-->
+<!--</label>-->
+<!--&lt;!&ndash;<label class="weui-cell weui-check__label" for="x17">&ndash;&gt;-->
+<!--&lt;!&ndash;<div class="weui-cell__bd">&ndash;&gt;-->
+<!--&lt;!&ndash;<p>民生银行</p>&ndash;&gt;-->
+<!--&lt;!&ndash;</div>&ndash;&gt;-->
+<!--&lt;!&ndash;<div class="weui-cell__ft">&ndash;&gt;-->
+<!--&lt;!&ndash;<input type="radio" class="weui-check" name="bankcode" id="x17" value="CMBC">&ndash;&gt;-->
+<!--&lt;!&ndash;<span class="weui-icon-checked"></span>&ndash;&gt;-->
+<!--&lt;!&ndash;</div>&ndash;&gt;-->
+<!--&lt;!&ndash;</label>&ndash;&gt;-->
+
+<!--</div>-->
+<form action="{:url('gateway/pay/receiveOrder')}" id="payForm" method="POST">
+    <input type="hidden" name="amount" id="amount_str" value="{$order.money}">
+    <input type="hidden" name="order_no" id="order_no" value="{$order.order_no}">
+    <input type="hidden" name="bank_sn" id="bank_sn" value="CCB">
+    <!--<div class="weui-btn-area">-->
+    <!--<a class="weui-btn weui-btn_primary" id="payNow">下一步</a>-->
+    <!--</div>-->
+</form>
+
+
+<!-- body 最后 -->
+<script src="https://cdn.bootcss.com/jquery-weui/1.2.0/js/jquery-weui.min.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<script>
+    // layer.msg('建议用IE浏览器完成支付！其他浏览器有可能不支持');
+    // layer.msg('请选择付款方式然后下拉点击下一步！');
+
+    $('#payNow').click(function(){
+
+
+        var bankCode = $("input[name='bankcode']:checked").val();
+        $('#bank_sn').val(bankCode);
+
+    });
+
+    // $.showLoading();
+    //
+    // setTimeout(function() {
+    //     $.hideLoading();
+    // }, 20000)
+
+    $('#payForm').submit();
+
+</script>
+</body></html>

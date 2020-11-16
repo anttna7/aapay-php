@@ -1,0 +1,158 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}交易管理-无匹配订单{/block}
+<!--网站主体-->
+{block name="main"}
+		<div class="contentbox">
+			<DIV class=" p20">
+				<div class="bgf p15 mb20">
+					<table width="100%" class="table03">
+						<tbody>
+							<tr>
+								<td class="blue1 t_r" width="150">网站 名称/手机号</td>
+								<td width="200"><input type="text" class="form-control user_name" value="{:input('user_name','')}"  placeholder="请输入"></td>
+								<td class="blue1 t_r" width="150">码商 名称/手机号</td>
+								<td width="200"><input type="text" class="form-control merchant_name"  value="{:input('merchant_name','')}"  placeholder="请输入"></td>
+								<td class="blue1 t_r" width="80">通道</td>
+								<td width="200">
+									<select class="form-control channel_id">
+										<option value="">全部</option>
+										{foreach name="channels" item="vo" key="k"}
+										<option value="{$k}" {if condition="$k eq input('channel_id')" }selected {/if} >{$vo.name}</option>
+										{/foreach}
+									</select>
+								</td>
+
+
+								<td>
+									<input type="button" value="筛选" class="btn btn-primary search">
+									<input type="button" value="清除条件" class="btn btn-default clear-search">
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="bgf p20">
+					<p class=" clearfix">
+						<span class="fl f16 pt5">无匹配订单</span>
+						<span class="fr export">
+							<a  class="btn btn-primary"><i class="glyphicon glyphicon-open"></i> 导出列表</a>
+						</span>
+					</p>
+					<table class="table table01 table-striped f12">
+						<tr>
+							<th>系统订单号/银行卡卡号</th>
+							<th>通道名称</th>
+							<th>实付</th>
+							<th>支付时间</th>
+							<th>备注</th>
+							<th>回调ip</th>
+							<th>回调来源</th>
+							<th>操作</th>
+						</tr>
+						{volist name="order" id="vo"}
+						<tr>
+							<td>{$vo.order_no}</td>
+							<td>{$vo.channel_id}</td>
+							<td> <span class="red">{$vo.money}</span></td>
+							<td>{$vo.create_time}</td>
+							<td>{$vo.mark}</td>
+							<td>{$vo.callback_ip}</td>
+							<td>{$vo.callback_source}</td>
+							<td>
+								{if condition="$vo.callback_status eq '1'"}
+								<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn opt-order">补单</a>
+								{else}
+								<a >已处理</a>
+								{/if}
+							</td>
+						</tr>
+						{/volist}
+					</table>
+					<nav aria-label="Page navigation" class="t_r">
+						<?php if($order): ?>
+						{$order->render()}
+						<?php endif; ?>
+					</nav>
+				</div>
+			</DIV>
+		</div>
+{/block}
+{block name="js"}
+<script>
+    $(function(){
+        //筛选
+        $(".search").click(function(){
+            var user_name = $(".user_name").val();
+            var merchant_name = $(".merchant_name").val();
+            var channel_id = $(".channel_id").val();
+
+            window.location.href="{:url('order/nomatch')}"+"?user_name="+user_name+"&merchant_name="+merchant_name+"&channel_id="+channel_id;
+        });
+
+        //筛选条件清除
+        $(".clear-search").click(function(){
+            window.location.href="{:url('order/nomatch')}";
+        });
+
+        //导出订单
+        $(".export").click(function(){
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要导出订单吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        window.location.href="{:url('order/exportNomatch')}";
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+
+        });
+
+        //补单
+        $('.opt-order').click(function () {
+            var order_no = $(this).attr('order-no');
+            new Vue({
+                created:function(){
+                    this.$confirm('你确定要处理吗', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'info'
+                    }).then(() => {
+                        $.ajax({
+                            type : "post",
+                            url : "{:url('order/suppleNomatchOrder')}",
+                            data:{order_no:order_no},
+                            dataType : "json",
+                            success : function(res){
+                                message(res.msg, 1, 'reload');
+                            },
+                            error : function (res) {
+                            	message(res.msg, 2);
+                            }
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消'
+                        });
+                    });
+                }
+            });
+
+
+
+
+
+        });
+    });
+</script>
+{/block}
+

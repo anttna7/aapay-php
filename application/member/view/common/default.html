@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+
+<head>
+	<meta charset="UTF-8" />
+	<!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+	<meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,Chrome=1" />
+	<meta http-equiv="X-UA-Compatible" content="IE=9" />
+	<title>{block name="web_title"}首页{/block}</title>
+	{block name="head"}{/block}
+	<link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+	<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+	<!--element css-->
+	<link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+	<!--element css-->
+	{block name="css"}{/block}
+	<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+	<!--[if lt IE 9]>
+ <script src="http://apps.bdimg.com/libs/html5shiv/3.7/html5shiv.min.js"></script>
+ <script src="http://apps.bdimg.com/libs/respond.js/1.4.2/respond.min.js"></script>
+<![endif]-->
+	<style>
+		.on ul {
+			height: inherit !important;
+		}
+	</style>
+</head>
+
+<body>
+	{block name="left"}
+	<div class="leftmenu">
+		<a href="{:url('index/index')}">
+			<div class="logo">
+				<img src="{$setting.logo}"> {$setting.title}
+			</div>
+		</a>
+		<ul id="x-nav">
+			<li><a id="member_index_index" href="{:url('member/index/index')}"><i class="glyphicon glyphicon-home "></i>
+					<span>首页</span></a></li>
+			<li>
+				<a href="#payOrder" class="nav-header collapsed" data-toggle="collapse">
+					<i class="glyphicon glyphicon-list-alt"></i> <span>收款账号管理</span>
+				</a>
+				<ul id="payOrder" toggle="off" class="nav nav-list collapse secondmenu" >
+					<li><a id="member_receivingaccount_signlist"
+							href="{:url('member/receivingAccount/signList')}"><span>签约账号管理</span></a></li>
+					<li><a id="member_receivingaccount_index"
+							href="{:url('member/receivingAccount/index')}"><span>免签账号管理</span></a></li>
+					<li><a id="member_receivingaccount_solidcode"
+							href="{:url('member/receivingAccount/solidCode')}"><span>跑分固码管理</span></a></li>
+				</ul>
+			</li>
+			<li>
+				<a href="#order" class="nav-header collapsed" data-toggle="collapse">
+					<i class="glyphicon glyphicon-usd collapsed"></i> 交易记录
+				</a>
+				<ul id="order" toggle="off" class="nav nav-list collapse secondmenu" >
+					<li><a id="member_pay_order" href="{:url('member/pay/order')}"><span>历史订单</span></a></li>
+					<li><a id="member_pay_nomatchorder" href="{:url('member/pay/noMatchOrder')}"><span>无匹配订单</span></a>
+					</li>
+				</ul>
+			</li>
+			{if isset($setting.memberGrabSheet) && $setting.memberGrabSheet eq '1'}
+			<li>
+				<a href="#member" class="nav-header collapsed" data-toggle="collapse">
+					<i class="glyphicon glyphicon-open"></i> 抢单提现
+				</a>
+				<ul id="member" toggle="off" class="nav nav-list collapse secondmenu" >
+					<li><a id="member_grabsheet_index" href="{:url('member/GrabSheet/index')}">抢单列表</a></li>
+					<li><a id="member_grabsheet_mygraborder" href="{:url('member/GrabSheet/myGrabOrder')}">我的全额抢单</a>
+					</li>
+					<li><a id="member_grabsheet_mypartgraborder"
+							href="{:url('member/GrabSheet/myPartGrabOrder')}">我的分发抢单</a></li>
+				</ul>
+			</li>
+			{/if}
+			<li><a id="member_log_index" href="{:url('member/Log/index')}"><i class="glyphicon glyphicon-book"></i>
+					<span>日志</span></a></li>
+			<?php
+					$status = 1;
+					if( isset(session('merchants')['status']) ){
+						$status = session('merchants')['status'];
+					}
+				?>
+			{if $status==2}
+			<li><a href="javascript:void(0)"><i class="glyphicon glyphicon-open"></i> <span>子商户</span></a>
+				<ul class="d_n" toggle="off">
+					<li><a id="member_merchant_index" href="{:url('member/merchant/index')}">子商户列表</a></li>
+					<li><a id="member_merchant_record" href="{:url('member/merchant/record')}">交易流水</a></li>
+				</ul>
+			</li>
+			{/if}
+
+			<li><a id="member_index_recharge" href="{:url('member/index/recharge')}"><i
+						class="glyphicon glyphicon-list-alt "></i> <span>充值记录</span></a></li>
+
+		</ul>
+	</div>
+	{/block}
+	{block name="header"}
+	<div class="header">
+		<div class="clearfix pl20 pr20">
+			<div class="fr">
+				{if isset($setting.mustGoogleAuth) && $setting.mustGoogleAuth == 1 &&
+				session('merchants.noGoogleAuth')==1}<span class="red">请重新开启设置google口令，否则下次将无法登陆!!!</span>{/if}
+				<a href="javascript:" id="clearCache">
+					<i class="glyphicon glyphicon-refresh blue1" title="清除缓存"></i>
+					清除缓存
+				</a>
+				<a href="{:url('/member/index/merchantconfig')}" class="pl10">
+					<i class="glyphicon glyphicon-user"></i>
+					{$member.name}
+				</a>
+				<a href="{:url('/member/Login/logout')}" class="blue pl10">退出登录</a>
+			</div>
+		</div>
+	</div>
+	{/block}
+
+	{block name="main"}{/block}
+
+	<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+	<script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+	<script src="_PUBLICSTATIC_/js/common.js"></script>
+	<!--element js-->
+	<script src="_PUBLICSTATIC_/vue/vue.js"></script>
+	<!--<script src="_PUBLICSTATIC_/vue/vue.js"></script>-->
+	<script src="_PUBLICSTATIC_/element/index.js"></script>
+	<!--element js-->
+	<!--layer-->
+	<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+	<!--layer-->
+
+	<script>
+		$(function () {
+			setRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+			selectRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+		});
+
+		// 清除缓存
+		$('#clearCache').click(function () {
+			$.ajax({
+				url: "{:url('index/clearCache')}",
+				success: function (e) {
+					if (e.code == 1) {
+						message('清除缓存成功');
+					}
+				}
+			});
+		})
+	</script>
+
+	{block name="js"}{/block}
+	<script src="_PUBLICSTATIC_/js/jquery.cookie.js"></script>
+</body>
+<!-- <script>
+	var url = location.href
+	if(url.indexOf("noMatchOrder.do") >= 0 || url.indexOf("order.do") >= 0 ) {
+		$('#pay').addClass('on')
+		$('.on ul').removeClass('collapse')
+		
+	}
+</script> -->
+
+</html>

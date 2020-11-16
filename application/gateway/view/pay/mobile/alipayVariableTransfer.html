@@ -1,0 +1,612 @@
+<html lang="en"><head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta http-equiv="Content-Language" content="zh-cn">
+    <meta name="apple-mobile-web-app-capable" content="no">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <meta name="format-detection" content="telephone=no,email=no">
+    <meta name="apple-mobile-web-app-status-bar-style" content="white">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Cache-control" content="no-cache">
+    <meta http-equiv="Cache" content="no-cache">
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>支付宝--快捷支付</title>
+    <script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/jquery.qrcode.min.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <style>
+        html {
+            font-size: 62.5%;
+            font-family: helvetica neue, tahoma, arial, hiragino sans gb, microsoft yahei, Simsun, sans-serif
+        }
+
+        blockquote,
+        body,
+        button,
+        code,
+        dd,
+        div,
+        dl,
+        dt,
+        fieldset,
+        form,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        hr,
+        input,
+        legend,
+        li,
+        ol,
+        p,
+        pre,
+        td,
+        textarea,
+        th,
+        ul {
+            margin: 0;
+            padding: 0 2px
+        }
+
+        body {
+            line-height: 1.333;
+            font-size: 9pt
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-size: 100%;
+            font-family: arial, hiragino sans gb, microsoft yahei, Simsun, sans-serif
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-size: 9pt;
+            font-weight: 400
+        }
+
+        button,
+        input[type=button],
+        input[type=submit],
+        select {
+            cursor: pointer
+        }
+
+        table {
+            border-collapse: collapse;
+            border-spacing: 0
+        }
+
+        address,
+        caption,
+        cite,
+        code,
+        dfn,
+        em,
+        th,
+        var {
+            font-style: normal;
+            font-weight: 400
+        }
+
+        li {
+            list-style: none
+        }
+
+        caption,
+        th {
+            text-align: left
+        }
+
+        q:after,
+        q:before {
+            content: ''
+        }
+
+        abbr,
+        acronym {
+            border: 0;
+            font-variant: normal
+        }
+
+        sup {
+            vertical-align: text-top
+        }
+
+        sub {
+            vertical-align: text-bottom
+        }
+
+        a img,
+        fieldset,
+        iframe,
+        img {
+            border-width: 0;
+            border-style: none
+        }
+
+        img {
+            -ms-interpolation-mode: bicubic
+        }
+
+        textarea {
+            overflow-y: auto
+        }
+
+        legend {
+            color: #000
+        }
+
+        a:link,
+        a:visited {
+            text-decoration: none
+        }
+
+        hr {
+            height: 0
+        }
+
+        label {
+            cursor: pointer
+        }
+
+        a {
+            color: #328ce5
+        }
+
+        a:hover {
+            color: #2b8ae8;
+            text-decoration: none
+        }
+
+        a:focus {
+            outline: 0
+        }
+
+        .body,
+        body {
+            background: #f7f7f7;
+            height: 100%;
+            max-width: 450px;
+            min-width: 300px;
+            min-height: 100%;
+            margin: 0 auto
+        }
+
+        .mod-title {
+            height: 60px;
+            line-height: 60px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            background: #fff
+        }
+
+        .ico_log {
+            display: inline-block;
+            width: 130px;
+            height: 38px;
+            vertical-align: middle;
+            margin-right: 7px
+        }
+
+        .mod-title .text {
+            font-size: 20px;
+            color: #333;
+            font-weight: 400;
+            vertical-align: middle
+        }
+
+        .mod-ct {
+            padding-top: 10px;
+            min-width: 300px;
+            max-width: 40pc;
+            margin: 5px auto;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            background: #fff;
+            text-align: center;
+            border: 1px solid #e5e5e5;
+            border-top: 0;
+            font-size: 16px;
+            background: #fff url(/assets/img/wave.png) top center repeat-x;
+        }
+
+        .mod-ct .order {
+            font-size: 13px;
+            padding: 10px
+        }
+
+        .mod-ct .amount {
+            font-size: 32px;
+        }
+        .mod-ct .qr-image{
+            margin: 10px;
+        }
+        .mod-ct .qr-image img {
+            display: block;
+            margin: auto;
+            width: 200px;
+        }
+
+        .mod-ct .detail {
+            margin-top: 10px;
+            padding-top: 0;
+            padding-bottom: 10px
+        }
+
+        .mod-ct .detail .detail-ct {
+            display: none;
+            font-size: 9pt;
+            text-align: right;
+            line-height: 28px
+        }
+
+        .mod-ct .detail .detail-ct dt {
+            float: left
+        }
+
+        .mod-ct .detail-open {
+            border-top: 1px solid #e5e5e5
+        }
+
+        .mod-ct .detail .arrow {
+            padding: 6px 34px;
+            border: 1px solid #e5e5e5
+        }
+
+        .mod-ct .detail .arrow .ico-arrow {
+            display: inline-block;
+            width: 20px;
+            height: 11px;
+        }
+
+        .mod-ct .detail-open .arrow .ico-arrow {
+            display: inline-block;
+            width: 20px;
+            height: 11px;
+        }
+
+        .mod-ct .detail-open .detail-ct {
+            display: block
+        }
+
+        .mod-ct .tip {
+            border-top: 1px dashed #e5e5e5;
+            padding: 10px 0;
+            position: relative
+        }
+
+        .mod-ct .tip .ico-scan {
+            width: 56px;
+            height: 55px;
+            background: url(/assets/img/wechat-pay.png) 0 0 no-repeat
+        }
+
+        .mod-ct .tip .ico-scan,
+        .mod-ct .tip .tip-text {
+            display: inline-block;
+            vertical-align: middle;
+            *display: inline;
+            *zoom: 1
+        }
+
+        .mod-ct .tip .tip-text {
+            text-align: left;
+            margin-left: 23px;
+            font-size: 1pc;
+            line-height: 28px
+        }
+
+        .mod-ct .tip .dec {
+            display: inline-block;
+            width: 22px;
+            height: 45px;
+            background: url(img/wechat-pay.png) 0 -55px no-repeat;
+            position: absolute;
+            top: -23px
+        }
+
+        .mod-ct .tip .dec-left {
+            background-position: 0 -55px;
+            left: -136px
+        }
+
+        .mod-ct .tip .dec-right {
+            background-position: -25px -55px;
+            right: -136px
+        }
+        .foot {
+            margin: 30px auto;
+            font-size: 9pt;
+            line-height: 20px;
+            font-family: simsun
+        }
+
+        .copyRight {
+            margin-bottom: 1px
+        }
+
+        .copyRight a {
+            color: #888
+        }
+
+        .time-item .tips {
+            font-weight: bold;
+            font-size: 17px;
+            margin-top: 10px;
+            color: red;
+        }
+
+        .time-item strong {
+            background: #3ec742;
+            color: #fff;
+            font-size: 15px;
+            font-family: Arial;
+            margin-right: 10px;
+            border-radius: 5px;
+            box-shadow: 1px 1px 3px rgba(0, 0, 0, .2)
+        }
+
+        .item-title,
+        .time-item strong {
+            line-height: 25px;
+            padding: 0 10px
+        }
+
+        .item-title {
+            background: 0;
+            font-size: 24px;
+            float: left
+        }
+
+        .paybtn {
+            display: inline-block;
+            width: 100%;
+            height: 5pc;
+            vertical-align: middle;
+            padding-top: 10%;
+            margin-right: 7px
+        }
+
+        .submit_alipay {
+            font-size: 1pc;
+            font-family: Arial;
+            font-weight: 400;
+            border-radius: 5px;
+            border: 1px solid #84bbf3;
+            padding: 9px 76px;
+            text-decoration: none;
+            background: -ms-linear-gradient(top, #79bbff 105%, #378de5 0);
+            filter: progid: DXImageTransform.Microsoft.gradient(startColorstr='#79bbff', endColorstr='#378de5');
+            background: -webkit-gradient(linear, left top, left bottom, color-stop(105%, #79bbff), color-stop(0%, #378de5));
+            background-color: #79bbff;
+            color: #fff;
+            display: inline-block;
+            text-shadow: 1px 1px 0 #528ecc;
+            box-shadow: 0 0 0 0 #bbdaf7
+        }
+
+        .submit_alipay:active {
+            position: relative;
+            top: 1px
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 6px 9pt;
+            margin-bottom: 0;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.42857143;
+            text-align: center;
+            width: 80%;
+            white-space: nowrap;
+            vertical-align: middle;
+            cursor: pointer;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            background-image: none;
+            border: 1px solid transparent;
+            border-radius: 4px
+        }
+
+        .btn.active:focus,
+        .btn:active:focus,
+        .btn:focus {
+            outline: thin dotted;
+            outline: 5px auto -webkit-focus-ring-color;
+            outline-offset: -2px
+        }
+
+        .btn:focus,
+        .btn:hover {
+            color: #333;
+            text-decoration: none
+        }
+
+        .btn.active,
+        .btn:active {
+            background-image: none;
+            outline: 0;
+            box-shadow: inset 0 3px 5px rgba(0, 0, 0, .125)
+        }
+
+        .btn.disabled,
+        .btn[disabled],
+        fieldset[disabled] .btn {
+            pointer-events: none;
+            cursor: not-allowed;
+            filter: alpha(opacity=65);
+            box-shadow: none;
+            opacity: .65
+        }
+
+        .btn-primary {
+            color: #fff;
+            background-color: #428bca;
+            border-color: #357ebd
+        }
+
+        .btn-primary.active,
+        .btn-primary:active,
+        .btn-primary:focus,
+        .btn-primary:hover,
+        .open>.dropdown-toggle.btn-primary {
+            color: #fff;
+            background-color: #3071a9;
+            border-color: #285e8e
+        }
+
+        .btn-primary.active,
+        .btn-primary:active,
+        .open>.dropdown-toggle.btn-primary {
+            background-image: none
+        }
+
+        .btn-primary .badge {
+            color: #428bca;
+            background-color: #fff
+        }
+
+        .app-btn {
+            color: #fff;
+            text-decoration: none;
+            text-align: center;
+            padding: .55rem 0;
+            display: inline-block;
+            width: 88%;
+            border-radius: .3rem;
+            font-size: 25px;
+            background-color: #428bca;
+            border: 1px solid #428bca;
+            letter-spacing: normal;
+            font-weight: normal
+        }
+
+        #text_alipay_qrcode {
+            color: blue;
+            font-size: 16px;
+            font-family: cursive;
+            padding-bottom: 10px;
+            text-align: left;
+            line-height: 25px;
+        }
+
+        .panel-heading strong {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+<div class="body">
+    <h1 class="mod-title">
+        <span class="ico_log ico-1"><img width="150px" src="_STATIC_/images/alipay.png" class="logo"></span>
+    </h1>
+    <div class="mod-ct">
+        <div class="amount">￥{$order.money}元</div>
+        <div class="time-item">
+            <strong id="minute_show"><s></s><red></red></strong>
+            <strong id="second_show"><s></s><red></red></strong>
+            <div class="order">
+                单号：{$order.order_no}                </div>
+            <div class="txt1">
+                <a onclick="pay()" class="btn btn-primary" style="background:#20A53A;width: 200px;">立即支付</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+    var deadline_time = 0;
+    var is = false;
+    var openRed = '{$order.alipay_auth}';
+
+    //订单监控  {订单监控}
+    function order() {
+
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+            if (result.code == '-1') {
+                clearTimeout(orderlst);
+                return;
+            }
+
+            if (is == false) {
+                deadline_time = result.data.deadline_time;
+                timer(deadline_time);
+                is = true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                clearTimeout(orderlst);
+                layer.confirm('支付成功', {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    location.href = result.data.success_url;
+                });
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+                clearTimeout(orderlst);
+                return;
+            }
+        }, 'json');
+    }
+
+    layer.open({
+        content: '<div id="text_alipay_qrcode"><span>1、请在规定时间内<b>如实支付<font color="red">{$order.money}元</b></font><br></span><span>2、请勿<b>重复支付</b>,否则不会到账</span></div>',
+        btn: '我知道了',
+        title: '温馨提示'
+    });
+    var _alipayh5url = "alipays://platformapi/startapp?appId=20000067&url="+encodeURIComponent(openRed);
+
+
+    function pay() {
+        location.href=_alipayh5url;
+    }
+
+    var orderlst = setInterval("order()", 1000);
+
+    function timer(intDiff) {
+        var sTotal = parseInt(intDiff);
+        window.setInterval(function () {
+            var minute = 0, second = 0;//时间默认值
+            if (sTotal > 0) {
+                day = Math.floor(sTotal / (60 * 60 * 24));
+                hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+                minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#minute_show').html('<s></s>' + minute + '分');
+            $('#second_show').html('<s></s>' + second + '秒');
+            sTotal--;
+            if (sTotal < 1) {
+                // document.getElementById("qrImg").src = timeout_img;
+            }
+        }, 1000);
+    }
+
+
+
+</script>
+
+
+</body></html>

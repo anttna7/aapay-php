@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <title>{block name="web_title"}{/block}</title>
+    {block name="head"}{/block}
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+    <!--element css-->
+    <link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+    <!--element css-->
+    {block name="css"}{/block}
+    <style>
+        .test-5::-webkit-scrollbar {
+            width: 10px;
+            /*对垂直流动条有效*/
+            height: 10px;
+            /*对水平流动条有效*/
+        }
+
+        /*定义滚动条的轨道颜色、内阴影及圆角*/
+        .test-5::-webkit-scrollbar-track {
+            -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, .3);
+            background-color: rosybrown;
+            border-radius: 3px;
+        }
+
+
+        /*定义滑块颜色、内阴影及圆角*/
+        .test-5::-webkit-scrollbar-thumb {
+            border-radius: 7px;
+            -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, .3);
+            background-color: #E8E8E8;
+        }
+
+        /*定义两端按钮的样式*/
+        .test-5::-webkit-scrollbar-button {
+            background-color: #1b1b1b;
+        }
+
+        /*定义右下角汇合处的样式*/
+        .test-5::-webkit-scrollbar-corner {
+            background: #1b1b1b;
+        }
+
+        .on ul {
+            height: inherit !important;
+        }
+        .leftmenu>ul ul li a:hover{
+            background: none;
+            color: #3363FC;
+        }
+    </style>
+</head>
+
+<body>
+{block name="left"}
+<div class="leftmenu">
+    <a href="{:url('stats/index')}">
+        <div class="logo">
+            <img src="{$setting.logo}"> {$setting.title}
+        </div>
+    </a>
+    <ul id="x-nav" class="test-5">
+        {volist name="roleNode" id="vo"}
+        {if $vo.checked == 1 && $vo.is_left == 1}
+        <li>
+            <a href="#payOrder_{$vo.icon}" class="nav-header collapsed" data-toggle="collapse">
+                <i class="glyphicon glyphicon-{$vo.icon}"></i><span> {$vo.name}</span>
+            </a>
+            <ul id="payOrder_{$vo.icon}" toggle="off" class="nav nav-list collapse secondmenu">
+                {volist name="$vo.list" id="oo"}
+                {if $oo.checked == 1 && $oo.is_left == 1}
+                <li>
+                    <a id="admin_{$oo.controller . '_' . $oo.action}"
+                       href="{:url($oo.controller . '/' . $oo.action)}"><i></i>
+                        {$oo.name}
+                    </a>
+                </li>
+                {/if}
+                {/volist}
+            </ul>
+        </li>
+        {/if}
+        {/volist}
+
+    </ul>
+</div>
+
+{/block}
+
+{block name="header"}
+<div class="header">
+    <div class="clearfix pl20 pr20">
+        <div class="fr">
+            {if isset($setting.mustGoogleAuth) && $setting.mustGoogleAuth == 1 &&
+            session('admin.noGoogleAuth')==1}<span class="red">请重新开启设置google口令，否则下次将无法登陆!!!</span>{/if}
+            <a href="javascript:" id="clearCache">
+                <i class="glyphicon glyphicon-refresh blue1" title="清除缓存"></i>
+                清除缓存
+            </a>
+            <a href="{:url('admin/stats/index')}" class="pl10">
+                <i class="glyphicon glyphicon-user blue1"></i>
+                {:session('admin.name')}
+            </a>
+            <a href="{:url('/admin/login/logout')}" class="blue pl10">退出登录</a>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="main"}{/block}
+
+{block name="injs"}
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+<script src="_STATIC_/js/echarts.min.js"></script>
+<script src="_PUBLICSTATIC_/js/common.js"></script>
+<!--element js-->
+<script src="_PUBLICSTATIC_/vue/vue.js"></script>
+<script src="_PUBLICSTATIC_/element/index.js"></script>
+<!--element js-->
+<!--layer-->
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<!--layer-->
+<script>
+    $(function () {
+        setRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+        selectRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+
+
+        // 清除缓存
+        $('#clearCache').click(function () {
+            $.ajax({
+                url: "{:url('index/clearCache')}",
+                success: function (e) {
+                    if (e.code == 1) {
+                        message('清除缓存成功');
+                    }
+                }
+            });
+        });
+
+        // setInterval(withdrawalData,5000);
+        //
+        // function withdrawalData() {
+        //     $.get("{:url('variable/addUrlRecords')}", function (result) {
+        //         console.log(result);
+        //         if (result.code == 1) {
+        //             message(result.msg,2);
+        //         }
+        //     }, 'json');
+        // }
+    });
+
+    $("#x-nav").click(function () {
+        var aa = document.getElementById("x-nav").clientHeight;
+        var navHeight = $('.leftmenu').height();
+        var logoHeight = $('.logo').height();
+        // $("#x-nav").addClass('test-5');
+        $("#x-nav").css('height', navHeight - logoHeight - 60 + 'px');
+        $("#x-nav").css('overflow-y', 'auto');
+
+        // console.log(aa);
+    });
+</script>
+{/block}
+{block name="js"}
+{/block}
+<script src="_PUBLICSTATIC_/js/jquery.cookie.js"></script>
+
+</body>
+
+</html>

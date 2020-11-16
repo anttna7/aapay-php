@@ -1,0 +1,72 @@
+{extend name="./../application/admin/view/common/default.html" /}
+{block name="web_title"}{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class=" p20">
+		<p class="mbx"><a href="#">码商管理 </a> / 余额变动记录 </p>
+		<div class="bgf p15 mb20">
+			<p>
+				<span class="f16">用户信息</span>
+			</p>
+			<table width="100%" class="table03 f12">
+				<tbody>
+				<tr>
+					<td><span class="c_6">编号：</span> {$merchant.id}</td>
+					<td>用户账号：{$merchant.phone}</td>
+					<td>最后登录IP：{$merchant.login_ip}</td>
+					<td>费率设置：
+						{volist name="merchant.rates" id="row"}
+						{$channels[$row['channel_id']]['name']}({$row.rate})
+						{/volist}
+					</td>
+					<td>审核状态：
+						{if condition="$merchant.audit_status eq '1'"}
+						<span class="green">已审核</span>
+						{else}
+						<span class="red">未审核</span>
+						{/if}
+					</td>
+				</tr>
+				<tr>
+					<td><span class="c_6">今日收款：</span> <span class="blue">{$merchant.today_money}</span>/{$merchant.today_num}笔</td>
+					<td>昨日收款：<span class="green">{$merchant.yesterday_money}</span>/{$merchant.yesterday_num}笔</td>
+					<td>全部收款：<span class="red">{$merchant.all_money}</span>/{$merchant.all_num}笔</td>
+					<td>账户余额：<span class="orange">{$merchant.balance}</span></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="bgf p20">
+			<p class=" pb10">
+				<span class=" f16">余额变动列表</span>
+			</p>
+			<table class="table table01 table-striped f12">
+				<tr>
+					<th>类型</th>
+					<th>操作之前的金额</th>
+					<th>金额</th>
+					<th>操作之后的金额</th>
+					<th>订单id</th>
+					<th>备注</th>
+					<th>记录时间</th>
+				</tr>
+				{volist name="order" id="vo"}
+				<tr>
+					<td>{$vo.type_str}</td>
+					<td>{$vo.before_money}</td>
+					<td>{$vo.money}</td>
+					<td>{$vo.after_money}</td>
+					<td>{$vo.data_id}</td>
+					<td>{$vo.descript}</td>
+					<td>{$vo.create_time}</td>
+				</tr>
+				{/volist}
+			</table>
+			<nav aria-label="Page navigation" class="t_r">
+				{$order->render()}
+			</nav>
+		</div>
+	</DIV>
+</div>
+{/block}

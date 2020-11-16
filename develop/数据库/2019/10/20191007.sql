@@ -1,0 +1,1 @@
+INSERT INTO `ln_channels` (`id`, `name`, `code_name`, `rate`, `number`, `switch`, `logo`, `create_time`, `update_time`, `delete_time`, `min_amount`, `max_amount`, `type`, `sign`, `is_float`, `order_time`) VALUES (61, '微信通用码固码', 'wechatSolidCode', '0.200', '', '1', '/static/admin/images/wx.png', '0', '0', NULL, '0.01', '10000.00', 'wechat', '2', '1', '0');

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=0">
+    <meta name="format-detection" content="telephone=no"/>
+    <title>支付宝在线支付</title>
+    <link rel="stylesheet" href="_PUBLICSTATIC_/css/base_cwn.css">
+</head>
+
+<body ontouchstart>
+<div class="wrap">
+    <section class="m_p01">
+        <h3>订单号：<span id="order_no">CH0000001</span></h3>
+        <div class="m_ewm">
+            <span id="qr-opt">
+                <img src="_PUBLICSTATIC_/images/loading.gif" id="qrcode-img" width="150" >
+            </span>
+            <p>¥ <span id="amount">0.00</span>  <br/><span id="deadline_time">0分0秒</span></p>
+
+        </div>
+        <p class="f12">2019010900010001 <span id="version"></span></p>
+    </section>
+    <section class="p15">
+        <a href="#" class="m_btn"><img src="_PUBLICSTATIC_/images/z.png" width="18"> 启动支付宝支付</a>
+    </section>
+    <section class="bgcolor p10 t_c">
+        <div class="m_tip">如果不能启动支付宝App，请按下面步骤</div>
+        <ul class="f12 c_6 dnb t_l lh24">
+            <li>1.请先 <span class="red">【截屏】</span> 保存二维码到手机</li>
+            <li>2.打开支付宝 <span class="red">【扫一扫】</span></li>
+            <li>3.选择右上角 <span class="red">【相册】</span>选择截屏图</li>
+        </ul>
+    </section>
+    <p class="t_c p10">
+        <a href="#" class="blue"><img src="_PUBLICSTATIC_/images/w.png" width="12"> 使用教程</a>
+    </p>
+</div>
+</body>
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/js/qrcode.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<script type="text/javascript">
+    var u = navigator.userAgent;
+    var isAndroid = u.indexOf('Android') > -1 || u.indexOf('Adr') > -1; //android终端
+    var isiOS = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/); //ios终端
+    var deadline_time = 0;
+    var is =false;
+
+    var updateQrImg = 0;
+
+    //订单监控  {订单监控}
+    function order() {
+
+        //$.post("/gateway/pay/orderQuery?key={$key}", function (result) {
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+
+            if (result.code == '-2') {
+                layer.msg(result.msg);
+                return;
+            }
+
+            //$('#d_time').val(result.data.deadline_time);
+            $('#amount').html(result.data.amount);
+            $('#version').html(result.data.version);
+            $('#order_no').html(result.data.order_no);
+            if(is == false){
+                deadline_time = result.data.deadline_time;
+                console.log(deadline_time);
+                timer(deadline_time);
+                is =true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    location.href = result.data.success_url;
+                });
+            }
+
+            //支付二维码
+            if ((result.code == '100' || result.code == '200') && updateQrImg == 0 && result.data.qrcode != 'null') {
+                // $('#qr-opt').hide();
+                console.log(result.data.qrcode);
+                qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data="+result.data.qrcode;
+                $('#qrcode-img').attr("src",qrcode_img);
+                //设置参数方式
+                // var qrcode = new QRCode('qrcode', {
+                //     text: result.data.qrcode,
+                //     width: 150,
+                //     height: 150,
+                //     colorDark: '#000000',
+                //     colorLight: '#ffffff',
+                //     correctLevel: QRCode.CorrectLevel.H
+                // });
+
+                // $("#qrcode").qrcode({
+                //     render: "canvas",
+                //     width: 150,
+                //     height:150,
+                //     text: decodeURIComponent(result.data.qrcode,)
+                // });
+
+                updateQrImg = 1;
+            }
+            //订单已经超时
+            if (result.code == '-1') {
+
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    location.href = location.href = result.data.error_url;
+                });
+            }
+        },'json');
+    }
+
+    //周期监听
+    var orderlst = setInterval("order()", 1000);
+    var intDiff = parseInt(deadline_time);//倒计时总秒数量
+    function timer(intDiff) {
+        console.log('start');
+        console.log(intDiff);
+        window.setInterval(function () {
+            var day = 0,
+                hour = 0,
+                minute = 0,
+                second = 0;//时间默认值
+            if (intDiff > 0) {
+                day = Math.floor(intDiff / (60 * 60 * 24));
+                hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
+                minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            //if (minute == 00 && second == 00) document.getElementById('qrcode').innerHTML='<br/><br/><br/><br/><br/><br/><br/><h2>二维码超时 请重新发起交易</h2><br/>';
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            //$('#day_show').html(day+"天");
+            //$('#hour_show').html('<s id="h"></s>'+hour+'时');
+            //$('#minute_show').html('<s></s>'+minute+'分');
+            //$('#btnDL').valu('<s></s>'+second+'秒');
+            $('#deadline_time').html( hour + '时' + minute + '分' + second + '秒');
+            intDiff--;
+        }, 1000);
+    }
+
+</script>
+</html>

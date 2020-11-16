@@ -1,0 +1,162 @@
+{extend name="./../application/admin/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}权限管理{/block}
+{block name="css"}
+<style>
+
+</style>
+{/block}
+
+{block name="main"}
+<div class="contentbox">
+	<DIV class="p20">
+		<div class="bgf p20">
+			<p class=" clearfix">
+				<span class="fl f16 pt5">管理员列表</span>
+				<a href="#" class="btn btn-primary fr addAdmin" data-toggle="modal" data-target="#addAdmin">添加管理员</a>
+			</p>
+			<table class="table table01 table-striped f12">
+				<tbody>
+				<tr>
+					<th>编号</th>
+					<th>平台名字</th>
+					<th>账号名称</th>
+					<th>手机号码</th>
+					<th>是否启用</th>
+					<th>上次登录IP</th>
+					<th>上次登录时间</th>
+					<th>操作</th>
+				</tr>
+				{volist name="list" id="vo"}
+				<tr>
+					<td>{$vo.id}</td>
+					<td>{$vo.platform_name}</td>
+					<td>{$vo.name}</td>
+					<td>{$vo.phone}</td>
+					<td>{$vo.SwitchShow}</td>
+					<td>{$vo.login_ip}</td>
+					<td>{if $vo.login_time} {:date('Y-m-d H:i:s', $vo.login_time)}{/if}</td>
+					<td>
+						<!--<a href="#" class="qdbtn mr10" data-toggle="modal" data-target="#modals-form">查看权限</a>-->
+						<a href="javascript:" data-id="{$vo.id}" class="qdbtn mr10 editAdmin">编辑</a>
+						<a href="javascript:" data-id="{$vo.id}" class="qdbtn mr10 readRole">管理权限</a>
+						<a href="javascript:void(0);" class="qdbtn qdbtn1 mr10 del-click" id-dei="{$vo.id}">删除</a>
+					</td>
+
+				</tr>
+				{/volist}
+				</tbody>
+			</table>
+			<!--分页==========================s-->
+			<nav aria-label="Page navigation" class="t_r">
+				{$page}
+			</nav>
+			<!--分页==========================e-->
+	</div>
+	</DIV>
+
+	<div id="modals-form" class="modal fade" aria-hidden="true">
+		<!--查看用户权限-->
+	</div>
+
+	<div class="modal fade" id="addAdmin" aria-hidden="true">
+		<!--新增/编辑管理员-->
+	</div>
+</div>
+
+{/block}
+
+{block name="js"}
+<script>
+$(function(){
+	// 查看用户权限
+	$('.readRole').click(function() {
+		//$("#modals-form").modal('show');
+		var datas = {};
+		datas.id = $(this).data('id');
+		$.ajax({
+			url: "{:url('readRole')}",
+			type: 'POST',
+			data: datas,
+			success: function(res) {
+				$('#modals-form').empty();
+				$('#modals-form').append(res);
+				$("#modals-form").modal('show');
+			}
+		});
+	});
+
+	// 新增管理员页面
+	$('.addAdmin').click(function() {
+		addEditAdmin(0, "{:url('rbac/addAdmin')}");
+	});
+
+	// 编辑管理员页面
+	$('.editAdmin').click(function() {
+		var adminId = $(this).data('id');
+		addEditAdmin(adminId, "{:url('rbac/editAdmin')}");
+	});
+
+	// 请求获取用户信息
+	function addEditAdmin(adminId, url) {
+		$.ajax({
+			url: url,
+			type: 'GET',
+			data: {"adminId" : adminId},
+			success: function(res) {
+				if (res.code == 1) {
+					$('#addAdmin').empty();
+					$('#addAdmin').append(res.data);
+					$("#addAdmin").modal('show');
+					return false;
+				}
+				message(res.msg, 2);
+			}
+		});
+	}
+
+	// 删除
+	$(".del-click").click(function(){
+		var id = $(this).attr('id-dei');
+		new Vue({
+			created:function(){
+				this.$confirm('确实要删除吗？', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'info'
+				}).then(() => {
+					if ( id == '' ){
+						message('异常操作！！',2);
+						return false;
+					}
+					$.ajax({
+						type : "post",
+						url : "{:url('rbac/del')}",
+						data:{id:id},
+						dataType : "json",
+						success : function(res){
+							//console.log(res);
+							if( res.code != 1 ){
+								message(res.msg,2);
+							} else {
+								message(res.msg, 1, 'reload');
+							}
+						},
+						error : function (data) {
+							message('操作异常！请重新操作!',2);
+							history.go(0);
+						}
+					});
+				}).catch(() => {
+					this.$message({
+						type: 'info',
+						message: '已取消'
+					});
+				});
+			}
+		});
+
+	});
+})
+</script>
+{/block}

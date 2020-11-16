@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=0">
+    <meta name="format-detection" content="telephone=no"/>
+    <script src="http://api.hocan.cn/static/common/layer/vconsole.min.js"></script>
+    <script>
+        // var vConsole = new VConsole();
+        // console.log('Hello world');
+        var ua = navigator.userAgent;
+        var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+            isIphone =!ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+            isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+            isMobile = isIphone || isAndroid;
+        var userAgent = navigator.userAgent.toLowerCase();
+        if(userAgent.match(/Alipay/i) !="alipay" &&  isMobile){
+            location.href="https://ds.alipay.com/?from=mobilecodec&scheme=" + encodeURIComponent("alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=" +  location.href);
+        }
+    </script>
+    <title>支付宝在线支付</title>
+    <link rel="stylesheet" href="_PUBLICSTATIC_/css/base_cwn.css">
+
+</head>
+
+<body ontouchstart>
+<div class="wrap">
+    <section class="m_p01 m_p03">
+        <h3>订单号：<span id="order_no">CH0000001</span></h3>
+        <div class="m_ewm">
+            <span id="qr-opt">
+                <img src="_PUBLICSTATIC_/images/loading.gif" id="qrcode-img" width="150" >
+            </span>
+            <p>¥ <span id="amount">0.00</span>  <br/><span id="deadline_time">0分0秒</span></p>
+        </div>
+        <!--<p class="f12">2019010900010001 <span id="version"></span></p>-->
+    </section>
+    <section class="pl15 pr15 bgf">
+        <ul class="m_list">
+            <li class="clearfix">
+                <span class="fl">转账银行：</span>
+                <span class="fr" id="bank_name">中国建设银行</span>
+            </li>
+            <!--<li class="clearfix">-->
+            <!--<span class="fl">转账账号：</span>-->
+            <!--<span class="fr" id="bank_cart">6230 5800 0021 9198 764</span>-->
+            <!--</li>-->
+            <li class="clearfix">
+                <span class="fl">转账账户：</span>
+                <span class="fr" id="bank_user">周 星星</span>
+            </li>
+        </ul>
+    </section>
+    <section class="p15">
+        <a href="javascript:void(0)" onclick="_submit()" class="m_btn m_btn03"><img src="_PUBLICSTATIC_/images/b.png" width="18"> <b id="gopay">启动支付宝支付</b></a>
+    </section>
+    <section class="bgcolor p10 t_c">
+        <div class="m_tip" >如果不能支付，请按照下图操作</div>
+        <ul class="f12 c_6 dnb t_l lh24">
+            <li style="text-align:center;">
+                <!-- <img id="getImgT" src="_STATIC_/alipay_bank/image/20190330172241.png" width="100px" alt=""> -->
+                <img id="getImgT" src="_STATIC_/alipay_bank/image/11.jpg" alt=""  width="120px" >
+            </li>
+        </ul>
+    </section>
+    <!-- <section class="bgcolor p10 t_c">
+        <div class="m_tip" >如点击无法支付，请参考下图 </div>
+        <ul class="f12 c_6 dnb t_l lh24">
+            <li> 使用教程点击可以打开图片</li>
+            <li style="text-align:center;"><img id="getImgT" src="_STATIC_/alipay_bank/image/20190216222716.png" width="100px" alt=""></li>
+        </ul>
+    </section> -->
+    <section class="disimg">
+        <!-- <img src="_STATIC_/alipay_bank/image/20190330172241.png" alt=""> -->
+        <img src="_STATIC_/alipay_bank/image/11.jpg" alt="">
+    </section>
+</div>
+</body>
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/js/qrcode.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<script src="_PUBLICSTATIC_/alipay/alipayjsapi.inc.min.js"></script>
+
+<script type="text/javascript">
+
+    var is = false;
+    var is_add = 0;
+    var can_pay = false;
+    var sms_bool = false;
+
+    AlipayJSBridge.call("setTitleColor", {
+        color: parseInt('E74C3C', 16),
+        reset: false // (可选,默认为false)  是否重置title颜色为默认颜色。
+    });
+    //导航栏loadin
+    AlipayJSBridge.call('showTitleLoading');
+    //副标题文字
+    AlipayJSBridge.call('setTitle', {
+        title: '银行卡自助充值',
+        subtitle: '安全支付'
+    });
+
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+
+
+    var can_pay = false;
+    // var count = 121;
+    // var payInt = window.setInterval(function () {
+    //     if (count <= 0) {
+    //         can_pay = true;
+    //         $('#gopay').disabled = false;
+    //         $('#gopay').text("立即支付");
+    //         window.clearInterval(payInt);
+    //         _submit();
+    //         return true;
+    //     }
+    //     can_pay = false;
+    //     $('#gopay').disabled = true;
+    //     $('#gopay').text("支付宝授权中,请稍后(" + count + ")");
+    //     // $('#gopay').html("<b style='font-size:20px;'>" + count + "</b>后跳转支付");
+    //     count--;
+    // }, 1000);
+
+    var deadline_time = 0;
+    var is =false;
+
+    var _urls ='';
+    var updateQrImg = 0;
+
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+
+    ready(function () {
+        // AlipayJSBridge.call('toast', {
+        //     content: '如不能启动支付宝，点击返回桌面，再点击返回支付宝',
+        //     duration: 5000
+        // }, function () {
+        //
+        // });
+        order();
+
+        $('.disimg').click(function(){
+            $(this).css({'z-index':-1}).hide();
+        });
+
+        $('#getImgT').click(function(){
+            $('.disimg').show().css({'opacity':'1','z-index':10,'position':'fixed','top':'5%','left':'5%','height':'75%','width':'50%','text-align':'center'}).find('img').css({'opacity':'1','height':'100%'});
+        });
+    });
+
+    //订单监控  {订单监控}
+    function order() {
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+            if (result.code == '-2') {
+                layer.msg(result.msg);
+                return;
+            }
+            $("#money").text(result.data.amount);
+
+            if (is == false) {
+                deadline_time = result.data.deadline_time;
+                console.log(deadline_time)
+                console.log(deadline_time);
+                timer(deadline_time);
+                is = true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                postStep(6);
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    // AlipayJSBridges.call('popWindow');
+                    // location.href = result.data.success_url;
+                    AlipayJSBridge.call('exitApp');
+                });
+            }
+
+            //支付二维码
+            if (result.code == '100' && updateQrImg == 0) {
+                _urls = result.data.pay_url;
+                qrcode_img = _urls;
+                qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(result.data.qrcode_pay_url);
+                $('#qrcode-img').attr("src", qrcode_img);
+                $('#bank_name').html(result.data.bank_name);
+                $('#bank_cart').html(result.data.receipt_name);
+                $('#bank_user').html(result.data.bank_user);
+                $('#order_no').html(result.data.order_no);
+                $('#amount').html(result.data.money);
+                document.getElementById("deadline_time").disabled = false;
+                updateQrImg = 1;
+            }
+
+            //订单已经超时
+            if (result.code == '-1') {
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                    // AlipayJSBridges.call('popWindow');
+                    // location.href = location.href = result.data.error_url;
+                });
+            }
+        }, 'json');
+    }
+
+    function _submit() {
+        // if ( can_pay == false ){
+        //     ap.showToast('正常授权,请稍等..');
+        //     return false;
+        // }
+
+        if (sms_bool == false){
+            AlipayJSBridge.call('alert', {
+                title: '亲',
+                message: '手机即将跳转到短信\n请退出短信回到支付宝付款',
+                button: '确定'
+            }, function (e) {
+                location.href = 'sms:请按手机的返回键返回到支付宝';
+                postStep(4);
+                sms_bool = true;
+            });
+            return false;
+        }
+
+        AlipayJSBridge.call('toast', {
+            content: '请勿修改金额，否则不会到账！',
+            duration: 2000
+        }, function () {
+
+        });
+        postStep(5);
+        AlipayJSBridge.call("pushWindow", {
+            url: _urls,
+            param: {}
+        });
+        // window.location.href = _urls;
+    }
+    //周期监听
+    var orderlst = setInterval("order()", 1000);
+    var intDiff = parseInt(deadline_time);//倒计时总秒数量
+    function timer(intDiff) {
+
+        window.setInterval(function () {
+            var day = 0,
+                hour = 0,
+                minute = 0,
+                second = 0;//时间默认值
+            if (intDiff > 0) {
+                day = Math.floor(intDiff / (60 * 60 * 24));
+                hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
+                minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            //if (minute == 00 && second == 00) document.getElementById('qrcode').innerHTML='<br/><br/><br/><br/><br/><br/><br/><h2>二维码超时 请重新发起交易</h2><br/>';
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            //$('#day_show').html(day+"天");
+            //$('#hour_show').html('<s id="h"></s>'+hour+'时');
+            //$('#minute_show').html('<s></s>'+minute+'分');
+            //$('#btnDL').valu('<s></s>'+second+'秒');
+            $('#deadline_time').html( hour + '时' + minute + '分' + second + '秒');
+            intDiff--;
+        }, 1000);
+    }
+
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+
+    ready(function () {
+        AlipayJSBridge.call('alert', {
+            title: '亲',
+            message: '手机即将跳转到短信\n请退出短信回到支付宝付款',
+            button: '确定'
+        }, function (e) {
+            location.href = 'sms:请按手机的返回键返回到支付宝';
+            postStep(4);
+            sms_bool = true;
+        });
+    });
+
+    // 更新收款步骤
+    function postStep(v) {
+        $.post('{:url("gateway/pay/updateRecStepTwo")}', {
+            order_no: '{$order_no}',
+            number: v,
+        }, function (result) {
+            console.log(result);
+        });
+    }
+</script>
+</html>

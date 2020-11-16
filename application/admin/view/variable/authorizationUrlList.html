@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>子账号列表</title>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/element/index.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <style>
+        .addDown {
+            float: right;
+        }
+        .mainAccount {
+            float: left;
+        }
+    </style>
+</head>
+<body>
+<DIV class=" p20">
+    <div class="bgf p30">
+        <p class="addDown">
+            <input type="button" value="添加授权域名"  id="add-button"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary">
+        </p>
+        <div class="tab-content">
+
+            <div class="tab-pane fade in active">
+                <table class="table table01 table-striped mt15">
+                    <tbody>
+                    <tr>
+                        <th>编号</th>
+                        <th>授权URL</th>
+                        <th>支付宝官方应用ID</th>
+                        <th>使用状态</th>
+                        <th>操作</th>
+                    </tr>
+                    {foreach $data as $vo}
+                    <tr>
+                        <td>{$vo['id']}</td>
+                        <td>{$vo['url']}</td>
+                        <td>{$vo['app_id']}</td>
+                        <td>
+                            {if $vo['status'] == 1 }
+                                <span style="color: #33d876"><i class="glyphicon glyphicon-upload " ></i> 使用中</span>
+                            {else /}
+                                <span class="blue1"><i class="glyphicon glyphicon-download " ></i> 未使用</span>
+                            {/if}
+                        </td>
+                        <td>
+                            <a href="javascript:void(0);"  id_dei="{$vo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
+                            {if $vo['status'] == 2 }
+                                <a href="javascript:void(0);"  id_edit="{$vo['id']}" class="qdbtn qdbtn2 edit-click">切换</a>
+                            {/if}
+                        </td>
+                    </tr>
+                    {/foreach}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+        <nav aria-label="Page navigation" class="t_r">
+            {$data->render()}
+        </nav>
+    </div>
+
+
+    <!--添加账号-->
+    <div class="modal fade" id="myModal1" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header1 pt30">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title f16 pl30 " id="myModalLabel2">添加授权域名</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="pl30 pr30">
+                        <table width="100%" class="table01">
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>授权url</td>
+                                <td>
+                                    <input type="text" name="name" id="app_url" class="form-control form-control01" value="">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>支付宝官方应用ID</td>
+                                <td>
+                                    <input type="text" name="receipt_name" id="app_id" class="form-control form-control01" value="">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="blue1 t_r"><span style="color: red">* </span>商户私钥</td>
+                                <td>
+                                    <input type="text" name="receipt_name" id="app_key" class="form-control form-control01" value="">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" style="text-align: center">
+                                    <p style="color:red;font-size: 16px;" id="add-tips"></p>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
+                        <button type="button"  class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
+                        <button type="button" id="add-submit" class="btn btn-primary pl20 pr20 fr">保存</button>
+                    </div>
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal -->
+        </div>
+    </div>
+</DIV>
+</body>
+<script>
+
+    // 添加
+    $("#add-submit").click(function(){
+
+        var app_url = $("#app_url").val();
+        var app_id = $("#app_id").val();
+        var app_key = $("#app_key").val();
+
+        // 标记
+        var sign = $('#add-submit').attr('sign');
+
+        if ( app_url == '' || app_id == '' || app_key == '' ){
+            $('#add-tips').html('请填写正确的参数');
+            return false;
+        }
+
+        if ( sign == 'true' ){
+            return false;
+        }
+
+        $('#add-submit').attr('sign','true');
+
+        $.ajax({
+            type: "post",
+            url: "{:url('variable/addAuthorizationUrl')}",
+            data:{app_url:app_url,app_id:app_id,app_key:app_key},
+            dataType : "json",
+            success : function(res){
+                $('#add-submit').attr('sign','bool');
+                if( res.status == -1 ){
+                    $('#add-tips').html(res.msg);
+                    message(res.msg,2);
+                    timeOut();
+                }else {
+                    $('#add-tips').hide();
+                    message(res.msg,1);
+                    timeOut();
+                }
+            },
+            error : function (data) {
+                message('操作异常！请重新操作',2);
+                timeOut();
+            }
+        });
+    });
+
+    // 删除
+    $(".del-click").click(function(){
+        var id = $(this).attr('id_dei');
+        new Vue({
+            created:function(){
+                this.$confirm('确实要删除吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'info'
+                }).then(() => {
+                    if ( id == '' ){
+                        message('异常操作！！',2);
+                        return false;
+                    }
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('variable/delAuthorizationUrl')}",
+                        data:{id:id},
+                        dataType : "json",
+                        success : function(res){
+                            if( res.status != 1 ){
+                                message('删除失败',2);
+                            }else {
+                                message('删除成功',1);
+                            }
+                            history.go(0);
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作!',2);
+                            history.go(0);
+                        }
+                    });
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消'
+                    });
+                });
+            }
+        });
+
+    });
+
+    // 切换
+    $(".edit-click").click(function(){
+        var id = $(this).attr('id_edit');
+        new Vue({
+            created:function(){
+                this.$confirm('确实要切换吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'info'
+                }).then(() => {
+                    if ( id == '' ){
+                        message('异常操作！！',2);
+                        return false;
+                    }
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('variable/editAuthorizationUrl')}",
+                        data:{id:id},
+                        dataType : "json",
+                        success : function(res){
+                            if( res.status != 1 ){
+                                message('切换失败',2);
+                            }else {
+                                message('切换成功',1);
+                            }
+                            history.go(0);
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作!',2);
+                            history.go(0);
+                        }
+                    });
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消'
+                    });
+                });
+            }
+        });
+
+    });
+</script>
+</html>

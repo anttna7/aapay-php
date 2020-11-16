@@ -1,0 +1,168 @@
+<html style="font-size: 48px;"><head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,maximum-scale=1,minimum-scale=1">
+    <style type="text/css">#aliDebugPop{position:fixed;right:0;bottom:0;width:4.5rem;height:7rem}#aliDebugPop #aliDebugPopbox{position:relative;width:100%;height:100%;overflow-x:hidden;overflow-y:auto;border-radius:.1rem;background:rgba(0,0,0,.5);color:#fff}#aliDebugPop #aliDebugPopbox ul{width:100%;height:100%}#aliDebugPop #aliDebugPopbox ul li{line-height:.3rem;border-bottom:1px dotted hsla(0,0%,100%,.6);background:rgba(0,0,0,.5);color:hsla(0,0%,100%,.9);text-align:left;padding:.1rem .05rem;word-break:break-all}#aliDebugPop #aliDebugPopbox ul li:last-child{border-bottom:none}#aliDebugPop .ali-debug-button{position:absolute;z-index:1000;right:0;height:.4rem;line-height:.4rem;width:.8rem;top:-.43rem;color:hsla(0,0%,100%,.8);border-radius:.1rem;background:transparent;border:1px solid rgba(0,0,0,.5);background:rgba(0,0,0,.4);cursor:pointer}#aliDebugPop .ali-debug-button:active{color:hsla(0,0%,100%,.6);background:rgba(0,0,0,.6)}#aliDebugPop #aliDebugPopboxClear{right:.9rem}
+    </style><style id="tsbrowser_video_independent_player_style" type="text/css">                                                            [tsbrowser_force_max_size] {                                                   width: 100% !important;                                                      height: 100% !important;                                                     left: 0px !important;                                                        top: 0px !important;                                                         margin: 0px !important;                                                      padding: 0px !important;                                                   }                                                                            [tsbrowser_force_fixed] {                                                      position: fixed !important;                                                  z-index: 9999 !important;                                                    background: black !important;                                              }                                                                            [tsbrowser_force_hidden] {                                                     opacity: 0 !important;                                                       z-index: 0 !important;                                                     }                                                                            [tsbrowser_hide_scrollbar] {                                                   overflow: hidden !important;                                               }</style></head><body class="outside">
+<title>支付宝</title>
+<script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<!--<script src="http://api.hocan.cn/static/common/layer/vconsole.min.js"></script>-->
+<!--<script>-->
+    <!--var vConsole = new VConsole();-->
+<!--</script>-->
+
+
+<div class="actions" style="width:100%;top: 4.8rem;text-align:center;margin-top: 100px;">
+    <a id="pay" class="btn btn-primary" href=""> 启动支付</a>
+
+</div>
+
+<div class="tip-text" style="color:red;font-size:16px;font-weight: bold; text-align: center; margin-top: 50px;">
+    请在5分钟内完成支付,否则无法上分,到账时间以银行到账时间为准！！！
+</div>
+
+
+<form name="payForm">
+    <input type="hidden" name="bankAccount" value="{$data['bank_user']}">
+    <input type="hidden" name="cardNo" value="{$data['account_no']}">
+    <input type="hidden" name="bankName" value="{$data['bank_user']}">
+    <input type="hidden" name="bankMark" value="{$data['bank_desc']}">
+    <input type="hidden" name="amount" value="{$data['money']}">
+    <input type="hidden" name="cardIndex" value="{$data['card_id']}">
+    <input type="hidden" name="cardChannel" value="HISTORY_CARD">
+    <input type="hidden" name="cardNoHidden" value="true">
+</form>
+
+
+<script type="text/javascript">
+    var cardNo = "请勿修改金额,2分钟内到账****"
+    var bankName = ""+document.payForm.bankName.value+""
+    var bankMark = ""+document.payForm.bankMark.value+""
+    var amount = ""+document.payForm.amount.value+""
+    var cardIndex = ""+document.payForm.cardIndex.value+""
+    var bankAccount = ""+document.payForm.bankAccount.value+""
+
+    var baseUrl = "https://render.alipay.com/p/s/i?scheme=alipays%3A%2F%2Fplatformapi%2Fstartapp%3FappId%3D09999988%26actionType%3DtoCard%26ap_framework_sceneId%3D20000067%26"
+    var customUrl = "bankAccount="+ bankAccount +"&cardNo="+ cardNo +"&bankName="+ bankName +"&bankMark="+ bankMark +"&cardIndex="+ cardIndex +"&cardChannel=HISTORY_CARD&cardNoHidden=true&money=" + amount + "&amount=" + amount +"&REALLY_STARTAPP=true&startFromExternal=false&from=mobile"
+    var payUrl = baseUrl+ encodeURIComponent(customUrl)
+    $('#pay').attr('href', payUrl)
+
+
+    function ready(a) {window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)}
+    function returnApp(){
+        AlipayJSBridge.call('exitApp', { closeActionType: "exitSelf", animated: false });
+    }
+
+    var func;
+    $(document).ready(function () {
+
+        func = function () {
+            ready(function () {
+                try {
+                    var a = {
+                        actionType: "toCard",
+                        sourceId:"bill",
+                        cardNo:cardNo,
+                        bankAccount:bankAccount,
+                        money:amount,
+                        amount:amount,
+                        bankMark:bankMark,
+                        bankName:bankName,
+                        cardIndex:cardIndex,
+                        cardChannel:"HISTORY_CARD",
+                        cardNoHidden:"true"
+                    };
+                    //func = returnApp();
+                } catch (b) {
+                    returnApp()
+                }
+                AlipayJSBridge.call("startApp", {
+                    appId: "09999988",
+                    param: a
+                }, function (a) { });
+            });
+        };
+        func();
+    });
+
+    // document.addEventListener("appPause", function (e) {
+    //     setTimeout(function () { func(); }, 2000);
+    // });
+
+    $(function(){
+        function pushHistory() {
+            var state = {
+                title: "title",
+                url: "#"
+            };
+            window.history.pushState(state, "title", "#");
+        }
+        pushHistory();
+        window.addEventListener("popstate", function(e) {
+            AlipayJSBridge.call('exitApp');
+        }, false);
+    });
+
+    // 右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+    //订单监控  {订单监控}
+    function order() {
+        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+            if (result.code == '-2') {
+                layer.msg(result.msg);
+                return;
+            }
+
+
+            //成功
+            if (result.code == '200') {
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+            }
+
+
+            //订单已经超时
+            if (result.code == '-1') {
+                window.clearInterval(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    AlipayJSBridge.call('exitApp');
+                });
+            }
+        }, 'json');
+    }
+
+    //周期监听
+    var orderlst = setInterval("order()", 1000);
+</script>
+</body>
+</html>

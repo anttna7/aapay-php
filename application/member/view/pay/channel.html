@@ -1,0 +1,101 @@
+
+{extend name="./../application/member/view/common/default.html" /}
+<!--网站标题-->
+{block name="web_title"}通道收入统计{/block}
+<!--网站主体-->
+{block name="main"}
+
+
+<div class="contentbox">
+	<div class=" p20">
+		<div class="bgf p30 mt20">
+
+			<p class="f18 pb10">
+				<span>各渠道收入统计</span>
+			</p>
+
+			<table class="table table01 ">
+				<tr>
+					<th>收款通道</th>
+					<th>今日收款</th>
+					<th>昨日收款</th>
+					<th>7天收款</th>
+					<th>30天收款</th>
+				</tr>
+				{volist name="data" id="vo"}
+				<tr>
+					<td>{$vo.channel_name}</td>
+					<td><span class="blue">¥ {$vo.today_money}/</span>{$vo.today_num}</td>
+					<td><span class="green">¥ {$vo.yesterday_money}/</span>{$vo.yesterday_num}</td>
+					<td><span class="orange">¥ {$vo.weekday_money}/</span>{$vo.weekday_num}</td>
+					<td><span class="red">¥ {$vo.month_money}/</span>{$vo.month_num}</td>
+				</tr>
+				{/volist}
+
+			</table>
+		</div>
+	</div>
+</div>
+{/block}
+
+{block name="js"}
+<script src="_PUBLICSTATIC_/js/cxCalendar/js/jquery.cxcalendar.min.js"></script>
+<script>
+    $(function(){
+        //日期选择器
+        var dateFirst = $('#date_first');
+        var dateLast = $('#date_last');
+        var dateFirstApi;
+        var dateLastApi;
+
+        dateFirst.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+            dateFirstApi = api;
+        });
+
+        dateLast.cxCalendar({type:'datetime',format: 'YYYY-MM-DD HH:mm:ss'},function(api){
+            dateLastApi = api;
+        });
+
+        dateFirst.on('change', function(){
+            var firstTime = parseInt(dateFirstApi.getDate('TIME'), 10);
+            var lastTime = parseInt(dateLastApi.getDate('TIME'), 10);
+
+            if (lastTime < firstTime) {
+                dateLastApi.clearDate();
+            };
+
+            dateLastApi.setOptions({
+                startDate: firstTime
+            });
+
+            dateLastApi.gotoDate(firstTime);
+            dateLastApi.show();
+        });
+
+        //筛选
+        $(".search").click(function(){
+			var order_no = $(".order_no").val();
+			var out_trade_no = $(".out_trade_no").val();
+			var user_name = $(".user_name").val();
+			var money = $(".money").val();
+			var status = $(".status").val();
+			var start_time = $("#date_first").val();
+			var end_time = $("#date_last").val();
+
+            window.location.href="{:url('pay/order')}"+"?order_no="+order_no+"&out_trade_no="+out_trade_no+"&user_name="+user_name+"&money="+money+"&status="+status+"&start_time="+start_time+"&end_time="+end_time;
+        });
+
+        //筛选条件清除
+        $(".clear-search").click(function(){
+            window.location.href="{:url('pay/order')}";
+        });
+
+        //导出订单
+        $(".export").click(function(){
+            window.location.href="{:url('pay/exportOrder')}";
+        });
+    });
+
+
+</script>
+{/block}

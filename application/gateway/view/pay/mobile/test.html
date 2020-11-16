@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+
+<script type="text/javascript">
+
+    document.addEventListener('resume', function (event) {
+        AlipayJSBridge.call('exitApp');
+    });
+
+    var go_url='alipays://platformapi/startapp?appId=09999988&actionType=toAccount&goBack=NO&userId='+  userId +'&amount='+ amount;
+    setTimeout(function () {
+        window.location.href= go_url;
+    }, 100);
+
+</script>
+
+
+</html>

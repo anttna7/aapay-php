@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport" />
+	<meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+	<title>{block name="web_title"}{$setting.title}{/block}</title>
+	{block name="head"}{/block}
+	<link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+	<link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+	<!--element css-->
+	<link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+	<style>
+		.phoneContent {
+			display: none;
+		}
+
+		.submitForm {
+			width: 100%;
+			height: 44px;
+			background: linear-gradient(to right, #f14a5b, #ca2b3f);
+			color: #fff;
+			border-radius: 0;
+		}
+
+		@media screen and (max-width: 750px) {
+
+			html,
+			body {
+				min-width: inherit;
+			}
+
+			.pc {
+				display: none;
+			}
+
+			.phoneContent {
+				position: fixed;
+				left: 0;
+				top: 0;
+				display: flex;
+				width: 100%;
+				height: 100%;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.phone {
+				background: #fff;
+				padding: 20px;
+				border-radius: 5px;
+				width: 93.3333vw;
+			}
+
+			.loginbox {
+				width: 66.6667vw;
+				position: inherit;
+				left: inherit;
+				top: inherit;
+				margin-left: inherit;
+				margin-top: inherit;
+			}
+
+
+		}
+	</style>
+	<!--element css-->
+	{block name="css"}{/block}
+</head>
+{block name="body"}
+
+<body>
+	<!--左边菜单栏-->
+	{block name="left"}
+	<div class="leftmenu">
+		<a href="{:url('user/index/index')}">
+			<div class="logo">
+				<!--<img src="_STATIC_/images/ln.svg"> 老牛支付-->
+				<img src="{$setting.logo}"> {$setting.title}
+			</div>
+		</a>
+		<ul id="x-nav">
+			<li><a id="user_index_index" href="{:url('user/index/index')}"><i class="glyphicon glyphicon-home "></i>
+					<span>首页</span></a></li>
+			<li><a id="user_bank_index" href="{:url('user/Bank/index')}"><img
+						src="_STATIC_/images/card.svg"><span>银行卡管理</span></a></li>
+			<li><a id="user_order_index" href="{:url('user/order/index')}"><i class="glyphicon glyphicon-usd"></i>
+					<span>交易记录</span></a></li>
+			<li>
+				<a href="#user_withdrawal" class="nav-header collapsed" data-toggle="collapse">
+					<i class="glyphicon glyphicon-open"></i> <span>提现管理</span>
+				</a>
+				<ul id="user_withdrawal" toggle="off" class="nav nav-list collapse secondmenu">
+					<li><a id="user_withdrawal_index" href="{:url('user/withdrawal/index')}"><span>全额抢单列表</span></a>
+					</li>
+					<li><a id="user_withdrawal_indexsplit"
+							href="{:url('user/withdrawal/indexSplit')}"><span>分发抢单列表</span></a></li>
+				</ul>
+			</li>
+			<li><a id="user_log_index" href="{:url('user/log/index')}"><i class="glyphicon glyphicon-book"></i>
+					<span>日志</span></a></li>
+		</ul>
+	</div>
+
+	{/block}
+	<!--网站头部-->
+	{block name="header"}
+	<div class="header">
+		<div class="clearfix pl20 pr20">
+			<div class="fr">
+				{if isset($setting.mustGoogleAuth) && $setting.mustGoogleAuth == 1 &&
+				session('users.noGoogleAuth')==1}<span class="red">请重新开启设置google口令，否则下次将无法登陆!!!</span>{/if}
+				<a href="javascript:" id="clearCache">
+					<i class="glyphicon glyphicon-refresh blue1" title="清除缓存"></i>
+					清除缓存
+				</a>
+				<a href="{:url('/user/index/userconfig')}" class="pl10">
+					<i class="glyphicon glyphicon-user red"></i>
+					{:session('users.name')}
+				</a>
+				<a href="{:url('/user/Login/logout')}" class="red pl10">退出登录</a>
+			</div>
+		</div>
+		<audio src="_PUBLICSTATIC_/video/msg2.mp3" id="myaudio"></audio>
+	</div>
+
+	{/block}
+	<!--网站主体-->
+	{block name="main"}{/block}
+
+</body>
+{/block}
+
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+<script src="_PUBLICSTATIC_/js/common.js"></script>
+<!--element js-->
+<script src="_PUBLICSTATIC_/vue/vue.js"></script>
+<script src="_PUBLICSTATIC_/element/index.js"></script>
+<!--element js-->
+<!--layer-->
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<!--layer-->
+<script>
+	var myAuto = document.getElementById('myaudio');
+	$(function () {
+		setRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+		selectRel('{$Request.module}_{$Request.controller}_{$Request.action}');
+		// 清除缓存
+		$('#clearCache').click(function () {
+			$.ajax({
+				url: "{:url('index/clearCache')}",
+				success: function (e) {
+					if (e.code == 1) {
+						message('清除缓存成功');
+					}
+				}
+			});
+		});
+
+
+		{ if session('users.id') > 0}
+		withdrawalData();
+		setInterval(withdrawalData, 20000);
+		{
+			/if}
+		});
+
+	function withdrawalData() {
+		$.ajax({
+			url: "{:url('index/getWithdrawal')}",
+			success: function (e) {
+				if (e.code == 1) {
+					myAuto.play();
+					notice(e.msg);
+				} else {
+					myAuto.pause();
+				}
+			}
+		});
+	}
+
+</script>
+{block name="js"}{/block}
+<script src="_PUBLICSTATIC_/js/jquery.cookie.js"></script>
+
+</html>

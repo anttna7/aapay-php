@@ -1,0 +1,71 @@
+<html >
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title></title>
+<body>
+</body>
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+<script src="https://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.inc.min.js"></script>
+<script>
+
+
+    function ready(a) {
+        window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
+    }
+
+
+    //右上角菜单
+    AlipayJSBridge.call('setOptionMenu', {
+        icontype: 'filter',
+    });
+    AlipayJSBridge.call('showOptionMenu');
+    document.addEventListener('optionMenu', function (e) {
+        AlipayJSBridge.call('showPopMenu', {
+            menus: [{
+                name: "查看帮助1",
+                tag: "tag1",
+            },
+                {
+                    name: "我要投诉2",
+                    tag: "tag2",
+                }
+            ],
+        }, function (e) {
+            console.log(e);
+        });
+    }, false);
+
+    ready(function () {
+
+        var bbbb = 'alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=';
+        var aaa = 'taobao://www.alipay.com/?appId=10000007&qrcode='+encodeURIComponent(bbbb);
+
+        AlipayJSBridge.call("pushWindow", {
+            url: aaa,
+            param: {}
+        });
+
+        //
+        setTimeout(function () {
+            AlipayJSBridge.call('exitApp');
+        },100);
+    });
+
+    $(function(){
+        function pushHistory() {
+            var state = {
+                title: "title",
+                url: "#"
+            };
+            window.history.pushState(state, "title", "#");
+        }
+        pushHistory();
+        window.addEventListener("popstate", function(e) {
+            AlipayJSBridge.call('exitApp');
+        }, false);
+    });
+</script>
+
+</html>

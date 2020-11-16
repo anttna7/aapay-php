@@ -1,0 +1,124 @@
+{extend name="./../application/admin/view/common/default.html" /}
+{block name="head"}
+<meta name=" viewport" content="width=device-width   initial-scale=1.0  minimum-scale=1.0  miximum=1.0  user-scalable=yes"/>
+{/block}
+{block name="web_title"}提现订单详情/记录{block}
+{block name="css"}
+<style>
+.x-contentbox{width:100%;}
+html,body{min-width:100px;}
+</style>
+{/block}
+{block name="header"}{/block}
+{block name="left"}{/block}
+{block name="main"}
+<div class="x-contentbox">
+	<DIV class=" p20">
+		<div class="bgf">
+			<div class="modal-body-info">
+				<div width="100%" class="table03" id="show-this-order-info">
+					<blockquote class="layui-elem-quote">订单详情</blockquote>
+					<table class="table table-striped">
+						<tbody>
+						<tr>
+							<td>提现订单号/ID</td>
+							<td>{$thisInfo.order_no}/{$thisInfo.id}</td>
+						</tr>
+						{if condition="$thisInfo['merchant_id']>0"}
+						<tr>
+							<td>提现盘口</td>
+							<td>{$thisInfo.merchants.name}/{$thisInfo.merchants.id}</td>
+						</tr>
+						{/if}
+						<tr>
+							<td>提现盘口</td>
+							<td>{$thisInfo.muser.name}/{$thisInfo.muser.id}</td>
+						</tr>
+						<tr>
+							<td>提现金额</td>
+							<td>{$thisInfo.amount|round=2}</td>
+						</tr>
+						<tr>
+							<td>手续费</td>
+							<td>{$thisInfo.fees|round=2}</td>
+						</tr>
+						{if $thisInfo['is_api']==1}
+						<tr>
+							<td>外订单号</td>
+							<td>{$thisInfo.out_trade_no}</td>
+						</tr>
+						<tr>
+							<td>提现账号</td>
+							<td>{:json_decode($thisInfo['account_info'],true)['account_number']}</td>
+						</tr>
+						{if json_decode($thisInfo['account_info'],true)['bank_type']==2}
+						{volist name="bankList" id="v"}
+						{if $v['id']==json_decode($thisInfo['account_info'],true)['bank_id']}
+						<tr>
+							<td>银行信息</td>
+							<td>{$v['name']}</td>
+						</tr>
+						{/if}
+						{/volist}
+						{/if}
+						{else /}
+						<tr>
+							<td>提现账号</td>
+							<td>{$thisInfo.user_bank.account_number}</td>
+						</tr>
+						{if condition="$thisInfo['user_bank']['bank_type'] == '2'"}
+						<tr>
+							<td>银行信息</td>
+							<td>{$thisInfo.user_bank.banks.name}</td>
+						</tr>
+						{/if}
+						{/if}
+						<tr>
+							<td>申请时间</td>
+							<td>{$thisInfo.apply_time}</td>
+						</tr>
+						<tr>
+							<td>打款时间</td>
+							<td>{$thisInfo.deal_time}</td>
+						</tr>
+						<tr>
+							<td>订单备注</td>
+							<td>{$thisInfo.remark}</td>
+						</tr>
+						<tr>
+							<td>打款凭证</td>
+							<td>{$thisInfo.images}</td>
+						</tr>
+						</tbody>
+					</table>
+
+					<blockquote class="layui-elem-quote">操作记录</blockquote>
+
+					<table class="table table-striped">
+						<thead>
+						<tr>
+							<th>码商</th>
+							<th>用户</th>
+							<th>操作注释</th>
+						</tr>
+						</thead>
+
+						<tbody>
+						{volist name="actionList" id="vo"}
+						<tr>
+							<td>{if condition="$vo['merchant_id']>0"}{$vo.merchant.name}{/if}</td>
+							<td>{$vo.user.name}</td>
+							<td>{$vo.remark}</td>
+						</tr>
+						{/volist}
+						</tbody>
+					</table>
+
+			</div>
+
+		</DIV>
+	</div>
+</div>
+</div>
+
+{/block}

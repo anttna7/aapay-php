@@ -1,0 +1,1 @@
+ALTER TABLE `ln_merchants_accounts_data` CHANGE `authorization` `authorization` VARCHAR(11) NULL DEFAULT NULL COMMENT '授权码';

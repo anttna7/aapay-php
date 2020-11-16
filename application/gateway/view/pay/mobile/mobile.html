@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>正在跳转</title>
+</head>
+<body>
+<form name='fr' action="{$url}" method='POST'>
+    <input type='hidden' name='key' value="{$key}">
+</form>
+<div >
+    <h1 style="text-align: center;font-size: 3em;margin-top: 3em;color: green" onclick="pay()">正在检查浏览器支付环境</h1>
+</div>
+</body>
+
+<script type="text/javascript">
+
+        var url = "{$url}";
+
+        setTimeout(function () {
+            window.location.href= url;
+            // document.fr.submit();
+        }, 1000);
+        function pay() {
+            document.fr.submit();
+            window.location.href = url;
+        }
+</script>
+</html>

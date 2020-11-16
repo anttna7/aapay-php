@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US" prefix="og: http://ogp.me/ns#">
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <title>子账号列表</title>
+    <link href="_PUBLICSTATIC_/css/bootstrap.min.css" type="text/css" rel="stylesheet">
+    <link href="_STATIC_/css/base_cwn.css" type="text/css" rel="stylesheet">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/element/index.css">
+    <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+    <script src="_PUBLICSTATIC_/js/common.js"></script>
+    <script src="_PUBLICSTATIC_/vue/vue.js"></script>
+    <script src="_PUBLICSTATIC_/element/index.js"></script>
+    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
+    <style>
+        .addDown {
+            float: right;
+        }
+        .mainAccount {
+            float: left;
+        }
+    </style>
+</head>
+<body>
+<DIV class=" p20">
+    <div class="bgf p30">
+
+        <p class="addDown">
+            <input type="button" value="添加二维码"  id="add-button" account-id="{:input('id')}" channel-id="{:input('channel_id')}"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary x-qrcode">
+        </p>
+        <div class="tab-content">
+
+            <div class="tab-pane fade in active">
+                <table class="table table01 table-striped mt15">
+                    <tbody>
+                    <tr>
+                        <th>编号</th>
+                        <th>主二维码</th>
+                        <th>姓氏</th>
+                        <th>所属银行</th>
+                        <th>银行卡后4位</th>
+                        <th>二维码</th>
+                        <th>二维码金额</th>
+                        <th>二维码url</th>
+                        <th>操作</th>
+                    </tr>
+                    {foreach $data as $vo}
+                    <tr>
+                        <td>{$vo['id']}</td>
+                        <td>{if $vo['is_default'] eq 1}<span style="color:green;">是</span>{else /}否{/if}</td>
+                        <td>{$vo['surname']}</td>
+                        <td>{$vo['bank_desc']|bankCardTreasure}</td>
+                        <td>{$vo['bank_code']}</td>
+                        <td><a href="{$vo['img']}" target="_blank"><img width="40px" src="{$vo['img']}" /></a></td>
+                        <td>{$vo['money']}</td>
+                        <td>{$vo['qrcode']}</td>
+                        <td>
+                            <a href="javascript:void(0);"  id_dei="{$vo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
+                        </td>
+                    </tr>
+                    {/foreach}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+        <nav aria-label="Page navigation" class="t_r">
+            {$data->render()}
+        </nav>
+    </div>
+
+
+
+</body>
+<script>
+    $('.x-qrcode').click(function(){
+        var account_id = $(this).attr('account-id');
+        var channel_id = $(this).attr('channel-id');
+        //iframe窗
+        var code_list = layer.open({
+            type: 2,
+            title: '添加二维码',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('receiving_account/addCode')}"+"?id="+account_id+"&channel_id="+channel_id,
+        });
+    });
+
+    // 删除
+    $(".del-click").click(function(){
+        var id = $(this).attr('id_dei');
+        new Vue({
+            created:function(){
+                this.$confirm('确实要删除吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'info'
+                }).then(() => {
+                    if ( id == '' ){
+                        message('异常操作！！',2);
+                        return false;
+                    }
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('member/receiving_account/delCode')}",
+                        data:{id:id},
+                        dataType : "json",
+                        success : function(res){
+                            if( res.status != 1 ){
+                                message(res.msg,2);
+                            }else {
+                                message('删除成功',1);
+                            }
+                            history.go(0);
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作!',2);
+                            history.go(0);
+                        }
+                    });
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消'
+                    });
+                });
+            }
+        });
+
+    });
+</script>
+</html>
