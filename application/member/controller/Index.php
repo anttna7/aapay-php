@@ -15,7 +15,7 @@ class Index extends MemberBase
        // model('Channels')->update(['is_float'=>1],['id'=>20]);
        //p(channlesListSign(2));
         $noticesMdl = model('SystemsNotices');
-        $notices = $noticesMdl->getList(['switch' => 1, 'crowd' => ['in', '1,3']], 5, [], 'order asc');
+        $notices = $noticesMdl->getList(['switch' => 1, 'crowd' => ['in', '1,3'], 'unit_id' => ['in', '-1, '.$this->merchants['unit_id']]], 5, [], 'order asc');
         $noticesList = collection($notices['list'])->toArray();
 
         // 准备条件

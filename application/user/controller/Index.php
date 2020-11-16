@@ -17,7 +17,7 @@ class Index extends UserBase
     {
 
         $noticesMdl = model('SystemsNotices');
-        $noticesWhere = ['switch' => 1, 'crowd' => ['in', '2,3']];
+        $noticesWhere = ['switch' => 1, 'crowd' => ['in', '2,3'], 'unit_id' => ['in', '-1, '.$this->users['unit_id']]];
         $notices = $noticesMdl->getList($noticesWhere, 5, [], 'order asc');
         $noticesList = collection($notices['list'])->toArray();
 

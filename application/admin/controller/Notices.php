@@ -28,6 +28,7 @@ class Notices extends AdminBase
             ->Switch($switch)
             ->IsStick($is_stick)
             ->order('order')
+            ->UnitId(session('admin')['unit_id'])
             ->paginate(10);
         $this->assign([
             'list'  => $datas->all(),
@@ -45,13 +46,14 @@ class Notices extends AdminBase
     {
         if ($this->request->isPost()) {
             $postData = input('post.');
-
+    
             // 验证
             $res = $this->validate($postData, 'SystemsNoticesValidate');
             if (true !== $res) {
                 return json(['code' => 0, 'msg' => $res]);
             }
 
+            $postData['unit_id'] = session('admin')['unit_id'];
             $result = model('SystemsNotices')->addEditData($postData, false);
 
             // 日志
@@ -77,6 +79,7 @@ class Notices extends AdminBase
                 return json(['code' => 0, 'msg' => $res]);
             }
 
+            $postData['unit_id'] = session('admin')['unit_id'];
             $result = model('SystemsNotices')->addEditData($postData);
 
             // 日志

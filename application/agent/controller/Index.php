@@ -19,19 +19,19 @@ class Index extends AgentBase
     public function index()
     {
         //p(getVariable('setting'));
+        $users = model('Agents')->with('agentsBalance')->where('id', session('agents.id'))->find();
         $noticesMdl = model('SystemsNotices');
-        $noticesWhere = ['switch' => 1, 'crowd' => ['in', '2,3']];
+        $noticesWhere = ['switch' => 1, 'crowd' => ['in', '2,3'], 'unit_id' => ['in', '-1,'.$users['unit_id']]];
         $notices = $noticesMdl->getList($noticesWhere, 5, [], 'order asc');
         $noticesList = collection($notices['list'])->toArray();
-
         $bankType = config('dictionary')['bank_type'];
 		$view_data = [
             'bankType'      => $bankType,
             'noticesList'   => $notices['list'], // 公告列表（5条）
-            'service'       => getVariable('service'), // 联系客服
+            'service'       => getVariable('service', $users['unit_id']), // 联系客服
             'isStick'       => cookie('alert') == 1 && !empty($noticesList) && min(array_column($noticesList, 'is_stick')) != 2, //是否弹窗
             'stickId'       => $noticesMdl->where($noticesWhere)->order(['order asc'])->value('id'), // 公告弹窗ID
-            'users'         => model('Agents')->with('agentsBalance')->where('id', session('agents.id'))->find(),
+            'users'         => $users,
             'apiDomain'     => url('gateway/index/unifiedorder') . '?format=json'
 		];
 		//p($view_data['users']);
