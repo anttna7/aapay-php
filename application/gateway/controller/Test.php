@@ -24,7 +24,7 @@ class Test
         ];
         $data['sign'] = model('Sign', 'service')->getSign($mch_key, $data);
         p($data);
-        $res = Http::sendRequest('http://api.hocan.cn/index/unifiedorder?format=json', $data);
+        $res = Http::sendRequest('http://gateway.shunfengzhifu.net/index/unifiedorder?format=json', $data);
         dump($data);
         p($res);
     }
