@@ -1,0 +1,1 @@
+ALTER TABLE `ln_agents_withdrawal` ADD `unit_id` int(11) NULL DEFAULT '-1' COMMENT '平台ID';

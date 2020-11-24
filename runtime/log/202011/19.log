@@ -1,0 +1,171 @@
+---------------------------------------------------------------
+[ 2020-11-19T09:52:11+08:00 ] 114.86.227.108 GET user.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.003069s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.005830s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001660s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T10:42:14+08:00 ] 223.70.163.86 GET admin.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.003104s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.006040s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` IS NULL LIMIT 1 [ RunTime:0.001021s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => NULL,
+  'partitions' => NULL,
+  'type' => NULL,
+  'possible_keys' => NULL,
+  'key' => NULL,
+  'key_len' => NULL,
+  'ref' => NULL,
+  'rows' => NULL,
+  'filtered' => NULL,
+  'extra' => 'Impossible WHERE',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T10:52:31+08:00 ] 114.86.227.108 GET user.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.002051s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.004010s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001493s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T11:52:51+08:00 ] 114.86.227.108 GET user.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.002815s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.005241s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001172s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T12:53:11+08:00 ] 114.86.227.108 GET user.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.002830s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.005576s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001419s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T13:53:32+08:00 ] 114.86.227.108 GET user.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.002977s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.005585s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001375s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T15:42:43+08:00 ] 36.99.136.143 GET user.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.003013s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.005903s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001557s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T16:21:57+08:00 ] 61.148.245.94 GET admin.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.002859s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.004508s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` IS NULL LIMIT 1 [ RunTime:0.000938s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => NULL,
+  'partitions' => NULL,
+  'type' => NULL,
+  'possible_keys' => NULL,
+  'key' => NULL,
+  'key_len' => NULL,
+  'ref' => NULL,
+  'rows' => NULL,
+  'filtered' => NULL,
+  'extra' => 'Impossible WHERE',
+) ]
+---------------------------------------------------------------
+[ 2020-11-19T18:53:19+08:00 ] 58.247.68.18 GET user.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.002816s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.005544s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001389s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]

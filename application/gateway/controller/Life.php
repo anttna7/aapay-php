@@ -23,11 +23,11 @@ class Life extends GatewayBase
             )
         );
 
-        if (strpos($url, 'http://') !== 0 && strpos($url, 'https://') !== 0) {
-            return 'Bad url.';
-        }
         $context = stream_context_create ( $opts );
 
+	if (strpos($url, 'http') !== 0) {
+		return 'Bad url.';
+	}
         $result = file_get_contents ( $url, false, $context );
         return $result;
     }

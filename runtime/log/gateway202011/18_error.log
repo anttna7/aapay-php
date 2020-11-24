@@ -1,0 +1,15 @@
+---------------------------------------------------------------
+[2020-11-18T00:08:20+08:00] 183.192.60.158 GET gateway.shunfengzhifu.net//gateway/life/sendPostRequst
+[ error ] [0]方法参数错误:url[/data/aapay/thinkphp/library/think/App.php:431]
+---------------------------------------------------------------
+[2020-11-18T00:08:59+08:00] 183.192.60.158 POST gateway.shunfengzhifu.net//gateway/life/sendPostRequst
+[ error ] [0]方法参数错误:url[/data/aapay/thinkphp/library/think/App.php:431]
+---------------------------------------------------------------
+[2020-11-18T00:11:11+08:00] 183.192.60.158 POST gateway.shunfengzhifu.net//gateway/life/sendPostRequst
+[ error ] [0]方法参数错误:url[/data/aapay/thinkphp/library/think/App.php:431]
+---------------------------------------------------------------
+[2020-11-18T00:56:42+08:00] 183.192.60.158 POST gateway.shunfengzhifu.net/gateway/life/sendPostRequst
+[ error ] [8]未定义变量: str[/data/aapay/application/gateway/controller/Life.php:28]
+---------------------------------------------------------------
+[2020-11-18T00:57:27+08:00] 183.192.60.158 POST gateway.shunfengzhifu.net/gateway/life/sendPostRequst
+[ error ] [2]file_get_contents(): php_network_getaddresses: getaddrinfo failed: Name or service not known[/data/aapay/application/gateway/controller/Life.php:31]

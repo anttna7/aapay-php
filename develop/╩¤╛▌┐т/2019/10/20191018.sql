@@ -1,0 +1,1 @@
+ALTER TABLE `ln_pay_nomatch_orders` CHANGE `mark` `mark` VARCHAR(300) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '无匹配订单备注';

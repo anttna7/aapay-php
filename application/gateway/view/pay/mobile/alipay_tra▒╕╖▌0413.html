@@ -1,205 +1,104 @@
-<!DOCTYPE html>
-<!-- saved from url=(0044)https://abc.85011.cn/order/pay?order_id=4103 -->
-<html style="font-size: 188px;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no,minimal-ui">
-    <meta name="format-detection" content="telephone=no">
-    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE11">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<!-- saved from url=(0044)https://anyi666.com/pay/12019030921281316216 -->
+<html lang="zh-cn">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>扫码支付</title>
-    <meta name="keywords" content="">
-    <meta name="description " content="">
-    <link rel="shortcut icon" href="https://abc.85011.cn/myweb.ico">
-    <script type="text/javascript" src="_STATIC_/wang_xin/jquery-1.8.3.min.js"></script>
-    <script type="text/javascript" src="_STATIC_/wang_xin/rem.js"></script>
-    <script type="text/javascript" src="_STATIC_/wang_xin/layui.js"></script>
-    <link rel="stylesheet" type="text/css" href="_STATIC_/wang_xin/base.css" media="all">
-    <link rel="stylesheet" type="text/css" href="_STATIC_/wang_xin/layui.css" media="all">
-    <link rel="stylesheet" type="text/css" href="_STATIC_/wang_xin/pay.css" media="all">
-    <style type="text/css">
-        body{text-align:center}
-        .big_body{
-            margin:0 auto;
-            max-width: 500px;
-            height:100%;
-        }
-        .mybody{
-            margin: 0px auto;text-align: center;
-            margin-top: 0px;
-            padding: 1px 15px;
-            height:100%;
-        }
-        .grad{
-            background: -webkit-linear-gradient(#2C9BA4, #1C5D95); /* Safari 5.1 - 6.0 */
-            background: -o-linear-gradient(#2C9BA4, #1C5D95); /* Opera 11.1 - 12.0 */
-            background: -moz-linear-gradient(#2C9BA4, #1C5D95); /* Firefox 3.6 - 15 */
-            background: linear-gradient(#2C9BA4, #1C5D95); /* 标准的语法 */
-        }
-        .main{
-            margin-top: 30px;text-align: center;
-            border-radius: 5px;background-color: #FFF;
-            /*box-shadow: 0px 10px 20px #888888;*/
-            position: relative;
-        }
-        .main .head{
-            margin-top: 0px;padding: 0px 15px;
-            text-align: center;
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="Cache-Control" content="no-siteapp">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/rec/bootstrap.min.css">
+    <link rel="stylesheet" href="_PUBLICSTATIC_/rec/td.css">
+    <script src="_PUBLICSTATIC_/rec/jquery.min.js"></script>
+</head>
 
-        }
-        .main .imgbody{
-            padding: 30px 10%;
-            text-align: center;
-        }
-        .center{
-            text-align: center;
-        }
-        .left{
-            text-align: left;
-        }
-        .main .img{
-            margin: 0px auto;
-            width: 80%;
-            display: none;
-        }
-        .main .loading{
-            max-width: 200px;
-            margin: 40px auto;
-            padding: 0px 0px;
-            width: 40%;
-        }
-        .main .loading .loading_i{
-            font-size: 120px;
-        }
-        .yuan{
-            position: absolute;
-            top: 50%;
-            -webkit-transform: translateX(-50%) translateY(-50%);
-            -webkit-transform: translateX(-50%) translateY(-50%);
-            -moz-transform: translateX(-50%) translateY(-50%);
-            -ms-transform: translateX(-50%) translateY(-50%);
-            transform: translateX(-50%) translateY(-50%);
-            width:20px;
-            height:20px;
-            border-radius: 10px;
-
-        }
-        .grad_yuan{
-            background: -webkit-linear-gradient(#2B879E, #30869D); /* Safari 5.1 - 6.0 */
-            background: -o-linear-gradient(#2B879E, #30869D); /* Opera 11.1 - 12.0 */
-            background: -moz-linear-gradient(#2B879E, #30869D); /* Firefox 3.6 - 15 */
-            background: linear-gradient(#2B879E, #30869D); /* 标准的语法 */
-        }
-        .left_yuan{
-            left: 0px;
-        }
-        .right_yuan{
-            right:-20px;
-        }
-        .yingying{
-            height: 12px;
-            background-color: #7698BD;
-            margin: 0px auto;
-            border-bottom-left-radius:5px;
-            border-bottom-right-radius: 5px;
-        }
-        .span{
-            font-size: 14px;color: #333333;line-height: 26px;display: inline-block;
-            position: relative;
-            top:-2px;
-        }
-        .warning{
-            font-size: 16px;
-        }
-        .zhifubao_wait{
-            position: absolute;
-            left:0;
-            height: 100%;
-            z-index: 999;
-            width:100%;
-            background-size: 100%;
-            left:-100%;
-        }
-        .zhifubao_wait .a1{
-            width:100%;
-            margin-top: 190px;
-            color: #fff;
-        }
-        .zhifubao_wait .a2{
-            width:80%;
-            margin-top: 20px;
-            border-radius: 8px;
-            font-size: 15px;
-            height: 45px;
-            line-height: 45px;
-        }
-        .zhifubao_wait .a3{
-            width:100%;
-            margin-top: 20px;
-            color: #fff;
-        }
-
-    </style>
-    <script src="_PUBLICSTATIC_/layer/layer.js"></script>
-    <link id="layuicss-layer" rel="stylesheet" href="_STATIC_/wang_xin/layer.css" media="all"></head>
 <body>
-<div class="zhifubao_wait">
-    <div class="a1">
-        <div style="color: #eee">充值金额</div>
-        <div style="margin-top: 8px;font-size: 40px;"><b class="amount">0</b>元</div>
-        <div style="margin-top: 8px;color: #eee">充值单号:<span class="order_no"></span></div>
-    </div>
-    <button id="wait_button" class="layui-btn layui-btn-primary  layui-btn-disabled a2"></button>
-
+<div class="dialog-copy-bg" style="display: none">
 </div>
-<div class="big_body">
-    <!--<div class="layui-bg-green title " >扫码充值</div>-->
-    <div class="mybody grad">
-        <div class="main">
-            <div class="yuan left_yuan grad_yuan"></div>
-            <div class="yuan right_yuan grad_yuan"></div>
-            <div class="head"><div style="border-bottom: 1px #eee dashed;padding: 15px 0px;">支付宝支付中心</div></div>
-            <div class="imgbody">
-                <!--<div class="center " style="font-size: 16px;margin-bottom: 10px;">支付宝 支付</div>-->
-                <div class="center" style="font-size: 16px;margin-bottom: 0px;">
-                    <font size="4" color="red">有效期：</font>
-                    <strong id="minute_show"><s></s>00分</strong>
-                    <strong id="second_show"><s></s>00秒</strong>
+
+
+<header class="hidden-xs" style="margin-top: -20px;">
+    <div class="header">
+
+    </div>
+    <div class="logo-wx">
+        <div class="am-g container wx-container">
+            <img src="_PUBLICSTATIC_/rec/alipay.png" alt=""><span>我的收银台</span></div>
+    </div>
+</header>
+<div class="wx-title visible-xs">
+    <h3>订单号：<span class="order_no"></span></h3>
+</div>
+<div class="am-g container wx-container ">
+    <div class="m_t">
+        <div class="pay-title-l">
+            <p class="hidden-xs"><i>订单号：<span class="order_no"></span></i></p>
+            <p class="time-item">
+                <font size="4" color="red">有效期：</font>
+                <strong id="minute_show"><s></s>00分</strong>
+                <strong id="second_show"><s></s>00秒</strong>
+                <!-- <span></p><p><font size="4">超时</font><font size="5" color="red">无效!</font><font size="4">重复支付</font><font size="5" color="red">无效!</font></span> </p> -->
+                <span>
+            </span></p>
+            <p>
+                <font size="4" color="red">支付宝提示</font>
+                <font size="4">到账时间为2小时内到账，</font>
+                <font size="4" color="red">实际到账时间稳定3分钟内</font>
+                <font size="4">，请放心支付！</font>
+
+            </p>
+
+        </div>
+        <span class="hidden-xs"><b class="amount">0</b>元</span>
+    </div>
+</div>
+<section class="content">
+    <div class="am-g container xs-container wx-container wx-container-shadow">
+        <div class="col-sm-7 col-lg-6 wx-l">
+            <h4>
+                <p style="font-size: 18px;">支付宝扫码转账<font color="red" class="amount"></font>元，请勿修改金额，否则不能到账！
+                    <!--         <font color="red">99.93</font>元，--><!-- <font color="red">才会</font>上分！</p> -->
+                </p></h4>
+            <div class="wx-qr-box">
+                <div class="ewm">
+                    <!--
+<div class="ewm_b">
+    <p id="btnWx11">启动支付宝支付</p>
+</div> -->
+                    <br>
+                    <div class="ewm_c">
+                        <div id="qrDiv" style="display: none"></div>
+                        <img
+                                alt="" class="img-responsive" id="qrImg" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($order.alipay_auth)}">
+                    </div>
+
                 </div>
-                <div class="center" style="font-size: 22px;color: red;margin-bottom: 8px;"><span class="span">充值金额：</span><b class="amount">0</b></div>
-                <div class="center" style="font-size: 16px;margin-bottom: 0px;"><span class="span">订单号：</span><p class="order_no"></p></div>
-                <br>
-                <!--<div class="center" style="font-size: 20px;margin-bottom: 0px;color: red" id="aaaaaa">-->
-                <!--<h1>1.如果进入支付宝提示交易异常或无法支付，请把手机支付宝进程杀死！再重新点击支付</h1>-->
-                <!--<h1>2.如果h5无法支付，请截图扫码支付！</h1>-->
-                <!--&lt;!&ndash;<h1>2.如果杀死进程还是无法支付！请重新生成订单</h1>&ndash;&gt;-->
-                <!--</div>-->
-                <!--<div class="center " style="font-size: 12px;"></div>-->
-                <!--<img class="img" src="data:image/png;base64," />-->
-                <!--<img class="img" id="qrImg" src="_PUBLICSTATIC_/images/loading.gif" style="display: inline-block;" >-->
-                <img class="img" id="qrImg" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($order.alipay_auth)}" style="display: inline-block;">
-                <!--<div>-->
-                <!--<t style="color:red;font-size: 16px;">手机淘宝用户点击跳转支付！</t><br>-->
-                <!--</div>-->
-                <div class="center" style="margin-top:10px;">
-                    <a id="zhijiezhifu1" class="layui-btn  layui-btn-warm" style="width:100%;height:46px;line-height: 46px;font-size: 20px;border-radius: 8px;" href="javascript:pay()">直接支付(无需等待)</a>
-                </div>
-                <!--<div class="center" style="margin-top:10px;">-->
-                <!--<a id="zhijiezhifu" class="layui-btn  layui-btn-warm" style="width:100%;height:46px;line-height: 46px;font-size: 20px;border-radius: 8px;" href="javascript:javascript()">手机淘宝直接支付</a>-->
-                <!--</div>-->
-                <div class="left" style="margin-top:10px;">
-                    截图扫码方式(电脑端可以直接扫码支付)：
-                </div>
-                <div class="left" style="margin-top:10px;">
-                    <span id="Span1" class="warning"><small>步骤一：将二维码截屏保存至相册 <br> 步骤二：打开支付宝扫一扫，右上角从相册选择图片(查看) <br> 步骤三：完成支付即可到账<br><span style="color:red;"> 注意：如果无法唤起支付，请保存截图并用支付宝扫一扫后，再点击返回手机桌面再返回支付宝</span></small></span>
-                </div>
+
 
             </div>
         </div>
-        <div class="yingying" style="width:90%"></div>
-        <div class="yingying" style="width:80%;background-color: #3F71A2"></div>
+
+        <div class="iospayweixinbtn"
+             style="margin-top: 10px;text-align:left;padding: 15px;font-size:14px;line-height:26px;font-weight:600;">
+            请按下面步骤进行支付:<br>
+            1、请截屏保存到相册<br>
+            2、手动打开支付宝&gt;选择[扫一扫]<br>
+            <img style="width: 100%" src="_PUBLICSTATIC_/rec/s1.png"><br>
+            3、选择相册&gt;选择二维码图片&gt;完成支付<br>
+            <img style="width: 100%" src="_PUBLICSTATIC_/rec/s2.png"><br>
+        </div>
+
+        <div class="col-sm-5 col-lg-6 wx-r hidden-xs">
+            <img src="_PUBLICSTATIC_/rec/phone-bg-alipay.png" alt="" class="img-responsive"></div>
+        <!-- <div class="helpHtml"><p>欢迎使用 <b>支付接口</b>&nbsp;此处由商户自定义设置收款帮助</p><p>这是微信通道，请在微信内打开该页</p><p><br></p></div>  -->
     </div>
-</div>
-<script src="_STATIC_/wang_xin/alipayjsapi.inc.min.js"></script>
+</section>
+<footer class="hidden-xs">
+
+</footer>
+
 <script type="text/javascript">
 
     var loginId = "84752250@qq.com";
@@ -212,7 +111,7 @@
     var turl = 0;
     var is = false;
 
-    var openRed = '{$order.alipay_auth}';
+    var openTra = '{$order.alipay_auth}';
     $("#btnWx11").click(function () {
         //window.location.href = "alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=https%3A%2F%2Fanyi666.com%2Fpay%2Fjump%3Fmoney%3D100.00%26trade_no%3D12019030921281316216%26accountId%3D2088802510225595%26mark%3D";
     })
@@ -225,6 +124,7 @@
         $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
 
             if (result.code == '-1') {
+
                 document.getElementById("qrImg").src = timeout_img;
                 clearTimeout(orderlst);
                 return;
@@ -240,25 +140,17 @@
 
             //成功
             if (result.code == '200') {
+
                 document.getElementById("qrImg").src = success_img;
                 clearTimeout(orderlst);
-                layer.confirm('支付成功', {
-                    icon: 1,
-                    title: '支付成功',
-                    btn: ['我知道了'] //按钮
-                }, function () {
-                    location.href = result.data.success_url;
-                });
             }
 
             //支付二维码
             if (result.code == '100' && updateQrImg == 0) {
 
-                qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(openRed);
+                qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(openTra);
                 $('#qrImg').attr("src", qrcode_img);
-                // $('#qrImg').hide();
-                // $('#aaaaaa').show();
-
+                //pay();
                 turl = 1;
                 updateQrImg = 1;
             }
@@ -281,38 +173,10 @@
         return -1;
     }
 
-    var ua = navigator.userAgent;
+    var _h5url = "{:url('gateway/pay/openAuthAlipay', ['order_no' => $order.order_no])}";
 
-    var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
-
-        isIphone =!ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
-
-        isAndroid = ua.match(/(Android)\s+([\d.]+)/),
-
-        isMobile = isIphone || isAndroid;
-
-    var _url = "{:url('gateway/pay/openTra', ['order_no' => $order.order_no,'sign'=>'true'])}";
-
-    var _taobaoh5url = "{:url('gateway/pay/taobaoH5')}"+'?url='+_url;
-
-    var _alipayh5url = "alipays://platformapi/startapp?appId=20000067&url="+encodeURIComponent(_url);
-
-    //var _alipayh5url = "{:url('gateway/pay/alipayH5')}"+'?url='+_url+'&sign=true';
-
-    // window.location.href ="alipays://platformapi/startapp?appId=20000691&url=" + encodeURIComponent(_url);
-
-    //判断
-    // if(isMobile) {
-    //     location.href=_alipayh5url;
-    // }
-
-    function javascript(){
-        location.href=_taobaoh5url;
-    }
-
-    function pay() {
-        location.href=_alipayh5url;
-        // window.location.href = "alipays://platformapi/startapp?url=" + escape(_url) + "&appId=20000067";
+    function pay(){
+        //location.href=_h5url;
     }
 
     var orderlst = setInterval("order()", 1000);
@@ -337,17 +201,7 @@
             }
         }, 1000);
     }
-
-    var index_con = layer.confirm('去跳转无法进行支付，请返回截图扫码支付', {
-        icon: 1,
-        title: '温馨提示',
-        btn: ['我知道了'] //按钮
-    }, function () {
-        layer.close(index_con);
-        location.href=_alipayh5url;
-    });
 </script>
-
 
 
 </body>

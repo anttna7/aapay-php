@@ -1,0 +1,3 @@
+ALTER TABLE `ln_merchants_accounts_data` ADD `alipay_gateway_cookie` VARCHAR(100) NOT NULL DEFAULT '0' COMMENT '支付宝网关cookie';
+
+INSERT INTO `ln_channels` (`id`, `name`, `code_name`, `rate`, `number`, `switch`, `logo`, `create_time`, `update_time`, `delete_time`, `min_amount`, `max_amount`, `type`, `sign`, `is_float`) VALUES (26, '卡转支付宝', 'AlipayGateway', '0.200', '', '1', '/static/admin/images/zfb.png', '0', '0', NULL, '0.01', '50000.00', 'alipay', '0', '0');

@@ -19,7 +19,7 @@ return [
     // 用户名
     'username'        => 'root',
     // 密码
-    'password'        => 'Mysql123$',
+    'password'        => 'zP5vUqJ0ITlJcYrxlTMFlkODWjKc3ZS=',
     // 端口
     'hostport'        => '3306',
     // 连接dsn

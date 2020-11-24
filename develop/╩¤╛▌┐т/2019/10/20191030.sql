@@ -1,0 +1,3 @@
+ALTER TABLE `ln_merchants_accounts_solid_code`  ADD `record_date` INT(11) NOT NULL DEFAULT '1' COMMENT '记录操作的日期';
+
+INSERT INTO `ln_channels` (`id`, `name`, `code_name`, `rate`, `number`, `switch`, `logo`, `create_time`, `update_time`, `delete_time`, `min_amount`, `max_amount`, `type`, `sign`, `is_float`, `order_time`, `order_number`) VALUES (78, '三方固码支付宝企业码', 'ThreeAlipayEnterpriseCode', '0.200', '', '1', '/static/admin/images/alipay.png', '0', '0', NULL, '0.01', '50000.00', 'alipay', '2', '1', '0', '0');

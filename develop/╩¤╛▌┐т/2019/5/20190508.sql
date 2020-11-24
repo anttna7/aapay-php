@@ -1,0 +1,1 @@
+ALTER TABLE `ln_pay_orders` CHANGE `pay_type` `pay_type` ENUM('3','2','1') CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT '1' COMMENT '1 支付宝 2微信,3 云闪付';

@@ -1,0 +1,19 @@
+---------------------------------------------------------------
+[2020-11-20T10:32:59+08:00] 180.163.220.5 GET member.shunfengzhifu.net/Login/index.do
+[ sql ] [ DB ] CONNECT:[ UseTime:0.002982s ] mysql:host=127.0.0.1;port=3306;dbname=natural;charset=utf8
+[ sql ] [ SQL ] SHOW COLUMNS FROM `ln_variable` [ RunTime:0.005409s ]
+[ sql ] [ SQL ] SELECT `value` FROM `ln_variable` WHERE  `name` = 'setting'  AND `unit_id` = -1 LIMIT 1 [ RunTime:0.001268s ]
+[ sql ] [ EXPLAIN : array (
+  'id' => 1,
+  'select_type' => 'SIMPLE',
+  'table' => 'ln_variable',
+  'partitions' => NULL,
+  'type' => 'ref',
+  'possible_keys' => 'name',
+  'key' => 'name',
+  'key_len' => '194',
+  'ref' => 'const',
+  'rows' => 2,
+  'filtered' => 25.0,
+  'extra' => 'Using where',
+) ]

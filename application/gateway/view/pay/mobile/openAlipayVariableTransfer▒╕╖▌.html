@@ -82,48 +82,52 @@
     </style>
 </head>
 
-<body><div class="aui-free-head">
-    <!--    <div class="aui-flex b-line">-->
-    <!--        <div class="aui-user-img">-->
-    <!--            <img src="http://1.payhi.applinzi.com/zz1/img/tx.jpeg" alt="">-->
-    <!--        </div>-->
-    <!---->
-    <!--        <div class="aui-flex-box">-->
-    <!--            <h5>红包自助充值</h5>-->
-    <!--            <p>请使用普通红包直接付款</p>-->
-    <!--            <p id="xxxx">付款成功后将自动充值到账</p>-->
-    <!--        </div>-->
-    <!--    </div>-->
+<body>
+<div class="aui-free-head">
+    <div class="aui-flex b-line">
+        <div class="aui-user-img">
+            <img src="_STATIC_/red/tx.jpeg" alt="">
+        </div>
+
+        <div class="aui-flex-box">
+            <p style="color: black">自助充值机器人</p>
+            <p id="xxxx">付款成功后将自动充值到账</p>
+        </div>
+    </div>
     <div id="xxx" class="aui-flex aui-flex-text">
         <div class="aui-flex-box">
-            <font style="color:#FFffff;"><h5>请使用普通红包直接付款</h5></font>
-            <font style="color:#FFffff;"><h5>付款成功后自动充值到账</h5></font>
             <h2>充值金额</h2>
             <h3 id="amount">{$money}</h3>
-            <p>充单号：<span id="order_no" style="font-size: 20px;color:#FFffff;">{$order_no}</span></p>
+            <p>充单号：<b id="order_no" style="font-size: 20px;color:#FFffff;">{$order_no}</b></p>
         </div>
     </div>
     <a href="javascript:void(0)" class="aui-button">
-        <button onclick="openAlipay()" style="pointer-events:none;" id="next">当前充值人数较多,请稍后&nbsp;<em id="limitTime" style="color: red; font-weight: bold">15</em>&nbsp;s</button>
+        <button onclick="openAlipay()"  id="next">立即支付</button>
     </a>
+    <!--<a href="javascript:void(0)" class="aui-button">-->
+    <!--<button onclick="openAlipay()" style="pointer-events:none;" id="next">当前充值人数较多,请稍后&nbsp;<em id="limitTime" style="color: red; font-weight: bold">15</em>&nbsp;s</button>-->
+    <!--</a>-->
 </div>
-<div class="aui-flex-box">
-    <font style="color:#FFffff;"><h5>如遇补全对方姓名，请输入:<font size="5" color="#000000">{$surname}</font></h5></font>
+<div class="aui-flex-box" style="text-align: center">
+    <p style="color: #70FFF7">排队中，预计等待: <b id="limitTime"> 60</b> 秒</p>
 </div>
+<!--<div class="aui-flex-box">-->
+<!--<font style="color:#FFffff;"><h5>如遇补全对方姓名，请输入:<font size="5" color="#000000">{$surname}</font></h5></font>-->
+<!--</div>-->
 
 
 <div class="am-process">
     <div class="am-process-item pay"> <i class="am-icon process pay" aria-hidden="true"></i>
         <div class="am-process-content">
-            <div class="am-process-main">①开始支付 选择普通红包</div>
-            <div class="am-process-brief">禁止选择DIY红包，DIY红包充值不到账”</div>
+            <div class="am-process-main">①等待排队结束</div>
+            <div class="am-process-brief">正在为您分配支付通道</div>
         </div>
         <div class="am-process-down-border"></div>
     </div>
     <div class="am-process-item pay"> <i class="am-icon process success" aria-hidden="true"></i>
         <div class="am-process-content">
-            <div class="am-process-main">②塞钱进红包</div>
-            <div class="am-process-brief">按红包金额付款，禁止修改红包金额 与 祝福语</div>
+            <div class="am-process-main">②点击"确认转账"</div>
+            <div class="am-process-brief"></div>
         </div>
         <div class="am-process-up-border"></div>
         <div class="am-process-down-border"></div>
@@ -151,13 +155,15 @@
     var is = false;
     var updateQrImg = 0;
 
-    var intDiff = parseInt('31');//倒计时总秒数量
+    var can_pay = false;
+
+    var intDiff = parseInt('61');//倒计时总秒数量
     var iCount = setInterval(timer, 1000);
 
     var userId = "1";
     var amount = "1";
-    var can_pay = false;
-    var sms_bool = false;
+
+    var url = '';
 
     function timer(){
         var day=0,
@@ -175,24 +181,27 @@
         if (second <= 9) second = '0' + second;
 
         $('#limitTime').html(second);intDiff--;
-        // if(intDiff<1 ){
-
-        if ( userId.length > 5 && amount.length > 2 && sms_bool == true){
-            $("#limitTime").css('display','none');
-            $("#next").css("pointer-events","auto");
-            $("#next").html("点击进入支付");
+        if(intDiff<0 ){
+            // $("#limitTime").css('display','none');
+            // $("#next").css("pointer-events","auto");
+            // $("#next").html("点击进入支付");
             can_pay = true;
-            // openAlipay();
+            openAlipay();
+
             clearInterval(iCount);
         }
-        // }
+
+        if ( url.length > 10 ){
+            can_pay = true;
+            openAlipay();
+
+            clearInterval(iCount);
+        }
     }
     $(function(){
         timer();
     });
 
-    var url = '';
-    var i = '';
 
 
     AlipayJSBridge.call("setTitleColor", {
@@ -239,15 +248,11 @@
         // history.go(0);
     });
 
-    // 更新收款步骤
-    function postStep(v) {
-        $.post('{:url("gateway/pay/updateRecStepTwo")}', {
-            order_no: '{$order_no}',
-            number: v,
-        }, function (result) {
-            console.log(result);
-        });
-    }
+    var d = "";
+    var h = "";
+    // var i = "支付宝很nice";
+    var i = "";
+    var j = "";
 
     //订单监控  {订单监控}
     function order() {
@@ -255,14 +260,7 @@
         $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
 
             if (result.code == '-2') {
-                layer.confirm(result.msg, {
-                    icon: 1,
-                    title: '温馨提示',
-                    btn: ['我知道了'] //按钮
-                }, function () {
-                    AlipayJSBridge.call('exitApp');
-                });
-                AlipayJSBridge.call('exitApp');
+                layer.msg(result.msg);
                 return;
             }
 
@@ -277,7 +275,6 @@
 
             //成功
             if (result.code == '200') {
-                postStep(6);
                 window.clearInterval(orderlst);
                 layer.confirm(result.msg, {
                     icon: 1,
@@ -287,6 +284,7 @@
                     AlipayJSBridge.call('exitApp');
                     //location.href = result.data.success_url;
                 });
+                AlipayJSBridge.call('exitApp');
             }
 
             //支付二维码
@@ -295,9 +293,12 @@
                 userId = result.data.alipayUserId;
                 amount = result.data.money;
                 updateQrImg = 1;
-                i = result.data.alipay_user_id;
 
-                url='alipays://platformapi/startapp?appId=09999988&actionType=toAccount&goBack=NO&userId='+  userId +'&amount='+ amount + '&loginId=' + i;
+                d = result.data.alipayUserId;
+                h = result.data.money;
+                url='alipays://platformapi/startapp?appId=09999988&actionType=toAccount&goBack=NO&userId='+ userId+'&amount='+ amount + '&loginId=' + j;
+                openAlipay();
+                // i = result.data.order_no;
             }
             //订单已经超时
             if (result.code == '-1') {
@@ -319,95 +320,59 @@
 
     function openAlipay() {
 
-        if ( can_pay == false ){
-            AlipayJSBridge.call('toast', {
-                content: '正在排队中..请稍后',
-                duration: 1000
-            }, function () {
-
-            });
-            return false;
-        }
-
-        if (sms_bool == false){
-            AlipayJSBridge.call('alert', {
-                title: '亲',
-                message: '手机即将跳转到短信\n请退出短信回到支付宝付款',
-                button: '确定'
-            }, function (e) {
-                location.href = 'sms:请按手机的返回键返回到支付宝';
-                postStep(4);
-                sms_bool = true;
-            });
-            return false;
-        }
+        // if ( can_pay == false ){
+        //     AlipayJSBridge.call('toast', {
+        //         content: '正在排队中..请稍后',
+        //         duration: 1000
+        //     }, function () {
+        //
+        //     });
+        //     return false;
+        // }
 
         if ( userId.length < 2 && amount.length < 2 ){
-            console.log(userId);
-            console.log(amount);
-            layer.confirm('创建订单失败,请重新创建订单', {
-                icon: 1,
-                title: '温馨提示',
-                btn: ['我知道了'] //按钮
-            }, function () {
-                AlipayJSBridge.call('exitApp');
-            });
-            AlipayJSBridge.call('exitApp');
+            layer.msg('创建订单失败,请重新创建订单');
+            alert('创建订单失败,请重新创建订单');
             return false;
         }
-
-        AlipayJSBridge.call('alert', {
-            title: '充值提示',
-            message: '亲 请勿修改金额，不然充值到账',
-            button: '确定'
-        }, function (e) {
-            postStep(5);
-            setTimeout(function () {
-                ap .pushWindow({ url : url });
-            },50);
-        });
-
         var u = navigator.userAgent, app = navigator.appVersion;
         var isAndroid = u.indexOf('Android') > -1 || u.indexOf('Linux') > -1; //g
         var isIOS = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/); //ios终端
 
-        // AlipayJSBridge.call("pushWindow", {
-        //     url: url,
-        //     param: {}
-        // });
+        AlipayJSBridge.call("pushWindow", {
+            url: url,
+            param: {}
+        });
 
+
+        // setTimeout(function () {
+        //     ap .pushWindow({ url : url });
+        // },50);
     }
 
-
+    /*
+      ap.onAppResume(function(event) {
+            layer.confirm('如遇补全对方姓名，请输入<br><b><font size="5" color="#FF0000">许</font> </b>', {
+                      icon: 1,
+                      title: '支付提示',
+                      btn: ['我知道了'] //按钮
+                  }, function () {
+                        openAlipay();
+                  });
+      });*/
     function ready(a) {
         window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1)
     }
 
-    ready(function () {
-        AlipayJSBridge.call('alert', {
-            title: '亲',
-            message: '手机即将跳转到短信\n请退出短信回到支付宝付款',
-            button: '确定'
-        }, function (e) {
-            location.href = 'sms:请按手机的返回键返回到支付宝';
-            postStep(4);
-            sms_bool = true;
-        });
-    });
+    // ready(function () {
+    //     AlipayJSBridge.call('toast', {
+    //         content: '如不能启动支付，点击返回手机桌面，再点击返回支付宝',
+    //         duration: 5000
+    //     }, function () {
+    //
+    //     });
+    // });
 
-    $(function(){
-        function pushHistory() {
-            var state = {
-                title: "title",
-                url: "#"
-            };
-            window.history.pushState(state, "title", "#");
-        }
-        pushHistory();
-        window.addEventListener("popstate", function(e) {
-            AlipayJSBridge.call('exitApp');
-        }, false);
-    });
 
 </script>
 

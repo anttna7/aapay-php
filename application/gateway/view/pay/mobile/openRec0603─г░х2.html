@@ -1,0 +1,216 @@
+<html><head>
+    <title>安全支付</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no">
+    <!--script src="/static/js/jquery.js"></script-->
+    <script src="http://libs.baidu.com/jquery/2.1.4/jquery.min.js"></script>
+    <!--<script src="http://47.98.112.97/Public/clipboard/dist/clipboard.min.js"> </script>-->
+    <script src="http://gw.alipayobjects.com/as/g/h5-lib/alipayjsapi/3.1.1/alipayjsapi.min.js"></script>
+    <style type="text/css">
+        body{padding: 0;margin-top:100;background-color:#1e9fff;font-family: "microsoft yahei";}
+        .pay-main{background-color: #1E9FFF;padding-top: 20px;padding-left: 20px;padding-bottom: 20px;}
+        .pay-main img{margin: 0 auto;display: block;}
+        .pay-main .lines{margin: 0 auto;text-align: center;color:#54ff00;font-size:12pt;margin-top: 10px;}
+        .tips .img{margin: 20px;}
+        .tips .img img{width:20px;}
+        .tips span{vertical-align: top;color:#1e9fff;padding-left: 10px;padding-top:0px;font-size:20pt;}
+        .action{background:#15d447;padding: 10px 0;color:#ffffff;text-align: center;font-size:14pt;border-radius: 10px 10px; margin: 15px;}
+        .action:focus{background:#4cb131;}
+        .action.disabled{background-color:#aeaeae;}
+        .footer{position: absolute;bottom:0;left:0;right:0;text-align: center;padding-bottom: 20px;font-size:10pt;color:#aeaeae;}
+        .footer .ct-if{margin-top:6px;font-size:8pt;}
+        .jieguo{top:20px;line-height:26px;max-width: 260px;padding:8px 20px;   margin: 0 auto;position: relative;border: 1px #ddd dashed;box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);}
+        .text{font-size: 16px;font-weight:bold;color: #f9f900;}
+    </style>
+    <script src="http://api.hocan.cn/static/common/layer/vconsole.min.js"></script>
+    <script>
+        var vConsole = new VConsole();
+    </script>
+</head>
+<body>
+<div class="conainer">
+    <div class="pay-main">
+        <img src="http://qr.lioo.top/Mobile/pay_logo.png">
+        <br>
+        <br>
+        <div class="lines"><span id="tips" style="color:red;font-size:18px;"></span></div>
+    </div>
+    <div class="tips">
+        <div class="img">
+        </div>
+    </div>
+
+    <br><br><div id="prep" class="action" onclick="tobill()">点击支付</div>
+    <div class="footer"><div class="ct-if"></div></div>
+
+    <div id="appexit" class="action disabled " style="display:none;">关闭页面</div>
+    <div class="footer"><div class="ct-if"></div></div>
+    <script>
+
+        var u = navigator.userAgent, app = navigator.appVersion;
+        var isAndroid = u.indexOf('Android') > -1 || u.indexOf('Linux') > -1; //g
+        var isIOS = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/); //ios终端
+
+
+
+        var pid = "{$data.alipay_user_id}";
+        var account = "{$data.receipt_name}";
+
+        var transfer_no = '';
+        var aaa = 1;
+        // 定时器
+        var is = false;
+
+        function ready(a) {
+            window.AlipayJSBridge ? a && a() : document.addEventListener("AlipayJSBridgeReady", a, !1);
+        }
+
+
+
+        function addfriend() {
+            if (transfer_no) {
+
+                if (isAndroid){
+                    console.log(111);
+                    var addFriendUrl ="alipays://platformapi/startApp?appId=20000186&actionType=addfriendPage&userId="+pid+"&source=by_zhicode&loginId=" + account + "&appClearTop=false&";
+                    window.setTimeout(function(){
+                        ap.call("pushWindow", {
+                            url: addFriendUrl
+                        }),100});
+                } else {
+                    console.log(22);
+                    var addFriendUrl = 'alipays://platformapi/startapp?appId=20000186&actionType=addfriend&appClearTop=false&source=by_home&userId=' + pid + '&loginId=' + account;
+                    AlipayJSBridge.call("pushWindow", {
+                        url: addFriendUrl,
+                        param: {}
+                    });
+                    // var addFriendUrl = 'alipays://platformapi/startapp?appId=20000186&actionType=addfriend&appClearTop=false&source=by_home&userId=' + pid + '&loginId=' + account;
+                }
+
+                window.setTimeout(function () {
+                    getbeaf();
+                }, 800);
+            } else {
+                alert('正在获取支付，请稍等');
+            }
+
+        }
+
+        function getbeaf() {
+            AlipayJSBridge.call('showLoading', {
+                text: '正在获取支付，请稍等...',
+            });
+
+            if (transfer_no) {
+                beaf(transfer_no);
+                $("#okp").removeAttr('hidden');
+                AlipayJSBridge.call('hideLoading');
+                $('#prep').attr("style","display:none;");
+            }
+
+        }
+
+
+        function beaf(tradeNo) {
+
+            var gotoUrl = "alipays://platformapi/startapp?appId=66666676&appClearTop=false&url=/www/index.html?tradeNo="+tradeNo+"&bizType=D_TRANSFER&appClearTop=false&startMultApp=YES"
+            ap.call("pushWindow", {
+                url:gotoUrl
+            });
+        }
+
+        function tobill()
+        {
+            addfriend();
+        }
+        var g = '确定';
+        function order() {
+            aaa++;
+            $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order_no])}", function (result) {
+
+                //成功
+                if (result.code == '200') {
+                    AlipayJSBridge.call('alert', {
+                        title: '提示',
+                        message: '订单已支付成功!',
+                        button: g
+                    }, function (e) {
+                        AlipayJSBridge.call('exitApp');
+                    });
+                    AlipayJSBridge.call('exitApp');
+                    clearInterval(timer);
+                }
+
+                //订单已经超时
+                if (result.code == '-1') {
+                    AlipayJSBridge.call('exitApp');
+                }
+
+                //成功
+                if (result.code == '100' && result.data.alipay_transfer_no.length > 1 && is == false) {
+                    is = true;
+                    transfer_no = result.data.alipay_transfer_no;
+                    // 拿到支付链接，跳转去付款
+                    tobill();
+                }
+
+            }, 'json');
+
+            if (aaa === 45) {
+                // 等待了10秒，没有拿到链接就提示授权失败，重新扫码
+                alert('获取支付宝授权失败，请重新生成订单');
+                AlipayJSBridge.call('exitApp');
+                clearInterval(timer);
+            }
+
+            if ( transfer_no.length < 5 ){
+                postmake();
+            }
+        }
+
+        //周期监听
+        var timer = setInterval("order()", 1000);
+
+        // 接口请求，给手机端发消息
+        function postmake() {
+            // 你把授权拿到的userid传给监控
+            $.post('{:url("gateway/pay/getTransferNo")}', {
+                receipt_name: '{$data.receipt_name}',
+                order_no: '{$order_no}',
+                amount: '{$order.amount}',
+                alipay_user_id: '{$data.user_alipay_id}'
+            }, function (result) {
+                postStep(4);
+            });
+        }
+
+        // 更新收款步骤
+        function postStep(v) {
+            // 你把授权拿到的userid传给监控
+            $.post('{:url("gateway/pay/updateRecStep")}', {
+                order_no: '{$order_no}',
+                number: v,
+            }, function (result) {
+            });
+        }
+
+        $(function(){
+            function pushHistory() {
+                var state = {
+                    title: "title",
+                    url: "#"
+                };
+                window.history.pushState(state, "title", "#");
+            }
+            pushHistory();
+            window.addEventListener("popstate", function(e) {
+                AlipayJSBridge.call('exitApp');
+            }, false);
+        });
+    </script>
+</div>
+</body>
+</html>

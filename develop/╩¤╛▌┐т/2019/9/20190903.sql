@@ -1,0 +1,3 @@
+ALTER TABLE `ln_pay_orders` ADD `three_order_id` INT(11) NOT NULL DEFAULT '0' COMMENT '产码平台订单id';
+ALTER TABLE `ln_pay_orders` ADD `three_qrcode_id` INT(11) NOT NULL DEFAULT '0' COMMENT '产码平台码的id';
+INSERT INTO `ln_channels` (`id`, `name`, `code_name`, `rate`, `number`, `switch`, `logo`, `create_time`, `update_time`, `delete_time`, `min_amount`, `max_amount`, `type`, `sign`, `is_float`, `order_time`) VALUES ('58', 'aa淘宝代付', 'AATaobao', '0.1', '', '1', '/static/admin/images/zfb.png', '0', '0', NULL, '1', '100000', 'alipay', '1', '0', '0');

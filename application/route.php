@@ -32,7 +32,7 @@ return [
         'member'      => 'member',
         'admin'  => 'admin',
         'socket' => 'socket',
-        'agteway'    => 'gateway',
+        'gateway'    => 'gateway',
         'agent'  => 'agent',
         'index'    => 'index',
         // 泛域名规则建议在最后定义

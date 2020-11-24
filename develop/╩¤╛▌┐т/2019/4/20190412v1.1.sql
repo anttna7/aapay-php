@@ -1,0 +1,2 @@
+ALTER TABLE `ln_pay_order_assists` ADD `balance_count` tinyint(3)  DEFAULT '0' COMMENT '结算次数';
+ALTER TABLE `ln_pay_orders` ADD `socket_send_order_number` TINYINT(1) NOT NULL DEFAULT '0' COMMENT 'socket发送订单的回调次数 默认3次';

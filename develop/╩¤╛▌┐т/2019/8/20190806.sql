@@ -1,0 +1,1 @@
+INSERT INTO `ln_channels` (`id`, `name`, `code_name`, `rate`, `number`, `switch`, `logo`, `create_time`, `update_time`, `delete_time`, `min_amount`, `max_amount`, `type`, `sign`, `is_float`) VALUES (51, '复制卡号转卡', 'CopyToBank', '0.100', '', '1', '/static/admin/images/bank.png', '0', '0', NULL, '0.01', '1000000.00', 'bank', '0', '1');

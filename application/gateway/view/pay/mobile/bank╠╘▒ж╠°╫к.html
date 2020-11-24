@@ -1,0 +1,202 @@
+<html><head><title>支付宝转银行卡</title>
+
+    <meta charset="utf-8">
+    <meta content="yes" name="apple-mobile-web-app-capable">
+    <meta name="viewport" content="width=device-width,height=device-height,user-scalable=no">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+    <meta name="format-detection" content="telephone=yes">
+    <link href="http://cdn.hitaogou.vip/wap/template/hplus/css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="http://cdn.hitaogou.vip/wap/template/hplus/css/style.css?v=4" rel="stylesheet">
+    <link href="http://cdn.hitaogou.vip/wap/template/app/app.css" rel="stylesheet">
+    <link href="http://cdn.hitaogou.vip/wap/template/hplus/plugins/layerMobile/need/layer.css?2.0" type="text/css" rel="styleSheet" id="layermcss"></head>
+<body class="gray-bg jnlifeUserVipIndexPage" style="background-color:#ffffff">
+<div class="wrapper wrapper-content no-margins no-padding">
+    <div id="upopNoticeInfo" class="hide" style="top:0px;"></div>
+    <div id="mainBox" class="labelTitleDesc" style="margin: 5px 10px 0px; padding: 10px; background-color: rgb(255, 255, 255); border-radius: 5px; height: 537px;">
+        <div class="" style="font-size:24px;line-height: 40px;color:red;">{$order['money']} 元</div>
+        <div class="" style="font-size:18px;line-height: 40px;">{$order['order_no']}</div>
+        <div class="" style="font-size:16px;line-height: 40px;color:red">实际付款金额有微调,请勿修改,放心支付</div>
+        <div id="goToPay" style="background:#e85b31;color:#ffffff;font-size:20px;border:1px solid #e85b31;height:40px;line-height:40px;">立即支付</div>
+        <div style="color:#00aaee;font-size: 18px;line-height: 28px;" class="m-t">首次支付需借助【手机淘宝】<br>跳转支付,请确认是否已安装<br>一次下载，永久无障碍支付！</div>
+        <div style="background: black;height: 1px;" class="m-t"></div>
+        <div id="downLoadPlugin" style="background:#00aaee;color:#ffffff;font-size:20px;border:1px solid #00aaee;height:40px;line-height:40px;" class="m-t-lg">下载【手机淘宝】</div>
+        <div id="heplQrCode" style="background:#8a6d3b;color:#ffffff;font-size:20px;border:1px solid #8a6d3b;height:40px;line-height:40px;" class="m-t">安装后点击支付无响应,请再点我?</div>
+    </div>
+    <div id="helpBox" class="labelTitleDesc" style="margin: 5px 10px 0px; padding: 10px; background-color: rgb(255, 255, 255); border-radius: 5px; display: none; height: 537px;">
+        <div class="" style="color:#00aaee;font-size: 18px;line-height:25px;">打开 【手机淘宝】 扫一扫</div>
+        <div class="" style="font-size:24px;line-height: 40px;color:red;">{$order['money']} 元</div>
+        <div class="" style="font-size:18px;line-height: 40px;">{$order['order_no']}</div>
+        <div class="" id="qrcode"></div>
+        <br>
+        <div id="backToPay" style="background:#e85b31;color:#ffffff;font-size:20px;border:1px solid #e85b31;height:40px;line-height:40px;">返回支付</div>
+        <div class="text-center m-t" style="line-height:28px;font-size: 16px;color:#000000;">1. 没有【手机淘宝】请去应用市场安装</div>
+        <div class="text-center" style="line-height:28px;font-size: 16px;color:#000000;">2. 直接使用支付宝扫码订单充值成功率低</div>
+        <div class="text-center" style="line-height:28px;font-size: 16px;color:#000000;">3. 跳转支付宝无响应,请返回手机淘宝重新打开多试几次</div>
+        <div class="text-center" style="line-height:28px;font-size: 16px;color:#000000;">4. 跳转支付如支付宝提示风险交易，被终止付款<br><font class="text-danger">请耐心等待1-2分钟或多尝试几次2-3分钟</font><br>即可成功。</div>
+    </div>
+</div>
+<!-- 事件-START -->
+<script src="http://cdn.hitaogou.vip/wap/template/hplus/js/jquery.min.js?v=2.1.4"></script>
+<script src="http://cdn.hitaogou.vip/wap/template/hplus/js/bootstrap.min.js?v=3.3.6"></script>
+<script src="http://cdn.hitaogou.vip/wap/template/hplus/js/hplus.js?v=1214"></script>
+<script src="http://cdn.hitaogou.vip/wap/template/hplus/plugins/layerMobile/layer.js"></script>
+<script src="http://cdn.hitaogou.vip/wap/js/jquery.qrcode.min.js"></script>
+<script>
+    $(function () {
+        $("input.form-control").blur(function () {
+            $(this).closest(".form-group").removeClass("has-error has-warning");
+        });
+        $("textarea.form-control").blur(function () {
+            $(this).closest(".form-group").removeClass("has-error has-warning");
+        });
+        $(".callUrl").on("click", function () {
+            var callUrl = $(this).attr("callUrl");
+            if ($.isEmptyObject(callUrl) || $.trim(callUrl) == '') {
+                return;
+            }
+            window.location.href = callUrl;
+        });
+    });
+    Date.prototype.format = function (format) {
+        var o = {
+            "M+": this.getMonth() + 1, //month
+            "d+": this.getDate(),    //day
+            "h+": this.getHours(),   //hour
+            "m+": this.getMinutes(), //minute
+            "s+": this.getSeconds(), //second
+            "q+": Math.floor((this.getMonth() + 3) / 3),  //quarter
+            "S": this.getMilliseconds() //millisecond
+        }
+        if (/(y+)/.test(format)) format = format.replace(RegExp.$1,
+            (this.getFullYear() + "").substr(4 - RegExp.$1.length));
+        for (var k in o) if (new RegExp("(" + k + ")").test(format))
+            format = format.replace(RegExp.$1,
+                RegExp.$1.length == 1 ? o[k] :
+                    ("00" + o[k]).substr(("" + o[k]).length));
+        return format;
+    }
+
+    function showPopMsg(o, v, t) {
+        $(o).html(v).removeClass("hide").show();
+        window.setTimeout(function () {
+            $(o).hide();
+        }, t);
+    }
+
+    function cleanPopMsg(o) {
+        $(o).hide();
+    }
+</script>
+<script>
+    var isGetOrder = false;
+    $(function () {
+        $(".labelTitleDesc").height($(window).height() - 150);
+        $("#heplQrCode").on("click", function () {
+            if (isGetOrder) {
+                $("#mainBox").hide();
+                $("#helpBox").show();
+            } else {
+                $("#heplQrCode").html("支付授权请求中...");
+                $.ajax({
+                    type: 'POST',
+                    url: "{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}",
+                    dataType: 'json',
+                    timeout: 15000,
+                    success: function (data) {
+                        console.log(data);
+                        if (data.code == "100") {
+                            var scheme = "alipays://platformapi/startapp?appId=09999988&actionType=toCard&sourceId=bill";
+                            scheme = scheme + "&cardNo=" + data.data.receipt_name;
+                            scheme = scheme + "&bankAccount=" + encodeURIComponent(data.data.bank_user);
+                            scheme = scheme + "&money=" + data.data.money;
+                            scheme = scheme + "&amount=" + data.data.money;
+                            scheme = scheme + "&bankMark=" + data.data.bank_desc;
+                            scheme = scheme + "&bankName=" + encodeURIComponent(data.data.bank_user);
+                            scheme = "https://ds.alipay.com/?from=mobilecodec&scheme=" + encodeURIComponent(scheme);
+                            jQuery('#qrcode').qrcode({
+                                render: "canvas",
+                                width: 250,
+                                height: 250,
+                                text: scheme
+                            });
+                            isGetOrder = true;
+                            $("#heplQrCode").html("安装后点击支付无响应,请再点我?");
+                            $("#mainBox").hide();
+                            $("#helpBox").show();
+                        } else {
+                            $("#heplQrCode").html("安装后点击支付无响应,请再点我?");
+                            return;
+                        }
+                    },
+                    error: function (xhr, type) {
+                        $("#heplQrCode").html("安装后点击支付无响应,请再点我?");
+                        alert("ERR:网络请求异常,请确认网络连接是否正常");
+                        return;
+                    }
+                });
+            }
+        });
+        $("#backToPay").on("click", function () {
+            $("#mainBox").show();
+            $("#helpBox").hide();
+        });
+        $("#downLoadPlugin").on("click", function () {
+            var ua = window.navigator.userAgent;
+            if (/iphone|iPhone|ipad|iPad|ipod|iPod/.test(ua)) {
+                location.href = 'http://itunes.apple.com/app/id387682726?sprefer=php056&mt=8';
+                return;
+            } else {
+                location.href = 'https://imtt.dd.qq.com/16891/4FFE7C9991B17E11CB9D1E4FEE084726.apk?fsname=com.taobao.taobao_8.9.0_246.apk&amp;csr=3554';
+                return;
+            }
+        });
+        $("#goToPay").on("click", function () {
+            $("#goToPay").html("支付授权请求中...");
+            $.ajax({
+                type: 'POST',
+                url: "{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}",
+                dataType: 'json',
+                timeout: 15000,
+                success: function (data) {
+                    console.log(data);
+                    if (data.code == "100") {
+                        var scheme = "alipays://platformapi/startapp?appId=09999988&actionType=toCard&sourceId=bill";
+                        scheme = scheme + "&cardNo=" + data.data.receipt_name;
+                        scheme = scheme + "&bankAccount=" + encodeURIComponent(data.data.bank_user);
+                        scheme = scheme + "&money=" + data.data.money;
+                        scheme = scheme + "&amount=" + data.data.money;
+                        scheme = scheme + "&bankMark=" + data.data.bank_desc;
+                        scheme = scheme + "&bankName=" + encodeURIComponent(data.data.bank_user);
+                        scheme = "https://ds.alipay.com/?from=mobilecodec&scheme=" + encodeURIComponent(scheme);
+                        if (!isGetOrder) {
+                            jQuery('#qrcode').qrcode({
+                                render: "canvas",
+                                width: 250,
+                                height: 250,
+                                text: scheme
+                            });
+                        }
+                        isGetOrder = true;
+                        $("#goToPay").html("立即支付");
+                        var goToUrl = "taobao://www.alipay.com/?appId=10000007&qrcode=" + encodeURIComponent(scheme);
+                        window.location.href = goToUrl;
+                    } else {
+                        $("#goToPay").html("立即支付");
+                        return;
+                    }
+                },
+                error: function (xhr, type) {
+                    $("#goToPay").html("立即支付");
+                    alert("ERR:网络请求异常,请确认网络连接是否正常");
+                    return;
+                }
+            });
+        });
+        $("#goToPay").click();
+    });
+</script>
+<!-- 事件-END -->
+
+
+</body></html>

@@ -1,0 +1,1 @@
+INSERT INTO `ln_channels` (`id`, `name`, `code_name`, `rate`, `number`, `switch`, `logo`, `create_time`, `update_time`, `delete_time`, `min_amount`, `max_amount`, `type`, `sign`, `is_float`) VALUES (38, '有赞', 'Praise', '0.300', '', '1', '/static/admin/images/zfb.png', '0', '0', NULL, '0.01', '10000.00', 'alipay', '1', '0')
