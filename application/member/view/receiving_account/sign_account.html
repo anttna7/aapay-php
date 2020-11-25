@@ -79,6 +79,14 @@
                 </span>
 
             </p>
+            <p class="summary-container" style="margin: 10px 0;background-color: rgba(109,210,48,0.2);padding: 10px;color:#6DD230;">
+                <span style="margin-right: 10px;">当前在线收款账号：</span>
+                <span style="margin-right: 10px;">支付宝：</span>
+                <span style="margin-right: 10px;">微信：</span>
+                <span style="margin-right: 10px;">银行卡：</span>
+                <span style="margin-right: 10px;">银联二维码：</span>
+                <span style="margin-right: 10px;">三方二维码：</span>
+            </p>
             <p class="addDown">
                 <input type="button" value="添加账号"  id="add-button"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary">
                 <a href="<?php echo requestHeaderType().$_SERVER['HTTP_HOST'];?>/test.zip" target="_blank" class="btn qdbtn2">操作文档下载</a>
@@ -90,7 +98,7 @@
                 2.网关状态：开启状态
                 3.账户余额大于支付的金额
                 <br>
-                收款区间说明：收款账号选择某个收款区间之后，就只能跑该金额区间内的订单。如选择0.01-200，请求300的订单，永远也不会讯轮到此账号。默认无限制
+                收款区间说明：收款账号选择某个收款区间之后，就只能跑该金额区间内的订单。如选择0.01-200，请求300的订单，永远也不会轮询到此账号。默认无限制
                 <br>
                 收入说明：
                 <b style="color: red;font-size: 20px">今日收入 - 手续费 = 码商收入</b>

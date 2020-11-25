@@ -97,6 +97,13 @@
                             </td>
                         </tr>
                         <tr>
+                            <td class="t_r">账号状态</td>
+                            <td>
+                                <label><input type="radio" name="edit-switch" value="1" > 正常</label>
+                                <label class="pl20"><input type="radio" name="edit-switch" value="2" > 禁用</label>
+                            </td>
+                        </tr>
+                        <tr>
                             <td class="t_r">费率设置</td>
                             <td>
                                 {volist name="channels" id="vo" key="k"}
@@ -112,13 +119,7 @@
                                 {/volist}
                             </td>
                         </tr>
-                        <tr>
-                            <td class="t_r">账号状态</td>
-                            <td>
-                                <label><input type="radio" name="edit-switch" value="1" > 正常</label>
-                                <label class="pl20"><input type="radio" name="edit-switch" value="2" > 禁用</label>
-                            </td>
-                        </tr>
+                        
                         <tr>
                             <td colspan="2" style="text-align: center">
                                 <p style="color:red;font-size: 16px;" id="edit-tips"></p>
@@ -170,8 +171,14 @@
                                 <input type="text" name="passwd" id="passwd" value="" class="form-control form-control01" placeholder="请输入密码（字母、数字、下划线组成）">
                             </td>
                         </tr>
+                            <td class="t_r">平台费率</td>
+                            <td>
+                                <input type="text" class="form-control form-control01 add-platform-fee" placeholder="平台费率" value="0.002">
+                            </td>
+                        </tr>
+
                         <tr>
-                            <td class="t_r">费率设置</td>
+                            <td class="t_r">通道费率设置</td>
                             <td>
                                 {volist name="channels" id="vo" key="k"}
                                 <div class="row" style="margin-bottom: 10px;">

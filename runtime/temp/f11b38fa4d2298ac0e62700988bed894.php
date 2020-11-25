@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+    <meta content="OnePay,专业支付系统服务商" name="Keywords">
     <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
     <title>系统公告</title>
     

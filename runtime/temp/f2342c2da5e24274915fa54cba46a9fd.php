@@ -5,7 +5,7 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport" />
-	<meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+	<meta content="OnePay,专业支付系统服务商" name="Keywords">
 	<title><?php echo $setting['title']; ?>-代理登录</title>
 	
 	<link href="/static/common/css/bootstrap.min.css" type="text/css" rel="stylesheet">
