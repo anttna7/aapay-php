@@ -251,6 +251,22 @@
 							</td>
 						</tr>
 						<tr>
+							<td class="t_r">费率设置</td>
+							<td>
+								{volist name="channels" id="vo" key="k"}
+								<div class="row" style="margin-bottom: 10px;">
+									<div class="col-lg-6 col-md-6 col-sm-6">
+										<input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
+
+									</div>
+									<div class="col-lg-6 col-md-6 col-sm-6">
+										<input type="text" class="form-control form-control01 edit-rate" channel-id="{$vo.id}" value="{$vo.rate}" placeholder="请输入费率">
+									</div>
+								</div>
+								{/volist}
+							</td>
+						</tr>
+						<tr>
 							<td class="t_r">账号状态</td>
 							<td>
 								<label><input type="radio" name="edit-switch" value="1" > 正常</label>
@@ -274,24 +290,6 @@
 
 							</td>
 						</tr>
-						<tr>
-							<td class="t_r">费率设置</td>
-							<td>
-								{volist name="channels" id="vo" key="k"}
-								<div class="row" style="margin-bottom: 10px;">
-									<div class="col-lg-6 col-md-6 col-sm-6">
-										<input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
-
-									</div>
-									<div class="col-lg-6 col-md-6 col-sm-6">
-										<input type="text" class="form-control form-control01 edit-rate" channel-id="{$vo.id}" value="{$vo.rate}" placeholder="请输入费率">
-									</div>
-								</div>
-								{/volist}
-							</td>
-						</tr>
-						
-						
 						<tr>
 							<td colspan="2" style="text-align: center">
 								<p style="color:red;font-size: 16px;" id="edit-tips"></p>

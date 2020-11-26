@@ -17,7 +17,7 @@ return [
     'auth_key' => ']!L]<_w{O}zEIs!.f(T[|ZGQaxS":?#88365138`v%EburotLZi"KdKs@QivlJ[PjWw`.wcT',
     //联系方式
     'contact'  => [
-        'qq' => 'OnePay'
+        'qq' => '858887906'
     ],
    // 'domain'   => [
       //  'api'    => 'api.hocan.cn',
@@ -25,7 +25,7 @@ return [
 //        'user'   => 'm.hocan.cn',
 //        'admin'  => 'admin.hocan.cn'
     //],
-    'app_name'=>'OnePay',
+    'app_name'=>'老牛支付QQ:858887906',
 
     'key'   => [
         'value'    => '1234567890123456',

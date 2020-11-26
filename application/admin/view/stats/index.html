@@ -1,227 +1,175 @@
 {extend name="./../application/admin/view/common/default.html" /}
 <!--网站标题-->
-{block name="web_title"}统计信息{/block} {block name="css"}
+{block name="web_title"}统计信息{/block}
+{block name="css"}
 <script src="_STATIC_/js/echarts.min.js"></script>
 {/block}
 <!--网站主体-->
 {block name="main"}
 <style>
-    .order {
-        padding: 30px;
-        margin: 30px;
-        background: #fff;
-    }
-    
-    .order .title {
-        font-size: 24px;
-        color: #000;
-        margin-bottom: 20px;
-    }
-    
-    .order section {
-        display: flex;
-    }
-    
-    .order section>div {
-        flex: 1;
-        border: 1px solid #E4EAED;
-        padding: 30px;
-        background: #FBFDFF;
-    }
-    
-    .order section>div:nth-of-type(2n+2) {
-        background: #fff;
-        border-right: none;
-        border-left: none;
-    }
-    
-    .order section p {
-        font-size: 24px;
-        margin-bottom: 30px;
-    }
-    
-    .order section>div div {
-        font-size: 20px;
-        display: flex;
-        line-height: 24px;
-        color: #666666;
-        margin-bottom: 20px;
-    }
-    
-    .order section i {
-        font-style: normal;
-        width: 110px;
-    }
-    
-    .order section>div span {
-        font-size: 24px;
-        color: #000;
-        font-weight: bold;
-    }
-    
-    .order section>div .num {
-        font-weight: normal;
-        color: #0091FF;
-    }
-    
-    .info {
-        margin: 0 30px;
-    }
-    
-    .sumary {
-        margin: 30px;
-        height: 120px;
-        display: flex;
-        justify-content: space-between;
-    }
-    
-    .sumary .item {
-        background: #fff;
-        display: flex;
-        flex: 1;
-        margin-right: 30px;
-    }
-    
-    .sumary .item:nth-of-type(2) {
-        margin-right: 0;
-    }
-    
-    .sumary .item p {
-        font-size: 16px;
-        padding-top: 20px;
-    }
-    
-    .sumary .item .logo {
-        background: #2ECC71;
-        width: 120px;
-        height: 120px;
-        margin-right: 20px;
-    }
-    
-    .sumary .item:nth-of-type(2) .logo {
-        background: #5A9EF7;
-    }
-    
-    .sumary .item .money {
-        font-size: 36px;
-    }
-    
-    .circle {
-        margin: 0 30px;
-        display: flex;
-        justify-content: space-between
-    }
-    
-    .circle .left {
-        background: #fff;
-        flex: 1;
-        padding: 30px;
-    }
-    
-    .circle .left .title {
-        font-size: 24px;
-    }
-    
-    .circle .left:nth-of-type(1) {
-        margin-right: 30px;
-    }
-    
-    .circle table td {
-        border: 1px solid #E0E6ED;
-        width: 120px;
-        height: 46px;
-        text-align: center;
-    }
-    
-    .circle main {
-        display: flex;
-    }
-    
-    .tableMain {
-        padding-top: 74px;
-        height: 200px;
-    }
-    
-    .tableTitle {
-        background: #ddd;
-    }
-    
-    .lineBar {
-        padding: 30px;
-        margin: 30px;
-        background: #fff;
-    }
-</style>
+
+        .order{
+            padding: 30px;
+            margin: 30px;
+            background: #fff;
+
+        }
+        .order .title{
+            font-size: 24px;
+            color: #000;
+            margin-bottom: 20px;
+        }
+        .order section{
+            display: flex;
+        }
+        .order section>div{
+            flex:1;
+            border: 1px solid #E4EAED;
+            padding: 30px;
+            background: #FBFDFF;
+        }
+        .order section>div:nth-of-type(2n+2){
+            background: #fff;
+            border-right:  none;
+            border-left:  none;
+        }
+        .order section p{
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        .order section>div div{
+            font-size: 20px;
+            display: flex;
+            line-height: 24px;
+            color: #666666;
+            margin-bottom: 20px;
+        }
+        .order section i{
+            font-style: normal;
+            width: 110px;
+        }
+        .order section>div span{
+            font-size: 24px;
+            color: #000;
+            font-weight: bold;
+        }
+        .order section>div .num{
+            font-weight: normal;
+            color: #0091FF;
+        }
+        .info{
+            margin: 0 30px;
+        }
+        .sumary{
+            margin: 30px;
+            height: 120px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .sumary .item{
+            background: #fff;
+            display: flex;
+            flex:1;
+            margin-right: 30px;
+        }
+        .sumary .item:nth-of-type(2){
+            margin-right: 0;
+        }
+        .sumary .item p {
+            font-size: 16px;
+            padding-top: 20px;
+        }
+        .sumary .item .logo{
+            background: #2ECC71;
+            width: 120px;
+            height: 120px;
+            margin-right: 20px;
+        }
+        .sumary .item:nth-of-type(2) .logo{
+            background: #5A9EF7;
+        }
+
+        .sumary .item .money{
+            font-size: 36px;
+        }
+        .circle{
+            margin: 0 30px;
+            display: flex;
+            justify-content: space-between
+        }
+        .circle .left{
+            background: #fff;
+            flex: 1;
+            padding: 30px;
+        }
+        .circle .left .title{
+            font-size: 24px;
+        }
+        .circle .left:nth-of-type(1){
+            margin-right: 30px;
+        }
+        .circle table td{
+            border: 1px solid #E0E6ED;
+            width: 120px;
+            height: 46px;
+            text-align: center;
+        }
+        .circle  main{
+            display: flex;
+        }
+        .tableMain{
+            padding-top: 74px;
+            height: 200px;
+        }
+        .tableTitle{
+            background: #ddd;
+        }
+        .lineBar{
+            padding: 30px;
+            margin: 30px;
+            background: #fff;
+        }
+    </style>
 <div class="contentbox">
-    <section>
-        <div class="sumary">
-            <div class="item">
-
-                <div>
-                    <p>额度状态</p>
-                    <div class="money">
-                        //可用额度=分配额度+码商余额；已分配额度=已分配给码商的额度；码商余额= 所有码商账户可用余额总和
-                        <span>￥</span> 可用额度：/已分配：/码商余额：
+        <section>
+            <div class="sumary">
+                <div class="item">
+                    <div class="logo">
+                        <img src="/static/admin/images/wx.png" alt="">
                     </div>
-                    <div class="fr t_r">
-                                   
-                        <a href="javascript:;" class=" btn btn-success pl20 pr20" data-toggle="modal" data-target="#myModal03">充值</a>
-                        & nbsp; & nbsp; & nbsp; 
-                        待处理充值订单：<a href="" ></a>
+                    <div>
+                        <p>微信总收款</p>
+                        <div class="money">
+                            <span>￥</span> {$data.wechatMoney} / {$data.wechatNumber}笔
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="sumary">
-            <div class="item">
-                <div class="logo">
-                    <img src="/static/admin/images/bank.png" alt="银行卡总收款">
-                </div>
-                <div>
-                    <p>银行卡总收款</p>
-                    <div class="money">
-                        <span>￥</span> {$data.bankMoney} / {$data.bankNumber}笔
+                <div class="item">
+                    <div class="logo">
+                        <img src="/static/admin/images/zfb.png" alt="">
+                    </div>
+                    <div>
+                        <p>支付宝总收款</p>
+                        <div class="money">
+                            <span>￥</span> {$data.alipayMoney} / {$data.alipayNumber}笔
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="item">
-                <div class="logo">
-                    <img src="/static/admin/images/wx.png" alt="微信总收款">
-                </div>
-                <div>
-                    <p>微信总收款</p>
-                    <div class="money">
-                        <span>￥</span> {$data.wechatMoney} / {$data.wechatNumber}笔
+            <div class="order">
+                <div class="title">订单概况</div>
+                <section>
+                    {volist name="sevenOrderInfo" id="vo"}
+                    <div>
+                        <p>{$vo.title}</p>
+                        <div><i>订单金额</i><span>{$vo.money}</span></div>
+                        <div><i>优惠金额</i><span>{$vo.feeMoney}</span></div>
+                        <div><i>订单数量</i><span>{$vo.orderCount}</span></div>
+                        <div><i>补 单 数</i><span>{$vo.repairOrder}</span></div>
+                        <div><i>平台盈利</i><span>{$vo.platformGain}</span></div>
                     </div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="logo">
-                    <img src="/static/admin/images/zfb.png" alt="支付宝总收款">
-                </div>
-                <div>
-                    <p>支付宝总收款</p>
-                    <div class="money">
-                        <span>￥</span> {$data.alipayMoney} / {$data.alipayNumber}笔
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="order">
-            <div class="title">订单概况</div>
-            <section>
-                {volist name="sevenOrderInfo" id="vo"}
-                <div>
-                    <p>{$vo.title}</p>
-                    <div><i>订单金额</i><span>{$vo.money}</span></div>
-                    <div><i>优惠金额</i><span>{$vo.feeMoney}</span></div>
-                    <div><i>订单数量</i><span>{$vo.orderCount}</span></div>
-                    <div><i>补 单 数</i><span>{$vo.repairOrder}</span></div>
-                    <div><i>平台盈利</i><span>{$vo.platformGain}</span></div>
-                </div>
-                {/volist}
-                <!--<div>
+                    {/volist}
+                    <!--<div>
                         <p>昨日订单</p>
                         <div><i>订单金额</i><span>666</span></div>
                         <div><i>优惠金额</i><span>7</span></div>
@@ -237,179 +185,168 @@
                         <div><i>补 单 数</i><span>7</span></div>
                         <div><i>平台盈利</i><span>7</span></div>
                     </div>-->
-            </section>
-        </div>
-        <div class="circle">
-            <div class="left">
-                <div class="title">
-                    平台收款分布
-                </div>
-                <main>
-                    <div id="main" style="width: 300px;height:300px;"></div>
-                    <div class="tableMain">
-                        <table>
-                            <tr class="tableTitle">
-                                <td>渠道</td>
-                                <td>使用量</td>
-                                <td>百分比％</td>
-                            </tr>
-                            <tr>
-                                <td>银行卡</td>
-                                <td>{$data.bankNumber}</td>
-                                <td>{$data.bankProportion}</td>
-                            </tr>
-                            <tr>
-                                <td>支付宝</td>
-                                <td>{$data.alipayNumber}</td>
-                                <td>{$data.alipayProportion}</td>
-                            </tr>
-                            <tr>
-                                <td>微信</td>
-                                <td>{$data.wechatNumber}</td>
-                                <td>{$data.wechatProportion}</td>
-                            </tr>
-                        </table>
+                </section>
+            </div>
+            <div class="circle">
+                <div class="left">
+                    <div class="title">
+                        平台收款分布
                     </div>
-                </main>
-            </div>
-            <div class="left">
-                <div class="title">
-                    7天订单概况
+                    <main>
+                        <div id="main" style="width: 300px;height:300px;"></div>
+                        <div class="tableMain">
+                            <table>
+                                <tr class="tableTitle">
+                                    <td>渠道</td>
+                                    <td>使用量</td>
+                                    <td>百分比％</td>
+                                </tr>
+                                <tr>
+                                    <td>支付宝</td>
+                                    <td>{$data.alipayNumber}</td>
+                                    <td>{$data.alipayProportion}</td>
+                                </tr>
+                                <tr>
+                                    <td>微信</td>
+                                    <td>{$data.wechatNumber}</td>
+                                    <td>{$data.wechatProportion}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </main>
                 </div>
-                <div id="bar" style="width: 500px;height:500px;"></div>
+                <div class="left">
+                    <div class="title">
+                        7天订单概况
+                    </div>
+                    <div id="bar" style="width: 500px;height:500px;"></div>
+                </div>
             </div>
-        </div>
-        <script type="text/javascript">
-            var senveData = {
-                $senveData.senveTime | json_encode
-            }; // 七天日期
-            var wechat = {
-                $senveData.wechat | json_encode
-            }; // 微信7天数据
-            var alipay = {
-                $senveData.alipay | json_encode
-            }; // 支付宝7天数据
-            var statisticsWechat = "{$data.wechatMoney}";
-            var statisticsAlipay = "{$data.alipayMoney}";
-            console.log(senveData);
+            <script type="text/javascript">
 
-            // 基于准备好的dom，初始化echarts实例
-            var barChart = echarts.init(document.getElementById('bar'));
-            var myChart = echarts.init(document.getElementById('main'));
+                var senveData = {$senveData.senveTime|json_encode}; // 七天日期
+                var wechat = {$senveData.wechat|json_encode}; // 微信7天数据
+                var alipay = {$senveData.alipay|json_encode}; // 支付宝7天数据
+                var statisticsWechat = "{$data.wechatMoney}";
+                var statisticsAlipay = "{$data.alipayMoney}";
+                console.log(senveData);
 
-            // 指定图表的配置项和数据
-            var option, charOptin;
-            option = {
-                tooltip: {
-                    trigger: 'item',
-                    formatter: "{a} <br/>{b}: {c} ({d}%)"
-                },
-                legend: {
-                    orient: 'vertical',
-                    x: 'left',
-                    data: ['支付宝', '微信']
-                },
-                color: ['#00CE93', '#5A9EF7'],
-                series: [{
-                    name: '平台',
-                    type: 'pie',
-                    radius: ['50%', '70%'],
-                    avoidLabelOverlap: false,
-                    label: {
-                        normal: {
-                            show: false,
-                            position: 'center'
-                        },
-                        emphasis: {
-                            show: true,
-                            textStyle: {
-                                fontSize: '30',
-                                fontWeight: 'bold'
-                            }
-                        }
+                // 基于准备好的dom，初始化echarts实例
+                var barChart = echarts.init(document.getElementById('bar'));
+                var myChart = echarts.init(document.getElementById('main'));
+
+                // 指定图表的配置项和数据
+                var option,charOptin;
+                option  = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: "{a} <br/>{b}: {c} ({d}%)"
                     },
-                    labelLine: {
-                        normal: {
-                            show: false
-                        }
+                    legend: {
+                        orient: 'vertical',
+                        x: 'left',
+                        data:['支付宝','微信']
                     },
-                    data: [{
-                        value: statisticsAlipay,
-                        name: '支付宝'
-                    }, {
-                        value: statisticsWechat,
-                        name: '微信'
-                    }, ]
-                }]
-            };
-            charOptin = {
-                tooltip: {
-                    trigger: 'axis'
-                },
-                toolbox: {
-                    show: true,
-                },
-                xAxis: [{
-                    type: 'category',
-                    //data : ['4.21','4.22','4.23','4.24','4.25','4.26','4.27']
-                    data: senveData
-                }],
-                yAxis: [{
-                    type: 'value'
-                }],
-                series: [{
-                        name: '微信',
-                        type: 'bar',
-                        itemStyle: {
-                            normal: {
-                                color: ['#5A9EF7'],
+                    color:['#00CE93','#5A9EF7'],
+                    series: [
+                        {
+                            name:'平台',
+                            type:'pie',
+                            radius: ['50%', '70%'],
+                            avoidLabelOverlap: false,
+                            label: {
+                                normal: {
+                                    show: false,
+                                    position: 'center'
+                                },
+                                emphasis: {
+                                    show: true,
+                                    textStyle: {
+                                        fontSize: '30',
+                                        fontWeight: 'bold'
+                                    }
+                                }
+                            },
+                            labelLine: {
+                                normal: {
+                                    show: false
+                                }
+                            },
+                            data:[
+                                {value:statisticsAlipay, name:'支付宝'},
+                                {value:statisticsWechat, name:'微信'},
+                            ]
+                        }
+                    ]
+                };
+                charOptin = {
+                    tooltip : {
+                        trigger: 'axis'
+                    },
+                    toolbox: {
+                        show : true,
+                    },
+                    xAxis : [
+                        {
+                            type : 'category',
+                            //data : ['4.21','4.22','4.23','4.24','4.25','4.26','4.27']
+                            data : senveData
+                        }
+                    ],
+                    yAxis : [
+                        {
+                            type : 'value'
+                        }
+                    ],
+                    series : [
+                        {
+                            name:'微信',
+                            type:'bar',
+                            itemStyle: {
+                                normal: {
+                                    color:['#5A9EF7'],
+                                },
+                            },
+                            //data:[100, 49, 70, 23, 25, 77, 136],
+                            data: wechat,
+                            markPoint : {
+                                data : [
+                                    {type : 'max', name: '最大值'},
+                                    {type : 'min', name: '最小值'}
+                                ]
                             },
                         },
-                        //data:[100, 49, 70, 23, 25, 77, 136],
-                        data: wechat,
-                        markPoint: {
-                            data: [{
-                                type: 'max',
-                                name: '最大值'
-                            }, {
-                                type: 'min',
-                                name: '最小值'
-                            }]
-                        },
-                    }, {
-                        name: '支付宝',
-                        type: 'bar',
-                        //data:[101, 49, 70, 23, 25, 77, 136],
-                        data: alipay,
-                        itemStyle: {
-                            normal: {
-                                color: ['#00CE93'],
+                        {
+                            name:'支付宝',
+                            type:'bar',
+                            //data:[101, 49, 70, 23, 25, 77, 136],
+                            data: alipay,
+                            itemStyle: {
+                                normal: {
+                                    color:['#00CE93'],
+                                },
+                            },
+                            markPoint : {
+                                data : [
+                                    {type : 'max', name: '最大值'},
+                                    {type : 'min', name: '最小值'}
+                                ]
                             },
                         },
-                        markPoint: {
-                            data: [{
-                                type: 'max',
-                                name: '最大值'
-                            }, {
-                                type: 'min',
-                                name: '最小值'
-                            }]
-                        },
-                    },
 
-                ]
-            };
+                    ]
+                };
 
-            myChart.setOption(option);
-            barChart.setOption(charOptin);
-        </script>
-        <!--<div class="lineBar">
+                myChart.setOption(option);
+                barChart.setOption(charOptin);
+            </script>
+           <!--<div class="lineBar">
                <div id="line" style="width:80%;height:400px"></div>
            </div>-->
-        <script>
+           <script>
             var lineBar = echarts.init(document.getElementById('line'));
 
-            var lineOption = {
+          var  lineOption = {
                 title: {
                     text: '4月份订单金额统计',
                 },
@@ -417,12 +354,12 @@
                     trigger: 'axis'
                 },
                 legend: {
-                    data: ['最高', '最低']
+                    data:['最高','最低']
                 },
-                xAxis: {
+                xAxis:  {
                     type: 'category',
                     boundaryGap: false,
-                    data: ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7']
+                    data: ['4.1','4.2','4.3','4.4','4.5','4.6','4.7']
                 },
                 yAxis: {
                     type: 'value',
@@ -430,104 +367,48 @@
                         formatter: '{value} k'
                     }
                 },
-                series: [{
-                    name: '最高',
-                    type: 'line',
-                    data: [11, 11, 15, 13, 12, 13, 10],
-                    itemStyle: {
-                        normal: {
-                            color: ['#5A9EF7'],
+                series: [
+                    {
+                        name:'最高',
+                        type:'line',
+                        data:[11, 11, 15, 13, 12, 13, 10],
+                        itemStyle: {
+                                normal: {
+                                    color:['#5A9EF7'],
+                                },
+                            },
+                        markPoint: {
+                            data: [
+                                {type: 'max', name: '最大值'},
+                                {type: 'min', name: '最小值'}
+                            ]
                         },
                     },
-                    markPoint: {
-                        data: [{
-                            type: 'max',
-                            name: '最大值'
-                        }, {
-                            type: 'min',
-                            name: '最小值'
-                        }]
-                    },
-                }, {
-                    name: '最低',
-                    type: 'line',
-                    data: [1, 10, 2, 5, 3, 2, 8],
-                    itemStyle: {
-                        normal: {
-                            color: ['#00CE93'],
+                    {
+                        name:'最低',
+                        type:'line',
+                        data:[1, 10, 2, 5, 3, 2, 8],
+                        itemStyle: {
+                                normal: {
+                                    color:['#00CE93'],
+                                },
+                            },
+                        markPoint: {
+                            data: [
+                                {type: 'max', name: '最大值'},
+                                {type: 'min', name: '最小值'}
+                            ]
                         },
-                    },
-                    markPoint: {
-                        data: [{
-                            type: 'max',
-                            name: '最大值'
-                        }, {
-                            type: 'min',
-                            name: '最小值'
-                        }]
-                    },
-                }]
+                    }
+                ]
             };
             lineBar.setOption(lineOption);
-        </script>
-    </section>
+
+           </script>
+        </section>
 </div>
-<div class="modal-content">
-                    <div class="modal-header modal-header1">
-                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                        <h4 class="modal-title f16" id="myModalLabel">商户充值</h4>
-                    </div>
-                    <div class="modal-body">
-                        <div class="pl30 pr30">
-                            <table width="100%" class="table01">
-                                <tr>
-                                    <td width="90" class="t_r blue1">商户号</td>
-                                    <td>
-                                        50000.00
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="v_t blue1 t_r">
-                                        <div class="pt5">充值金额</div>
-                                    </td>
-                                    <td><input type="text" class="form-control form-control01" placeholder="请输入金额">
-                                        <div class="f12 pt5 yellow">最低充值金额1000.00元RMB</div>
-                                        
-                                        <div class="f12 pt5 yellow">
-                                        <p>充值说明： </p>
-                                        <<p>充值流程：输入额度---提交申请---审核通过，获取收款账号---线下充值---点完成付款---获得额度； </p>
-                                        <<p>例如：想要100万的额度，流程如下：</p> 
-                                        <p>1、申请：点充值按钮，输入1000000，然后提交申请，待申请审核完成；</P> 
-                                        <p>2、付款：查看充值记录页面可以看到收款账号，根据获得的收款账号到线下付款，付款的金额是您申请的额度乘以您的费率，假如您的费率是0.3%，那么您付款金额为：额度*费率 等于1000000*0.3%=3000元，</p> 
-                                        <p>3、确认付款：付款完款后，到充值记录页面确认完成付款，获得额度</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="v_t blue1 t_r">
-                                        <div class="pt5">获得额度:计算公式为：充值金额/该用户费率（四舍五入精确到小数点前一位）</div>
-                                    </td>
-                                    <td>
-                                        <div class="f12 pt5 yellow">最低充值金额1000.00元RMB</div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="blue1 t_r">银行账号</td>
-                                    <td>
-                                        <select class="form-control form-control01">
-                                            <option>中国工商银行</option>
-                                            <option>中国银行</option>
-                                        </select>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="modal-footer modal-footer1 clearfix">
-                        <button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>
-                        <span class="fr">
-                            <button type="button" class="btn btn-primary pl20 pr20">保存</button>
-                        </span>
-                    </div>
-                </div><!-- /.modal-content -->
-{/block} {block name="js"} {/block}
+{/block}
+
+{block name="js"}
+
+{/block}
