@@ -28,13 +28,13 @@ return [
     // 域名路由
 
     '__domain__'=>[
-        'user'      => 'user',
-        'member'      => 'member',
-        'admin'  => 'admin',
-        'socket' => 'socket',
-        'gateway'    => 'gateway',
-        'agent'  => 'agent',
-        'index'    => 'index',
+        'user-onepay'      => 'user',
+        'member-onepay'      => 'member',
+        'admin-onepay'  => 'admin',
+        'socket-onepay' => 'socket',
+        'gateway-onepay'    => 'gateway',
+        'agent-onepay'  => 'agent',
+        'index-onepay'    => 'index',
         // 泛域名规则建议在最后定义
         //'*'      => 'index',
     ],

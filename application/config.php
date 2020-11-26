@@ -240,11 +240,16 @@ return [
         'list_rows' => 15,
     ],
 
-    //redis配置
+    // //redis配置，原密码是 123456
+    // 'redis' =>[
+    //     'hostname'=>'127.0.0.1',
+    //     'hostport'=>6379,
+    //     'pwd' => '123456',
+    // ],
     'redis' =>[
-        'hostname'=>'127.0.0.1',
+        'hostname'=>'redis.x-rv.com',
         'hostport'=>6379,
-        'pwd' => '123456',
+        'pwd' => 'Redis123$',
     ],
 
 
