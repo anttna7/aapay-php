@@ -184,5 +184,16 @@ class Index extends MemberBase
         return $this->fetch();
     }
 
+    public function download() {
+        $this->assign([
+            'list' => [
+                [
+                "name" => "银行卡复制卡号转卡通知",
+                "path" => "/download/banksms.apk"
+                ]
+            ]
+        ]);
+        return $this->fetch();
+    }
 
 }

@@ -15,11 +15,11 @@ class RoleNode extends BaseModel
      * @param $id 用户id
      * @return array|bool|mixed
      */
-    public function getCacheNodeData($id)
+    public function getCacheNodeData($id, $enforce=true)
     {
 
         $node = handleCache('getCacheNodeData_' . $id);
-        if (!$node) {
+        if (!$node || $enforce) {
             // 1. 组装权限数据
             $roleMdl = $this->order('sort, id')->column('id, name, pid, controller, action, is_left, icon, null as list, 1 as checked', 'id');
             $node = collection($roleMdl)->toArray();

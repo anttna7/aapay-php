@@ -132,21 +132,7 @@
     </style>
 <div class="contentbox">
         <section>
-            <div>
-                <a href="javascript:;" class=" btn btn-success pl20 pr20" data-toggle="modal" data-target="#myModal03">充值</a>待处理充值订单：<a href="" ></a>
-            </div>
             <div class="sumary">
-                <div class="item">
-                    <div class="logo">
-                        <img src="/static/admin/images/bank.png" alt="">
-                    </div>
-                    <div>
-                        <p>银行卡总收款</p>
-                        <div class="money">
-                            <span>￥</span> {$data.bankMoney} / {$data.bankNumber}笔
-                        </div>
-                    </div>
-                </div>
                 <div class="item">
                     <div class="logo">
                         <img src="/static/admin/images/wx.png" alt="">
@@ -215,11 +201,6 @@
                                     <td>使用量</td>
                                     <td>百分比％</td>
                                 </tr>
-                                 <tr>
-                                    <td>银行卡</td>
-                                    <td>{$data.bankNumber}</td>
-                                    <td>{$data.bankProportion}</td>
-                                </tr>
                                 <tr>
                                     <td>支付宝</td>
                                     <td>{$data.alipayNumber}</td>
@@ -244,7 +225,6 @@
             <script type="text/javascript">
 
                 var senveData = {$senveData.senveTime|json_encode}; // 七天日期
-                var bank = {$senveData.bank|json_encode}; // 银行卡7天数据
                 var wechat = {$senveData.wechat|json_encode}; // 微信7天数据
                 var alipay = {$senveData.alipay|json_encode}; // 支付宝7天数据
                 var statisticsWechat = "{$data.wechatMoney}";
@@ -265,7 +245,7 @@
                     legend: {
                         orient: 'vertical',
                         x: 'left',
-                        data:['银行卡','支付宝','微信']
+                        data:['支付宝','微信']
                     },
                     color:['#00CE93','#5A9EF7'],
                     series: [
@@ -293,7 +273,6 @@
                                 }
                             },
                             data:[
-                                {value:statisticsBank, name:'银行卡'},
                                 {value:statisticsAlipay, name:'支付宝'},
                                 {value:statisticsWechat, name:'微信'},
                             ]
@@ -320,23 +299,6 @@
                         }
                     ],
                     series : [
-                        {
-                            name:'银行卡',
-                            type:'bar',
-                            itemStyle: {
-                                normal: {
-                                    color:['#5A9EF7'],
-                                },
-                            },
-                            //data:[100, 49, 70, 23, 25, 77, 136],
-                            data: bank,
-                            markPoint : {
-                                data : [
-                                    {type : 'max', name: '最大值'},
-                                    {type : 'min', name: '最小值'}
-                                ]
-                            },
-                        },
                         {
                             name:'微信',
                             type:'bar',
@@ -445,68 +407,6 @@
            </script>
         </section>
 </div>
-<div class="modal fade" id="myModal03" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header modal-header1">
-                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                        <h4 class="modal-title f16" id="myModalLabel">商户充值</h4>
-                    </div>
-                    <div class="modal-body">
-                        <div class="pl30 pr30">
-                            <table width="100%" class="table01">
-                                <tr>
-                                    <td width="90" class="t_r blue1">商户号</td>
-                                    <td>
-                                        50000.00
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="v_t blue1 t_r">
-                                        <div class="pt5">充值金额</div>
-                                    </td>
-                                    <td><input type="text" class="form-control form-control01" placeholder="请输入金额">
-                                        <div class="f12 pt5 yellow">最低充值金额1000.00</div>
-                                    </td>
-                                </tr>
-
-                                    
-                                <tr>
-                                    <td class="v_t blue1 t_r">
-                                        <div class="pt5">获得额度:计算公式为：充值金额/该用户费率（四舍五入精确到小数点前一位）</div>
-                                    </td>
-                                    <td>
-                                        <div class="f12 pt5 yellow">
-                                           <p>充值说明： </p>
-                                           <p>充值流程：输入额度-提交申请-审核通过，获取收款账号-线下充值-点完成付款-获得额度； </p>
-                                           <p>例如：想要100万的额度，流程如下：</p> 
-                                           <p>1、申请：点充值按钮，输入1000000，然后提交申请，待申请审核完成；</P> 
-                                           <p>2、付款：查看充值记录页面可以看到收款账号，根据获得的收款账号到线下付款，付款的金额是您申请的额度乘以您的费率，假如您的费率是0.3%，那么您付款金额为：额度*费率 等于1000000*0.3%=3000元，</p> 
-                                           <p>3、确认付款：付款完款后，到充值记录页面确认完成付款，获得额度</p>
-                                         </div>
-                                     </td>
-                                </tr>
-                                <tr>
-                                    <td class="blue1 t_r">银行账号</td>
-                                    <td>
-                                        <select class="form-control form-control01">
-                                            <option>中国工商银行</option>
-                                            <option>中国银行</option>
-                                        </select>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="modal-footer modal-footer1 clearfix">
-                        <button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>
-                        <span class="fr">
-                            <button type="button" class="btn btn-primary pl20 pr20">保存</button>
-                        </span>
-                    </div>
-                </div><!-- /.modal-content -->
-            </div><!-- /.modal -->
-        </div>
 {/block}
 
 {block name="js"}

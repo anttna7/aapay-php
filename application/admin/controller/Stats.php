@@ -96,6 +96,11 @@ class Stats extends AdminBase
         $payOrdersMdl = model('payOrders');
 
         // 微信支付宝总收入
+        $data['bank'] = 0;
+        $data['bankMoney'] = 0;
+        $data['bankNumber'] = 0;
+        $data['bankProportion'] = 0;
+        
         $data['alipayMoney'] = $payOrdersMdl->UnitId($this->unitId)->where($where)->where(['pay_type' => 1])->sum('money');
         $data['alipayNumber'] = $payOrdersMdl->UnitId($this->unitId)->where($where)->where(['pay_type' => 1])->count();
         $data['wechatMoney'] = $payOrdersMdl->UnitId($this->unitId)->where($where)->where(['pay_type' => 2])->sum('money');

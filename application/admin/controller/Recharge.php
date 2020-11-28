@@ -155,7 +155,80 @@ class Recharge extends AdminBase
         return view('recharge/recharge_list', $view_data);
     }
 
+    /**
+     * 充值列表
+     * @author LvGang 2019/5/17 0017 15:22 AA支付 <858-8-87906@qq.com>
+     */
+    public function recharge_apply()
+    {
 
+        $data = model('RechargeLog')
+            ->where(['merchant_id' => session('merchants')['id']])
+            ->order('status asc, id desc')
+            ->paginate(10);
+
+        $this->assign([
+            'list'  => $data->all(),
+            'page'  => $data->render()
+        ]);
+        return $this->fetch();
+    }
+
+    /**
+     * @author Mr.zhou  2019/1/7 11:55 AA支付 <8*5·888`7906@qq.com>
+     * @Note  分站充值
+     */
+    public function recharge_save(){
+
+        $merchantId= session('admin')['id']; // 分站id
+
+        $money = input('money'); // 充值金额
+
+        if ($money < 1000) {
+            return json(['code'=>0,'msg'=>'金额错误']);
+        }
+
+        $data = [
+            'order_no'      => make_order_no(),
+            'merchant_id'   => $merchantId,
+            'money'         => $money,
+            'unit_id'       => session('admin')['id'],
+            'create_time'   => time()
+        ];
+
+        $res = model('RechargeLog')->insertGetId($data);
+        if ($res) {
+            return json(['code'=>1,'msg'=>'操作成功']);
+        }
+
+        return json(['code'=>0,'msg'=>'操作失败']);
+    }
+
+    /**
+     * @author Mr.zhou  2019/1/7 10:31 AA支付 <8*5·8-887906@qq.com>
+     * @Note 分站充值明细
+     */
+    public function merchantRechargeDetails(){
+
+        // 分站id
+        $merchantId= session('merchants')['id'];
+        $id = intval(input('id'));
+        $where['merchant_id'] = $merchantId;
+
+        if( $id != ''  ){
+            $where['order_no'] = $id;
+        }
+
+        // 查询
+        $merchantRechargeAllData = model('MerchantsRecharge')->where($where)->order('id','desc')->paginate(10);
+
+        $view_data=[
+            'merchantRechargeAllData'=>$merchantRechargeAllData,
+            'id' => $id
+        ];
+
+        return view('index/merchant_recharge_details',$view_data);
+    }
 
     /** 下发充值
      * @author xi 2019/5/17 14:33
