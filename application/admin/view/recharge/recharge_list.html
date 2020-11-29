@@ -12,7 +12,7 @@
 			<table width="100%" class="table03">
 				<tbody>
 				<tr>
-					<td class="blue1 t_r" width="120">码商账号/手机号</td>
+					<td class="blue1 t_r" width="120">账号/手机号</td>
 					<td width="200"><input type="text" name="merchnat_id" class="form-control" value="{:input('merchnat_id')}" placeholder="码商账号/手机号"></td>
 					<td class="blue1 t_r" width="120">订单号</td>
 					<td width="200"><input type="text" name="order_no" class="form-control" value="{:input('order_no')}" placeholder="订单号"></td>
@@ -49,16 +49,20 @@
 				<tbody>
 				<tr>
 					<td>
+						<span class="c_6">当前余额：</span>
+						<span class="red">{$balance['balance']}</span>
 						<span class="c_6">今日订单：</span>
 						<span class="green">{$allLog['count(id)']}</span>
 						<span class="c_6">今日申请金额：</span>
 						<span class="green">{$allLog['sum(money)']}</span>
 						<span class="c_6">今日下发金额：</span>
 						<span class="green">{$allLog['sum(money_true)']}</span>
+						<span class="c_6">没住信息：</span>
+						<span class="green">{$comment}</span>
 					</td>
 					{if !empty(input('merchnat_id'))}
 					<td>
-						<span class="c_6">码商：</span>
+						<span class="c_6">账号：</span>
 						<span class="green">{$merchnatLog.m_name}</span>
 						<span class="c_6">今日订单：</span>
 						<span class="green">{$merchnatLog['count(id)']}</span>
@@ -76,12 +80,15 @@
 		<div class="bgf p20">
 			<p class=" clearfix">
 				<span class="fl f16 pt5">账号列表</span>
+                {if session('admin.tid')==0}
+                <a href="#" class="btn btn-primary fr" data-toggle="modal" data-target="#myModal0367">充值</a>
+                {/if}
 			</p>
 			<table class="table table01 table-striped f12">
 				<tbody>
 				<tr>
 					<th>编号</th>
-					<th>码商申请信息</th>
+					<th>申请信息</th>
 					<th>充值信息</th>
 					<th>充值金额/实际上分</th>
 					<th>操作</th>
@@ -89,7 +96,7 @@
 				{volist name="list" id="vo"}
 				<tr>
 					<td>{$vo.id}</td>
-					<td>码商：{$vo.merchants.name}<br/>申请时间：{$vo.create_time|date}<br/>订单号：{$vo.order_no}</td>
+					<td>账号：{$vo.merchants.name}/{$vo.merchant_id} <br/>申请时间：{$vo.create_time|date}<br/>订单号：{$vo.order_no}</td>
 					<td>
 						{if $vo.type == 0 && $vo.status == 0}
 						等待充值
@@ -104,6 +111,9 @@
 							{if condition="$vo.type eq '2'"}
 							【银行卡】
 							{/if}
+							{if condition="$vo.type eq '3'"}
+							【USDT-ERC20】
+							{/if}
 						{/if}
 						<br/>{$vo.info}</td>
 					<td >
@@ -115,6 +125,7 @@
 						{/if}
 					</td>
 					<td>
+                        {if !$unit_id  || $unit_id != $vo.merchant_id}
 						{if $vo.status==0}
 						<a href="javascript:void(0);" class="qdbtn qdbtn1 mr10 toggle-status del-click" id-dei="{$vo.id}" add-money="{$vo.money}">确认上分</a>
 						{/if}
@@ -124,7 +135,21 @@
 						{if $vo.status==2}
 						<span >已过期</span>
 						<a href="#" class="qdbtn qdbtn1 mr10 delete" data-id="{$vo.id}">删除</a>
-						{/if}
+                        {/if}
+                        {/if}
+                        {if $unit_id && $unit_id == $vo.merchant_id}
+                            <span style="color:green;">我的充值</span>
+                            {if $vo.status==0}
+                            <span>未处理</span>
+                            {/if}
+                            {if $vo.status==1}
+                            <span style="color:green;">已上分</span>
+                            {/if}
+                            {if $vo.status==2}
+                            <span >已过期</span>
+                            <a href="#" class="qdbtn qdbtn1 mr10 delete" data-id="{$vo.id}">删除</a>
+                            {/if}
+                        {/if}
 					</td>
 				</tr>
 				{/volist}
@@ -137,6 +162,50 @@
 			<!--分页==========================e-->
 		</div>
 	</DIV>
+</div>
+
+<!--码商充值-->
+<div class="modal fade" id="myModal0367" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header modal-header1">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h4 class="modal-title f16" id="myModalLabel">分站充值 <span class="red">请联系客服获取转账账号</span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="pl30 pr30">
+                    <table width="100%" class="table01">
+                        <tr>
+                            <td width="90" class="t_r blue1">账号</td>
+                            <td>
+                                {:session('admin.name')}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="v_t blue1 t_r">
+                                <div class="pt5">充值金额</div>
+                            </td>
+                            <td>
+                                <input type="number" id="money" class="form-control form-control01" placeholder="请输入金额" value="">
+                                <div class="f12 pt5 yellow">最低充值金额1000.00</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="text-align: center">
+                                <p style="color:red;font-size: 16px;" id="add-tips"></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer1 clearfix">
+                <!--<button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>-->
+                <span class="fr">
+					<button type="button" id="click_recharge" class="btn btn-primary pl20 pr20">保存</button>
+				</span>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal -->
 </div>
 
 
@@ -164,7 +233,7 @@
         $('.del-click').click(function(){
             var id = $(this).attr('id-dei');
             var money = $(this).attr('add-money');
-            layer.confirm('<h5><b>确认充值上分？</b></h5>增加金额：<input id="add-money" value="'+money+'"  class="form-control form-control01"><br/><select id="con-type" class="form-control search-status" onchange="changes()"><option value="0">请选择</option><option value="1">支付宝</option><option value="2">银行卡</option></select><br/><div id="div-con" style="height:50px;"></div><select id="con-recharge_accounts_id" style="display:none;" class="form-control search-status"></select>', {
+            layer.confirm('<h5><b>确认充值上分？</b></h5>增加金额：<input id="add-money" value="'+money+'"  class="form-control form-control01"><br/><select id="con-type" class="form-control search-status" onchange="changes()"><option value="0">请选择</option><option value="1">支付宝</option><option value="2">银行卡</option><option value="3">USDT-ERC20</option></select><br/><div id="div-con" style="height:50px;"></div><select id="con-recharge_accounts_id" style="display:none;" class="form-control search-status"></select>', {
                 title:'确认操作',
                 area: ['480px', 'auto'],
                 btn: ['确认充值','取消操作'] //按钮
@@ -191,8 +260,37 @@
         })
 
 
-    })
+    });
+    // 码商充值
+    $("#click_recharge").click(function(){
+        var money = $("#money").val();
+        if ( money < 1000 ){
+            message('最低充值金额1000', 2);
+            return false;
+        }
 
+        $.ajax({
+            type : "post",
+            url : "{:url('admin/recharge/recharge_save')}",
+            data:{money : money},
+            dataType : "json",
+            success : function(res){
+                console.log(res);
+                if ( res.code != 1 ){
+                    $('#add-tips').html(res.msg);
+                    return false;
+                }
+                $('#add-tips').hide();
+
+                $('#myModal0367').modal('hide');
+                //window.open(res.url,"_blank");
+                message(res.msg);
+            },
+            error : function (data) {
+                console.log(data);
+            }
+        });
+    });
     // 删除记录
     $(".delete").click(function(){
         var id = $(this).data('id');
@@ -244,6 +342,9 @@
             }
             if(type == 2){
                 html_option ='{volist name="accountlist" id="vo"}{if $vo.type eq 2}<option value="{$vo.id}">【{$vo.account}】【{$vo.name}】【{$vo.banks.name}】</option>{/if}{/volist}';
+            }
+            if(type == 3){
+                html_option ='{volist name="accountlist" id="vo"}{if $vo.type eq 3}<option value="{$vo.id}">【{$vo.account}】【{$vo.name}】</option>{/if}{/volist}';
             }
             $('#con-recharge_accounts_id').html(html_option);
             $('#con-recharge_accounts_id').show();

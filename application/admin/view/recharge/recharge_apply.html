@@ -1,4 +1,4 @@
-{extend name="./../application/member/view/common/default.html" /}
+{extend name="./../application/admin/view/common/default.html" /}
 <!--网站标题-->
 {block name="web_title"}收款账号管理{/block}
 {block name="css"}
@@ -7,11 +7,12 @@
 
 {block name="main"}
 <div class="contentbox">
+
     <DIV class="p20">
         <div class="bgf p20">
             <p class=" clearfix">
                 <span class="fl f16 pt5">账号列表</span>
-                {if session('merchants.tid')==0}
+                {if session('admin.tid')==0}
                 <a href="#" class="btn btn-primary fr" data-toggle="modal" data-target="#myModal0367">充值</a>
                 {/if}
             </p>
@@ -59,7 +60,7 @@
         <div class="modal-content">
             <div class="modal-header modal-header1">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h4 class="modal-title f16" id="myModalLabel">商户充值 <span class="red">请联系客服获取转账账号</span></h4>
+                <h4 class="modal-title f16" id="myModalLabel">分站充值 <span class="red">请联系客服获取转账账号</span></h4>
             </div>
             <div class="modal-body">
                 <div class="pl30 pr30">
@@ -67,7 +68,7 @@
                         <tr>
                             <td width="90" class="t_r blue1">账号</td>
                             <td>
-                                {$member.name}
+                                {:session('admin.name')}
                             </td>
                         </tr>
                         <tr>
@@ -113,7 +114,7 @@
 
             $.ajax({
                 type : "post",
-                url : "{:url('member/index/merchantRecharge')}",
+                url : "{:url('admin/recharge/recharge_save')}",
                 data:{money : money},
                 dataType : "json",
                 success : function(res){

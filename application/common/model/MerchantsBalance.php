@@ -229,10 +229,11 @@ class MerchantsBalance extends BaseModel
     {
 
         $data = [
-            'user_id' => $id,
+            'merchant_id' => $id,
             'balance' => 0,
             'money' => 0,
             'use_money' => 0,
+            'create_time' => time()
         ];
 
         //插入账户信息
