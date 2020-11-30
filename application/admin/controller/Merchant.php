@@ -153,6 +153,13 @@ class Merchant extends AdminBase
      */
     public function editBalance()
     {
+        $adminId = session('admin')['id']; // 分站id
+        $unit_id = $this->getUnitId(session('admin')['name']);
+        $unit_id_val = $unit_id;
+        if (!$unit_id_val) {
+            $unit_id_val = -1;
+        }
+
         $merchantId = input('post.merchant_id',0);
         $operation = input('post.operation',''); // 类型 增加/increase 扣减/decrease
         $money = floatval(input('post.money',0.00));
@@ -164,8 +171,48 @@ class Merchant extends AdminBase
 
         $merchant = model('Merchants')->UnitId($this->unitId)->where(['id'=>$merchantId])->count();
         if(!$merchant)  return json(['status'=>0,'msg'=>'用户id不存在']);
+        if ($merchant != $unit_id_val) {
+            return json(['status'=>0,'msg'=>'当前商户和分站不匹配。'.$merchant.",".$unit_id_val]);
+        }
         $balance = model('MerchantsBalance')->where(['merchant_id'=>$merchantId])->find();
-        if(!$balance) return json(['status'=>0,'msg'=>'用户balance不存在']);
+        if(!$balance) {
+            model('MerchantsBalance')->insertBalance($merchantId);
+        }
+        $act = $operation == 'increase' ? 'add' : 'reduce';
+        // 不是总后台
+        if ($unit_id) {
+            $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id])->find();
+            $unit_balance = $unit_balance_res['balance'];
+            if ($act == 'add' && $unit_balance < $money) {
+                return json(['status'=>0,'msg'=>'分站余额不足。']);
+            }
+            $lastBalance = $unit_balance;
+            if ($act == 'add') {
+                $lastBalance = $lastBalance - $money;
+            }
+            else {
+                $lastBalance = $lastBalance + $money;
+            }
+            // 扣减分站余额
+            $unitRecords = [
+                'type'         => 1,
+                'scene'        => 2,
+                'merchant_id'  => $unit_id_val,
+                'before_money' => $unit_balance_res['balance'],
+                'money'        => $money,
+                'after_money'  => $lastBalance,
+                'source_table' => 'merchants',
+                'data_id'      => $unit_id_val,
+                'descript'     => '分站['.$unit_id_val.'] 修改余额'.$act.', 金额:' . $money,
+                'extra'        => '',
+                'create_time'  => time()
+            ];
+            $unit_act = $act == 'add' ? 'reduce' : 'add';
+            $res = model('MerchantsBalance')->operationBalance($unit_id_val,$money,$unit_act,$unitRecords);
+            if($res['code']!=1){
+                return json(['code'=>0, 'msg'=>'扣减分站余额失败！']);
+            }
+        }
 
         $records = [
             'type'         => $operation == 'increase' ? 1 : 2,
@@ -180,7 +227,7 @@ class Merchant extends AdminBase
             'extra'        => '',
             'create_time'  => time()
         ];
-        $act = $operation == 'increase' ? 'add' : 'reduce';
+        
         $result = model('MerchantsBalance')->operationBalance($merchantId, $money, $act, $records);
 
         if($result['code'] != 1) return json(['status'=>0,'msg'=>$result['msg']]);
