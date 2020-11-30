@@ -183,7 +183,121 @@ class Index extends MemberBase
         ]);
         return $this->fetch();
     }
+    /** 提供汇款审核
+     * @author xi 2019/5/17 14:33
+     * @Note
+     * @return \think\response\Json
+     */
+    public function recharge_apply(){
 
+        $merchant_id = session('merchants')['id'];
+        $id = input('post.id','');
+        $accountId = input('post.account_id','');
+        $money = input('post.money','');
+
+        if(empty($id) || empty($accountId)){
+            return json(['code'=>0,'msg'=>'fail->参数错误']);
+        }
+
+        if($money<= 0 ){
+            return json(['code'=>0,'msg'=>'上分充值失败']);
+        }
+
+        //管理员确认码商上分
+
+        //银行列表
+        $bankList = model('Banks')->field('id,name')->select();
+
+        //查找充值信息
+        $thisinfo = model('RechargeLog')->where(['id'=>$id,'status'=>3])->find();
+
+        if(!$thisinfo){
+            return json(['code'=>0,'msg'=>'上分处理失败']);
+        }
+        if($thisinfo['merchant_id'] != $merchant_id) {
+            return json(['code'=>0,'msg'=>'只能处理自己发出的请求！']);
+        }
+        //修改充值订单
+        model('RechargeLog')->update(
+            [
+                'status'=>4,
+            ],[
+            'id'=>$id,
+            'status'=>3
+        ]);
+
+        return json(['code'=>1,'msg'=>'发送汇款审核成功']);
+    }
+    /** 取消充值
+     * @author xi 2019/5/17 14:33
+     * @Note
+     * @return \think\response\Json
+     */
+    public function recharge_cancel(){
+
+        $merchant_id = session('merchants')['id'];
+        $id = input('post.id','');
+
+        if(empty($id)){
+            return json(['code'=>0,'msg'=>'fail->参数错误']);
+        }
+
+        //查找充值信息
+        $thisinfo = model('RechargeLog')->where(['id'=>$id])->find();
+
+        if(!$thisinfo){
+            return json(['code'=>0,'msg'=>'上分处理失败']);
+        }
+        if($thisinfo['merchant_id'] != $merchant_id) {
+            return json(['code'=>0,'msg'=>'只能处理自己发出的请求！']);
+        }
+        if($thisinfo['status'] == 1) {
+            return json(['code'=>0,'msg'=>'已上分的记录无法取消！']);
+        }
+        //修改充值订单
+        model('RechargeLog')->update(
+            [
+                'status'=>6,
+            ],[
+            'id'=>$id
+        ]);
+
+        return json(['code'=>1,'msg'=>'取消成功']);
+    }
+    /**
+     * 删除码商充值记录
+     * @return \think\response\Json
+     */
+    public function recharge_delete()
+    {
+        $merchant_id = session('merchants')['id'];
+        $id = input('post.id','');
+
+        if(empty($id)){
+            return json(['code'=>0,'msg'=>'fail->参数错误']);
+        }
+
+        //查找充值信息
+        $thisinfo = model('RechargeLog')->where(['id'=>$id])->find();
+
+        if(!$thisinfo){
+            return json(['code'=>0,'msg'=>'上分处理失败']);
+        }
+        if($thisinfo['merchant_id'] != $merchant_id) {
+            return json(['code'=>0,'msg'=>'只能处理自己发出的请求！']);
+        }
+        if($thisinfo['status'] != 2 && $thisinfo['status'] != 5 && $thisinfo['status'] != 6) {
+            return json(['code'=>0,'msg'=>'当前状态无法删除！']);
+        }
+        // 只有驳回和取消可以删除
+        $res = model('RechargeLog')->where(['id' => $id, 'status' => ['in', '2, 5, 6']])->delete();
+        //echo model('RechargeLog')->getLastSql();exit;
+        if ($res > 0) {
+            // addAdminLog('删除码商充值记录，编号为' . $postData['id']);
+            return json(['code' => 1, 'msg' => '删除成功']);
+        }
+        return json(['code' => 0, 'msg' => '操作失败']);
+    }
     public function download() {
         $this->assign([
             'list' => [

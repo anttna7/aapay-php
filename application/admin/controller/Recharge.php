@@ -140,7 +140,7 @@ class Recharge extends AdminBase
         //收款账户列表
         $accountlist = model('RechargeAccounts')->with('banks')->where(['unit_id'=>$unit_id_val])->select();
 
-        $list = model('RechargeLog')->with('merchants')->UnitId($unit_id)->where($where)->order('status asc,update_time desc')->paginate(10, true);
+        $list = model('RechargeLog')->with('merchants')->UnitId($unit_id)->where($where)->order('create_time desc')->paginate(10, true);
 
         $balance = model('MerchantsBalance')->balanceInfo($adminId);
         //今日订单总
@@ -164,25 +164,6 @@ class Recharge extends AdminBase
             'comment' => ($unit_id)
         ];
         return view('recharge/recharge_list', $view_data);
-    }
-
-    /**
-     * 充值列表
-     * @author LvGang 2019/5/17 0017 15:22 AA支付 <858-8-87906@qq.com>
-     */
-    public function recharge_apply()
-    {
-
-        $data = model('RechargeLog')
-            ->where(['merchant_id' => session('admin')['id']])
-            ->order('status asc, id desc')
-            ->paginate(10);
-
-        $this->assign([
-            'list'  => $data->all(),
-            'page'  => $data->render()
-        ]);
-        return $this->fetch();
     }
 
     /**
@@ -213,32 +194,6 @@ class Recharge extends AdminBase
         }
 
         return json(['code'=>0,'msg'=>'操作失败']);
-    }
-
-    /**
-     * @author Mr.zhou  2019/1/7 10:31 AA支付 <8*5·8-887906@qq.com>
-     * @Note 分站充值明细
-     */
-    public function merchantRechargeDetails(){
-
-        // 分站id
-        $merchantId= session('merchants')['id'];
-        $id = intval(input('id'));
-        $where['merchant_id'] = $merchantId;
-
-        if( $id != ''  ){
-            $where['order_no'] = $id;
-        }
-
-        // 查询
-        $merchantRechargeAllData = model('MerchantsRecharge')->where($where)->order('id','desc')->paginate(10);
-
-        $view_data=[
-            'merchantRechargeAllData'=>$merchantRechargeAllData,
-            'id' => $id
-        ];
-
-        return view('index/merchant_recharge_details',$view_data);
     }
 
     /** 下发充值
@@ -282,7 +237,7 @@ class Recharge extends AdminBase
         }
 
         //查找充值信息
-        $thisinfo = model('RechargeLog')->where(['id'=>$id,'status'=>0])->find();
+        $thisinfo = model('RechargeLog')->where(['id'=>$id,'status'=>4])->find();
 
         if(!$thisinfo){
             return json(['code'=>0,'msg'=>'上分处理失败']);
@@ -344,14 +299,10 @@ class Recharge extends AdminBase
             model('RechargeLog')->update(
                 [
                     'status'=>1,
-                    'type'=>$accountInfo['type'],
-                    'recharge_accounts_id'=>$accountId,
-                    'info'=>$info,
                     'money_true'=>$money,
-                    'account'=>$accountInfo['account']
                 ],[
                 'id'=>$id,
-                'status'=>0
+                'status'=>4
             ]);
 
             //写入操作记录
@@ -366,6 +317,177 @@ class Recharge extends AdminBase
         return json(['code'=>0,'msg'=>'fail->上分处理失败']);
     }
 
+    /** 提供充值账户
+     * @author xi 2019/5/17 14:33
+     * @Note
+     * @return \think\response\Json
+     */
+    public function recharge_account(){
+        $id = input('post.id','');
+        $accountId = input('post.account_id','');
+        $money = input('post.money','');
+
+        if(empty($id) || empty($accountId)){
+            return json(['code'=>0,'msg'=>'fail->参数错误']);
+        }
+
+        if($money<= 0 ){
+            return json(['code'=>0,'msg'=>'上分充值失败']);
+        }
+
+        //管理员确认码商上分
+
+        //银行列表
+        $bankList = model('Banks')->field('id,name')->select();
+
+        $unit_id = $this->getUnitId(session('admin')['name']);
+        $unit_id_val = $unit_id;
+        if (!$unit_id_val) {
+            $unit_id_val = -1;
+        }
+       $accountInfo = $is = model('RechargeAccounts')->UnitId($unit_id)->where(['id'=>$accountId])->find();
+
+        $info = '姓名：【'.$accountInfo['name'].'】<br/>账号:【'.$accountInfo['account'].'】';
+        if($accountInfo['type']==2){
+            $info .= '<br/>银行名称：';
+            foreach($bankList as $k=>$v){
+                if($accountInfo['bank_id'] == $v['id']){
+                    $info .= '【'.$v['name'].'】';
+                }
+            }
+        }
+
+        //查找充值信息
+        $thisinfo = model('RechargeLog')->where(['id'=>$id,'status'=>0])->find();
+
+        if(!$thisinfo){
+            return json(['code'=>0,'msg'=>'上分处理失败']);
+        }
+        if($unit_id && $thisinfo['unit_id'] != $unit_id) {
+            return json(['code'=>0,'msg'=>'不能下发其他分站的充值信息！']);
+        }
+        if($unit_id && $thisinfo['unit_id'] == $thisinfo['merchant_id']) {
+            return json(['code'=>0,'msg'=>'不能下发自己发起的充值信息！']);
+        }
+        //修改充值订单
+        model('RechargeLog')->update(
+            [
+                'status'=>3,
+                'type'=>$accountInfo['type'],
+                'recharge_accounts_id'=>$accountId,
+                'info'=>$info,
+                'account'=>$accountInfo['account']
+            ],[
+            'id'=>$id,
+            'status'=>0
+        ]);
+
+        return json(['code'=>1,'msg'=>'发送收款账号成功']);
+    }
+    /** 提供汇款审核
+     * @author xi 2019/5/17 14:33
+     * @Note
+     * @return \think\response\Json
+     */
+    public function recharge_apply(){
+        $id = input('post.id','');
+        $accountId = input('post.account_id','');
+        $money = input('post.money','');
+
+        if(empty($id) || empty($accountId)){
+            return json(['code'=>0,'msg'=>'fail->参数错误']);
+        }
+
+        if($money<= 0 ){
+            return json(['code'=>0,'msg'=>'上分充值失败']);
+        }
+
+        //管理员确认码商上分
+
+        //银行列表
+        $bankList = model('Banks')->field('id,name')->select();
+
+        $unit_id = $this->getUnitId(session('admin')['name']);
+        $unit_id_val = $unit_id;
+        if (!$unit_id_val) {
+            $unit_id_val = -1;
+        }
+       $accountInfo = $is = model('RechargeAccounts')->UnitId($unit_id)->where(['id'=>$accountId])->find();
+
+        $info = '姓名：【'.$accountInfo['name'].'】<br/>账号:【'.$accountInfo['account'].'】';
+        if($accountInfo['type']==2){
+            $info .= '<br/>银行名称：';
+            foreach($bankList as $k=>$v){
+                if($accountInfo['bank_id'] == $v['id']){
+                    $info .= '【'.$v['name'].'】';
+                }
+            }
+        }
+
+        //查找充值信息
+        $thisinfo = model('RechargeLog')->where(['id'=>$id,'status'=>3])->find();
+
+        if(!$thisinfo){
+            return json(['code'=>0,'msg'=>'上分处理失败']);
+        }
+        if($unit_id && $thisinfo['unit_id'] != $unit_id) {
+            return json(['code'=>0,'msg'=>'不能处理其他分站的充值信息！']);
+        }
+        if($unit_id && $thisinfo['unit_id'] != $thisinfo['merchant_id']) {
+            return json(['code'=>0,'msg'=>'只能处理自己发起的充值信息！']);
+        }
+        //修改充值订单
+        model('RechargeLog')->update(
+            [
+                'status'=>4,
+            ],[
+            'id'=>$id,
+            'status'=>3
+        ]);
+
+        return json(['code'=>1,'msg'=>'发送汇款审核成功']);
+    }
+    /** 驳回请求
+     * @author xi 2019/5/17 14:33
+     * @Note
+     * @return \think\response\Json
+     */
+    public function recharge_refuse(){
+
+        $merchant_id = session('admin')['id'];
+        $id = input('post.id','');
+
+        if(empty($id)){
+            return json(['code'=>0,'msg'=>'fail->参数错误']);
+        }
+        $unit_id = $this->getUnitId(session('admin')['name']);
+        $unit_id_val = $unit_id;
+        if (!$unit_id_val) {
+            $unit_id_val = -1;
+        }
+
+        //查找充值信息
+        $thisinfo = model('RechargeLog')->where(['id'=>$id])->find();
+
+        if(!$thisinfo){
+            return json(['code'=>0,'msg'=>'上分处理失败']);
+        }
+        if($unit_id && $thisinfo['unit_id'] != $unit_id) {
+            return json(['code'=>0,'msg'=>'不能处理其他分站的充值信息！']);
+        }
+        if($thisinfo['status'] == 1) {
+            return json(['code'=>0,'msg'=>'已上分的记录无法驳回！']);
+        }
+        //修改充值订单
+        model('RechargeLog')->update(
+            [
+                'status'=>5,
+            ],[
+            'id'=>$id
+        ]);
+
+        return json(['code'=>1,'msg'=>'驳回成功']);
+    }
     /**
      * 删除码商充值记录
      * @return \think\response\Json

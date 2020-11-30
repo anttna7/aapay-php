@@ -32,14 +32,65 @@
                     <td>{$vo.order_no}</td>
                     <td>
                         充值金额：<span class="red">{$vo.money}</span><br/>
-                        {if $vo.status==2}
+                        {if $vo.status==1}
                         实际上分金额：<span style="color:green;">{$vo.money_true}</span>
                         {/if}
                     </td>
-                    <td>{$vo.info}</td>
+                    <td>{if $vo.type == 0 && $vo.status == 0}
+						等待收款账号
+						{/if}
+						{if $vo.type == 0 && $vo.status == 2}
+						已过期订单（未下发处理）
+						{/if}
+						{if $vo.status!=0}
+							充值类型：
+							{if condition="$vo.type eq '1'"}
+							【支付宝】{/if}
+							{if condition="$vo.type eq '2'"}
+							【银行卡】
+							{/if}
+							{if condition="$vo.type eq '3'"}
+							【USDT-ERC20】
+							{/if}
+						{/if}
+						<br/>{$vo.info}</td>
                     <td>{$vo.create_time}</td>
                     <td>{$vo.update_time}</td>
-                    <td>{$vo.StatusStr}</td>
+                    <td> {if $vo.status==0}
+                        <span>未处理</span>
+                        {/if}
+                        {if $vo.status==1}
+                        <span style="color:green;">已上分</span>
+                        {/if}
+                        {if $vo.status==2}
+                        <span >已过期</span>
+                        <a href="#" class="qdbtn qdbtn1 mr10 delete" data-id="{$vo.id}">删除</a>
+                        {/if}
+                        {if $vo.status==3}
+                        <a href="javascript:void(0);" class="qdbtn qdbtn1 mr10 toggle-status recharge-click" id-dei="{$vo.id}" add-money="{$vo.money}" add-account="{if condition="$vo.type eq '1'"}
+                        【支付宝】{/if}
+                        {if condition="$vo.type eq '2'"}
+                        【银行卡】
+                        {/if}
+                        {if condition="$vo.type eq '3'"}
+                        【USDT-ERC20】
+                        {/if}
+                        {$vo.info}" add-recharge-account="{$vo.recharge_accounts_id}">完成付款</a>
+                        <a href="#" class="qdbtn gray mr10 cancel" data-id="{$vo.id}">取消充值</a>
+                        {/if}
+                        {if $vo.status==4}
+                        <span>等待上分</span>
+                        {/if}
+                        {if $vo.status==5}
+                        <span >已驳回</span>
+                        <a href="#" class="qdbtn qdbtn1 mr10 delete" data-id="{$vo.id}">删除</a>
+                        {/if}
+                        {if $vo.status==6}
+                        <span >已取消</span>
+                        <a href="#" class="qdbtn qdbtn1 mr10 delete" data-id="{$vo.id}">删除</a>
+                        {/if}
+                        
+                    </td>
                 </tr>
                 {/volist}
                 </tbody>
@@ -102,7 +153,90 @@
 {block name="js"}
 <script>
     $(function(){
+        $('.cancel').click(function(){
+            var id = $(this).attr('data-id');
+            layer.confirm('<h5><b>取消充值</b></h5><div>确定要取消当前充值申请吗？</div>', {
+                title:'确定',
+                area: ['480px', 'auto'],
+                btn: ['确定','取消操作'] //按钮
+            }, function() {
+                //alert($('#add-money').val());
+                $.ajax({
+                    type: "post",
+                    url: "{:url('member/index/recharge_cancel')}",
+                    data: {id: id},
+                    dataType: "json",
+                    success: function (res) {
+                        layer.closeAll();
+                        if (res.code == 1) {
+                            message(res.msg);
+                            window.location.href = location.href;
+                        }
+                        else {
+                            alert(res.msg);
+                        }
+                    }
+                })
+            })
+        })
+        $('.delete').click(function(){
+            var id = $(this).attr('data-id');
+            layer.confirm('<h5><b>删除记录</b></h5><div>确定要删除当前充值申请吗？</div>', {
+                title:'确定',
+                area: ['480px', 'auto'],
+                btn: ['确定','取消操作'] //按钮
+            }, function() {
+                //alert($('#add-money').val());
+                $.ajax({
+                    type: "post",
+                    url: "{:url('member/index/recharge_delete')}",
+                    data: {id: id},
+                    dataType: "json",
+                    success: function (res) {
+                        layer.closeAll();
+                        if (res.code == 1) {
+                            message(res.msg);
+                            window.location.href = location.href;
+                        }
+                        else {
+                            alert(res.msg);
+                        }
+                    }
+                })
+            })
+        })
+        // 提交充值结果
+        $('.recharge-click').click(function(){
+            var id = $(this).attr('id-dei');
+            var money = $(this).attr('add-money');
+            var account = $(this).attr('add-account');
+            var account_id = $(this).attr('add-recharge-account');
+            layer.confirm('<h5><b>发送充值结果</b></h5>增加金额：<input id="add-money" value="'+money+'"  class="form-control form-control01"><br/><div>'+account + '</div>', {
+                title:'发送充值结果',
+                area: ['480px', 'auto'],
+                btn: ['发送充值结果','取消操作'] //按钮
+            }, function() {
+                //alert($('#add-money').val());
+                var money_true = $('#add-money').val();
+                $.ajax({
+                    type: "post",
+                    url: "{:url('member/index/recharge_apply')}",
+                    data: {id: id,account_id:account_id,money:money_true},
+                    dataType: "json",
+                    success: function (res) {
+                        layer.closeAll();
+                        if (res.code == 1) {
+                            message(res.msg);
+                            window.location.href = location.href;
+                        }
+                        else {
+                            alert(res.msg);
+                        }
+                    }
 
+                })
+            })
+        })    
         // 码商充值
         $("#click_recharge").click(function(){
             var money = $("#money").val();
@@ -119,6 +253,7 @@
                 success : function(res){
                     console.log(res);
                     if ( res.code != 1 ){
+                        alert(res.msg);
                         $('#add-tips').html(res.msg);
                         return false;
                     }
@@ -127,6 +262,7 @@
                     $('#myModal0367').modal('hide');
                     //window.open(res.url,"_blank");
                     message(res.msg);
+                    window.location.href = location.href;
                 },
                 error : function (data) {
                     console.log(data);
