@@ -251,7 +251,7 @@
             if (result.code == '100' && updateQrImg == 0) {
                 _urls = result.data.pay_url;
                 // qrcode_img = _urls;
-                // qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(result.data.qrcode_pay_url);
+                // qrcode_img = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(result.data.qrcode_pay_url);
                 // $('#qrcode-img').attr("src", qrcode_img);
                 $('#bank_name').html(result.data.bank_name);
                 $('#bank_cart').html(result.data.receipt_name);

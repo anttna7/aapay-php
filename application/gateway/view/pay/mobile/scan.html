@@ -71,7 +71,7 @@
         <div class="paybtn" id="alihttp" style="width: 85%">
             <h1 style="color:red;font-size:20px;"> <b>请长按识别图中二维码进行付款即可</b> </h1>
             <br>
-            <img class="img" id="qrImg" width="300px" heigh="600px" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($url)}" style="display: inline-block;">
+            <img class="img" id="qrImg" width="300px" heigh="600px" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={:urlencode($url)}" style="display: inline-block;">
         </div>
 
         <div class="time-item" style="padding-top: 10px">

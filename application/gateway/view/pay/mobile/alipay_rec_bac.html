@@ -133,7 +133,7 @@
 
 
 
-                qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data="+result.data.qrcode;
+                qrcode_img = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+result.data.qrcode;
                 $('#qrcode-img').attr("src",qrcode_img);
                 /* if(turl==0){
                      btnPay();

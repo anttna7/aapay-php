@@ -12,7 +12,7 @@
 <body>
 <div style="text-align: center">
     <h1>请用支付宝扫一扫二维码输入pid</h1>
-    <img class="img" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($url)}" style="display: inline-block;">
+    <img class="img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={:urlencode($url)}" style="display: inline-block;">
     <br>
     {if $data['status']==1}
     <h3 style="text-align: center">当前通道pid：<b style="color: red"> {$data['alipay_user_id']} </b> </h3>

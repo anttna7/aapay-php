@@ -67,7 +67,7 @@
         <p style="color: yellow">打开 饿了么 | 新浪微博 | 飞猪 | 菜鸟裹裹 | 天猫 | 虾米音乐 [扫一扫]</p>
         <div class="box">
             <div class="qrcode">
-                <img  id="qrImg" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($order.alipay_tra)}" />
+                <img  id="qrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={:urlencode($order.alipay_tra)}" />
                 <div id="canvas"></div>
             </div>
             <p class="">付款金额￥{$order['money']}</p>

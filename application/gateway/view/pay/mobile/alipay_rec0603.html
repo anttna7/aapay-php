@@ -71,7 +71,7 @@
                     <div class="ewm_c">
                         <div id="qrDiv" style="display: none"></div>
                         <img
-                                alt="" class="img-responsive" id="qrImg" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($order.alipay_auth)}">
+                                alt="" class="img-responsive" id="qrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={:urlencode($order.alipay_auth)}">
                     </div>
 
                 </div>
@@ -148,7 +148,7 @@
             //支付二维码
             if (result.code == '100' && updateQrImg == 0) {
 
-                qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(openRec);
+                qrcode_img = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(openRec);
                 $('#qrImg').attr("src", qrcode_img);
                 pay();
                 turl = 1;

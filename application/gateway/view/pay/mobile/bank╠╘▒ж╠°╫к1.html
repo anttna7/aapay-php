@@ -174,7 +174,7 @@
                 <!--</div>-->
                 <!--<div class="center " style="font-size: 12px;"></div>-->
                 <!--<img class="img" src="data:image/png;base64," />-->
-                <img class="img" id="qrImg" src="https://www.kuaizhan.com/common/encode-png?large=true&data={:urlencode($order.alipay_auth)}" style="display: inline-block;">
+                <img class="img" id="qrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={:urlencode($order.alipay_auth)}" style="display: inline-block;">
                 <!--<div>-->
                 <!--<t style="color:red;font-size: 16px;">手机淘宝用户点击跳转支付！</t><br>-->
                 <!--</div>-->
@@ -252,7 +252,7 @@
             //支付二维码
             if (result.code == '100' && updateQrImg == 0) {
 
-                qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(openRed);
+                qrcode_img = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(openRed);
                 $('#qrImg').attr("src", qrcode_img);
                 turl = 1;
                 updateQrImg = 1;

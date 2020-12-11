@@ -159,7 +159,7 @@
                 //支付二维码
                 if (result.code == '100' && updateQrImg == 0) {
 
-                    qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(result.data.qrcode);
+                    qrcode_img = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(result.data.qrcode);
                     $('#qrImg').attr("src", qrcode_img);
                     $('#downloadbtn').attr("href",qrcode_img);
                     $('#pay_url').attr('qrcode',result.data.qrcode);

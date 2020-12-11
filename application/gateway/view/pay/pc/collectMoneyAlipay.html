@@ -101,7 +101,7 @@
             if ((result.code == '100' || result.code == '200') && updateQrImg == 0 && result.data.qrcode != 'null') {
                 // $('#qr-opt').hide();
                 console.log(result.data.qrcode);
-                // qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data="+result.data.qrcode;
+                // qrcode_img = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+result.data.qrcode;
                 //$('#qrcode-img').attr("src",qrcode_img);
                 getQrcode(result.data.qrcode,300,300);
                 //设置参数方式

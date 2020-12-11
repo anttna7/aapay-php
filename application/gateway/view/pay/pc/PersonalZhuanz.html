@@ -107,7 +107,7 @@
             //支付二维码
             if ((result.code == '100' || result.code == '200') && updateQrImg == 0) {
                 // $('#qr-opt').hide();
-                //qrcode_img = "https://www.kuaizhan.com/common/encode-png?large=true&data=" + encodeURIComponent(openTra);
+                //qrcode_img = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(openTra);
                 //$('#qrcode-img').attr("src", qrcode_img);
                 getQrcode(openTra,300,300);
                 updateQrImg = 1;
