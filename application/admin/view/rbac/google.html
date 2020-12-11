@@ -19,7 +19,10 @@
 
 				<div class="bgcolor  pb15">
 					<p class="f18 blue1 pl15 pt15">谷歌验证</p>
+					
 					<table class="table01" width="100%">
+						<caption>方法一：手动绑定</caption>
+						
 						<tr>
 							<td width="100">第一步：开启谷歌验证 <span class="red">*</span></td>
 							<td>
@@ -44,19 +47,22 @@
 						</tr>
 						<tr id="googleTokenSub">
 							<td class="v_t">
-								<div class="pt10">第三步：保存GOOGLE密钥 <span class="red">*</span></div>
+								<div class="pt10">第三步：输入秘钥，并保存秘钥 <span class="red">*</span></div>
 							</td>
 							<td>
 								<div class="f12 pt5">1. 在手机应用里面搜索 Google Authenticator 下载安装</div>
 								<div class="f12 pt5">2. 在手机上打开Authenticator 应用APP，点+号，选择手动输入验证码</div>
-								<div class="f12 pt5">3. 在输入界面的账号处填写你方便记住的账号，比如：xx网站的xx登录账号的验证码；密钥处填写上面生成的google密钥；</div>
+								<div class="f12 pt5">3. 在输入界面的账号处填写你方便记住的账号，比如：xx网站的xx登录账号的验证码；秘钥处填写上面生成的google秘钥；</div>
+								<div class="f12 pt5">4. app上完成输入绑定后，点击下面的“保存秘钥”按钮</div>
 								<div class="f12 pt5"></div><input type="button" id="submitGoogle" value="保存秘钥" class="btn btn-primary"></div>
 							</td>
 						</tr>
-
-						<tr id="getCode" hidden>
+					</table>
+					<table class="table01" width="100%">
+						<caption>方法二：扫码绑定</caption>
+						<tr id="getCode" >
 							<td class="v_t">
-								<div class="pt10">或者：扫描二维码绑定GOOGLE口令用户 <span class="red">*</span></div>
+								<div class="pt10">扫描二维码绑定GOOGLE口令用户 <span class="red">*</span></div>
 							</td>
 							<td>
 								<div class="f12 pt5">1. 在手机应用里面搜索 Google Authenticator 下载安装</div>
