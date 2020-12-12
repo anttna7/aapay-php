@@ -67,28 +67,37 @@
 							</td>
 						</tr>
 						<tr id="googleTokenSub">
-							<td class="t_r"></td>
+							<td class="v_t">
+								<div class="pt10">第三步：保存秘钥 <span class="red">*</span></div>
+							</td>
 							<td>
-								<input type="button" id="submitGoogle" value="保存秘钥" class="btn btn-primary">
+								<div class="f12 pt5"></div><input type="button" id="submitGoogle" value="保存秘钥" class="btn btn-primary"></div>
 							</td>
 						</tr>
-
-						<tr id="getCode">
-							<td class="v_t">
-								<div class="pt10">第三步：扫描二维码绑定GOOGLE口令用户 <span class="red">*</span></div>
+						<tr>
+							<td class="v_t" rowspan=2>
+								<div class="pt10">第四步：绑定Google口令app <span class="red">*</span></div>
 							</td>
 							<td>
+								<div class="f12 pt8" style="color:red;font-size:1.2em">方法一：手动绑定</div>
 								<div class="f12 pt5">1. 在手机应用里面搜索 Google Authenticator 下载安装</div>
-								<div class="f12 pt5">2. 打开Google动态口令验证器APP扫码录入
-									<!--<a href="javascript:" class="blue" id="getQrcode">点击获取二维码</a>-->
-									<div id="getQrcode">
-										<template>
-											<el-button type="radio" @click="open3">点击获取二维码</el-button>
-										</template>
-									</div>
+								<div class="f12 pt5">2. 在手机上打开Authenticator 应用APP，点+号，选择手动输入验证码</div>
+								<div class="f12 pt5">3. 在输入界面的账号处填写你方便记住的账号，比如：xx网站的xx登录账号的验证码；秘钥处填写上面生成的google秘钥；</div>
+								<div class="f12 pt5">4. app上完成输入绑定后，保存即可正常使用</div>
+							</td>
+						</tr>
+						<tr id="getCode" >
+							<td>
+								<div class="pt10" style="color:red;font-size:1.2em">方法二：扫描二维码绑定GOOGLE口令用户 <span class="red">*</span></div>
+								<!--<a href="javascript:" class="blue" id="getQrcode">点击获取二维码</a>-->
+								<div id="getQrcode">
+									<template>
+										<el-button type="radio" @click="open3" class="btn btn-primary">点击获取二维码</el-button>
+									</template>
 								</div>
-
 								<div id="code"></div>
+								<div class="f12 pt5">1. 点击获取二维码，</div>
+								<div class="f12 pt5">2. 在手机应用里面搜索 Google Authenticator 下载安装，打开Google Authenticator口令APP扫码录入</div>
 							</td>
 						</tr>
 
