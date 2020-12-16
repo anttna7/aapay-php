@@ -90,7 +90,16 @@ class Stats extends AdminBase
 
     public function index()
     {
+        $adminId = session('admin')['id'];
+        $balanceRes = model("MerchantsBalance")->balanceInfo($adminId);
+        if ($balanceRes) {
+            $data['balance'] = $balanceRes['balance'];
+        }
+        else {
+            $data['balance'] = 0;
+        }
 
+        $data['subBalance'] = model('MerchantsBalance')->sumBalance($this->Admin['unit_id']);
         // 查询条件
         $where = ['status' => 4];
         $payOrdersMdl = model('payOrders');
@@ -110,6 +119,7 @@ class Stats extends AdminBase
         $data['wechatProportion'] = empty($data['wechatNumber']) ? '0.00' : round($data['wechatNumber'] / ($data['alipayNumber'] + $data['wechatNumber']) * 100, 2);
 
         $this->assign([
+            'unitId'            => $this->Admin['unit_id'],
             'data'              => $data,
             'senveData'         => model('OrderDaily')->senveData($this->unitId),
             'sevenOrderInfo'    => $payOrdersMdl->sevenOrderInfo($this->unitId),
