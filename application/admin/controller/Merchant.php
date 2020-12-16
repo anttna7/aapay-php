@@ -169,11 +169,8 @@ class Merchant extends AdminBase
         if(!in_array($operation,['decrease','increase'])) json(['status'=>0,'msg'=>'请选择合法的增减操作']);
         if( $money <=0 ) return json(['status'=>0,'msg'=>'增加或扣减的金额不能小于或等于0']);
 
-        $merchant = model('Merchants')->UnitId($this->unitId)->where(['id'=>$merchantId])->count();
+        $merchant = model('Merchants')->where(['id'=>$merchantId, 'unit_id' => $this->unitId])->count();
         if(!$merchant)  return json(['status'=>0,'msg'=>'用户id不存在']);
-        if ($merchant != $unit_id_val) {
-            return json(['status'=>0,'msg'=>'当前商户和分站不匹配。'.$merchant.",".$unit_id_val]);
-        }
         $balance = model('MerchantsBalance')->where(['merchant_id'=>$merchantId])->find();
         if(!$balance) {
             model('MerchantsBalance')->insertBalance($merchantId);
