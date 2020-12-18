@@ -349,4 +349,42 @@ class Admin extends BaseModel
         return $number;
     }
 
+        /**
+     * 根据平台名称获取平台id（主平台返回false）
+     * @author LvGang 2019/4/12 0012 10:57 AA支付 <858887906@qq.com>
+     * @param $unitName
+     * @return bool
+     */
+    protected function getUnitId($unitName)
+    {
+
+        $result = $this->where(['name' => $unitName])->field('id, unit_id')->find();
+
+        if (empty($result)) {
+            $id = -999;
+        } else {
+            $id = $result['unit_id'] == -1 ? false : $result['id'];
+        }
+
+        cookie('unitId', $id); // cookie值也更新
+
+        return $id;
+    }
+
+    /**
+     * 根据平台名称获取平台id（主平台返回false）
+     * @author LvGang 2019/4/12 0012 10:57 AA支付 <858887906@qq.com>
+     * @param $unitName
+     * @return int
+     */
+    protected function getUnitIdVal($unitName)
+    {
+
+        $result = $this->where(['name' => $unitName])->field('id, unit_id')->find();
+
+        cookie('unitId', $result['unit_id']); // cookie值也更新
+
+        return $result['unit_id'];
+    }
+
 }

@@ -65,8 +65,8 @@ class Login extends AdminBase
      */
     public function index()
     {
-
-        $this->assign('setting', getVariable('setting', $this->unitId));
+        $unitId = $this->getUnitIdVal(session('admin')['id']);
+        $this->assign('setting', getVariable('setting', $unitId));
         return $this->fetch();
     }
 

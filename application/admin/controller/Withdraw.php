@@ -289,7 +289,7 @@ class Withdraw extends AdminBase
             if ($result != 1) {
                 return json(['code' => -1, 'msg' => $result]);
             }
-
+           
             //通过审核，增加码商余额
             $res = model('MerchantsBalance')->review($postData['id']);
             if($res){
@@ -304,6 +304,9 @@ class Withdraw extends AdminBase
     /** 平台直接确认提现订单
      * @author xi 2019/3/6 13:37
      * @Note
+     * 这时需要注意两个问题：
+     * 1.   当此订单有部分被抢单时，应处理相关部分
+     * 2.   需要显示
      * @return \think\response\Json
      */
     public function adminWithdrawalOrder(){
@@ -315,7 +318,12 @@ class Withdraw extends AdminBase
             if ($result != 1) {
                 return json(['code' => -1, 'msg' => $result]);
             }
-
+            // 获取当前提现记录
+            $withdrawRes = model('UserWithdrawal')->where(['id'=>$postData['id']])->find();
+            if (!$withdrawRes) {
+                return json(['code' => -1, 'msg' => '未知提现记录。']);
+            }
+            
             //直接修改提现订单状态为已完成，已审核
             $res = model('UserWithdrawal')->update(['status'=>5,'review'=>2],['id'=>$postData['id']]);
 

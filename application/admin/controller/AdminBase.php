@@ -14,7 +14,7 @@ class AdminBase extends Base
     protected $unitId; // 平台id
     protected $template = ''; // 区分模板 （区分总平台和分平台）
 
-    protected $seeting =  [];
+    protected $setting =  [];
 
     public function _initialize()
     {
@@ -43,7 +43,7 @@ class AdminBase extends Base
 
         $this->Admin = session('admin');
 
-        $nowAdmin = model('Admin')->where('id', session('admin')['id'])->field('id,switch, is_use_google,passwd,login_ip,login_time')->find();
+        $nowAdmin = model('Admin')->where('id', session('admin')['id'])->field('id,switch, is_use_google,passwd,login_ip,login_time, unit_id')->find();
 
         // 检测账号是否禁用了
         if ($nowAdmin['switch'] == 2) {
@@ -84,7 +84,7 @@ class AdminBase extends Base
         }
         cookie('unitId', $this->unitId);
 
-        $this->seeting = getVariable('setting',$this->Admin['unit_id']);
+        $this->setting = getVariable('setting',$this->Admin['unit_id']);
 
     }
 
@@ -175,5 +175,20 @@ class AdminBase extends Base
         return $id;
     }
 
+    /**
+     * 根据平台名称获取平台id（主平台返回false）
+     * @author LvGang 2019/4/12 0012 10:57 AA支付 <858887906@qq.com>
+     * @param $unitName
+     * @return int
+     */
+    protected function getUnitIdVal($unitName)
+    {
+
+        $result = model('Admin')->where(['name' => $unitName])->field('id, unit_id')->find();
+
+        cookie('unitId', $result['unit_id']); // cookie值也更新
+
+        return $result['unit_id'];
+    }
 
 }

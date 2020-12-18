@@ -247,18 +247,62 @@ class UserWithdrawalAssists extends BaseModel
                     $this->rollback();
                     return ['code'=>0,'msg' => '找不到码商账户信息'];
                 }
+                
+                $money = floatval($orderInfo['money']);
+                
+                $unit_id = model("Admin")->getUnitId(session('admin')['name']);
+                $unit_id_val = model("Admin")->getUnitIdVal(session('admin')['name']);
+                // if (!$unit_id_val) {
+                //     $unit_id_val = -1;
+                // }
+                // 扣减分站余额。
+                if (!$unit_id) {    // 主站
+                    return json(['code'=>0, 'msg'=>'只有分站可以进行提现确认']);
+                }
+                $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id_val])->find();
+                $unit_balance = $unit_balance_res['balance'];
+                if ($unit_balance < $thisinfo['money']) {
+                    return json(['code'=>0, 'msg'=>'分站余额不足']);
+                }
+                $unitRecords = [
+                    'type'         => 1,
+                    'scene'        => 2,
+                    'merchant_id'  => $unit_id_val,
+                    'before_money' => $unit_balance,
+                    'money'        => $money,
+                    'after_money'  => $unit_balance - $money,
+                    'source_table' => 'merchants',
+                    'data_id'      => $id,
+                    'descript'     => '分站['.$unit_id_val.']提现抢单，扣除' . $money,
+                    'extra'        => '',
+                    'create_time'  => time()
+                ];
+                $res = model('MerchantsBalance')->operationBalance($unit_id_val,$money,'reduce',$unitRecords);
+                if($res['code']!=1){
+                    $this->rollback(); return json(['code'=>0, 'msg'=>'扣减分站余额失败！']);
+                }
+                //写入金额流水
+                $balances_records = [
+                    'type'                => 1,//增加
+                    'scene'               => 3,
+                    'merchant_id'         => $unit_id_val,
+                    'descript'            => '分站'.$banlanceInfo['merchant']['name'].'(ID:'.$banlanceInfo['merchant_id'].')码商提现抢单：'.$orderNo.'（分发订单：'.$orderInfo['id'].'），减少余额',
+                    'money'               => $money,//变动金额
+                    'before_money'        => $unit_balance,
+                    'after_money'         => floatval($unit_balance) + $money,
+                    'source_table'        => 'user_withdrawal',
+                    'data_id'             => $orderInfo['id'],
+                    'create_time'         => time()
+                ];
+                model('MerchantsBalanceRecords')->addData($balances_records);
 
                 //给码商增加余额
-                $money = floatval($orderInfo['money']);
-
                 $updateData = [
                     'balance'     => floatval($banlanceInfo['balance']) + $money,
                     'money'     => (floatval($banlanceInfo['money']) + $money),
                 ];
-
                 //修改用户余额
                 $res = model('MerchantsBalance')->where(['merchant_id'=>$orderInfo['merchant_id']])->update($updateData);
-
                 if($res){
                     //写入金额流水
                     $balances_records = [
@@ -274,8 +318,6 @@ class UserWithdrawalAssists extends BaseModel
                         'create_time'         => time()
                     ];
                     model('MerchantsBalanceRecords')->addData($balances_records);
-
-
                     $res = $this->where('id', $orderInfo['id'])->update(['status' => 5]);
                     if (!$res){
                         $this->rollback(); return ['code'=>0,'msg' => 'fail'];// 回滚事务
@@ -319,10 +361,7 @@ class UserWithdrawalAssists extends BaseModel
                     }
 
                 }
-
-
                 $this->commit();
-
                 return ['code'=>1,'msg' => 'success'];
             }
             $this->rollback(); // 回滚事务

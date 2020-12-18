@@ -220,10 +220,10 @@ class Recharge extends AdminBase
         $bankList = model('Banks')->field('id,name')->select();
 
         $unit_id = $this->getUnitId(session('admin')['name']);
-        $unit_id_val = $unit_id;
-        if (!$unit_id_val) {
-            $unit_id_val = -1;
-        }
+        $unit_id_val = $this->getUnitIdVal(session('admin')['name']);
+        // if (!$unit_id_val) {
+        //     $unit_id_val = -1;
+        // }
        $accountInfo = $is = model('RechargeAccounts')->UnitId($unit_id)->where(['id'=>$accountId])->find();
 
         $info = '姓名：【'.$accountInfo['name'].'】<br/>账号:【'.$accountInfo['account'].'】';
@@ -250,7 +250,7 @@ class Recharge extends AdminBase
         }
         // 不是总后台
         if ($unit_id) {
-            $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id])->find();
+            $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id_val])->find();
             $unit_balance = $unit_balance_res['balance'];
             if ($unit_balance < $thisinfo['money']) {
                 return json(['code'=>0, 'msg'=>'分站余额不足']);

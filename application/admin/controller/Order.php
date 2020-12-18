@@ -188,7 +188,7 @@ class Order extends AdminBase
             'userBalance'   => model('UsersBalance')->sumBalance($this->Admin['unit_id']),
             'merchantBalance'   => model('MerchantsBalance')->sumBalance($this->Admin['unit_id']),
             'rechargeBalance'   => model('RechargeLog')->sumBalance($this->Admin['unit_id']),
-            'orderGoogleAuth'   => isset($this->seeting['orderGoogleAuth'])? $this->seeting['orderGoogleAuth'] : 0,
+            'orderGoogleAuth'   => isset($this->setting['orderGoogleAuth'])? $this->setting['orderGoogleAuth'] : 0,
         ]);
     }
 
@@ -346,7 +346,7 @@ class Order extends AdminBase
         $orderNo = input('post.order_no',''); // 订单号
         $suppleMoney = input('post.money',0); // 补单金额
 
-        if(isset($this->seeting['orderGoogleAuth']) && $this->seeting['orderGoogleAuth'] == 1){
+        if(isset($this->setting['orderGoogleAuth']) && $this->setting['orderGoogleAuth'] == 1){
             $googleAuth = input('post.google_auth','');
             //验证google
             if(!$googleAuth){
@@ -381,7 +381,7 @@ class Order extends AdminBase
 
 
     public function googleAuth(){
-        if(isset($this->seeting['orderGoogleAuth']) && $this->seeting['orderGoogleAuth'] == 1){
+        if(isset($this->setting['orderGoogleAuth']) && $this->setting['orderGoogleAuth'] == 1){
             $googleAuth = input('post.google_auth','');
             //验证google
             if(!$googleAuth){

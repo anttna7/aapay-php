@@ -155,10 +155,10 @@ class Merchant extends AdminBase
     {
         $adminId = session('admin')['id']; // 分站id
         $unit_id = $this->getUnitId(session('admin')['name']);
-        $unit_id_val = $unit_id;
-        if (!$unit_id_val) {
-            $unit_id_val = -1;
-        }
+        $unit_id_val = $this->getUnitIdVal(session('admin')['name']);
+        // if (!$unit_id_val) {
+        //     $unit_id_val = -1;
+        // }
 
         $merchantId = input('post.merchant_id',0);
         $operation = input('post.operation',''); // 类型 增加/increase 扣减/decrease
@@ -178,7 +178,7 @@ class Merchant extends AdminBase
         $act = $operation == 'increase' ? 'add' : 'reduce';
         // 不是总后台
         if ($unit_id) {
-            $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id])->find();
+            $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id_val])->find();
             $unit_balance = $unit_balance_res['balance'];
             if ($act == 'add' && $unit_balance < $money) {
                 return json(['status'=>0,'msg'=>'分站余额不足。']);

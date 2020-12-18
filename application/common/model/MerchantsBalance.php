@@ -39,6 +39,46 @@ class MerchantsBalance extends BaseModel
         return false;
     }
 
+    /** 修改商户余额
+     * 
+     */
+    public function changeBalance($dataId, $merchant_id, $money, $desc) {
+        //1，查找用户
+        $banlanceInfo = $this->where(['merchant_id' => $merchant_id])->find();
+        if (empty($banlanceInfo)) {
+            return '未知的余额记录：' . $merchant_id;
+        }
+        //给码商增加余额
+        $updateData = [
+            'balance' => floatval($banlanceInfo['balance']) + $money,
+            'money' => (floatval($banlanceInfo['money']) + $money),
+        ];
+        if ($money < 0) {
+            if ($updateData['balance'] < 0 || $updateData['money'] < 0) {
+                return '余额不足。';
+            }            
+        }
+        //修改用户余额
+        $res = $this->where(['merchant_id' => $merchant_id])->inc('balance',$money)->inc('money',$money)->update();
+        if (!$res) {
+            return '更新余额失败';
+        }
+        //写入金额流水
+        $balances_records = [
+            'type' => $money > 0 ? 1 : 0,//增加
+            'scene' => 3,
+            'merchant_id' => $merchant_id,
+            'descript' => $desc,
+            'money' => $money,//变动金额
+            'before_money' => $banlanceInfo['balance'],
+            'after_money' => floatval($banlanceInfo['balance']) + $money,
+            'source_table' => 'user_withdrawal',
+            'data_id' => $dataId,
+            'create_time' => time()
+        ];
+        model('MerchantsBalanceRecords')->addData($balances_records);
+        return "success";
+    }
     /** 审核成功，增加余额
      * @param $orderId
      * @return bool|string
@@ -64,64 +104,72 @@ class MerchantsBalance extends BaseModel
                 return false;
             }
 
-            //1，查找用户
-            $banlanceInfo = $this->with('merchant')->where(['merchant_id' => $orderInfo['merchant_id']])->find();
-
-            if (empty($banlanceInfo)) {
-                return false;
-            }
-
-            //给码商增加余额
             $money = floatval($orderInfo['amount']);
 
-            $updateData = [
-                'balance' => floatval($banlanceInfo['balance']) + $money,
-                'money' => (floatval($banlanceInfo['money']) + $money),
-            ];
+            $res = $this->changeBalance($orderId, $orderInfo['unit_id'], -$money, '分站' . $orderInfo['unit_id'] . '审核通过抢单，扣除余额。(订单ID:' . $orderId . ')');
+            if ($res != 'success') {
+                $this->rollback();
+                $this->error = '更新分站余额失败';
+                return false;
+            }
+            $res = $this->changeBalance($orderId, $orderInfo['merchant_id'], $money, '码商 抢单' . $orderInfo['merchant_id'] . '已打款，审核通过，增加余额。(订单ID:' . $orderId . ')');
+            if ($res != 'success') {
+                $this->rollback();
+                $this->error = '更新码商余额失败';
+                return false;
+            }
+            // //1，查找用户
+            // $banlanceInfo = $this->with('merchant')->where(['merchant_id' => $orderInfo['merchant_id']])->find();
+            // if (empty($banlanceInfo)) {
+            //     return false;
+            // }
+            // //给码商增加余额
+            // $updateData = [
+            //     'balance' => floatval($banlanceInfo['balance']) + $money,
+            //     'money' => (floatval($banlanceInfo['money']) + $money),
+            // ];
+            // //修改用户余额
+            // $res = $this->where(['merchant_id' => $orderInfo['merchant_id']])->inc('balance',$money)->inc('money',$money)->update();
+            // if ($res) {
+            //     //写入金额流水
+            //     $balances_records = [
+            //         'type' => 1,//增加
+            //         'scene' => 3,
+            //         'merchant_id' => $orderInfo['merchant_id'],
+            //         'descript' => '码商' . $banlanceInfo['merchant']['name'] . '(订单ID:' . $orderId . ')已打款，审核通过，增加余额',
+            //         'money' => $money,//变动金额
+            //         'before_money' => $banlanceInfo['balance'],
+            //         'after_money' => floatval($banlanceInfo['balance']) + $money,
+            //         'source_table' => 'user_withdrawal',
+            //         'data_id' => $orderId,
+            //         'create_time' => time()
+            //     ];
+            //     model('MerchantsBalanceRecords')->addData($balances_records);
 
-            //修改用户余额
-            $res = $this->where(['merchant_id' => $orderInfo['merchant_id']])->inc('balance',$money)->inc('money',$money)->update();
 
-            if ($res) {
-                //写入金额流水
-                $balances_records = [
-                    'type' => 1,//增加
-                    'scene' => 3,
-                    'merchant_id' => $orderInfo['merchant_id'],
-                    'descript' => '码商' . $banlanceInfo['merchant']['name'] . '(订单ID:' . $orderId . ')已打款，审核通过，增加余额',
-                    'money' => $money,//变动金额
-                    'before_money' => $banlanceInfo['balance'],
-                    'after_money' => floatval($banlanceInfo['balance']) + $money,
-                    'source_table' => 'user_withdrawal',
-                    'data_id' => $orderId,
-                    'create_time' => time()
-                ];
-                model('MerchantsBalanceRecords')->addData($balances_records);
                 //$this->operationBalance($banlanceInfo['merchant_id'],$money,'add',$balances_records);
 
-                $updateData = [
-                    'review' => 2,
-                ];
+            $updateData = [
+                'review' => 2,
+            ];
 
-                //修改审核状态
-                $res = model('UserWithdrawal')->where(['id' => $orderId])->update($updateData);
+            //修改审核状态
+            $res = model('UserWithdrawal')->where(['id' => $orderId])->update($updateData);
 
-                // 增加提现审核记录
-                model('UserWithdrawalRecords')->insertGetId([
-                    'merchant_id' => $orderInfo['merchant_id'],
-                    'user_id' => $orderInfo['user_id'],
-                    'money' => $money,
-                    'remark' => '管理员审核通过',
-                    'withdrawal_id' => $orderId,
-                    'create_time' => time()
-                ]);
+            // 增加提现审核记录
+            model('UserWithdrawalRecords')->insertGetId([
+                'merchant_id' => $orderInfo['merchant_id'],
+                'user_id' => $orderInfo['user_id'],
+                'money' => $money,
+                'remark' => '管理员审核通过',
+                'withdrawal_id' => $orderId,
+                'create_time' => time()
+            ]);
 
-                if ($res) {
-                    //提交事务
-                    $this->commit();
-                    return true;
-                }
-
+            if ($res) {
+                //提交事务
+                $this->commit();
+                return true;
             }
             $this->rollback();
 

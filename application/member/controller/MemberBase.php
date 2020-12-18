@@ -10,7 +10,7 @@ class MemberBase extends Base
 {
     protected $merchants = [];
     protected $notLogin = ['Login'];
-    protected $seeting =  [];
+    protected $setting =  [];
 
     public function __construct()
     {
@@ -55,7 +55,7 @@ class MemberBase extends Base
 
             cookie('unitId', $this->merchants['unit_id']);
 
-            $this->seeting = getVariable('setting',$this->merchants['unit_id']);
+            $this->setting = getVariable('setting',$this->merchants['unit_id']);
         }
 
     }

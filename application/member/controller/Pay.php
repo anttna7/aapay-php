@@ -121,7 +121,7 @@ class Pay extends MemberBase
             'channels'=>$channelsData,
             'config'=>$dictionary['order_status'],
             'cashRecord'=>$cashRecord,
-            'orderGoogleAuth'   => isset($this->seeting['orderGoogleAuth'])? $this->seeting['orderGoogleAuth'] : 0,
+            'orderGoogleAuth'   => isset($this->setting['orderGoogleAuth'])? $this->setting['orderGoogleAuth'] : 0,
             ]);
     }
 
@@ -264,7 +264,7 @@ class Pay extends MemberBase
         if(!$orderNo) return json(['status'=>0,'msg'=>'请传入系统订单号']);
         $merchantId = $this->merchants['id'];
 
-        if(isset($this->seeting['orderGoogleAuth']) && $this->seeting['orderGoogleAuth'] == 1){
+        if(isset($this->setting['orderGoogleAuth']) && $this->setting['orderGoogleAuth'] == 1){
             $googleAuth = input('post.google_auth','');
             //验证google
             if(!$googleAuth){
