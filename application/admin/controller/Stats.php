@@ -91,7 +91,8 @@ class Stats extends AdminBase
     public function index()
     {
         $adminId = session('admin')['id'];
-        $balanceRes = model("MerchantsBalance")->balanceInfo($adminId);
+        $unit_id_val = model("Admin")->getUnitIdVal(session('admin')['name']);
+        $balanceRes = model("MerchantsBalance")->balanceInfo($unit_id_val);
         if ($balanceRes) {
             $data['balance'] = $balanceRes['balance'];
         }

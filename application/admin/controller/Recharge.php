@@ -100,13 +100,9 @@ class Recharge extends AdminBase
         //查找过期订单，设置过期，修改状态
         model('RechargeLog')->update(['status'=>2],['status'=>0,'create_time'=>[ '<=', time()-24*60*60 ]]);
 
-
         $adminId = session('admin')['id'];
         $unit_id = $this->getUnitId(session('admin')['name']);
-        $unit_id_val = $unit_id;
-        if (!$unit_id_val) {
-            $unit_id_val = -1;
-        }
+        $unit_id_val = $this->getUnitIdVal(session('admin')['name']);;
 
         $order_no = input('get.order_no','');
         $sTime = input('get.st','');
@@ -134,17 +130,17 @@ class Recharge extends AdminBase
         }
         // 当前用户是分站
         if ($unit_id) {
-            $where['unit_id'] = $unit_id;
+            $where['unit_id'] = $unit_id_val;
         }
         
         //收款账户列表
         $accountlist = model('RechargeAccounts')->with('banks')->where(['unit_id'=>$unit_id_val])->select();
 
-        $list = model('RechargeLog')->with('merchants')->UnitId($unit_id)->where($where)->order('create_time desc')->paginate(10, true);
+        $list = model('RechargeLog')->with('merchants')->UnitId($unit_id_val)->where($where)->order('create_time desc')->paginate(10, true);
 
         $balance = model('MerchantsBalance')->balanceInfo($adminId);
         //今日订单总
-        $allLog = model('RechargeLog')->UnitId($unit_id)->field('count(id),sum(money),sum(money_true)')->find();
+        $allLog = model('RechargeLog')->UnitId($unit_id_val)->field('count(id),sum(money),sum(money_true)')->find();
 
         $merchnatLog = [];
 
@@ -160,8 +156,8 @@ class Recharge extends AdminBase
             'balance' => $balance,
             'allLog' =>$allLog,
             'merchnatLog'=>$merchnatLog,
-            'unit_id'=>$unit_id,
-            'comment' => ($unit_id)
+            'unit_id'=>$unit_id_val,
+            'comment' => ($unit_id_val)
         ];
         return view('recharge/recharge_list', $view_data);
     }
@@ -224,7 +220,7 @@ class Recharge extends AdminBase
         // if (!$unit_id_val) {
         //     $unit_id_val = -1;
         // }
-       $accountInfo = $is = model('RechargeAccounts')->UnitId($unit_id)->where(['id'=>$accountId])->find();
+       $accountInfo = $is = model('RechargeAccounts')->UnitId($unit_id_val)->where(['id'=>$accountId])->find();
 
         $info = '姓名：【'.$accountInfo['name'].'】<br/>账号:【'.$accountInfo['account'].'】';
         if($accountInfo['type']==2){
@@ -242,18 +238,18 @@ class Recharge extends AdminBase
         if(!$thisinfo){
             return json(['code'=>0,'msg'=>'上分处理失败']);
         }
-        if($unit_id && $thisinfo['unit_id'] != $unit_id) {
+        if($unit_id && $thisinfo['unit_id'] != $unit_id_val) {
             return json(['code'=>0,'msg'=>'不能下发其他分站的充值信息！']);
         }
         if($unit_id && $thisinfo['unit_id'] == $thisinfo['merchant_id']) {
             return json(['code'=>0,'msg'=>'不能下发自己发起的充值信息！']);
         }
-        // 不是总后台
+        // 不是总后台，扣减当前充值方余额
         if ($unit_id) {
             $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id_val])->find();
             $unit_balance = $unit_balance_res['balance'];
             if ($unit_balance < $thisinfo['money']) {
-                return json(['code'=>0, 'msg'=>'分站余额不足']);
+                return json(['code'=>0, 'msg'=>'分站余额不足2']);
             }
             $unitRecords = [
                 'type'         => 1,
@@ -273,16 +269,23 @@ class Recharge extends AdminBase
                 return json(['code'=>0, 'msg'=>'扣减分站余额失败！']);
             }
         }
+        $balanceMechantId = $thisinfo['merchant_id'];
+        // ** 判断是否是给分站充值，当给分站充值时，充值账户为unit_id
+        $adminUnitId = model("Admin")->getUnitIdValById($thisinfo['merchant_id']);
+        if ($adminUnitId) {
+            $balanceMechantId = $adminUnitId;
+        }
+        // *
         //c查找码商余额信息
-        $balance = model('MerchantsBalance')->where(['merchant_id'=>$thisinfo['merchant_id']])->find();
+        $balance = model('MerchantsBalance')->where(['merchant_id'=>$balanceMechantId])->find();
         // 如果余额信息不存在，创建基础记录。
         if (!$balance) {
-            $balance = model('MerchantsBalance')->insertBalance($thisinfo['merchant_id']);
+            $balance = model('MerchantsBalance')->insertBalance($balanceMechantId);
         }
         $records = [
             'type'         => 1,
             'scene'        => 2,
-            'merchant_id'  => $thisinfo['merchant_id'],
+            'merchant_id'  => $balanceMechantId,
             'before_money' => $balance['balance'],
             'money'        => $money,
             'after_money'  => $balance['balance'] + $money,
@@ -292,8 +295,8 @@ class Recharge extends AdminBase
             'extra'        => '',
             'create_time'  => time()
         ];
-        //p('222');
-        $res = model('MerchantsBalance')->operationBalance($thisinfo['merchant_id'],$money,'add',$records);
+        // 更新对方余额;
+        $res = model('MerchantsBalance')->operationBalance($balanceMechantId,$money,'add',$records);
         if($res['code']==1){
             //修改充值订单
             model('RechargeLog')->update(
@@ -309,7 +312,7 @@ class Recharge extends AdminBase
             model('AdminLog')->addData(session('admin')['name'].'处理充值上分，充值订单：【'.$thisinfo['order_no'].'】，金额：【'.$money.'】','action',session('admin'),session('admin')['unit_id']);
 
             //更新码商余额
-            (new \app\common\service\Account())->updataMerchantBalancePool(session('admin')['unit_id'],$thisinfo['merchant_id'],$money,'add');
+            (new \app\common\service\Account())->updataMerchantBalancePool(session('admin')['unit_id'],$balanceMechantId,$money,'add');
 
             return json(['code'=>1,'msg'=>'上分处理成功']);
         }
@@ -341,11 +344,8 @@ class Recharge extends AdminBase
         $bankList = model('Banks')->field('id,name')->select();
 
         $unit_id = $this->getUnitId(session('admin')['name']);
-        $unit_id_val = $unit_id;
-        if (!$unit_id_val) {
-            $unit_id_val = -1;
-        }
-       $accountInfo = $is = model('RechargeAccounts')->UnitId($unit_id)->where(['id'=>$accountId])->find();
+        $unit_id_val = $this->getUnitIdVal(session('admin')['name']);
+        $accountInfo = $is = model('RechargeAccounts')->UnitId($unit_id_val)->where(['id'=>$accountId])->find();
 
         $info = '姓名：【'.$accountInfo['name'].'】<br/>账号:【'.$accountInfo['account'].'】';
         if($accountInfo['type']==2){
@@ -363,7 +363,7 @@ class Recharge extends AdminBase
         if(!$thisinfo){
             return json(['code'=>0,'msg'=>'上分处理失败']);
         }
-        if($unit_id && $thisinfo['unit_id'] != $unit_id) {
+        if($unit_id && $thisinfo['unit_id'] != $unit_id_val) {
             return json(['code'=>0,'msg'=>'不能下发其他分站的充值信息！']);
         }
         if($unit_id && $thisinfo['unit_id'] == $thisinfo['merchant_id']) {

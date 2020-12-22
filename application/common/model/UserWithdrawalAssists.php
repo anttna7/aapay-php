@@ -250,11 +250,8 @@ class UserWithdrawalAssists extends BaseModel
                 
                 $money = floatval($orderInfo['money']);
                 
-                $unit_id = model("Admin")->getUnitId(session('admin')['name']);
-                $unit_id_val = model("Admin")->getUnitIdVal(session('admin')['name']);
-                // if (!$unit_id_val) {
-                //     $unit_id_val = -1;
-                // }
+                $unit_id = $this->getUnitId(session('admin')['name']);
+                $unit_id_val = $this->getUnitIdVal(session('admin')['name']);
                 // 扣减分站余额。
                 if (!$unit_id) {    // 主站
                     return json(['code'=>0, 'msg'=>'只有分站可以进行提现确认']);
