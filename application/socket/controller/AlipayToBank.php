@@ -39,6 +39,7 @@ class AlipayToBank extends SocketBase
 
         $bank_cart = $passData['bank_cart']; // 银行卡卡号
         $bank_name = $passData['bank_name']; // 银行名称
+        $bank_desc = $passData['bank_desc'];    // 银行代号
         $pay_time = $passData['pay_time'];   // 支付时间
         $sign = $passData['sign'];           // 签名
         $merchant_id = $passData['merchant_id'];    // 码商ID
@@ -89,7 +90,7 @@ class AlipayToBank extends SocketBase
         }
 
         // 查找通道
-        $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id,'channel_id' => $channelId, 'receipt_name' => $bank_cart])->field('id,channel_id,bank_name,equipment_id,ip')->find();
+        $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id,'channel_id' => $channelId, 'receipt_name' => $bank_cart, 'bank_desc' => $bank_desc])->field('id,channel_id,bank_name,equipment_id,ip')->find();
 
         if (empty($bool)) {
             // 插入记录
@@ -102,7 +103,7 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
-            $noOrderData['mark'] = '该银行卡的通道不存在';
+            $noOrderData['mark'] = '该银行卡的通道不存在:'.$bank_cart;
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
@@ -122,7 +123,7 @@ class AlipayToBank extends SocketBase
             $noOrderData['channel_id'] = $channelId;
             $noOrderData['merchant_id'] = $merchant_id;
             $noOrderData['user_id'] = 0;
-            $noOrderData['merchant_account_id'] = 0;
+            $noOrderData['merchant_account_id'] = $bool["id"];
             $noOrderData['money'] = $money;
             $noOrderData['order_no'] = $bank_cart;
             $noOrderData['callback_ip'] = $ip;
