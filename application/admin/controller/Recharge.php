@@ -136,11 +136,11 @@ class Recharge extends AdminBase
         //收款账户列表
         $accountlist = model('RechargeAccounts')->with('banks')->where(['unit_id'=>$unit_id_val])->select();
 
-        $list = model('RechargeLog')->with('merchants')->UnitId($unit_id_val)->where($where)->order('create_time desc')->paginate(10, true);
+        $list = model('RechargeLog')->with('merchants')->UnitId($unit_id)->where($where)->order('create_time desc')->paginate(10, true);
 
         $balance = model('MerchantsBalance')->balanceInfo($adminId);
         //今日订单总
-        $allLog = model('RechargeLog')->UnitId($unit_id_val)->field('count(id),sum(money),sum(money_true)')->find();
+        $allLog = model('RechargeLog')->UnitId($unit_id)->field('count(id),sum(money),sum(money_true)')->find();
 
         $merchnatLog = [];
 
