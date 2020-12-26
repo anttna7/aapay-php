@@ -306,7 +306,7 @@ class Index extends GatewayBase
             $account = (new Account())->getPoolAccount($user['unit_id'],$algorithm,$user,$data['amount'],$channelId,$channel['type'],1);
 
             if ($account['code']!=1) {
-                return json(['code' => 40004, 'msg' => '没有可用的通道']);
+                return json(['code' => 40004, 'msg' => '没有可用的通道:'.$account['msg']]);
             }
 
             $account = $account['data'];
@@ -395,7 +395,7 @@ class Index extends GatewayBase
         $result = $orderService->createOrder($orderType, $orderNo, $channelId, $account, $data,$payUrlCode,$channel['code_name'],$falseBool);
 
         if ($result['code'] != 1) {
-            return json(['code' => 50000, 'msg' => $result['msg'], 'data' => []]);
+            return json(['code' => 50000, 'msg' => $result['msg'], 'data' => json_encode($result)]);
         }
 
         //订单生成成功，扣除码商余额池里面的余额

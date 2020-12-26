@@ -44,7 +44,7 @@ class Rates extends BaseModel
 
         $param = $this->_type[$type];
         $rates = $this->where(['type' => $type, $param => $id])->select();
-        $channels = model('Channels')->where('switch', 1)->column('name, rate', 'id');
+        $channels = model('Channels')->where('switch', 1)->column('name, rate, is_float', 'id');
 
         if (!empty($channels) && !empty($rates)) {
             $channels = collection($channels)->toArray();
@@ -52,6 +52,7 @@ class Rates extends BaseModel
                 foreach ($rates as $kk => $vv) {
                     if ($k == $vv['channel_id']) {
                         $channels[$k]['rate'] = $vv['rate'];
+                        $channels[$k]['is_float'] = $vv['is_float'];
                     }
                 }
             }

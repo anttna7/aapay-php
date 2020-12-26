@@ -34,7 +34,7 @@
                     <td>{$vo.platform_name}</td>
                     <td>
                         {volist name="vo.platform_rates" id="row"}
-                        <span><?php echo get_channels_name($row['channel_id']);?></span>{$row.rate}<br/>
+                        <span><?php echo get_channels_name($row['channel_id']);?></span>{$row.rate} : {$row.is_float == 0? '不浮动' : '浮动'}<br/>
                         {/volist}
                     </td>
                     <td>{$vo.name}</td>
@@ -105,8 +105,11 @@
                                         <input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
 
                                     </div>
-                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                    <div class="col-lg-3 col-md-3 col-sm-3">
                                         <input type="text" class="form-control form-control01 edit-rate" channel-id="{$vo.id}" value="{$vo.rate}" placeholder="请输入费率">
+                                    </div>
+                                    <div class="col-lg-3 col-md-3 col-sm-3">
+                                        <input type="checkbox" class="form-control01 edit-float" channel-id="{$vo.id}" {$vo.float == 1 ? "checked" : ""} alt="启用浮动"/>浮动
                                     </div>
                                 </div>
                                 {/volist}
@@ -174,13 +177,15 @@
                             <td class="t_r">费率设置</td>
                             <td>
                                 {volist name="channels" id="vo" key="k"}
-                                <div class="row" style="margin-bottom: 10px;">
+                                <div class="row channels_setting" channel-id="{$vo.id}" style="margin-bottom: 10px;">
                                     <div class="col-lg-6 col-md-6 col-sm-6">
                                         <input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
-
                                     </div>
-                                    <div class="col-lg-6 col-md-6 col-sm-6">
+                                    <div class="col-lg-3 col-md-3 col-sm-3">
                                         <input type="text" class="form-control form-control01 add-rate" channel-id="{$vo.id}" value="{$vo.rate}" placeholder="请输入费率">
+                                    </div>
+                                    <div class="col-lg-3 col-md-3 col-sm-3">
+                                        <input type="checkbox" class="form-control01 add-float" channel-id="{$vo.id}" value="1" {$vo.float == 1 ? "checked" : ""} alt="启用浮动"/>浮动
                                     </div>
                                 </div>
                                 {/volist}
@@ -248,12 +253,26 @@
             datas.name = $('#name').val();
             datas.phone = $('#phone').val();
             datas.passwd = $('#passwd').val();
-            datas.rate = '';
-            $('.add-rate').each(function(){
-                datas.rate += $(this).attr('channel-id')+'-'+$(this).val()+',';
+            // datas.rate = '';
+            var channels = {};
+            $('.add-float').each(function(){
+                var channel = channels[$(this).attr('channel-id')];
+                if (!channel) {
+                    channel = {};
+                    channels[$(this).attr('channel-id')] = channel;
+                }
+                channel.float = $(this)["0"].checked ? '1' : '0';
             });
+            $('.add-rate').each(function(){
+                var channel = channels[$(this).attr('channel-id')];
+                if (!channel) {
+                    channel = {};
+                    channels[$(this).attr('channel-id')] = channel;
+                }
+                channel.rate = $(this).val();
+            });
+            datas.channels = JSON.stringify(channels);
             btn_target.addClass("disabled");
-
             $.ajax({
                 url: "{:url('add')}",
                 type: 'POST',
@@ -287,12 +306,24 @@
                     $('.edit-phone').val(res.data.phone);
                     $("input:radio[name=edit-switch][value="+res.data.switch+"]").prop("checked",true);
                     $('.opt-id').val(res.data.id);
-
-                    var rate = res.data.rate;
-                    $('.edit-rate').each(function(){
-                        var id = $(this).attr('channel-id');
-                        $(this).val(rate[id]);
-                    });
+                    var channels = res.data.channels;
+                    for (var id in channels) {
+                        var item = channels[id];
+                        $('.edit-rate[channel-id="'+ item['channel_id'] + '"]').val(item.rate);
+                        if ($('.edit-float[channel-id="'+ item['channel_id'] + '"]')[0]) {
+                            $('.edit-float[channel-id="'+ item['channel_id'] + '"]')[0].checked = item['is_float'] == 1;
+                        }
+                    }
+                    // var rate = res.data.rate;
+                    // $('.edit-rate').each(function(){
+                    //     var id = $(this).attr('channel-id');
+                    //     $(this).val(rate[id]);
+                    // });
+                    // var float = res.data.float;
+                    // $('.edit-float').each(function(){
+                    //     var id = $(this).attr('channel-id');
+                    //     $(this).val(float[id]);
+                    // });
                 },
                 error : function (res) {
                 }
@@ -313,11 +344,23 @@
             var pwd = $('.edit-pwd').val();
             var	phone = $('.edit-phone').val();
             var status = $('input:radio[name="edit-switch"]:checked').val();
-            var rate = '';
-            $('.edit-rate').each(function(){
-                rate += $(this).attr('channel-id')+'-'+$(this).val()+',';
+            var channels = {};
+            $('.edit-float').each(function(){
+                var channel = channels[$(this).attr('channel-id')];
+                if (!channel) {
+                    channel = {};
+                    channels[$(this).attr('channel-id')] = channel;
+                }
+                channel.float = $(this)["0"].checked ? '1' : '0';
             });
-
+            $('.edit-rate').each(function(){
+                var channel = channels[$(this).attr('channel-id')];
+                if (!channel) {
+                    channel = {};
+                    channels[$(this).attr('channel-id')] = channel;
+                }
+                channel.rate = $(this).val();
+            });
             var msg = edit_validate(name,phone);
             if(msg != true){
                 $('#add-tips').html(msg);return;
@@ -331,7 +374,7 @@
                 passwd:pwd,
                 phone:phone,
                 switch:status,
-                rate:rate
+                channels: JSON.stringify(channels)
             };
 
             $.ajax({

@@ -208,9 +208,12 @@
 									<div class="col-lg-6 col-md-6 col-sm-6">
 										<input type="button" class="form-control form-control01" value="{$vo.name}" disabled >
 									</div>
-									<div class="col-lg-6 col-md-6 col-sm-6">
-										<input type="text" name="add_channels_rate[]" value="{$vo.rate}" data-channels_id="{$vo.id}" class="form-control form-control01 add-rate" placeholder="请输入费率">
+									<div class="col-lg-3 col-md-3 col-sm-3">
+										<input type="text" name="add_channels_rate[]" value="{$vo.rate}" channel-id="{$vo.id}" data-channels_id="{$vo.id}" class="form-control form-control01 add-rate" placeholder="请输入费率">
 									</div>
+									<div class="col-lg-3 col-md-3 col-sm-3">
+                                        <input type="checkbox" class="form-control01 add-float" channel-id="{$vo.id}" value="1" {$vo['is_float'] == 1 ? "checked" : ""} alt="启用浮动"/>浮动
+                                    </div>
 								</div>
 								{/volist}
 							</td>
@@ -290,10 +293,23 @@
 			var datas = {};
 			var specialStr = /[`~!@#$%^&*+<>{}\/'[\]]/im; // 判断特殊字符
 			var channels = {};
-			$("input[name^='add_channels_rate']").each(function(i, el) {
-				channels[$(this).data('channels_id')] = el.value;
-			});
-
+            $('.add-float').each(function(){
+                var channel = channels[$(this).attr('channel-id')];
+                if (!channel) {
+                    channel = {};
+                    channels[$(this).attr('channel-id')] = channel;
+                }
+                channel.float = $(this)["0"].checked ? '1' : '0';
+            });
+            $('.add-rate').each(function(){
+                var channel = channels[$(this).attr('channel-id')];
+                if (!channel) {
+                    channel = {};
+                    channels[$(this).attr('channel-id')] = channel;
+                }
+                channel.rate = $(this).val();
+            });
+            datas.channels = JSON.stringify(channels);
 			datas.name = $("input[name='add_name']").val();
 			datas.phone = $("input[name='add_phone']").val();
 			datas.min_money = $("input[name='add_min_money']").val();
@@ -301,7 +317,6 @@
 			datas.passwd = $("input[name='add_passwd']").val();
 			datas.switch = $("input[name='add_status']:checked").val();
 			datas.audit_status = $("input[name='add_auditStatus']:checked").val();
-			datas.channels = channels;
 
 			if (specialStr.exec(datas.passwd)) {
 				message('密码不能输入特殊字符');
@@ -494,9 +509,23 @@
 		var datas = {};
 		var specialStr = /[`~!@#$%^&*+<>{}\/'[\]]/im; // 判断特殊字符
 		var channels = {};
-		$("input[name^=edit_channels_rate" + id + "]").each(function(i, el) {
-			channels[$(this).data('channel_id')] = el.value;
+		$('.edit-float').each(function(){
+			var channel = channels[$(this).attr('channel-id')];
+			if (!channel) {
+				channel = {};
+				channels[$(this).attr('channel-id')] = channel;
+			}
+			channel.float = $(this)["0"].checked ? '1' : '0';
 		});
+		$('.edit-rate').each(function(){
+			var channel = channels[$(this).attr('channel-id')];
+			if (!channel) {
+				channel = {};
+				channels[$(this).attr('channel-id')] = channel;
+			}
+			channel.rate = $(this).val();
+		});
+		datas.channels = JSON.stringify(channels);
 		datas.id = id;
 		datas.name = $("input[name=name" + id + "]").val();
 		datas.phone = $("input[name=phone" + id + "]").val();
@@ -505,7 +534,7 @@
 		datas.passwd = $("input[name=passwd" + id + "]").val();
 		datas.switch = $("input[name=status" + id +"]:checked").val();
 		datas.audit_status = $("input[name=audit_status" + id +"]:checked").val();
-		datas.channels = channels;
+		// datas.channels = channels;
 		//console.log(datas); return false;
 
 		if (specialStr.exec(datas.passwd)) {

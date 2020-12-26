@@ -69,8 +69,10 @@ class Order extends Model
             //平台id
             if($data['user_id']){
                 $unitId = model('Users')->where(['id'=>$data['user_id']])->value('unit_id');
+                $rates = model('Rates')->where(['user_id'=>$data['user_id'], 'channel_id'=>$channelId])->find();
             }else{
                 $unitId = model('Merchants')->where(['id'=>$account['merchant_id']])->value('unit_id');
+                $rates = model('Rates')->where(['merchant_id'=>$account['merchant_id'], 'channel_id'=>$channelId])->find();
             }
 
             //获取订单过期时间---优先从通道表获取
@@ -194,16 +196,22 @@ class Order extends Model
                 $status = '2';
             }
 
-            if ( in_array($channelId ,$this->redisFloatChannels)) {
-                //类型通道信息
-                $channelsInfo = channlesList($channelId);
-                // 拿浮动金额
-                $moneyBool = $this->accountIsFloat($account['id'], $amount,1,$channelId,$deadline_time,$channelsInfo['is_float']);
-
+            // 根据商户确定是否浮动 TODO:
+            if ($rates['is_float'] == 1) {
+                $moneyBool = $this->accountIsFloat($account['id'], $amount,1,$channelId,$deadline_time, $rates['is_float']);
                 if ($moneyBool['code']==0) exception('创建订单失败,该金额通道已满,请使用金额'.$moneyBool['money']);
-
                 $money = $moneyBool['money'];
             }
+            // if ( in_array($channelId ,$this->redisFloatChannels)) {
+            //     //类型通道信息
+            //     $channelsInfo = channlesList($channelId);
+            //     // 拿浮动金额
+            //     $moneyBool = $this->accountIsFloat($account['id'], $amount,1,$channelId,$deadline_time,$channelsInfo['is_float']);
+
+            //     if ($moneyBool['code']==0) exception('创建订单失败,该金额通道已满,请使用金额'.$moneyBool['money']);
+
+            //     $money = $moneyBool['money'];
+            // }
             $is_default = 0;
 
             ///solidCode 模式 返回qrcode，money
@@ -367,7 +375,7 @@ class Order extends Model
             return ['code' => 1, 'data' => ['id'=>$orderRes,'order_no' => $orderNo, 'qrcode' => $qrcode,'merchant_gain'=>$addData['merchant_gain'], 'money' => $addData['money']]];
 
         } catch (\Exception $e) {
-
+            throw $e;
             return ['code' => 0, 'msg' => $e->getMessage()];
         }
     }

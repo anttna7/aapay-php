@@ -287,7 +287,7 @@ class Rule extends Model
             }
         }
 
-        return ['code'=>0,'msg'=>'fail'];
+        return ['code'=>0,'msg'=>'amountid:'.$accountId.',unitId:'.$unitId.",amount:".$amount.",channelId:".$channelId.",training:".$training];
     }
 
 

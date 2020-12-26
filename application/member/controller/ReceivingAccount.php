@@ -1187,7 +1187,7 @@ class ReceivingAccount extends MemberBase
             return json(['status' => 1, 'msg' => '创建成功', 'url' => $bool['url']]);
         }
 
-        return json(['status' => -1, 'msg' => $bool['msg']]);
+        return json(['status' => -1, 'msg' => $bool['msg'].",".$postData]);
     }
 
 
@@ -1235,7 +1235,7 @@ class ReceivingAccount extends MemberBase
         $postData['out_trade_no'] = date("YmdHis") . mt_rand(10000, 99999);
         $postData['amount'] = sprintf("%.2f", $money);
         $postData['out_uid'] = '';
-        $postData['version'] = 'v1.0';
+        $postData['version'] = 'v2.0';
 
         if ($type == 2) {
             $postData['amount'] = sprintf("%.2f", $money);
@@ -1257,7 +1257,7 @@ class ReceivingAccount extends MemberBase
             return json(['status' => 1, 'msg' => '创建成功', 'url' => $bool['url'],'key'=>123]);
         }
 
-        return json(['status' => -1, 'msg' => $bool['msg']]);
+        return json(['status' => -1, 'msg' => $bool['msg'].",".json_encode($postData)]);
     }
 
     /**

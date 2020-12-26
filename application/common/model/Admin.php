@@ -249,10 +249,10 @@ class Admin extends BaseModel
         $data = $this->where(['id' => $adminId])->field('name,phone,unit_id,switch,id')->find();
         if (!$data) return [];
 
-        $data['rates'] = model('PlatformRates')->where([ 'unit_id' => $data['unit_id']])->field('channel_id,rate')->select();
+        $data['channels'] = model('PlatformRates')->where([ 'unit_id' => $data['unit_id']])->field('channel_id,rate, is_float')->select();
 
-        $rate = array_column($data['rates'], 'rate', 'channel_id');
-        $data['rate'] = $rate;
+        // $rate = array_column($data['rates'], 'rate', 'channel_id');
+        // $data['rate'] = $rate;
 
         return $data;
     }
@@ -283,15 +283,16 @@ class Admin extends BaseModel
             $merchant = $this->save($updateData, ['id' => $merchantId]);
             if ($merchant === false) throw new Exception('修改merchants失败');
 
-            //更新费率
-            $selectRates = model('PlatformRates')->where([ 'unit_id' => $unitId ])->field('id,channel_id,rate')->select();
+            //更新费率和浮动
+            $selectRes = model('PlatformRates')->where([ 'unit_id' => $unitId ])->field('id,channel_id,rate, is_float')->select();
 
-            if (!empty($selectRates)) {
+            if (!empty($selectRes)) {
                 foreach ( $rate as $key => $val ){
-                    foreach ($selectRates as $v) {
+                    foreach ($selectRes as $v) {
                         if ( $key == $v['channel_id'] ) {
                             unset($updateData);
                             $updateData['rate'] = $val;
+                            
                             model('PlatformRates')->where(['unit_id' => $unitId,'channel_id'=>$key])->update($updateData);
                         } else {
 
@@ -332,7 +333,84 @@ class Admin extends BaseModel
             return ['code' => 0, 'msg' => $e->getMessage()];
         }
     }
+    //更新平台资料，该方法会替换原有的方法
+    public function updateMerchant2($name, $passwd, $phone, $switch,  $channels, $merchant)
+    {
+        try {
+            $this->startTrans();
+            $merchantId = $merchant['id'];
 
+            $unitId = $merchant['unit_id'];
+
+            $updateData = [
+                'name'         => $name,
+                'phone'        => $phone,
+                'switch'       => $switch,
+                'update_time'  => time(),
+            ];
+
+            if ($passwd) {
+                $passwdSalt = get_rand_char(24);
+                $updateData['passwd_salt'] = $passwdSalt;
+                $updateData['passwd'] = md5( $passwdSalt . $passwd);
+            }
+
+            //更新账户
+            $merchant = $this->save($updateData, ['id' => $merchantId]);
+            if ($merchant === false) throw new Exception('修改merchants失败');
+
+            //更新费率和浮动
+            $selectRes = model('PlatformRates')->where([ 'unit_id' => $unitId ])->field('id,channel_id,rate, is_float')->select();
+
+            if (!empty($selectRes)) {
+                foreach ( $channels as $key => $val ){
+                    foreach ($selectRes as $v) {
+                        if ( $key == $v['channel_id'] ) {
+                            unset($updateData);
+                            $updateData['rate'] = $val['rate'];
+                            $updateData['is_float'] = $val['float'];                            
+                            model('PlatformRates')->where(['unit_id' => $unitId,'channel_id'=>$key])->update($updateData);
+                        } else {
+
+                            $insertBool = model('PlatformRates')->where(['unit_id' => $unitId,'channel_id'=>$key])->field('id')->find();
+
+                            if ( empty($insertBool) ){
+                                $insertData['rate'] = $val['rate'];
+                                $insertData['is_float'] = $val['float'];
+                                $insertData['channel_id'] = $key;
+                                $insertData['unit_id'] = $unitId;
+                                model('PlatformRates')->insert($insertData);
+                            }
+                        }
+                    }
+                }
+            } else {
+                foreach ($rate as $k => $v) {
+                    $ratesData[] = [
+                        'channel_id'    => $k,
+                        'rate'          => $v['rate'],
+                        'is_float'      => $v['float'],
+                        'unit_id'       => $unitId,
+                        'create_time'   => time()
+                    ];
+                }
+                $ratesId = model('PlatformRates')->insertAll($ratesData);
+                if (!$ratesId) {
+                    $this::rollback(); // 回滚事务
+                    return ['code' => 0, 'msg' => '费率设置表增加失败'];
+                }
+            }
+
+            $this->commit();
+
+            return ['code' => 1, 'msg' => 'success'];
+
+        } catch (Exception $e) {
+            $this->rollback();
+
+            return ['code' => 0, 'msg' => $e->getMessage()];
+        }
+    }
     /**
      * @author LvGang
      * @Note   获取商户id

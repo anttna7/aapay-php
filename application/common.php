@@ -231,7 +231,7 @@ function get_key()
  */
 function get_channels()
 {
-    $channels = model('Channels')->where(['switch' => 1])->field('id,name,rate')->select();
+    $channels = model('Channels')->where(['switch' => 1])->field('id,name,rate,is_float')->select();
     if (!$channels) return [];
 
     $data = [];
@@ -239,7 +239,7 @@ function get_channels()
     foreach ($channels as $row) {
         $name = $row['name'];
         $rate = $row['rate'] ? $row['rate'] : 0.000;
-        $data[$row['id']] = ['id' => $row['id'], 'name' => $name, 'rate' => $rate];
+        $data[$row['id']] = ['id' => $row['id'], 'name' => $name, 'rate' => $rate, 'float' => $row['is_float']];
     }
 
     return $data;

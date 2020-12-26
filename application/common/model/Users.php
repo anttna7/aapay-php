@@ -363,7 +363,8 @@ class Users extends BaseModel
                     $ratesData[] = [
                         'type'          => '2',
                         'channel_id'    => $k,
-                        'rate'          => $v,
+                        'rate'          => $v['rate'],
+                        'is_float'      => $v['float'],
                         'user_id'       => $user_id,
                         'create_time'   => time()
                     ];
@@ -426,11 +427,11 @@ class Users extends BaseModel
      * @param array $channels   费率数据
      * @return array
      */
-    public function adminUpdate(array $users, array $channels)
+    public function adminUpdate($users, $channels)
     {
-
+        // return ['code' => 0, 'msg' => '用户表增加失败'.json_encode($channels)];
         // 检测费率值
-        foreach ($channels as $v) {
+        foreach ($channels as $key=>$v) {
             if ($v == '' || $v < 0) {
                 return ['code' => 0, 'msg' => '请设置正确的费率'];
             }
@@ -464,7 +465,8 @@ class Users extends BaseModel
                     $agent_id = $selectRates[0]['agent_id']; // 代理id
                     foreach ($selectRates as $k => $v) {
                         if (isset($channels[$v['channel_id']])) {
-                            $selectRates[$k]['rate'] = $channels[$v['channel_id']];
+                            $selectRates[$k]['rate'] = $channels[$v['channel_id']]['rate'];
+                            $selectRates[$k]['is_float'] = $channels[$v['channel_id']]['float'];
                             $selectRates[$k]['update_time'] = time();
                             unset($channels[$v['channel_id']]);
                         }
@@ -482,7 +484,8 @@ class Users extends BaseModel
                         $ratesData[] = [
                             'type'          => '2',
                             'channel_id'    => $k,
-                            'rate'          => $v,
+                            'rate'          => $v['rate'],
+                            'is_float'      => $v['float'],
                             'user_id'       => $users['id'],
                             'agent_id'      => $agent_id,
                             'create_time'   => time()

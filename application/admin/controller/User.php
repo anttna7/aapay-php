@@ -34,7 +34,7 @@ class User extends AdminBase
         }
 
         // 获取开启的通道
-        $channels = model('Channels')->where('switch', 1)->column('name, rate', 'id');
+        $channels = model('Channels')->where('switch', 1)->column('name, rate, is_float', 'id');
 
         $datas = $usersMdl
             ->UnitId($this->unitId)
@@ -93,7 +93,8 @@ class User extends AdminBase
                 'audit_status'    => $postData['audit_status']
             ];
 
-            $channels = $postData['channels'];
+            $channelsStr = html_entity_decode(stripslashes($postData['channels'])); 
+            $channels = json_decode($channelsStr, true);
 
             if ( $postData['min_money'] && $postData['max_money'] && $postData['min_money'] > $postData['max_money'] ){
                 return json(['code' => 0, 'msg' => '最小金额不能大于最大金额']);
@@ -143,8 +144,9 @@ class User extends AdminBase
                 'switch'    => $postData['switch'],
                 'audit_status'    => $postData['audit_status']
             ];
-            $channels = $postData['channels'];
-
+            $channelsStr = html_entity_decode(stripslashes($postData['channels'])); 
+            $channels = json_decode($channelsStr, true);
+            
             if ( $postData['min_money'] && $postData['max_money'] && $postData['min_money'] > $postData['max_money'] ){
                 return json(['code' => 0, 'msg' => '最小金额不能大于最大金额']);
             }

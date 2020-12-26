@@ -68,7 +68,7 @@ class Ajax
 
         // 验证是否保存了密钥
         if (empty($data['google_token']))
-            return json(['code' => 0, 'msg' => '请先保存秘钥']);
+            return json(['code' => 0, 'msg' => '请先保存秘钥'.session($scene . '.id')]);
 
         // 验证登录密码
         if (!model('Users')->checkPasswd($passwd, $data))

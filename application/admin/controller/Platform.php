@@ -43,9 +43,10 @@ class Platform extends AdminBase
             $postData = input('post.');
 
             // 费率
-            $rate = trim($postData['rate']);
-            unset($postData['rate']);
-
+            $channelsStr = html_entity_decode(stripslashes($postData['channels'])); 
+            $channels = json_decode($channelsStr, true);
+            unset($postData['channels']);
+            
             // 平台名字
             $platformName = $postData['platform_name'];
 
@@ -75,9 +76,9 @@ class Platform extends AdminBase
                 return json(['code' => 0, 'msg' => '手机号已存在']);
             }
 
-            $rate = model('Merchants')->dealRate($rate);
+            // $rate = model('Merchants')->dealRate($rate);
 
-            if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
+            // if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
 
             $postData['role_node_id'] = db('role_group')->where('id', 1)->value('role_node_id');
             // 添加
@@ -92,10 +93,11 @@ class Platform extends AdminBase
 
                 // 判断是否此平台已经设置了费率
                 if ( empty($platformRatesData) ){
-                    foreach ($rate as $k=>$v){
+                    foreach ($channels as $k=>$v){
                         unset($rateData);
                         $rateData['channel_id'] = $k;
-                        $rateData['rate'] = $v;
+                        $rateData['rate'] = $v['rate'];
+                        $rateData['is_float'] = $v['float'];
                         $rateData['unit_id'] = $unitId;
                         model('PlatformRates')->insert($rateData);
                     }
@@ -132,8 +134,13 @@ class Platform extends AdminBase
         $passwd = trim(input('post.passwd',''));
         $phone = trim(input('post.phone',''));
         $switch = trim(input('post.switch',''));
-        $rate = trim(input('post.rate',''));
-
+        $channelsStr = html_entity_decode(stripslashes(input('post.channels', '{}'))); 
+        $channels = json_decode($channelsStr, true);
+        if (!$channels) {
+            return json(['status'=>0,'msg'=>json_last_error().":".json_last_error_msg()]);
+        }
+        // $rate = trim(input('post.rate',''));
+        
         $merchantsMdl = model('Admin');
 
         $merchant = $merchantsMdl->UnitId($this->unitId)->where(['id'=>$merchantId])->find();
@@ -149,11 +156,11 @@ class Platform extends AdminBase
             if($phoneRow) return json(['status'=>0,'msg'=>'该手机号码已存在，请重新输入']);
         }
         if(!in_array($switch,[1,2])) return json(['status'=>0,'msg'=>'请输入合法的账户状态']);
-        $rate = $this->dealRate($rate);
+        // $rate = $this->dealRate($rate);
 
-        if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
+        // if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
 
-        $result = $merchantsMdl->updateMerchant($name,$passwd,$phone,$switch,$rate,$merchant);
+        $result = $merchantsMdl->updateMerchant2($name,$passwd,$phone,$switch,$channels,$merchant);
 
         if($result['code'] != 1) return json(['status'=>0,'msg'=>$result['msg']]);
 
