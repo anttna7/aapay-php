@@ -196,12 +196,10 @@ class Order extends Model
                 $status = '2';
             }
 
-            // 根据商户确定是否浮动 TODO:
-            if ($rates['is_float'] == 1) {
-                $moneyBool = $this->accountIsFloat($account['id'], $amount,1,$channelId,$deadline_time, $rates['is_float']);
-                if ($moneyBool['code']==0) exception('创建订单失败,该金额通道已满,请使用金额'.$moneyBool['money']);
-                $money = $moneyBool['money'];
-            }
+            // 获取商户金额
+            $moneyBool = $this->accountIsFloat($account['id'], $amount,1,$channelId,$deadline_time, $rates['is_float']);
+            if ($moneyBool['code']==0) exception('创建订单失败,该金额通道已满,请使用金额'.$moneyBool['money']);
+            $money = $moneyBool['money'];
             // if ( in_array($channelId ,$this->redisFloatChannels)) {
             //     //类型通道信息
             //     $channelsInfo = channlesList($channelId);
@@ -572,7 +570,7 @@ class Order extends Model
 
         //拼接key
         $redisKey = md5($id . "_" . $amountTrue);
-
+        Log::write('redisKey:'.$redisKey.":".$id . "_" . $amountTrue);
         //获取redis存的key对应的值（json）
         $keyValueJson = self::$ReDB->exists($redisKey);
 
