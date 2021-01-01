@@ -321,17 +321,17 @@ class Merchants extends BaseModel
             }
 
             $where = ['status' => 4, 'merchant_id' => $v['id']];
-            $todayMOney = $payOrderMdl->where($where)->whereTime('create_time', 'between', $todayTime)->sum('money');
+            $todayMOney = $payOrderMdl->where($where)->whereTime('pay_time', 'between', $todayTime)->sum('money');
             $data[$k]['today_money'] = number_format($todayMOney, 2, '.', '');
-            $data[$k]['today_num'] = $payOrderMdl->where($where)->whereTime('create_time', 'between', $todayTime)->count();
+            $data[$k]['today_num'] = $payOrderMdl->where($where)->whereTime('pay_time', 'between', $todayTime)->count();
 
-            $yesterdayMoney = $payOrderMdl->where($where)->whereTime('create_time', 'between', $yesterdayTime)->sum('money');
+            $yesterdayMoney = $payOrderMdl->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->sum('money');
             $data[$k]['yesterday_money'] = number_format($yesterdayMoney, 2, '.', '');
-            $data[$k]['yesterday_num'] = $payOrderMdl->where($where)->whereTime('create_time', 'between', $yesterdayTime)->count();
+            $data[$k]['yesterday_num'] = $payOrderMdl->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->count();
 
-            $allMoney = $payOrderMdl->where($where)->whereTime('create_time', 'between', $weekTime)->sum('money');
+            $allMoney = $payOrderMdl->where($where)->whereTime('pay_time', 'between', $weekTime)->sum('money');
             $data[$k]['all_money'] = number_format($allMoney, 2, '.', '');
-            $data[$k]['all_num'] = $payOrderMdl->where($where)->whereTime('create_time', 'between', $weekTime)->count();
+            $data[$k]['all_num'] = $payOrderMdl->where($where)->whereTime('pay_time', 'between', $weekTime)->count();
 
             $data[$k]['rates'] = model('Rates')->where(['type' => 1, 'merchant_id' => $v['id'], 'channel_id' => ['in', $channelsId]])->field('channel_id,rate')->select();
 
