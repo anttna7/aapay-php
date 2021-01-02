@@ -6,7 +6,6 @@
 
 namespace app\common\service;
 
-
 class RedisService
 {
     private static $instance = null;
@@ -15,17 +14,27 @@ class RedisService
 
     public static function getInstance()
     {
+        if(!extension_loaded('Redis')){
+            echo  json_encode(['code'=>0,'msg'=>'找不到Redis扩展'],JSON_UNESCAPED_UNICODE);die;
+        }
+
         if(null === self::$instance){
             try{
                 $redis = new \Redis();
                 $ip = config('redis.hostname');
                 $port = config('redis.hostport');
                 $pwd = config('redis.pwd');
-
+                $database = config('redis.database');
                 $redis->connect($ip, $port);
                 if($pwd){
                     $result = $redis->auth($pwd);
                     if($result !== true) exception('redis密码不正确');
+                }
+                if ($database) {
+                    $redis->select($database);
+                }
+                else {
+                    $redis->select(1);
                 }
                 self::$instance = $redis;
 

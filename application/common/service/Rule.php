@@ -8,6 +8,7 @@ namespace app\common\service;
 
 use lib\Redis;
 use think\Model;
+use think\Log;
 
 class Rule extends Model
 {
@@ -31,15 +32,16 @@ class Rule extends Model
     {
         //需要调用`Model`的`initialize`方法
         parent::initialize();
-        //连接 实例redis
-        $this->redis = new Redis([
-            'host' => config('redis.hostname'),
-            'port' => config('redis.hostport'),
-            'pwd' => config('redis.pwd'),
-        ]);
+        $this->$redis = RedisService::getInstance();
+        // //连接 实例redis
+        // $this->redis = new Redis([
+        //     'host' => config('redis.hostname'),
+        //     'port' => config('redis.hostport'),
+        //     'pwd' => config('redis.pwd'),
+        // ]);
 
-        //选择数据库
-        $this->redis->select(1);
+        // //选择数据库
+        // $this->redis->select(1);
     }
 
 
@@ -283,13 +285,15 @@ class Rule extends Model
             $data = model('MerchantsAccounts')->where(['id'=>$accountId,'unit_id'=>$adminUnitId])->find();
 
             if(!empty($data)){
-                return ['code'=>1,'data'=>$data,'msg'=>'success'];
+                $ret = ['code'=>1,'data'=>$data,'msg'=>'success'];
+                Log::write("getQueueAccount::".json_encode($ret), 'DEBUG');
+                return $ret;
             }
         }
-
-        return ['code'=>0,'msg'=>'amountid:'.$accountId.',unitId:'.$unitId.",amount:".$amount.",channelId:".$channelId.",training:".$training];
+        $ret = ['code'=>0,'msg'=>'agent_id'.$userInfo['agent_id'].',designation:'.$designation.',amountid:'.$accountId.',unitId:'.$unitId.",amount:".$amount.",channelId:".$channelId.",channelType:".$channelType.",training:".$training];
+        Log::write("getQueueAccount::".json_encode($ret), 'DEBUG');
+        return $ret;
     }
-
 
     /** 获取指定码商的通道
      * @author xi 2019/3/21 16:47

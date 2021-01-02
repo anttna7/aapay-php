@@ -19,19 +19,25 @@ class Account extends Model
     {
         //需要调用`Model`的`initialize`方法
         parent::initialize();
+        $this->$redis = RedisService::getInstance();
+        // if(!extension_loaded('Redis')){
+        //     echo  json_encode(['code'=>0,'msg'=>'找不到Redis扩展'],JSON_UNESCAPED_UNICODE);die;
+        // }
 
-        if(!extension_loaded('Redis')){
-            echo  json_encode(['code'=>0,'msg'=>'找不到Redis扩展'],JSON_UNESCAPED_UNICODE);die;
-        }
-
-        //连接 实例redis
-        $this->redis = new Redis([
-            'host' => config('redis.hostname'),
-            'port' => config('redis.hostport'),
-            'pwd' => config('redis.pwd'),
-        ]);
-        //选择数据库
-        $this->redis->select(1);
+        // //连接 实例redis
+        // $this->redis = new Redis([
+        //     'host' => config('redis.hostname'),
+        //     'port' => config('redis.hostport'),
+        //     'pwd' => config('redis.pwd'),
+        // ]);
+        // //选择数据库
+        // if (config('redis.database')) {
+        //     $this->redis->select(config('redis.database'));
+        // }
+        // else {
+        //     $this->redis->select(1);
+        // }
+        
     }
 
 
