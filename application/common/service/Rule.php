@@ -32,7 +32,7 @@ class Rule extends Model
     {
         //需要调用`Model`的`initialize`方法
         parent::initialize();
-        $this->$redis = RedisService::getInstance();
+        $this->redis = RedisService::getInstance();
         // //连接 实例redis
         // $this->redis = new Redis([
         //     'host' => config('redis.hostname'),

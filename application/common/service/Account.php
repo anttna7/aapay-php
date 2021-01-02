@@ -19,7 +19,7 @@ class Account extends Model
     {
         //需要调用`Model`的`initialize`方法
         parent::initialize();
-        $this->$redis = RedisService::getInstance();
+        $this->redis = RedisService::getInstance();
         // if(!extension_loaded('Redis')){
         //     echo  json_encode(['code'=>0,'msg'=>'找不到Redis扩展'],JSON_UNESCAPED_UNICODE);die;
         // }
