@@ -313,22 +313,22 @@ class PayOrders extends BaseModel
                     'merchant_id' => $v['merchant_id'],
                 ];
 
-                $todayMoney = $this->where($where)->whereTime('create_time', 'between', deal_time(0))->sum('money');
+                $todayMoney = $this->where($where)->whereTime('pay_time', 'between', deal_time(0))->sum('money');
                 $data[$k]['today_money'] = number_format($todayMoney, 2, '.', '');
 
-                $data[$k]['today_num'] = $this->where($where)->whereTime('create_time', 'between', deal_time(0))->count();
-                $yesterdayMoney = $this->where($where)->whereTime('create_time', 'between', deal_time(1))->sum('money');
+                $data[$k]['today_num'] = $this->where($where)->whereTime('pay_time', 'between', deal_time(0))->count();
+                $yesterdayMoney = $this->where($where)->whereTime('pay_time', 'between', deal_time(1))->sum('money');
                 $data[$k]['yesterday_money'] = number_format($yesterdayMoney, 2, '.', '');
 
-                $data[$k]['yesterday_num'] = $this->where($where)->whereTime('create_time', 'between', deal_time(1))->count();
-                $weekdayMoney = $this->where($where)->whereTime('create_time', 'between', deal_time(7))->sum('money');
+                $data[$k]['yesterday_num'] = $this->where($where)->whereTime('pay_time', 'between', deal_time(1))->count();
+                $weekdayMoney = $this->where($where)->whereTime('pay_time', 'between', deal_time(7))->sum('money');
                 $data[$k]['weekday_money'] = number_format($weekdayMoney, 2, '.', '');
 
-                $data[$k]['weekday_num'] = $this->where($where)->whereTime('create_time', 'between', deal_time(7))->count();
-                $moneyMoney = $this->where($where)->whereTime('create_time', 'between', deal_time(30))->sum('money');
+                $data[$k]['weekday_num'] = $this->where($where)->whereTime('pay_time', 'between', deal_time(7))->count();
+                $moneyMoney = $this->where($where)->whereTime('pay_time', 'between', deal_time(30))->sum('money');
                 $data[$k]['month_money'] = number_format($moneyMoney, 2, '.', '');
 
-                $data[$k]['month_num'] = $this->where($where)->whereTime('create_time', 'between', deal_time(30))->count();
+                $data[$k]['month_num'] = $this->where($where)->whereTime('pay_time', 'between', deal_time(30))->count();
             }
         }
 
@@ -367,42 +367,42 @@ class PayOrders extends BaseModel
         $where = array_merge($where, $map);
 
         // 今天
-        $todayAmount = $this->where($where)->whereTime('create_time', 'between', $todayTime)->sum('amount');   // 应付
+        $todayAmount = $this->where($where)->whereTime('pay_time', 'between', $todayTime)->sum('amount');   // 应付
         $data['today_amount'] = number_format($todayAmount, 2, '.', '');
-        $todayMoney = $this->where($where)->whereTime('create_time', 'between', $todayTime)->sum('money');     // 实付
+        $todayMoney = $this->where($where)->whereTime('pay_time', 'between', $todayTime)->sum('money');     // 实付
         $data['today_money'] = number_format($todayMoney, 2, '.', '');
-        $todayFees = $this->where($where)->whereTime('create_time', 'between', $todayTime)->sum('fees');       // 盘口手续费
+        $todayFees = $this->where($where)->whereTime('pay_time', 'between', $todayTime)->sum('fees');       // 盘口手续费
         $data['today_fees'] = number_format($todayFees, 2, '.', '');
-        $data['today_num'] = $this->where($where)->whereTime('create_time', 'between', $todayTime)->count();  // 订单数
-        $todayPlatformGain = $this->where($where)->whereTime('create_time', 'between', $todayTime)->sum('platform_gain');   // 平台盈利
+        $data['today_num'] = $this->where($where)->whereTime('pay_time', 'between', $todayTime)->count();  // 订单数
+        $todayPlatformGain = $this->where($where)->whereTime('pay_time', 'between', $todayTime)->sum('platform_gain');   // 平台盈利
         $data['today_platform_gain'] = number_format($todayPlatformGain, 2, '.', '');
-        $todayMerchantGain = $this->where($where)->whereTime('create_time', 'between', $todayTime)->sum('merchant_gain');   // 码商盈利
+        $todayMerchantGain = $this->where($where)->whereTime('pay_time', 'between', $todayTime)->sum('merchant_gain');   // 码商盈利
         $data['today_merchant_gain'] = (($data['today_money'] * 100) - (number_format($todayMerchantGain, 2, '.', '') * 100)) / 100;
 
         // 昨天
-        $yesterdayAmount = $this->where($where)->whereTime('create_time', 'between', $yesterdayTime)->sum('amount');   // 应付
+        $yesterdayAmount = $this->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->sum('amount');   // 应付
         $data['yesterday_amount'] = number_format($yesterdayAmount, 2, '.', '');
-        $yesterdayMoney = $this->where($where)->whereTime('create_time', 'between', $yesterdayTime)->sum('money');    // 实付
+        $yesterdayMoney = $this->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->sum('money');    // 实付
         $data['yesterday_money'] = number_format($yesterdayMoney, 2, '.', '');
-        $yesterdayFees = $this->where($where)->whereTime('create_time', 'between', $yesterdayTime)->sum('fees');    // 盘口手续费
+        $yesterdayFees = $this->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->sum('fees');    // 盘口手续费
         $data['yesterday_fees'] = number_format($yesterdayFees, 2, '.', '');
-        $data['yesterday_num'] = $this->where($where)->whereTime('create_time', 'between', $yesterdayTime)->count();   // 订单数
-        $yesterdayPlatformGain = $this->where($where)->whereTime('create_time', 'between', $yesterdayTime)->sum('platform_gain');   // 平台盈利
+        $data['yesterday_num'] = $this->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->count();   // 订单数
+        $yesterdayPlatformGain = $this->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->sum('platform_gain');   // 平台盈利
         $data['yesterday_platform_gain'] = number_format($yesterdayPlatformGain, 2, '.', '');
-        $yesterdayMerchantGain = $this->where($where)->whereTime('create_time', 'between', $yesterdayTime)->sum('merchant_gain');   // 码商盈利
+        $yesterdayMerchantGain = $this->where($where)->whereTime('pay_time', 'between', $yesterdayTime)->sum('merchant_gain');   // 码商盈利
         $data['yesterday_merchant_gain'] = (($data['yesterday_money'] * 100) - (number_format($yesterdayMerchantGain, 2, '.', '') * 100)) / 100;
 
         // 一周
-        $moneyAmount = $this->where($where)->whereTime('create_time', 'between', $weekTime)->sum('amount');   // 应付
+        $moneyAmount = $this->where($where)->whereTime('pay_time', 'between', $weekTime)->sum('amount');   // 应付
         $data['all_amount'] = number_format($moneyAmount, 2, '.', '');
-        $moneyMoney = $this->where($where)->whereTime('create_time', 'between', $weekTime)->sum('money');     // 实付
+        $moneyMoney = $this->where($where)->whereTime('pay_time', 'between', $weekTime)->sum('money');     // 实付
         $data['all_money'] = number_format($moneyMoney, 2, '.', '');
-        $moneyFees = $this->where($where)->whereTime('create_time', 'between', $weekTime)->sum('fees');      // 盘口手续费
+        $moneyFees = $this->where($where)->whereTime('pay_time', 'between', $weekTime)->sum('fees');      // 盘口手续费
         $data['all_fees'] = number_format($moneyFees, 2, '.', '');
-        $data['all_num'] = $this->where($where)->whereTime('create_time', 'between', $weekTime)->count();   // 订单数
-        $allPlatformGain = $this->where($where)->whereTime('create_time', 'between', $weekTime)->sum('platform_gain');   // 平台盈利
+        $data['all_num'] = $this->where($where)->whereTime('pay_time', 'between', $weekTime)->count();   // 订单数
+        $allPlatformGain = $this->where($where)->whereTime('pay_time', 'between', $weekTime)->sum('platform_gain');   // 平台盈利
         $data['all_platform_gain'] = number_format($allPlatformGain, 2, '.', '');
-        $allMerchantGain = $this->where($where)->whereTime('create_time', 'between', $weekTime)->sum('merchant_gain');   // 码商盈利
+        $allMerchantGain = $this->where($where)->whereTime('pay_time', 'between', $weekTime)->sum('merchant_gain');   // 码商盈利
         $data['all_merchant_gain'] = (($data['all_money'] * 100) - (number_format($allMerchantGain, 2, '.', '') * 100)) / 100;
 
         return $data;
@@ -428,22 +428,22 @@ class PayOrders extends BaseModel
         $senveTime = $nowTime - ($strTime * 7);
 
         // 微信
-        $wechat['one'] = $this->where(['status' => 4, 'pay_type' => 2])->where('create_time', '>', $oneTime)->sum('money');
-        $wechat['two'] = $this->where(['status' => 4, 'pay_type' => 2])->where('create_time', '>', $twoTime)->sum('money');
-        $wechat['three'] = $this->where(['status' => 4, 'pay_type' => 2])->where('create_time', '>', $threeTime)->sum('money');
-        $wechat['four'] = $this->where(['status' => 4, 'pay_type' => 2])->where('create_time', '>', $fourTime)->sum('money');
-        $wechat['five'] = $this->where(['status' => 4, 'pay_type' => 2])->where('create_time', '>', $fiveTime)->sum('money');
-        $wechat['six'] = $this->where(['status' => 4, 'pay_type' => 2])->where('create_time', '>', $sixTime)->sum('money');
-        $wechat['senve'] = $this->where(['status' => 4, 'pay_type' => 2])->where('create_time', '>', $senveTime)->sum('money');
+        $wechat['one'] = $this->where(['status' => 4, 'pay_type' => 2])->where('pay_time', '>', $oneTime)->sum('money');
+        $wechat['two'] = $this->where(['status' => 4, 'pay_type' => 2])->where('pay_time', '>', $twoTime)->sum('money');
+        $wechat['three'] = $this->where(['status' => 4, 'pay_type' => 2])->where('pay_time', '>', $threeTime)->sum('money');
+        $wechat['four'] = $this->where(['status' => 4, 'pay_type' => 2])->where('pay_time', '>', $fourTime)->sum('money');
+        $wechat['five'] = $this->where(['status' => 4, 'pay_type' => 2])->where('pay_time', '>', $fiveTime)->sum('money');
+        $wechat['six'] = $this->where(['status' => 4, 'pay_type' => 2])->where('pay_time', '>', $sixTime)->sum('money');
+        $wechat['senve'] = $this->where(['status' => 4, 'pay_type' => 2])->where('pay_time', '>', $senveTime)->sum('money');
 
         // 支付宝
-        $alipay['one'] = $this->where(['status' => 4, 'pay_type' => 1])->where('create_time', '>', $oneTime)->sum('money');
-        $alipay['two'] = $this->where(['status' => 4, 'pay_type' => 1])->where('create_time', '>', $twoTime)->sum('money');
-        $alipay['three'] = $this->where(['status' => 4, 'pay_type' => 1])->where('create_time', '>', $threeTime)->sum('money');
-        $alipay['four'] = $this->where(['status' => 4, 'pay_type' => 1])->where('create_time', '>', $fourTime)->sum('money');
-        $alipay['five'] = $this->where(['status' => 4, 'pay_type' => 1])->where('create_time', '>', $fiveTime)->sum('money');
-        $alipay['six'] = $this->where(['status' => 4, 'pay_type' => 1])->where('create_time', '>', $sixTime)->sum('money');
-        $alipay['senve'] = $this->where(['status' => 4, 'pay_type' => 1])->where('create_time', '>', $senveTime)->sum('money');
+        $alipay['one'] = $this->where(['status' => 4, 'pay_type' => 1])->where('pay_time', '>', $oneTime)->sum('money');
+        $alipay['two'] = $this->where(['status' => 4, 'pay_type' => 1])->where('pay_time', '>', $twoTime)->sum('money');
+        $alipay['three'] = $this->where(['status' => 4, 'pay_type' => 1])->where('pay_time', '>', $threeTime)->sum('money');
+        $alipay['four'] = $this->where(['status' => 4, 'pay_type' => 1])->where('pay_time', '>', $fourTime)->sum('money');
+        $alipay['five'] = $this->where(['status' => 4, 'pay_type' => 1])->where('pay_time', '>', $fiveTime)->sum('money');
+        $alipay['six'] = $this->where(['status' => 4, 'pay_type' => 1])->where('pay_time', '>', $sixTime)->sum('money');
+        $alipay['senve'] = $this->where(['status' => 4, 'pay_type' => 1])->where('pay_time', '>', $senveTime)->sum('money');
 
         return [
             'wechat' => $wechat,
@@ -1357,7 +1357,7 @@ class PayOrders extends BaseModel
         $data['today_complement_odd_number'] = $this->alias('a')
             ->join('ln_pay_order_assists d', 'a.order_no=d.order_no')
             ->where(['d.repair_type' => 1, 'a.unit_id' => session('admin.unit_id')])
-            ->where(['a.create_time' => ['between time', [$nowTime, $tomorrowTime]]])
+            ->where(['a.pay_time' => ['between time', [$nowTime, $tomorrowTime]]])
             ->where($orwhere)
             ->count('a.id');
 
@@ -1365,7 +1365,7 @@ class PayOrders extends BaseModel
         $data['merchant_complement_odd_number'] = $this->alias('a')
             ->join('ln_pay_order_assists d', 'a.order_no=d.order_no')
             ->where(['d.repair_type' => 1, 'a.unit_id' => session('admin.unit_id')])
-            ->where(['a.create_time' => ['between time', [$yesterdayTime, $nowTime]]])
+            ->where(['a.pay_time' => ['between time', [$yesterdayTime, $nowTime]]])
             ->where($orwhere)
             ->count('a.id');
 
@@ -1481,54 +1481,54 @@ class PayOrders extends BaseModel
 
         // 今日订单
         $time = deal_time(0);
-        $todayAmount = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->sum('amount'); // 应付金额
+        $todayAmount = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->sum('amount'); // 应付金额
         $data[0]['title'] = '今日订单';
-        $data[0]['money'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->sum('money'); // 实付金额
+        $data[0]['money'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->sum('money'); // 实付金额
         $data[0]['feeMoney'] = round($todayAmount - $data[0]['money'], 2); // 优惠金额
-        $data[0]['orderCount'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->count(); // 订单数量
-        $data[0]['platformGain'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->sum('platform_gain'); // 补单数
+        $data[0]['orderCount'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->count(); // 订单数量
+        $data[0]['platformGain'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->sum('platform_gain'); // 补单数
         // 补单数
         $data[0]['repairOrder'] = $this->UnitId($unitId)
             ->alias('a')
             ->join('ln_pay_order_assists d', 'a.order_no=d.order_no')
             ->where(['d.repair_type' => 1])
             ->where($repairWhere)
-            ->where(['a.create_time' => ['between', $time]])
+            ->where(['a.pay_time' => ['between', $time]])
             ->count('a.id');
 
         // 昨日订单
         $time = deal_time(1);
-        $todayAmount = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->sum('amount'); // 应付金额
+        $todayAmount = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->sum('amount'); // 应付金额
         $data[1]['title'] = '昨日订单';
-        $data[1]['money'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->sum('money'); // 实付金额
+        $data[1]['money'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->sum('money'); // 实付金额
         $data[1]['feeMoney'] = round($todayAmount - $data[1]['money'], 2); // 优惠金额
-        $data[1]['orderCount'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->count(); // 订单数量
-        $data[1]['platformGain'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->sum('platform_gain'); // 补单数
+        $data[1]['orderCount'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->count(); // 订单数量
+        $data[1]['platformGain'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->sum('platform_gain'); // 补单数
         // 补单数
         $data[1]['repairOrder'] = $this->UnitId($unitId)
             ->alias('a')
             ->join('ln_pay_order_assists d', 'a.order_no=d.order_no')
             ->where(['d.repair_type' => 1])
             ->where($repairWhere)
-            ->where(['a.create_time' => ['between', $time]])
+            ->where(['a.pay_time' => ['between', $time]])
             ->cache(7200)
             ->count('a.id');
 
         // 七天订单
         $time = deal_time(6);
-        $todayAmount = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->sum('amount'); // 应付金额
+        $todayAmount = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->sum('amount'); // 应付金额
         $data[2]['title'] = '7天订单';
-        $data[2]['money'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->sum('money'); // 实付金额
+        $data[2]['money'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->sum('money'); // 实付金额
         $data[2]['feeMoney'] = round($todayAmount - $data[2]['money'], 2); // 优惠金额
-        $data[2]['orderCount'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->count(); // 订单数量
-        $data[2]['platformGain'] = $this->UnitId($unitId)->where($where)->whereTime('create_time', 'between', $time)->cache(7200)->sum('platform_gain'); // 补单数
+        $data[2]['orderCount'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->count(); // 订单数量
+        $data[2]['platformGain'] = $this->UnitId($unitId)->where($where)->whereTime('pay_time', 'between', $time)->cache(7200)->sum('platform_gain'); // 补单数
         // 补单数
         $data[2]['repairOrder'] = $this->UnitId($unitId)
             ->alias('a')
             ->join('ln_pay_order_assists d', 'a.order_no=d.order_no')
             ->where(['d.repair_type' => 1])
             ->where($repairWhere)
-            ->where(['a.create_time' => ['between', $time]])
+            ->where(['a.pay_time' => ['between', $time]])
             ->cache(7200)
             ->count('a.id');
 
@@ -1549,9 +1549,9 @@ class PayOrders extends BaseModel
         $return['count'] = $this->where(['mtid' => $mtid, 'status' => 4, 'order_status' => 2])->count('id');
         //今日总收款
         $time = deal_time(0);
-        $return['today_money'] = $this->where(['mtid' => $mtid, 'status' => 4, 'order_status' => 2])->whereTime('create_time', 'between', $time)->sum('money');
-        $return['today_amount'] = $this->where(['mtid' => $mtid, 'status' => 4, 'order_status' => 2])->whereTime('create_time', 'between', $time)->sum('amount');
-        $return['today_count'] = $this->where(['mtid' => $mtid, 'status' => 4, 'order_status' => 2])->whereTime('create_time', 'between', $time)->count('id');
+        $return['today_money'] = $this->where(['mtid' => $mtid, 'status' => 4, 'order_status' => 2])->whereTime('pay_time', 'between', $time)->sum('money');
+        $return['today_amount'] = $this->where(['mtid' => $mtid, 'status' => 4, 'order_status' => 2])->whereTime('pay_time', 'between', $time)->sum('amount');
+        $return['today_count'] = $this->where(['mtid' => $mtid, 'status' => 4, 'order_status' => 2])->whereTime('pay_time', 'between', $time)->count('id');
         return $return;
     }
 
@@ -1566,16 +1566,16 @@ class PayOrders extends BaseModel
     {
         // 今日总收款
         $time = deal_time(0);
-        $return['today']['order_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('create_time', 'between', $time)->count();
-        $return['today']['order_money_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('create_time', 'between', $time)->sum('money');
+        $return['today']['order_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('pay_time', 'between', $time)->count();
+        $return['today']['order_money_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('pay_time', 'between', $time)->sum('money');
         // 昨日总收款
         $ytime = deal_time(1);
-        $return['yesterday']['order_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('create_time', 'between', $ytime)->count();
-        $return['yesterday']['order_money_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('create_time', 'between', $ytime)->sum('money');
+        $return['yesterday']['order_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('pay_time', 'between', $ytime)->count();
+        $return['yesterday']['order_money_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('pay_time', 'between', $ytime)->sum('money');
         // 一周收入
         $weekTime = deal_time(6);
-        $return['all']['order_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('create_time', 'between', $weekTime)->count();
-        $return['all']['order_money_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('create_time', 'between', $weekTime)->sum('money');
+        $return['all']['order_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('pay_time', 'between', $weekTime)->count();
+        $return['all']['order_money_sum'] = $this->where(['user_id' => $userId, 'status' => 4])->whereTime('pay_time', 'between', $weekTime)->sum('money');
         return $return;
     }
 
@@ -1588,12 +1588,12 @@ class PayOrders extends BaseModel
     public function accountStatistics($arr)
     {
         // 今天
-        $nowOrderData = model('PayOrders')->whereTime('create_time', 'between', deal_time(0))->where(['status' => '4', 'merchant_account_id' => $arr['id']])->field('sum(money) as total_money,count(id) as total_count')->find();
+        $nowOrderData = model('PayOrders')->whereTime('pay_time', 'between', deal_time(0))->where(['status' => '4', 'merchant_account_id' => $arr['id']])->field('sum(money) as total_money,count(id) as total_count')->find();
         $data['today_total_money'] = (float)$nowOrderData['total_money'];
         $data['today_total_count'] = (float)$nowOrderData['total_count'];
 
         // 昨天
-        $zrOrderData = model('PayOrders')->whereTime('create_time', 'between', deal_time(1))->where(['status' => '4', 'merchant_account_id' => $arr['id']])->field('sum(money) as total_money,count(id) as total_count')->find();
+        $zrOrderData = model('PayOrders')->whereTime('pay_time', 'between', deal_time(1))->where(['status' => '4', 'merchant_account_id' => $arr['id']])->field('sum(money) as total_money,count(id) as total_count')->find();
         $data['yesterday_total_money'] = (float)$zrOrderData['total_money'];
         $data['yesterday_total_count'] = (float)$zrOrderData['total_count'];
 
