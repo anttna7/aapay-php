@@ -19,11 +19,15 @@ class Platform extends AdminBase
     public function index()
     {
         $openChannel = model('Channels')->where('switch', 1)->column('id');
+        $unitId = $this->unitId;
         $result = model('Admin')
             ->UnitId($this->unitId)
             ->with([
                 'platformRates' => function ($query) use ($openChannel) {
                     return $query->where(['channel_id' => ['in', $openChannel]]);
+                },
+                'merchantsBalance' => function($query) use ($unitId) {
+                    $query->where(['merchant_id' => ['eq', $unitId]]);
                 }])
             ->where(['unit_id' => ['neq', -1]])
             ->order('id', 'desc')

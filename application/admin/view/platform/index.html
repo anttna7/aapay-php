@@ -23,6 +23,7 @@
                     <th>费率设置</th>
                     <th>账号名称</th>
                     <th>手机号码</th>
+                    <th>账户余额</th>
                     <th>是否启用</th>
                     <th>上次登录IP</th>
                     <th>上次登录时间</th>
@@ -31,7 +32,7 @@
                 {volist name="result" id="vo"}
                 <tr>
                     <td>{$vo.id}</td>
-                    <td>{$vo.platform_name}</td>
+                    <td>{$vo.platform_name}{if $vo.unit_id == $vo.id}[<font color="red">主账户</font>]{/if}</td>
                     <td>
                         {volist name="vo.platform_rates" id="row"}
                         <span><?php echo get_channels_name($row['channel_id']);?></span>{$row.rate} : {$row.is_float == 0? '不浮动' : '浮动'}<br/>
@@ -39,6 +40,7 @@
                     </td>
                     <td>{$vo.name}</td>
                     <td>{$vo.phone}</td>
+                    <td>{$vo.merchantsBalance.balance}</td>
                     <td>
                         {$vo.SwitchShow}
                     </td>

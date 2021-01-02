@@ -59,7 +59,10 @@ class Admin extends BaseModel
     {
         return $this->hasMany('PlatformRates', 'unit_id', 'unit_id');
     }
-
+    public function merchantsBalance()
+    {
+        return $this->hasOne('merchantsBalance', 'merchant_id', 'unit_id');
+    }
     /**
      * @author LvGang
      * @Note 用户登录
