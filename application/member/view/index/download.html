@@ -12,20 +12,13 @@
             <p class=" clearfix">
                 <span class="fl f16 pt5">APK 下载</span>
             </p>
-            <table class="table table01 table-striped f12">
-                <tbody>
-                <tr>
-                    <th>名称</th>
-                    <th>下载</th>
-                </tr>
-                {volist name="list" id="vo"}
-                <tr>
-                    <td>{$vo.name}</td>
-                    <td><a href="_STATIC_{$vo.path}" target="download">下载</a></td>
-                </tr>
-                {/volist}
-                </tbody>
-            </table>
+            {volist name="list" id="vo"}
+            <div style="display: inline-block; width:200px; height:200px; margin:16px; text-align:center; line-height: 200%; ">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={$vo.path}"/><br/>
+                <font style="font-size:1em">{$vo.name}</font>
+            </div>
+            {/volist}
+
         </div>
     </DIV>
 </div>

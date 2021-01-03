@@ -299,59 +299,60 @@ class Index extends MemberBase
         return json(['code' => 0, 'msg' => '操作失败']);
     }
     public function download() {
+        $baseDownload = "https://socket-onepay.erosir.com/static/socket/";
         $this->assign([
             'list' => [
                 [
                     "name" => "集合APP",
-                    "path" => "/download/集合APP.apk",
+                    "path" => $baseDownload."集合APP.apk",
                 ],
                 [
-                    "name" => "银行卡复制卡号转卡通知",
-                    "path" => "/download/banksms.apk"
+                    "name" => "银行卡复制卡号转卡通知1.1.5",
+                    "path" => $baseDownload."banksms_latest.apk"
                 ],
                 [
                     "name" => "三方固码短信助手",
-                    "path" => "/download/ThirdSmsBankProject.apk"
+                    "path" => $baseDownload."/ThirdSmsBankProject.apk"
                 ],
                 [
                     "name" => "VirtualXposed_0.18.2",
-                    "path" => "/download/VirtualXposed_0.18.2.apk"
+                    "path" => $baseDownload."/VirtualXposed_0.18.2.apk"
                 ],
                 [
                     "name" => "XposedInstaller_3.1.5（魅族手机必须）",
-                    "path" => "/download/XposedInstaller_3.1.5.apk"
+                    "path" => $baseDownload."XposedInstaller_3.1.5.apk"
                 ],
                 [
                     "name" => "微信7.0.6",
-                    "path" => "/download/微信7.0.6.apk"
+                    "path" => $baseDownload."微信7.0.6.apk"
                 ],
                 [
                     "name" => "支付宝10.1.35",
-                    "path" => "/download/支付宝10.1.35.apk"
+                    "path" => $baseDownload."支付宝10.1.35.apk"
                 ],
                 [
                     "name" => "旺信4.4.4",
-                    "path" => "/download/旺信4.4.4.apk"
+                    "path" => $baseDownload."旺信4.4.4.apk"
                 ],
                 [
                     "name" => "云闪付6.1.2",
-                    "path" => "/download/云闪付6.1.2.apk"
+                    "path" => $baseDownload."云闪付6.1.2.apk"
                 ],
                 [
                     "name" => "农信易扫2.0.3",
-                    "path" => "/download/农信易扫2.0.3.apk"
+                    "path" => $baseDownload."/农信易扫2.0.3.apk"
                 ],
                 [
                     "name" => "微聊4.1.1",
-                    "path" => "/download/微聊4.1.1.apk"
+                    "path" => $baseDownload."/微聊4.1.1.apk"
                 ],
                 [
                     "name" => "微博9.11.0",
-                    "path" => "/download/微博9.11.0.apk"
+                    "path" => $baseDownload."/微博9.11.0.apk"
                 ],
                 [
                     "name" => "飞聊1.2.6",
-                    "path" => "/download/飞聊1.2.6.apk"
+                    "path" => $baseDownload."飞聊1.2.6.apk"
                 ],
             ]
         ]);
