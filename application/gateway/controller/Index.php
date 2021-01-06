@@ -6,6 +6,7 @@ use app\common\service\RedisService;
 use app\gateway\controller\GatewayBase;
 use lib\Http;
 use \think\Request;
+use \think\Log;
 use app\common\service\Account;
 use app\common\service\Sign;
 use lib\Redis;
@@ -21,9 +22,165 @@ class Index extends GatewayBase
     private  $redis = null;
 
 
-    private  $payTypeArr = ['alipay_red', 'bank', 'alipay_rec','alipay_tra','DingDing','DianDianChong','alipayWap','WangXin','ZiDanDuanXin','NailGroupCollection','alipayVariableTransfer','solidCode','alipaySolidCode','alipaySqueak','MicroChatRed','bankCode','pddAlipay','pddWechat','bubugaoBank','ZheJiangNongxin','AlipayGateway','MinimalistPayment','F2FPay','bankCodeAlipay','bankCodeWechat','ThreeWechatCode','ThreeAlipayCode','NuomiAlipay','MengPayFast','MengPayBank','FastConstruction','BankCardTransferBankCard','yijiujinfu','jys188','ksPDDWechat','ksPDDAlipay','FeiCode','HyAlipayH5','HyPddWechantH5','FeiZanBai','CopyToBank','HZHkerPay','ksYasewang','PersonalZhuanz','alipaySolidTransfer','pdKuaishanPayWx','pdKuaishanPayAlipay','wechatSolidCode', 'AATaobao','AAPDDAlipay','AAPDDWechat','digitalPasswordRed','ksTaobao','ksPay2019917','ksYiBaoPay','ksYiBaoPayWechat','ksPassionFruit','ksPassionFruitWechat','yigoPay','AlipayRedSign','ksJianWeng','ksJianWengWechat','ThreeAlipayEnterpriseCode','AAAlipayDistribution','AAWechatDistribution','AABusinessDistribution','wechatMobileTransfer','AABankDistribution','ysPay','AlipayActivitiesReceivables','MicroblogRed'];
+    private  $payTypeArr = [
+        'alipay_red', 
+        'bank', 
+        'alipay_rec',
+        'alipay_tra',
+        'DingDing','
+        DianDianChong',
+        'alipayWap',
+        'WangXin',
+        'ZiDanDuanXin',
+        'NailGroupCollection',
+        'alipayVariableTransfer',
+        'solidCode',
+        'alipaySolidCode',
+        'alipaySqueak',
+        'MicroChatRed',
+        'bankCode',
+        'pddAlipay',
+        'pddWechat',
+        'bubugaoBank',
+        'ZheJiangNongxin',
+        'AlipayGateway',
+        'MinimalistPayment',
+        'F2FPay',
+        'bankCodeAlipay',
+        'bankCodeWechat',
+        'ThreeWechatCode',
+        'ThreeAlipayCode',
+        'NuomiAlipay',
+        'MengPayFast',  // 梦支付存在漏洞
+        'MengPayBank',  // 梦支付存在漏洞
+        'FastConstruction',
+        'BankCardTransferBankCard',
+        'yijiujinfu',
+        'jys188',
+        'ksPDDWechat',
+        'ksPDDAlipay',
+        'FeiCode',
+        'HyAlipayH5',
+        'HyPddWechantH5',
+        'FeiZanBai',
+        'CopyToBank',
+        'HZHkerPay',
+        'ksYasewang',
+        'PersonalZhuanz',
+        'alipaySolidTransfer',
+        'pdKuaishanPayWx',
+        'pdKuaishanPayAlipay',
+        'wechatSolidCode', 
+        'AATaobao',
+        'AAPDDAlipay',
+        'AAPDDWechat',
+        'digitalPasswordRed',
+        'ksTaobao',
+        'ksPay2019917',
+        'ksYiBaoPay',
+        'ksYiBaoPayWechat',
+        'ksPassionFruit',
+        'ksPassionFruitWechat',
+        'yigoPay',
+        'AlipayRedSign',
+        'ksJianWeng',
+        'ksJianWengWechat',
+        'ThreeAlipayEnterpriseCode',
+        'AAAlipayDistribution',
+        'AAWechatDistribution',
+        'AABusinessDistribution',
+        'wechatMobileTransfer',
+        'AABankDistribution',
+        'ysPay',
+        'AlipayActivitiesReceivables',
+        'MicroblogRed'
+    ];
 
-    private  $payTypeArrAll = ['wechat', 'alipay', 'alipay_red', 'bank', 'alipay_rec', 'alipay_tra', 'DingDing', 'DianDianChong','alipayWap','WangXin','ZiDanDuanXin','NailGroupCollection','alipayVariableTransfer','solidCode','alipaySolidCode','alipaySqueak','MicroChatRed','CloudFlashover','bankCode','pddAlipay','pddWechat','RuralCreditWechat','FlyChat','bubugaoBank','ZheJiangNongxin','AlipayGateway','RuralCreditAlipay','RuralCreditCloudFlashover','RuralCreditBank','MinimalistPayment','F2FPay','bankCodeAlipay','bankCodeWechat','ThreeWechatCode','ThreeAlipayCode','NuomiAlipay','Praise','MengPayFast','MengPayBank','FastConstruction','BankCardTransferBankCard','yijiujinfu','jys188','ksPDDWechat','ksPDDAlipay','FeiCode','HyAlipayH5','HyPddWechantH5','FeiZanBai','CopyToBank','HZHkerPay','ksYasewang','PersonalZhuanz','alipaySolidTransfer','collectMoneyAlipay','collectMoneyWecaht','pdKuaishanPayWx','pdKuaishanPayAlipay','wechatSolidCode', 'AATaobao','AAPDDAlipay','AAPDDWechat','digitalPasswordRed','ksTaobao','ksPay2019917','ksYiBaoPay','ksYiBaoPayWechat','ksPassionFruit','ksPassionFruitWechat','AlipayTimeCode','yigoPay','AlipayRedSign','ksJianWeng','ksJianWengWechat','ThreeAlipayEnterpriseCode','AAAlipayDistribution','AAWechatDistribution','AABusinessDistribution','wechatMobileTransfer','AABankDistribution','ysPay','AlipayActivitiesReceivables','MicroblogRed'];
+    private  $payTypeArrAll = [
+        'wechat', 
+        'alipay', 
+        'alipay_red', 
+        'bank', 
+        'alipay_rec', 
+        'alipay_tra', 
+        'DingDing', 
+        'DianDianChong',
+        'alipayWap',
+        'WangXin',
+        'ZiDanDuanXin',
+        'NailGroupCollection',
+        'alipayVariableTransfer',
+        'solidCode',
+        'alipaySolidCode',
+        'alipaySqueak',
+        'MicroChatRed',
+        'CloudFlashover',
+        'bankCode',
+        'pddAlipay',
+        'pddWechat',
+        'RuralCreditWechat',
+        'FlyChat',
+        'bubugaoBank',
+        'ZheJiangNongxin',
+        'AlipayGateway',
+        'RuralCreditAlipay',
+        'RuralCreditCloudFlashover',
+        'RuralCreditBank',
+        'MinimalistPayment',
+        'F2FPay',
+        'bankCodeAlipay',
+        'bankCodeWechat',
+        'ThreeWechatCode',
+        'ThreeAlipayCode',
+        'NuomiAlipay',
+        'Praise',
+        'MengPayFast',   // 梦支付存在漏洞
+        'MengPayBank',   // 梦支付存在漏洞
+        'FastConstruction',
+        'BankCardTransferBankCard',
+        'yijiujinfu',
+        'jys188',
+        'ksPDDWechat',
+        'ksPDDAlipay',
+        'FeiCode',
+        'HyAlipayH5',
+        'HyPddWechantH5',
+        'FeiZanBai',
+        'CopyToBank',
+        'HZHkerPay',
+        'ksYasewang',
+        'PersonalZhuanz',
+        'alipaySolidTransfer',
+        'collectMoneyAlipay',
+        'collectMoneyWecaht',
+        'pdKuaishanPayWx',
+        'pdKuaishanPayAlipay',
+        'wechatSolidCode', 
+        'AATaobao',
+        'AAPDDAlipay',
+        'AAPDDWechat',
+        'digitalPasswordRed',
+        'ksTaobao',
+        'ksPay2019917',
+        'ksYiBaoPay',
+        'ksYiBaoPayWechat',
+        'ksPassionFruit',
+        'ksPassionFruitWechat',
+        'AlipayTimeCode',
+        'yigoPay',
+        'AlipayRedSign',
+        'ksJianWeng',
+        'ksJianWengWechat',
+        'ThreeAlipayEnterpriseCode',
+        'AAAlipayDistribution',
+        'AAWechatDistribution',
+        'AABusinessDistribution',
+        'wechatMobileTransfer',
+        'AABankDistribution',
+        'ysPay',
+        'AlipayActivitiesReceivables',
+        'MicroblogRed'
+    ];
 
     //需要返回码串的通道
     private $payTypeQrcode = ['alipay', 'wechat','CloudFlashover','solidCode','alipaySolidCode','ZheJiangNongxin','bankCodeAlipay','bankCodeWechat','ThreeWechatCode','ThreeAlipayCode','bankCode','RuralCreditWechat','RuralCreditAlipay','RuralCreditCloudFlashover','RuralCreditBank','FeiCode','FeiZanBai','alipaySolidTransfer','collectMoneyAlipay','collectMoneyWecaht','wechatSolidCode','AlipayTimeCode','ThreeAlipayEnterpriseCode'];
@@ -70,7 +227,6 @@ class Index extends GatewayBase
      */
     public function index()
     {
-
         return view('index/demo');
     }
 
@@ -140,7 +296,8 @@ class Index extends GatewayBase
         $data['version'] = input('post.version/s', '');
         $data['return_type'] = input('post.return_type/s', '');
 
-
+        Log::write("REQUEST:::".json_encode($data), 'debug');
+        
         //1：检查参数
         if (!$data['appid']) {
             return json(['code' => 10001, 'msg' => '请传入appid']);
@@ -173,7 +330,11 @@ class Index extends GatewayBase
                 return json(['code' => 10002, 'msg' => '请传入通道类型']);
             }
         }
-
+        // MengPay 有漏洞，但需要记录可能的请求
+        if(in_array($data['pay_type'], ['MengPayFast', 'MengPayBank'])) {
+            Log::write("Index MengPay::不支持的方法。".json_encode($data), 'alert');
+            return json(['code' => 90008, 'msg' => '不支持的通道']);
+        }
         if (!$data['callback_url']) {
             return json(['code' => 10003, 'msg' => '请传入回调地址']);
         }
@@ -229,6 +390,9 @@ class Index extends GatewayBase
             if ($merchant['audit_status'] != '1') {
                 return json(['code' => 20003, 'msg' => '码商用户状态未审核']);
             }
+        }
+        else {
+            return json(['code' => 20004, 'msg' => '未知的 orderStatus：'.$orderStatus]);
         }
 
 
@@ -304,8 +468,9 @@ class Index extends GatewayBase
             }
 
             $account = (new Account())->getPoolAccount($user['unit_id'],$algorithm,$user,$data['amount'],$channelId,$channel['type'],1);
-
+            Log::write("获取Account------ ".json_encode($account).",algorithm:".$algorithm.',user:'.json_encode($user).',data:'.json_encode($data).',channel:'.json_encode($channel).',channelId:'.$channelId, 'debug');
             if ($account['code']!=1) {
+                Log::write("没有可用的通道", 'debug');
                 return json(['code' => 40004, 'msg' => '没有可用的通道:'.$account['msg']]);
             }
 
@@ -454,9 +619,11 @@ class Index extends GatewayBase
 
         $account = (new Account())->getPoolAccount($user['unit_id'],$algorithm,$user,$data['amount'],'',$data['pay_type'],2);
 
+        Log::write("获取Account--payOrderV_1_1---- ".json_encode($account).",algorithm:".$algorithm.',user:'.json_encode($user).',data:'.json_encode($data), 'debug');
 
         if ($account['code']!=1) {
-            return ['code' => 40004, 'msg' => '没有可用的通道'];
+            Log::write("没有可用的通道", 'debug');
+            return ['code' => 40004, 'msg' => '没有可用的通道:'.json_encode($account)];
         }
 
         $account = $account['data'];

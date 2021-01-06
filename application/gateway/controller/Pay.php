@@ -25,6 +25,8 @@ use lib\ksPDD\KsPDD;
 use lib\alipay\AlipayRedPayService;
 use app\common\service\Sign;
 
+use Think\Log;
+
 /**
  * Class Index
  * @package app\gateway\controller
@@ -3262,7 +3264,8 @@ class Pay extends GatewayBase
      * @return array|bool
      */
     public function mengPay($orderNo,$payNo){
-
+        // Log::write("Pay mengPay::此方法有漏洞，调用者为渗透攻击。".$orderNo.",".$payNo, 'alert');
+        // return ['code'=>0,'msg'=>'不支持此方法'];
         if( !in_array($payNo, [1217,1218]) ) return ['code'=>0,'msg'=>'参数错误'];
 
         if(!$orderNo) return ['code'=>0,'msg'=>'找不到订单号'];

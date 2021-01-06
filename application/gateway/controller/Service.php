@@ -20,6 +20,8 @@ use lib\yijiujinfu\Yijiujinfu;
 use lib\jys\Jys;
 use lib\ksPDD\KsPDD;
 
+use Think\Log;
+
 class Service extends GatewayBase
 {
 
@@ -205,7 +207,7 @@ class Service extends GatewayBase
                 'callback_content' => 'success',
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
-                'remark' => json_encode($signData)
+                'remark' => json_encode($signData) . '||' . json_encode($resCurl)
             ];
 
             model('PayOrderAssists')->where(['order_no' => $order['order_no']])->update($update);
@@ -217,7 +219,7 @@ class Service extends GatewayBase
                 'callback_content' => isset($resCurl['info']) ? json_encode($resCurl['info']) : null,
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
-                'remark' => json_encode($signData)
+                'remark' => json_encode($signData) . '||' . json_encode($resCurl)
             ];
             model('PayOrderAssists')->where(['order_no' => $order['order_no']])->update($update);
         }
@@ -231,7 +233,6 @@ class Service extends GatewayBase
      */
     public function orderTimeOut()
     {
-
         //查找所有过期的订单
         $list = model('PayOrders')
             ->field('id,amount,merchant_id,unit_id,merchant_gain')
@@ -544,6 +545,8 @@ class Service extends GatewayBase
     public function mengPay()
     {
         $pData = input('post.');
+        Log::write("Service mengPay::不支持此方法。".json_encode($pData), 'alert');
+        return json(['code' => 0, 'msg' => '不支持此方法']);
         trace(print_r($pData, true), 'mengpay_callback');
         if (!isset($pData) || empty($pData)) {
             die('err-post');
