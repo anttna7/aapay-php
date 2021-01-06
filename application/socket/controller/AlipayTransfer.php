@@ -162,7 +162,7 @@ class AlipayTransfer extends SocketBase
                 'type'        => $type,
                 'code'        => 404,
                 'messageuuid' => $messageuuid,
-                'msg'         => '设备ID不一致'
+                'msg'         => '设备ID不一致'.json_encode($passData)
             );
 
             // 插入记录

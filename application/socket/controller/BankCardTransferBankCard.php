@@ -29,6 +29,7 @@ class BankCardTransferBankCard extends SocketBase
         $money = sprintf("%.2f",$money);  // 金额
         $bank_cart = $passData['bank_cart']; // 银行卡卡号
         $bank_name = $passData['bank_name']; // 银行名称
+        $msgBody = $passData['msg_body'];
         $sign = $passData['sign'];           // 签名
         $merchant_id = $passData['merchant_id'];    // 码商ID
         // 客户端发过来的消息id  唯一的
@@ -64,6 +65,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msgBody;
             $noOrderData['mark'] = '设备ID不一致,银行类型【'.$banknumber.'】';
 
             // 无匹配订单
@@ -86,6 +88,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msgBody;
             $noOrderData['mark'] = '该银行卡转银行卡的通道不存在,银行类型【'.$banknumber.'】';
 
             // 无匹配订单
@@ -98,7 +101,7 @@ class BankCardTransferBankCard extends SocketBase
             )));
         }
 
-        $serverSign = md5($bank_cart . $bank_name . $moneyStr . $config_id);
+        $serverSign = md5($msgBody . $bank_cart . $bank_name . $moneyStr . $config_id);
 
         // 验证签名
         if ($serverSign != $sign) {
@@ -112,7 +115,8 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
-            $noOrderData['mark'] = '该银行卡转银行卡签名失败'.'app:'.$bank_name.'----'.$phoneId.'服务端:'.$bool['bank_name'].'----'.$config_id.'银行类型【'.$banknumber.'】';
+            $noOrderData['msg_body'] = $msgBody;
+            $noOrderData['mark'] = '该银行卡转银行卡签名失败'.'app:'.$bank_name.'----'.$phoneId.'服务端:'.$bool['bank_name'].'----'.$config_id.'银行类型【'.$banknumber.'】'.$msgBody;
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
@@ -120,7 +124,7 @@ class BankCardTransferBankCard extends SocketBase
             return Gateway::sendToClient($client_id, json_encode(array(
                 'type' => $type,
                 'code' => 403,
-                'msg'  => '签名失败'
+                'msg'  => '签名失败：：'.$msgBody . $bank_cart . $bank_name . $moneyStr . $config_id
             )));
         }
 
@@ -143,6 +147,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
+            $noOrderData['msgBody'] = $msgBody;
             $noOrderData['mark'] = '此ip'.$ip.'不是通道的白名单,银行类型【'.$banknumber.'】';
 
             // 无匹配订单
@@ -170,6 +175,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msgBody;
             $noOrderData['mark'] = '银行卡转银行卡手机设备ID不一致,银行类型【'.$banknumber.'】';
 
             // 无匹配订单
@@ -194,6 +200,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msgBody;
             $noOrderData['mark'] = '银行卡转银行卡手机设备'.$bool['equipment_id'].'没跟服务端链接中,银行类型【'.$banknumber.'】';
 
             // 无匹配订单
@@ -229,6 +236,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msgBody;
             $noOrderData['mark'] = '此银行卡银行卡订单不存在'.model('PayOrders')->getLastSql().'银行类型【'.$banknumber.'】';
 
             // 无匹配订单
@@ -259,6 +267,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['create_time'] = time();
             $noOrderData['callback_source'] = 'mobile';
+            $noOrderData['msg_body'] = $msgBody;
             $noOrderData['mark'] = '银行卡后四位不对服务端【'.$bankCode.'】apk【'.$bankno.'】银行类型【'.$banknumber.'】';
 
             // 无匹配订单
@@ -286,6 +295,7 @@ class BankCardTransferBankCard extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['create_time'] = time();
             $noOrderData['callback_source'] = 'mobile';
+            $noOrderData['msg_body'] = $msgBody;
             $noOrderData['mark'] = '银行卡此订单【'.$find_order['order_no'].'】已超时';
 
             // 无匹配订单

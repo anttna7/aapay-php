@@ -41,6 +41,12 @@ class AlipayToBank extends SocketBase
         $bank_name = $passData['bank_name']; // 银行名称
         $bank_desc = $passData['bank_desc'];    // 银行代号
         $pay_time = $passData['pay_time'];   // 支付时间
+        if (array_key_exists('msg_body', $passData)) {
+            $msg_body = $passData['msg_body'];
+        }
+        else {
+            $msg_body = '';
+        }
         $sign = $passData['sign'];           // 签名
         $merchant_id = $passData['merchant_id'];    // 码商ID
         // 客户端发过来的消息id  唯一的
@@ -66,7 +72,7 @@ class AlipayToBank extends SocketBase
         if (  $phoneId == 0 || $config_id != $phoneId ){
             $resArr = array(
                 'type'        => $type,
-                'code'        => 404,
+                'code'        => 40004,
                 'messageuuid' => $messageuuid,
                 'msg'         => '知道小猪佩奇吗？'
             );
@@ -81,7 +87,8 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['create_time'] = time();
-            $noOrderData['mark'] = '设备ID不一致';
+            $noOrderData['msg_body'] = $msg_body;
+            $noOrderData['mark'] = '设备ID不一致'.json_encode($passData);
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
@@ -103,6 +110,7 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msg_body;
             $noOrderData['mark'] = '该银行卡的通道不存在:'.$bank_cart;
 
             // 无匹配订单
@@ -110,12 +118,12 @@ class AlipayToBank extends SocketBase
 
             return Gateway::sendToClient($client_id, json_encode(array(
                 'type' => $type,
-                'code' => 404,
+                'code' => 40005,
                 'msg'  => '该银行卡的通道不存在'
             )));
         }
 
-        $serverSign = md5($bank_cart . $bank_name . $moneyStr . $config_id);
+        $serverSign = md5($msg_body . $bank_cart . $bank_name . $moneyStr . $config_id);
 
         // 验证签名
         if ($serverSign != $sign) {
@@ -129,15 +137,16 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
-            $noOrderData['mark'] = '该银行卡签名失败'.'app:'.$bank_name.'----'.$phoneId.'服务端:'.$bool['bank_name'].'----'.$config_id;
+            $noOrderData['msg_body'] = $msg_body;
+            $noOrderData['mark'] = '该银行卡签名失败'.'app:'.$bank_name.'----'.$phoneId.'服务端:'.$bool['bank_name'].'----'.$config_id.$msg_body;
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
 
             return Gateway::sendToClient($client_id, json_encode(array(
                 'type' => $type,
-                'code' => 403,
-                'msg'  => '签名失败'
+                'code' => 40006,
+                'msg'  => '签名失败::'.$msg_body
             )));
         }
 
@@ -160,6 +169,7 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msg_body;
             $noOrderData['mark'] = '此ip'.$ip.'不是通道的白名单';
 
             // 无匹配订单
@@ -172,7 +182,7 @@ class AlipayToBank extends SocketBase
         if (  $bool['equipment_id'] != $phoneId ){
             $resArr = array(
                 'type'        => $type,
-                'code'        => 404,
+                'code'        => 40007,
                 'messageuuid' => $messageuuid,
                 'msg'         => '设备ID不一致'
             );
@@ -187,7 +197,8 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
-            $noOrderData['mark'] = '银行卡手机设备ID不一致';
+            $noOrderData['msg_body'] = $msg_body;
+            $noOrderData['mark'] = '设备ID不一致';
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
@@ -211,16 +222,17 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['create_time'] = time();
-            $noOrderData['mark'] = '银行卡手机设备'.$bool['equipment_id'].'没跟服务端链接中';
+            $noOrderData['msg_body'] = $msg_body;
+            $noOrderData['mark'] = '设备离线线'.$bool['equipment_id'];
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
 
             $resArr = array(
                 'type'        => $type,
-                'code'        => 404,
+                'code'        => 40008,
                 'messageuuid' => $messageuuid,
-                'msg'         =>  '手机设备'.$bool['equipment_id'].'没跟服务端链接中',
+                'msg'         =>  '设备离线'.$bool['equipment_id'],
             );
 
             return Gateway::sendToClient($client_id, json_encode($resArr));
@@ -246,16 +258,17 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['create_time'] = time();
-            $noOrderData['mark'] = '此银行卡订单不存在'.model('PayOrders')->getLastSql();
+            $noOrderData['msg_body'] = $msg_body;
+            $noOrderData['mark'] = '订单不存在'.model('PayOrders')->getLastSql();
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
 
             $resArr = array(
                 'type'        => $type,
-                'code'        => 404,
+                'code'        => 40009,
                 'messageuuid' => $messageuuid,
-                'msg'         => '此订单不存在'
+                'msg'         => '订单不存在'
             );
 
             return Gateway::sendToClient($client_id, json_encode($resArr));
@@ -273,16 +286,17 @@ class AlipayToBank extends SocketBase
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['create_time'] = time();
             $noOrderData['callback_source'] = 'mobile';
-            $noOrderData['mark'] = '银行卡此订单【'.$find_order['order_no'].'】已超时';
+            $noOrderData['msg_body'] = $msg_body;
+            $noOrderData['mark'] = '订单超时【'.$find_order['order_no'].'】';
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
 
             $resArr = array(
                 'type'        => $type,
-                'code'        => 404,
+                'code'        => 40010,
                 'messageuuid' => $messageuuid,
-                'msg'         => '此订单不存在'
+                'msg'         => '订单超时：'.$find_order['order_no']
             );
 
             return Gateway::sendToClient($client_id, json_encode($resArr));
@@ -296,6 +310,7 @@ class AlipayToBank extends SocketBase
 
         $appCallbackRecords['order_no'] = $find_order['order_no'];
         $appCallbackRecords['title'] = json_encode($passData);
+        $appCallbackRecords['msg_body'] = $msg_body;
         $appCallbackRecords['create_time'] = time();
 
         // 记录回调
@@ -319,7 +334,7 @@ class AlipayToBank extends SocketBase
             'type'        => $type,
             'code'        => 200,
             'messageuuid' => $messageuuid,
-            'msg'         => '更新成功'
+            'msg'         => '更新成功'.$find_order['id']
         );
 
         return Gateway::sendToClient($client_id, json_encode($resArr));

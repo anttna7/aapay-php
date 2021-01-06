@@ -10,6 +10,7 @@ use app\gateway\controller\pay;
 use app\common\service\Account;
 use app\gateway\controller\Praise;
 use think\Session;
+use Think\Log;
 
 //declare(ticks=1);
 
@@ -47,171 +48,174 @@ class Events
         self::$ReDB->select(0);
 //        echo $messages."\n";
         $message = json_decode($messages, true);
-
-        if (empty($message)) {
-            return;
+        // 暂时不做此强制限定 TODO： 未来限定必须要版本和应用信息
+        if (empty($message) || !isset($message['type']) || !isset($message['version']) || ！isset($message['appname'])) {
+            Gateway::sendToClient($client_id, json_encode(array(
+                'type' => "Unknown",
+                'code' => 30001,
+                'msg'  => '缺失必要的参数。'
+            )));
+            return ;
         }
 
-        if (isset($message['type'])) {
-            switch ($message['type']) {
-                // 验证登录
-                case 'login':
-                    (new Login())::accountLogin($message['params'], $client_id);
-                    break;
-                // 更新订单上传收款二维码
-                case 'uploadQrCode':
-                case 'uploadQrCodeYunshanfu':
-                case 'postNxUrl':
-                case 'postSqbUrl':
-                case 'uploadQrCodeWeibo':
-                    (new UploadOrderCode())::uploadOrderCode($message['params'], $client_id);
-                    break;
-                case 'uploadQrCodeShishima_1':
-                    (new UploadOrderCode())::uploadOrderCode($message['params'], $client_id,2);
-                    break;
-                //  订单成功的  不区分
-                case 'notifyurl':
-                case 'notifyurlfeiliao':
-                case 'notifyurlShishima_1':
-                    (new AlipayUploadOrder())::uploadOrder($message['params'], $client_id,1);
-                    break;
-                //  订单成功的  不区分
-                case 'notifyurltransfer_2':
-                    (new AlipayUploadOrder())::uploadOrder($message['params'], $client_id,2);
-                    break;
-                //  银行卡订单成功的
-                case 'banknotifyurl':
-                    (new AlipayToBank())::uploadBankOrder($message['params'], $client_id,1);
-                    break;
-                //  复制卡号的
-                case 'banknotifyurl_2':
-                    (new AlipayToBank())::uploadBankOrder($message['params'], $client_id,2);
-                    break;
-                //  获取主动收款信息
-                case 'getTransferNo':
-                    (new GetTransferNo())::getTransferNo($message['params'], $client_id);
-                    break;
-                //  获取钉钉红包信息
-                case 'postUploadQrCodeDingding':
-                    (new GetDingDingJson())::getDingDingJson($message['params'], $client_id,1);
-                    break;
-                //  获取旺信信息
-                case 'postUploadQrCodeWangxin':
-                    (new GetDingDingJson())::getDingDingJson($message['params'], $client_id,2);
-                    break;
-                //  钉钉红包周转让子账号领
-                case 'forwarding_dingding':
-                    (new DingDingTurnoverRed())::turnoverRed($message['params'], $client_id);
-                    break;
-                //  获取钉钉群收款支付链接信息
-                case 'postUploadQrCodeDingdingqun':
-                    (new GetNailGroupCollectionJson())::getNailGroupCollectionJson($message['params'], $client_id);
-                    break;
-                //  钉钉群收款下发个主账号返回的
-                case 'nailgroupcollectionpaytype_upload':
-                    (new UploadNailGroupCollection())::uploadNailGroupCollection($message['params'], $client_id);
-                    break;
-                //  支付宝可变金额转账
-                case 'notifyurltransfer':
-                    (new AlipayTransfer())::uploadVariableTransfer($message['params'], $client_id);
-                    break;
-                //  微信跑分固码上传结果
-                case 'notifyurlwechat':
-                    (new WeChatSolidCode())::uploadWechatRunningPoints($message['params'], $client_id);
-                    break;
-                //  支付宝跑分固码上传结果
-                case 'alipaynotice':
-                    (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,1);
-                    break;
-                //  支付宝跑分固码上传结果2
-                case 'alipaynotice1':
-                    (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,2);
-                    break;
-                //  微信跑分固码上传结果（没有店员通）
-                case 'wechat_notice':
-                    (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,4);
-                    break;
-                //  微聊上传结果
-                case 'notifyurlweiliao':
-                    (new MicroChat())::weiliaoUploadOrder($message['params'], $client_id);
-                    break;
-                //  云闪付上传结果
-                case 'notifyurlyunshanfu':
-                    (new CloudFlashover())::yunshanfuUploadOrder($message['params'], $client_id,1);
-                    break;
-                //  钉钉群收款回调
-                case 'notifyurlDingding1':
-                    (new NailGroupCollection())::uploadOrderDingDing($message['params'], $client_id);
-                    break;
-                //  搜索码回调
-                case 'postUploadCodeUrl':
-                    (new SearchCode())::postUploadCodeUrl($message['params'], $client_id);
-                    break;
-                //  农信
-                case 'notifyNx':
-                    (new RuralCredit())::nongxinUploadOrder($message['params'], $client_id);
-                    break;
-                //  浙江农信订单成功的
-                case 'ZJbanknotifyurl':
-                    (new SolidCodeSMS())::uploadZjBankOrder($message['params'], $client_id,1);
-                    break;
-                case 'nuomiIdnotifyurl':
-                    (new SolidCodeSMS())::uploadZjBankOrder($message['params'], $client_id,2);
-                    break;
-                case 'sm_notifyurl1':
-                    (new SolidCodeSMS())::uploadZjBankOrder($message['params'], $client_id,3);
-                    break;
-                //  支付宝网关支付回调
-                case 'notifyurltoAlipay':
-                    (new AlipayGateway())::uploadAlipayOrder($message['params'], $client_id,1);
-                    break;
-                case 'notifyurltoAlipay1':
-                    (new AlipayGateway())::uploadAlipayOrder($message['params'], $client_id,2);
-                    break;
-                //  银行卡转银行卡
-                case 'BankTransferBanknotifyurl':
-                    (new BankCardTransferBankCard())::uploadBankCardOrder($message['params'], $client_id,1);
-                    break;
-                //  非付吧赞呗
-                case 'youzan_notice':
-                    (new FeiZanBai())::uploadFeiZanBai($message['params'], $client_id,1);
-                    break;
-                case 'notifySqb':
-                    if ( $message['params']['sqbtype'] == 1 ){
-                        (new CollectMoneyAlipay())::uploadOrderSqb($message['params'], $client_id);
-                    } else {
-                        (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,3);
-                    }
-                    break;
-                //  数字红包回调
-                case 'alipay_word':
-                    (new DigitalPasswordRed())::uploadAlipayWord($message['params'], $client_id);
-                    break;
-                //  主动收款接收到监控回调
-                case 'getTransferNo1':
-                case 'getTransferNo2':
-                    self::getTransferUser($message, $client_id);
-                    break;
-                //  主动收款个人转账回调
-                case 'notifyTraner':
-                    (new TranerAndCollet())::uploadTransfer($message['params'], $client_id);
-                    break;
-                //  主动收款回调
-                case 'notifyCollet':
-                    (new TranerAndCollet())::uploadCollet($message['params'], $client_id);
-                    break;
-                //  主动收款回调
-                case 'notifyWechatMobileTransfer':
-                    (new WechatMobileTransfer())::uploadOrder($message['params'], $client_id);
-                    break;
-                //  微博红包回调
-                case 'notifyurlweibo':
-                    (new UploadMicroBlogRed())::UploadMicroBlogRed($message['params'], $client_id);
-                    break;
-                default:
-                    # code...
-                    break;
-            }
+        switch ($message['type']) {
+            // 验证登录
+            case 'login':
+                (new Login())::accountLogin($message['params'], $client_id);
+                break;
+            // 更新订单上传收款二维码
+            case 'uploadQrCode':
+            case 'uploadQrCodeYunshanfu':
+            case 'postNxUrl':
+            case 'postSqbUrl':
+            case 'uploadQrCodeWeibo':
+                (new UploadOrderCode())::uploadOrderCode($message['params'], $client_id);
+                break;
+            case 'uploadQrCodeShishima_1':
+                (new UploadOrderCode())::uploadOrderCode($message['params'], $client_id,2);
+                break;
+            //  订单成功的  不区分
+            case 'notifyurl':
+            case 'notifyurlfeiliao':
+            case 'notifyurlShishima_1':
+                (new AlipayUploadOrder())::uploadOrder($message['params'], $client_id,1);
+                break;
+            //  订单成功的  不区分
+            case 'notifyurltransfer_2':
+                (new AlipayUploadOrder())::uploadOrder($message['params'], $client_id,2);
+                break;
+            //  银行卡订单成功的
+            case 'banknotifyurl':
+                (new AlipayToBank())::uploadBankOrder($message['params'], $client_id,1);
+                break;
+            //  复制卡号的
+            case 'banknotifyurl_2':
+                (new AlipayToBank())::uploadBankOrder($message['params'], $client_id,2);
+                break;
+            //  获取主动收款信息
+            case 'getTransferNo':
+                (new GetTransferNo())::getTransferNo($message['params'], $client_id);
+                break;
+            //  获取钉钉红包信息
+            case 'postUploadQrCodeDingding':
+                (new GetDingDingJson())::getDingDingJson($message['params'], $client_id,1);
+                break;
+            //  获取旺信信息
+            case 'postUploadQrCodeWangxin':
+                (new GetDingDingJson())::getDingDingJson($message['params'], $client_id,2);
+                break;
+            //  钉钉红包周转让子账号领
+            case 'forwarding_dingding':
+                (new DingDingTurnoverRed())::turnoverRed($message['params'], $client_id);
+                break;
+            //  获取钉钉群收款支付链接信息
+            case 'postUploadQrCodeDingdingqun':
+                (new GetNailGroupCollectionJson())::getNailGroupCollectionJson($message['params'], $client_id);
+                break;
+            //  钉钉群收款下发个主账号返回的
+            case 'nailgroupcollectionpaytype_upload':
+                (new UploadNailGroupCollection())::uploadNailGroupCollection($message['params'], $client_id);
+                break;
+            //  支付宝可变金额转账
+            case 'notifyurltransfer':
+                (new AlipayTransfer())::uploadVariableTransfer($message['params'], $client_id);
+                break;
+            //  微信跑分固码上传结果
+            case 'notifyurlwechat':
+                (new WeChatSolidCode())::uploadWechatRunningPoints($message['params'], $client_id);
+                break;
+            //  支付宝跑分固码上传结果
+            case 'alipaynotice':
+                (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,1);
+                break;
+            //  支付宝跑分固码上传结果2
+            case 'alipaynotice1':
+                (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,2);
+                break;
+            //  微信跑分固码上传结果（没有店员通）
+            case 'wechat_notice':
+                (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,4);
+                break;
+            //  微聊上传结果
+            case 'notifyurlweiliao':
+                (new MicroChat())::weiliaoUploadOrder($message['params'], $client_id);
+                break;
+            //  云闪付上传结果
+            case 'notifyurlyunshanfu':
+                (new CloudFlashover())::yunshanfuUploadOrder($message['params'], $client_id,1);
+                break;
+            //  钉钉群收款回调
+            case 'notifyurlDingding1':
+                (new NailGroupCollection())::uploadOrderDingDing($message['params'], $client_id);
+                break;
+            //  搜索码回调
+            case 'postUploadCodeUrl':
+                (new SearchCode())::postUploadCodeUrl($message['params'], $client_id);
+                break;
+            //  农信
+            case 'notifyNx':
+                (new RuralCredit())::nongxinUploadOrder($message['params'], $client_id);
+                break;
+            //  浙江农信订单成功的
+            case 'ZJbanknotifyurl':
+                (new SolidCodeSMS())::uploadZjBankOrder($message['params'], $client_id,1);
+                break;
+            case 'nuomiIdnotifyurl':
+                (new SolidCodeSMS())::uploadZjBankOrder($message['params'], $client_id,2);
+                break;
+            case 'sm_notifyurl1':
+                (new SolidCodeSMS())::uploadZjBankOrder($message['params'], $client_id,3);
+                break;
+            //  支付宝网关支付回调
+            case 'notifyurltoAlipay':
+                (new AlipayGateway())::uploadAlipayOrder($message['params'], $client_id,1);
+                break;
+            case 'notifyurltoAlipay1':
+                (new AlipayGateway())::uploadAlipayOrder($message['params'], $client_id,2);
+                break;
+            //  银行卡转银行卡
+            case 'BankTransferBanknotifyurl':
+                (new BankCardTransferBankCard())::uploadBankCardOrder($message['params'], $client_id,1);
+                break;
+            //  非付吧赞呗
+            case 'youzan_notice':
+                (new FeiZanBai())::uploadFeiZanBai($message['params'], $client_id,1);
+                break;
+            case 'notifySqb':
+                if ( $message['params']['sqbtype'] == 1 ){
+                    (new CollectMoneyAlipay())::uploadOrderSqb($message['params'], $client_id);
+                } else {
+                    (new SolidCode())::uploadAlipayRunningPoints($message['params'], $client_id,3);
+                }
+                break;
+            //  数字红包回调
+            case 'alipay_word':
+                (new DigitalPasswordRed())::uploadAlipayWord($message['params'], $client_id);
+                break;
+            //  主动收款接收到监控回调
+            case 'getTransferNo1':
+            case 'getTransferNo2':
+                self::getTransferUser($message, $client_id);
+                break;
+            //  主动收款个人转账回调
+            case 'notifyTraner':
+                (new TranerAndCollet())::uploadTransfer($message['params'], $client_id);
+                break;
+            //  主动收款回调
+            case 'notifyCollet':
+                (new TranerAndCollet())::uploadCollet($message['params'], $client_id);
+                break;
+            //  主动收款回调
+            case 'notifyWechatMobileTransfer':
+                (new WechatMobileTransfer())::uploadOrder($message['params'], $client_id);
+                break;
+            //  微博红包回调
+            case 'notifyurlweibo':
+                (new UploadMicroBlogRed())::UploadMicroBlogRed($message['params'], $client_id);
+                break;
+            default:
+                # code...
+                break;
         }
     }
 
@@ -428,6 +432,7 @@ class Events
      */
     public static function callbank()
     {
+    //    Log::write("callback:::", 'debug'); 
         //查找所有免签通道，以及跑分固码 sign=0 and sign=2
         $channelListSignNot = model('Channels')->field('id')->where('sign','<>',1)->select();
 
