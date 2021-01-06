@@ -21,6 +21,8 @@ class AjaxCommon
 
     public function getAuthKey()
     {
+        echo "你想知道什么？";
+        die;
         echo config('base.auth_key');
     }
 

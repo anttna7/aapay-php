@@ -119,7 +119,6 @@ class Pay extends GatewayBase
 //        if ( strlen($orderNo) > 6 ){
 //            $order_no = $orderNo;
 //        }
-
         $orderSInfo = model('PayOrders')->where(['order_no' => $order_no])->find();
 
         $channel_id = $orderSInfo['channel_id'];
@@ -2594,6 +2593,7 @@ class Pay extends GatewayBase
         $arr['pay_type'] = isset($data['pay_type'])?$data['pay_type']:'1';
         $arr['type'] = isset($data['brand'])?$data['brand']:'1';
         $arr['model'] = isset($data['version'])?$data['version']:'1';
+        $arr['client_ip'] = isset($data['client_ip'])?$data['client_ip']:'unknown';
         $arr['create_time'] = time();
 
         $bool = model('MobileModel')->where(['order_no' => $arr['order_no']])->field('id')->find();
@@ -2625,7 +2625,7 @@ class Pay extends GatewayBase
             preg_match("/(?<=CPU OS )[\d\_]{1,}/", $user_agent, $version);
             $data['version'] = str_replace('_', '.', $version[0]);
         }
-
+        $data['client_ip'] = isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']:'unknown';
         if (stripos($user_agent, "iPhone")!==false) {
             $brand = 'iPhone';
         } else if (stripos($user_agent, "SAMSUNG")!==false || stripos($user_agent, "Galaxy")!==false || strpos($user_agent, "GT-")!==false || strpos($user_agent, "SCH-")!==false || strpos($user_agent, "SM-")!==false) {
@@ -4614,4 +4614,5 @@ class Pay extends GatewayBase
             echo '<h1 style="text-align: center;font-size: 25px;margin-top:30px ">你的pid为【 <b>'.$user_id.'</b>】 </h1>';
         }
     }
+
 }
