@@ -14,6 +14,8 @@ return [
     'log'                    => [
         // 日志记录方式，内置 file socket 支持扩展
         'type'  => 'File',
+        // 日志必须要设置文件大小，否则会以2M分页，非常麻烦。这里设为20G
+        'file_size' => 1024 * 1024 * 1024 * 20,
         // 日志保存目录 默认在runtime下
         'path'  => LOG_PATH.'user/',    
         // 日志记录级别
