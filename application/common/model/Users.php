@@ -111,7 +111,7 @@ class Users extends BaseModel
     {
         return model('PayOrders')
             ->where(['status' => 4, 'user_id' => $value['id']])
-            ->whereTime('create_time', 'between', deal_time(0))
+            ->whereTime('pay_time', 'between', deal_time(0))
             ->sum('money');
     }
 
@@ -124,7 +124,7 @@ class Users extends BaseModel
     {
         return model('PayOrders')
             ->where(['status' => 4, 'user_id' => $value['id']])
-            ->whereTime('create_time', 'between', deal_time(1))
+            ->whereTime('pay_time', 'between', deal_time(1))
             ->sum('money');
     }
 
