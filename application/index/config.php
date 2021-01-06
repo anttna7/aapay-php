@@ -12,15 +12,15 @@ return [
 	],
 
 
-    'log'   => [
-        // 日志记录方式，支持 file socket
-        'type' => 'File',
-        //日志保存目录
-        'path' => LOG_PATH.'index',
-        //单个日志文件的大小限制，超过后会自动记录到第二个文件
-        'file_size'     =>2097152,
-        //日志的时间格式，默认是` c `
-        'time_format'   =>'c'
+    'log'                    => [
+        // 日志记录方式，内置 file socket 支持扩展
+        'type'  => 'File',
+        // 日志保存目录 默认在runtime下
+        'path'  => LOG_PATH.'index/',    
+        // 日志记录级别
+        'level' => ['error', 'debug', 'sql', 'alert'],
+        // 分离设置不起作用，且不能和level一起使用
+        'apart_level' => ['error', 'alert'], 
     ],
 	
 ];

@@ -11,4 +11,15 @@ return [
 		'_STATIC_'=>'/static/agent',
 	],
 
+    'log'                    => [
+        // 日志记录方式，内置 file socket 支持扩展
+        'type'  => 'File',
+        // 日志保存目录 默认在runtime下
+        'path'  => LOG_PATH.'agent/',    
+        // 日志记录级别
+        'level' => ['error', 'debug', 'sql', 'alert'],
+        // 分离设置不起作用，且不能和level一起使用
+        'apart_level' => ['error', 'alert'], 
+    ],
+
 ];
