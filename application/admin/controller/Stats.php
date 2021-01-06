@@ -6,6 +6,7 @@
  * @package app\admin\controller
  */
 namespace app\admin\controller;
+use Think\Log;
 
 class Stats extends AdminBase
 {
@@ -90,7 +91,7 @@ class Stats extends AdminBase
 
     public function index()
     {
-        $adminId = session('admin')['id'];
+         $adminId = session('admin')['id'];
         $unit_id_val = model("Admin")->getUnitIdVal(session('admin')['name']);
         $balanceRes = model("MerchantsBalance")->balanceInfo($unit_id_val);
         if ($balanceRes) {
