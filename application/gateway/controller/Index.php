@@ -276,14 +276,14 @@ class Index extends GatewayBase
     {
         $data = [];
         $format = input('get.format/s', 'text');
-
+        
         // 是否为假数据  1  不是  2 是
         $falseBool = input('post.test_status/d', 1);
-
-
+        
+        
         $orderStatus = input('post.order_status/d', 2);
         $accountName = input('post.receipt_name/s', '');
-
+        
         $data['appid'] = input('post.appid/s', '');
         $data['pay_type'] = input('post.pay_type/s', '');
         $data['callback_url'] = input('post.callback_url/s', '');
@@ -295,7 +295,7 @@ class Index extends GatewayBase
         $data['out_uid'] = input('post.out_uid/s', '');
         $data['version'] = input('post.version/s', '');
         $data['return_type'] = input('post.return_type/s', '');
-
+        
         Log::write("REQUEST:::".json_encode($data), 'debug');
         
         //1：检查参数
@@ -613,7 +613,9 @@ class Index extends GatewayBase
         //p('1');
         $algorithm = get_algorithm();
         if (!in_array($algorithm, ['random', 'queue', 'mer_balance', 'mer_weight'])) {
-            return ['code' => 40003, 'msg' => '通道的轮训算法错误'];
+            $ret = ['code' => 40003, 'msg' => '通道的轮训算法错误'];
+            Log::write('payOrderV_1_1::'.json_encode($ret), 'debug');
+            return $ret;
         }
 
 
@@ -623,11 +625,12 @@ class Index extends GatewayBase
 
         if ($account['code']!=1) {
             Log::write("没有可用的通道", 'debug');
-            return ['code' => 40004, 'msg' => '没有可用的通道:'.json_encode($account)];
+            $ret = ['code' => 40004, 'msg' => '没有可用的通道:'.json_encode($account)];
+            Log::write('payOrderV_1_1::'.json_encode($ret), 'debug');
+            return $ret;
         }
 
         $account = $account['data'];
-
 
         if($account == 'BankCardTransferBankCard'){
             $channelId = 42;
@@ -727,7 +730,9 @@ class Index extends GatewayBase
         $result = $orderService->createOrder($orderType, $orderNo, $channelInfo['id'], $account, $data,$payUrlCode,$channelInfo['code_name'],1);
 
         if ($result['code'] != 1) {
-            return ['code' => 50000, 'msg' => $result['msg'], 'data' => []];
+            $ret = ['code' => 50000, 'msg' => $result['msg'], 'data' => []];
+            Log::write('payOrderV_1_1::'.json_encode($ret), 'debug');
+            return $ret;
         }
 
         //校验码商余额，低于设置的最小值，关闭所有通道
@@ -748,14 +753,22 @@ class Index extends GatewayBase
                 sleep(1.5);
                 $qrcode = model('PayOrders')->where(['order_no' => $orderNo])->value('qrcode');
                 if ($qrcode) {
-                    return ['code' => 200, 'msg' => '获取二维码成功', 'data' =>['qrcode'=>$qrcode,'order_no'=>$orderNo, 'money' => $result['data']['money']],'url'=>$url];
+                    $ret = ['code' => 200, 'msg' => '获取二维码成功', 'data' =>['qrcode'=>$qrcode,'order_no'=>$orderNo, 'money' => $result['data']['money']],'url'=>$url];
+                    Log::write('payOrderV_1_1::'.json_encode($ret), 'debug');
+                    return $ret;
                 }
 
-                return json(['code' => 50000, 'msg' => '创建订单失败,该金额通道已满,请换金额再生成订单即可', 'data' => []]);
+                $ret = json(['code' => 50001, 'msg' => '创建订单失败,该金额通道已满,请换金额再生成订单即可', 'data' => []]);
+                Log::write('payOrderV_1_1::'.json_encode($ret), 'debug');
+                return $ret;
             }
-            return ['code' => 200, 'msg' => '获取二维码成功', 'data' =>['qrcode'=>$url,'order_no'=>$orderNo, 'money' => $result['data']['money']],'url'=>$url];
+            $ret = ['code' => 200, 'msg' => '获取二维码成功', 'data' =>['qrcode'=>$url,'order_no'=>$orderNo, 'money' => $result['data']['money']],'url'=>$url];
+            Log::write('payOrderV_1_1::'.json_encode($ret), 'debug');
+            return $ret;
         } else {
-            return ['code'=>200,'url'=>$url];
+            $ret = ['code'=>200,'url'=>$url];
+            Log::write('payOrderV_1_1::'.json_encode($ret), 'debug');
+            return $ret;
         }
 
 
