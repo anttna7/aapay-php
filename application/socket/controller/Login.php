@@ -2072,7 +2072,7 @@ class Login extends SocketBase
                 return Gateway::sendToClient($client_id, json_encode(array(
                     'type' => 'login',
                     'code' => 404,
-                    'msg'  => '该复制转卡通道不存在:'.$bank_id_2
+                    'msg'  => '该复制转卡通道不存在:['.$bank_id_2.']'
                 )));
             }
 
