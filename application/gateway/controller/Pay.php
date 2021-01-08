@@ -2007,6 +2007,10 @@ class Pay extends GatewayBase
             if($key) $order_no = decrypt($key);
         }
         if (empty($order_no)) return json(['code' => 40005, 'msg' => '订单号不正确']);
+        if (strlen ($order_no) > 30) {
+            Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
+            return json(['code' => 90001, 'msg' => '你想干坏事吗？']);
+        }
         //p($order_no);
         $orderService = new \app\common\service\Order();
         $order = $orderService->getOrderInfo($order_no);
@@ -2123,10 +2127,9 @@ class Pay extends GatewayBase
         }
         if ($order['deadline_time'] <= 0 && $order['status'] < 3 ) {
             (new Service())->upadteOrderStatus($alipayUserId['unit_id'],$order['id'], $order['merchant_id'], $order['amount']);
-
             return json(['code' => -1, 'msg' => '订单支付已超时', 'data' => $order]);
         }
-
+        model('MobileModel')->where(['order_no' => $order_no])->update(['update_time' => time()]);
         return json(['code' => 100, 'msg' => '获取成功', 'data' => $order]);
 
     }

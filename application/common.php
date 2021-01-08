@@ -310,13 +310,17 @@ function get_channels_type($id)
  */
 function get_order_phone_type($order_no)
 {
-    $data = model('MobileModel')->where(['order_no' => $order_no])->field('pay_type,type,model,client_ip')->find();
+    $data = model('MobileModel')->where(['order_no' => $order_no])->field('pay_type,type,model,client_ip,update_time')->find();
 
     if (empty($data)) {
         return '无';
         //return '唤起支付失败';
     }
-    $title = "支付类型:" . $data['pay_type'] . '<br>类型:' . $data['type'] . '<br>系统:' . $data['model'].'<br>IP:'.$data['client_ip'];
+    $title = "支付类型:" . $data['pay_type'] . 
+        '<br>类型:' . $data['type'] . 
+        '<br>系统:' . $data['model'].
+        '<br>IP:'.$data['client_ip'].
+        '<br>'.$title .$data['update_time'];
     return $title;
 }
 
