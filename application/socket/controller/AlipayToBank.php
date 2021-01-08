@@ -97,7 +97,7 @@ class AlipayToBank extends SocketBase
         }
 
         // 查找通道
-        $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id,'channel_id' => $channelId, 'receipt_name' => $bank_cart, 'bank_desc' => $bank_desc])->field('id,channel_id,bank_name,equipment_id,ip')->find();
+        $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id,'channel_id' => $channelId, 'receipt_name' => $bank_cart])->field('id,channel_id,bank_name,equipment_id,ip, bank_desc')->find();
 
         if (empty($bool)) {
             // 插入记录
@@ -119,7 +119,30 @@ class AlipayToBank extends SocketBase
             return Gateway::sendToClient($client_id, json_encode(array(
                 'type' => $type,
                 'code' => 40005,
-                'msg'  => '该银行卡的通道不存在'
+                'msg'  => '该银行卡的通道不存在['.$bank_cart.']'
+            )));
+        }
+        if ($bool['bank_desc'] != $bank_desc) {
+            // 插入记录
+            $noOrderData['channel_id'] = $channelId;
+            $noOrderData['merchant_id'] = $merchant_id;
+            $noOrderData['user_id'] = 0;
+            $noOrderData['merchant_account_id'] = 0;
+            $noOrderData['money'] = $money;
+            $noOrderData['order_no'] = $bank_cart;
+            $noOrderData['callback_ip'] = $ip;
+            $noOrderData['callback_source'] = 'mobile';
+            $noOrderData['create_time'] = time();
+            $noOrderData['msg_body'] = $msg_body;
+            $noOrderData['mark'] = '该银行卡开户行配置错误:'.$bank_desc;
+
+            // 无匹配订单
+            model('PayNomatchOrders')->insert($noOrderData);
+
+            return Gateway::sendToClient($client_id, json_encode(array(
+                'type' => $type,
+                'code' => 40011,
+                'msg'  => '该银行卡开户行配置错误['.$bank_desc.']'
             )));
         }
 
