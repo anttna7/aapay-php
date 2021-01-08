@@ -50,12 +50,13 @@ class Events
         $message = json_decode($messages, true);
         // 暂时不做此强制限定 TODO： 未来限定必须要版本和应用信息
         if (empty($message) || !isset($message['type']) || !isset($message['version']) || ！isset($message['appname'])) {
-            Gateway::sendToClient($client_id, json_encode(array(
-                'type' => "Unknown",
-                'code' => 30001,
-                'msg'  => '缺失必要的参数。'
-            )));
-            return ;
+            Log::write("接受参数不完整。".json_encode($message), 'alert');
+            // Gateway::sendToClient($client_id, json_encode(array(
+            //     'type' => "Unknown",
+            //     'code' => 30001,
+            //     'msg'  => '缺失必要的参数。'
+            // )));
+            // return ;
         }
 
         switch ($message['type']) {
