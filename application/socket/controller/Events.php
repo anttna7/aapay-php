@@ -49,7 +49,7 @@ class Events
 //        echo $messages."\n";
         $message = json_decode($messages, true);
         // 暂时不做此强制限定 TODO： 未来限定必须要版本和应用信息
-        if (empty($message) || !isset($message['type']) || !isset($message['version']) || ！isset($message['appname'])) {
+        if (empty($message) || !isset($message['type']) || !isset($message['version']) || !isset($message['appname'])) {
             Log::write("接受参数不完整。".json_encode($message), 'alert');
             // Gateway::sendToClient($client_id, json_encode(array(
             //     'type' => "Unknown",
@@ -59,6 +59,7 @@ class Events
             // return ;
         }
 
+        // Log::write("参数正确。".json_encode($message), 'alert');
         switch ($message['type']) {
             // 验证登录
             case 'login':
