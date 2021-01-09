@@ -77,5 +77,4 @@ class Variable extends BaseModel
         return ['code' => 1, 'msg' => '保存成功'];
     }
 
-
 }

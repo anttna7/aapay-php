@@ -220,9 +220,9 @@ class Users extends BaseModel
             return ['code' => 0, 'msg' => '账号被禁用了', 'data' => request()->token(), 'type' => 'name'];
         } elseif (!$this->checkPasswd($data['passwd'], $row)) {
             // 记录用户密码输错次数 一个小时内输错5次，限制一个小时不能登录
-            $lastTime = handleCache(request()->controller() . $data['name'] . request()->ip()); // 上次次数
-            handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
-            return ['code' => 0, 'msg' => '密码错误', 'data' => request()->token(), 'type' => 'passwd'];
+            $lastTime = handleCache(request()->controller() . $data['name']); // 上次次数
+            handleCache(request()->controller() . $data['name'], 'set', $lastTime + 1, 3600);
+            return ['code' => 0, 'msg' => '密码错误'.request()->controller(), 'data' => request()->token(), 'type' => 'passwd'];
         } elseif ($row['is_use_google'] == 1 && !isset($data['googleCode'])) {
             $returnData['google_token'] = $row['google_token'];
             return ['code' => -1, 'msg' => '开启谷歌验证', 'data' => request()->token()];

@@ -21,7 +21,7 @@ class Login extends Controller
      */
     public function index()
     {
-        $this->assign(['setting' => getVariable('setting')]);
+        $this->assign(['setting' => getVariable('setting'), 'ip' => request()->ip()]);
         return $this->fetch();
     }
 
@@ -43,7 +43,7 @@ class Login extends Controller
 
             // 判断密码是否错误5次
             if (handleCache(request()->controller() . $postData['name'] . request()->ip()) > 4) {
-                return json(['code' => 0, 'msg' => '你密码连续输错5次，账号冻结一个小时', 'data' => request()->token(), 'type' => 'passwd']);
+                return json(['code' => 0, 'msg' => '你密码连续输错5次，账号冻结一个小时'.request()->controller() . $postData['name'] . request()->ip(), 'data' => request()->token(), 'type' => 'passwd']);
             }
 
             return json(model('Merchants')->userLogin($postData));

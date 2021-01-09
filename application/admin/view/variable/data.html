@@ -42,6 +42,30 @@
 				</form>
 			</div>
 
+			<div class="bgcolor  pb15">
+				<p class="f18 blue1 pl15 pt15">登录账号锁定</p>
+				<form id="formVariable" action="" method="post">
+				<table class="table01" width="585">
+					<tr>
+						<td class="block">
+							<span class="demonstration">会员登录名：</span>
+							<input type="text" name="unlock_name" id="unlock_name" class="form-control">
+						</td>
+						<td class="block">
+							<span class="demonstration">会员登录IP：</span>
+							<input type="text" name="unlock_ip" id="unlock_ip" class="form-control">
+						</td>
+					</tr>
+					<tr>
+						<td class="t_r"></td>
+						<td>
+							<input type="button" id="unlockUser" value="解锁" class="btn btn-danger">
+						</td>
+					</tr>
+
+				</table>
+				</form>
+			</div>
 		</div>
 	</DIV>
 </div>
@@ -126,6 +150,23 @@
 				}
 			});
 
+		});
+		$('#unlockUser').click(function () {
+			var time = $(".el-input__inner").val();
+			console.log("{:url('unlockUser')}");
+			$.ajax({
+				url: "{:url('unlockUser')}",
+				type: 'post',
+				data: {name: $('#unlock_name').val(), ip:$('#unlock_ip').val()},
+				success: function (res) {
+					if (res.code == 1) {
+						message(res.msg);
+					} else {
+						message(res.msg, 3);
+					}
+
+				}
+			});
 		});
 	})
 </script>

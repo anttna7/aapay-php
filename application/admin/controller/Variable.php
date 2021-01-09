@@ -242,6 +242,19 @@ class Variable extends AdminBase
     }
 
     /**
+     * 解锁会员
+     */
+    public function unlockUser() {
+        if (session('admin.id') != -1) {
+            return json(['code' => 0, 'msg' => '没有权限！超级管理员才能操作！！！']);
+        }
+        $name = input('post.name');
+        $ip = input('post.ip');
+        handleCache("Login" . $name . $ip, 'del');
+        return json(['code' => 1, 'msg' => '操作成功']);
+    }
+
+    /**
      * 数据管理
      * @author LvGang 2019/8/5 0005 17:05 AA支付 <858887906@qq.com>
      * @return \think\response\Json

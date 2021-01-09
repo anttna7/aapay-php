@@ -126,28 +126,33 @@ class Merchants extends BaseModel
         ];
         if (empty($row)) {
             return ['code' => 0, 'msg' => '用户不存在', 'data' => request()->token(), 'type' => 'name'];
-        } elseif ($row['switch'] == 2) {
+        } 
+        if ($row['switch'] == 2) {
             return ['code' => 0, 'msg' => '账号被禁用了', 'data' => request()->token(), 'type' => 'name'];
-        } elseif ($row['audit_status'] == 2) {
+        } 
+        if ($row['audit_status'] == 2) {
             return ['code' => 0, 'msg' => '账号未审核', 'data' => request()->token(), 'type' => 'name'];
-        } elseif (!$this->checkPasswd($data['passwd'], $row)) {
+        } 
+        if (!$this->checkPasswd($data['passwd'], $row)) {
             // 记录用户密码输错次数 一个小时内输错5次，限制一个小时不能登录
             $lastTime = handleCache(request()->controller() . $data['name'] . request()->ip()); // 上次次数
             handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
 
             return ['code' => 0, 'msg' => '密码错误', 'data' => request()->token(), 'type' => 'passwd'];
-        } elseif ($row['is_use_google'] == 1 && !isset($data['googleCode'])) {
+        } 
+        if ($row['is_use_google'] == 1 && !isset($data['googleCode'])) {
             $returnData['google_token'] = $row['google_token'];
 
             return ['code' => -1, 'msg' => '开启谷歌验证', 'data' => request()->token()];
-        } elseif ($row['is_use_google'] == 1 && isset($data['googleCode'])) {
+        } 
+        if ($row['is_use_google'] == 1 && isset($data['googleCode'])) {
             return $this->checkGoogleAuth($data, $returnData);
-        } else {
-            $this->loginSuccess($data['name'], $returnData);
-
-            return ['code' => 1, 'msg' => '登录成功', 'data' => url('/member/index/index')];
         }
+    
+        $this->loginSuccess($data['name'], $returnData);
 
+        return ['code' => 1, 'msg' => '登录成功', 'data' => url('/member/index/index')];
+        
     }
 
     /**
@@ -249,13 +254,12 @@ class Merchants extends BaseModel
 
         session('merchants', $user); // 设置登录session
         cookie('alert', 1); // 设置第一次登录标识（第一次登录公告弹窗）
-        handleCache($name . $user['login_ip'], 'del'); // 清除登录密码错误次数缓存
+        handleCache(request()->controller().$name . $user['login_ip'], 'del'); // 清除登录密码错误次数缓存
 
         // 更新登录时间
         $this->where('id', $user['id'])->update(['login_ip' => $user['login_ip'], 'login_time' => $user['login_time']]);
 
         addAdminLog($user['name'] . '登录', 'login');
-
 
     }
 
@@ -272,32 +276,36 @@ class Merchants extends BaseModel
         $row = $this->where(['name|phone' => $data['name']])->field('id, name, phone, passwd, passwd_salt, switch, audit_status')->find();
         if (empty($row)) {
             return ['code' => 0, 'msg' => '用户不存在'];
-        } elseif ($row['switch'] == 2) {
+        } 
+        if ($row['switch'] == 2) {
             return ['code' => 0, 'msg' => '账号被禁用了'];
-        } elseif ($row['audit_status'] == 2) {
+        } 
+        if ($row['audit_status'] == 2) {
             return ['code' => 0, 'msg' => '账号未审核'];
-        } elseif (!$this->checkPasswd($data['passwd'], $row)) {
+        } 
+        if (!$this->checkPasswd($data['passwd'], $row)) {
             // 记录用户密码输错次数 一个小时内输错5次，限制一个小时不能登录
-//            $lastTime = handleCache(request()->controller() . $data['name'] . request()->ip()); // 上次次数
-//            handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
+           $lastTime = handleCache(request()->controller() . $data['name'] . request()->ip()); // 上次次数
+           handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
             return ['code' => 0, 'msg' => '密码错误'];
-        } else {
-            $res['id'] = $row['id'];
-            $res['name'] = $row['name'];
-            $res['phone'] = $row['phone'];
-            $res['version'] = config('version');
-
-            // 查询码商户余额
-            $merchantData = model('MerchantsBalance')
-                ->where(['merchant_id' => $row['id']])
-                ->field('balance')
-                ->find();
-
-            $res['money'] = $merchantData['balance'];
-            $res['ip'] =  request()->ip();
-
-            return ['code' => 1, 'msg' => '登录成功', 'data' => $res];
         }
+        handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
+
+        $res['id'] = $row['id'];
+        $res['name'] = $row['name'];
+        $res['phone'] = $row['phone'];
+        $res['version'] = config('version');
+
+        // 查询码商户余额
+        $merchantData = model('MerchantsBalance')
+            ->where(['merchant_id' => $row['id']])
+            ->field('balance')
+            ->find();
+
+        $res['money'] = $merchantData['balance'];
+        $res['ip'] =  request()->ip();
+
+        return ['code' => 1, 'msg' => '登录成功', 'data' => $res];
 
     }
 
