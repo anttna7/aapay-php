@@ -109,7 +109,10 @@ class Pay extends GatewayBase
         $input = input();
         $key = 111;
         $order_no = isset($input['order_no'])?$input['order_no']:'1';
-
+        if (strlen ($order_no) > 30) {
+            Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
+            return '';
+        }
 //        if ( empty($key) && strlen($orderNo) > 6 ){
 //            return json(['code' => -1, 'msg' => '请求出错！']);
 //        }
@@ -2009,7 +2012,7 @@ class Pay extends GatewayBase
         if (empty($order_no)) return json(['code' => 40005, 'msg' => '订单号不正确']);
         if (strlen ($order_no) > 30) {
             Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
-            return json(['code' => 90001, 'msg' => '你想干坏事吗？']);
+            return '';
         }
         //p($order_no);
         $orderService = new \app\common\service\Order();
