@@ -5,6 +5,7 @@
  */
 
 namespace app\common\service;
+use lib\Redis;
 
 class RedisService
 {
@@ -20,16 +21,17 @@ class RedisService
 
         if(null === self::$instance){
             try{
-                $redis = new \Redis();
-                $ip = config('redis.hostname');
-                $port = config('redis.hostport');
-                $pwd = config('redis.pwd');
+                $redis = new Redis([
+                    'host' => config('redis.hostname'),
+                    'port' => config('redis.hostport'),
+                    'pwd' => config('redis.pwd'),
+                ]);
                 $database = config('redis.database');
-                $redis->connect($ip, $port);
-                if($pwd){
-                    $result = $redis->auth($pwd);
-                    if($result !== true) exception('redis密码不正确');
-                }
+                // $redis->connect($ip, $port);
+                // if($pwd){
+                //     $result = $redis->auth($pwd);
+                //     if($result !== true) exception('redis密码不正确');
+                // }
                 if ($database) {
                     $redis->select($database);
                 }
