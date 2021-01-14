@@ -23,76 +23,80 @@
 		}
 		.blue{color:blue;margin: 0;}
 		.green{color:green;margin:0;}
+		.card {
+			background-color: white; 
+			margin: 8px; 
+			line-height: 200%; 
+			padding:12px 8px;
+		}
+		.copy_button {
+			height:32px;
+			line-height:32px;
+			margin:8px, 0;
+			padding: 0 16px;
+			color:white;
+			font-weight: 900;
+			background-color: #1E9FFF;
+			font-size:14px;
+			float:right;
+		}
+		.click-line {
+			height: 54px;
+			font-size:18px;
+		}
 	</style>
 <script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
 <script src="_PUBLICSTATIC_/layer/layer.js"></script>
 	<script type="text/javascript" src="_STATIC_/alipay_bank/js/clipboard.min.js"></script>
-<body style="">
+<body>
 <div class="container">
-	<div class="header">
-		<div class="logo bank" style="background-image: url(_STATIC_/alipay_bank/image/logo-banktobank.png);"></div>
+	<div class="card" style="text-align: center; ">
+		<div style="font-weight: bold;color: #40649F;font-size: 18px;">转账到银行卡 | 收银台</div>
 	</div>
-	<div class="mainbody">
-		<div class="title">
-			<div class="last-time">
-				<div id="timer">
-					支付倒计时：
-					<strong id="hour_show"><s id="h"></s>0时</strong>
-					<strong id="minute_show"><s></s>09分</strong>
-					<strong id="second_show"><s></s>41秒</strong>
-				</div>
-			</div>
-			<p style="font-weight: bold;color: #40649F;font-size: 18px;">转账到银行卡 | 收银台</p>
-			<!--<p style="font-weight:bold;color:red;font-size:15px;">请使用支付宝复制下方收款人银行卡信息完成转账！</p>-->
+	<div class="card">
+		<div id="timer">
+			当前订单剩余支付时间：
+			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold;color:red">
+				<span id="hour_show"></span>
+				<span id="minute_show"></span>
+				<span id="second_show"></span>
+			</span>
 		</div>
-		<div class="step1-2">
-			<p>支付金额：<span style="color: red;font-size: 18px;">￥{$order.money}元</span><span class="copy_btn copy0" data-clipboard-text="{$order.money}" onclick="copy_txt('copy0')">复制</span></p>
-			<p style="color: red;font-size: 14px;font-weight:bold;">请在务必5分钟内完成支付{$order.money}元，过期支付或修改金额导致不到帐平台概不负责！</p>
+		<div>您可以使用：<br>
+			<b style="color:red">网络银行APP(无风险, 100%成功）</b><br>
+			<b style="color:red">云闪付(无风险, 100%成功）</b>
+			<br><b>支付宝转银行卡</b>、<b>微信转银行卡</b>等方式完成支付</div>
+    </div>
+    <div class="card">
+		<div onclick="copy_txt('copy1', '收款人')" class="click-line">
+			收款人：
+			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_user}</span>
+			<button class="copy_button copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
 		</div>
-		<div class="step2-1" style="height:auto;line-height:21px;">
-			<span style="font-weight: bold;font-size: 15px;">收款人银行卡</span><span style="font-weight: bold;font-size: 15px;color:red;">（支付宝、云闪付、网银转账均可充值成功，同订单若微信限额可改用支付宝转入均可到账）</span>
+		<div onclick="copy_txt('copy3', '卡号')" class="click-line">
+			卡号：
+			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$bankData.receipt_name}</span>
+			<button class="copy_button copy3" data-clipboard-text="{$bankData.receipt_name}">复制</button>
 		</div>
-		<!--<div class="step2-1" style="height:auto;">
-
-       </div>-->
-		<div class="step2-2">
-			<p>
-				姓名：<span style="font-size: 16px;">{$bankData.bank_user}</span>
-				<span class="copy1" data-clipboard-text="{$bankData.bank_user}" onclick="copy_txt('copy1')">复制</span>
-			</p>
-			<p>
-				银行：<span style="font-size: 16px;">{$bankData.bank_name}</span>
-				<span class="copy2" data-clipboard-text="{$bankData.bank_name}" onclick="copy_txt('copy2')">复制</span>
-			</p>
-			<p>
-				卡号：<span style="font-size: 16px;letter-spacing:2px;font-weight: bold;">{$bankData.receipt_name}</span>
-				<span class="copy3" data-clipboard-text="{$bankData.receipt_name}" onclick="copy_txt('copy3')">复制</span>
-			</p>
+		<div onclick="copy_txt('copy2', '开户行')" class="click-line">
+			开户行：
+			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_name}</span>
+			<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
 		</div>
-		<div class="step2-1">
-			<span style="font-weight: bold;font-size: 15px;">转账教程</span>
+		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
+			支付金额：
+			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
+			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
 		</div>
-
-		<div class="step2-2" style="background-color:#FDDD9B;">
-			<p class="blue zfb_zzjc" style="font-weight: bold;">支付宝：<span>（查看视频）</span></p>
-			<p class="blue zfb_zzjc" style="font-weight: bold;">转账-&gt;转到银行卡-&gt;复制银行卡信息完成转账</p>
-		</div>
-
-		<div class="step2-2" style="background-color:#FDDD9B;">
-			<p class="green wx_zzjc" style="font-weight: bold;">微信：<span>（查看视频）</span></p>
-			<p class="green wx_zzjc" style="font-weight: bold;">微信右上角加号-&gt;收付款-&gt;转账到银行卡-&gt;复制银行卡信息完成转账</p>
-		</div>
-
-		<div class="notic">
-			<p>安全交易须知：</p>
-			<p class="red" style="font-weight: bold;">1、请严格按照页面显示的支付金额转账，否则可能无法及时到账！</p>
-			<p>2、每次支付<span class="red">随机匹配</span>的收款人银行卡不同，<span class="red">请按照每次所显示的付款信息打款，</span>请勿直接打款到之前充值过的卡号，<span class="red">否则可能无法到账，</span>造成的损失平台概不负责。</p>
-			<p>3、转账时请勿填写任何备注！否则可能导致收款账户和您的账户被冻结，造成的损失平台概不负责。</p>
-		</div>
-
-		<div class="warning hidden"></div>
+	</div>
+	<div class="card notic">
+		<p>安全交易须知：</p>
+		<p class="red" style="font-weight: bold;">1、请严格按照页面显示的支付金额在规定时间内完成转账，否则可能无法及时到账！</p>
+		<p>2、每次支付<span class="red">随机匹配</span>的收款人银行卡不同，<span class="red">请按照每次所显示的付款信息打款，</span>请勿直接打款到之前充值过的卡号，<span class="red">否则可能无法到账，</span>造成的损失平台概不负责。</p>
+		<p>3、转账时请勿填写任何备注！否则可能导致收款账户和您的账户被冻结，造成的损失平台概不负责。</p>
 	</div>
 
+	<div class="warning hidden"></div>
 </div>
 
 <script>
@@ -161,10 +165,10 @@
 </script>
 
 <script>
-	function copy_txt(id) {
+	function copy_txt(id, prompt) {
 		var clipboard = new ClipboardJS('.'+id);
 		clipboard.on('success', function(e) {
-			layer.msg('复制成功');
+			layer.msg('复制' + prompt + '成功!');
 			e.clearSelection();
 		});
 		clipboard.on('error', function(e) {
@@ -192,7 +196,7 @@
 </script>
 <script>
 	layer.open({
-		content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！</span>'
+        content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font></span>'
 		,btn: '我知道了'
 	});
 </script><div class="layui-layer-move"></div>
