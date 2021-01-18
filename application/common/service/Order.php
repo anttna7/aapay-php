@@ -255,7 +255,7 @@ class Order extends Model
 
 
             // 创建订单来源的ip
-            $ip = $_SERVER['REMOTE_ADDR'];
+            $ip = request()->ip();
 
             $addData = [
                 'order_no'            => $orderNo,
