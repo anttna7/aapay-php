@@ -109,10 +109,10 @@ class Pay extends GatewayBase
         $input = input();
         $key = 111;
         $order_no = isset($input['order_no'])?$input['order_no']:'1';
-        if (strlen ($order_no) > 30) {
-            Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
-            return '';
-        }
+        // if (strlen ($order_no) > 30) {
+        //     Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
+        //     return '';
+        // }
 //        if ( empty($key) && strlen($orderNo) > 6 ){
 //            return json(['code' => -1, 'msg' => '请求出错！']);
 //        }
@@ -1813,7 +1813,7 @@ class Pay extends GatewayBase
         if (empty($order_no)) return json(['code' => 40005, 'msg' => '订单号不正确']);
 
         // 当前回话的IP
-        $ip = isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']:'127.0.0.1';
+        $ip = request()->ip(); //isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']:'127.0.0.1';
 
         // 查询订单
         $orderData = model('PayOrders')->where(['order_no' => $order_no])->field('merchant_account_id,clusterId,channel_id,user_id,merchant_id,money,amount,deadline_time,obtain_dot_worm_result_number')->find();
@@ -2010,10 +2010,10 @@ class Pay extends GatewayBase
             if($key) $order_no = decrypt($key);
         }
         if (empty($order_no)) return json(['code' => 40005, 'msg' => '订单号不正确']);
-        if (strlen ($order_no) > 30) {
-            Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
-            return '';
-        }
+        // if (strlen ($order_no) > 30) {
+        //     Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
+        //     return '';
+        // }
         //p($order_no);
         $orderService = new \app\common\service\Order();
         $order = $orderService->getOrderInfo($order_no);
@@ -2631,7 +2631,7 @@ class Pay extends GatewayBase
             preg_match("/(?<=CPU OS )[\d\_]{1,}/", $user_agent, $version);
             $data['version'] = str_replace('_', '.', $version[0]);
         }
-        $data['client_ip'] = isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']:'unknown';
+        $data['client_ip'] = request()->ip();
         if (stripos($user_agent, "iPhone")!==false) {
             $brand = 'iPhone';
         } else if (stripos($user_agent, "SAMSUNG")!==false || stripos($user_agent, "Galaxy")!==false || strpos($user_agent, "GT-")!==false || strpos($user_agent, "SCH-")!==false || strpos($user_agent, "SM-")!==false) {

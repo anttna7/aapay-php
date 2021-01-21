@@ -11,7 +11,6 @@ use app\common\service\Account;
 use app\common\service\Sign;
 use lib\Redis;
 
-
 /**
  * Class Index
  * @package app\gateway\controller
@@ -193,6 +192,10 @@ class Index extends GatewayBase
 
     public function _initialize()
     {
+        $this->redis = RedisService::getInstance();
+        if(RedisService::$status !== true){
+            echo (json_encode(['code'=>0,'msg'=>'未连接redis'],JSON_UNESCAPED_UNICODE));die;
+        }
         //连接 实例redis
         /*
         $this->redis = new Redis([
@@ -297,7 +300,11 @@ class Index extends GatewayBase
         $data['return_type'] = input('post.return_type/s', '');
         
         Log::write("REQUEST:::".json_encode($data), 'debug');
-        
+        $redisKey = 'out_trade_no_'.$data['appid'].'_'.$data['out_trade_no'];
+        if ($this->redis->exists($redisKey)) {
+            return json(['code' => 10008, 'msg' => '重复提交相同的订单号。'.$redisKey]);
+        };
+        $this->redis->sAdd($redisKey, $redisKey, 60);
         //1：检查参数
         if (!$data['appid']) {
             return json(['code' => 10001, 'msg' => '请传入appid']);
@@ -412,6 +419,7 @@ class Index extends GatewayBase
                 return json($return);
             }
             if ($format == 'json') {
+                Log::write("订单完成返回结果[".$data['out_trade_no']."]：". json_encode($return), "debug");
                 return json($return);
             }else {
                 header("Location:{$return['url']}");
