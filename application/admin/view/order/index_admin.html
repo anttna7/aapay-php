@@ -229,7 +229,7 @@
 					<td>
 						通道昵称：{$vo.accounts.name}
 						<br>
-						<a href="{:url('account/index',['seach_name'=>$vo.accounts.receipt_name])}" style="cursor:pointer; color: blue">
+						<a href="{:url('order/index',['account'=>$vo.accounts.receipt_name])}" style="cursor:pointer; color: blue">
 							收款账号：{$vo.accounts.receipt_name}
 						</a>
 						<br />
