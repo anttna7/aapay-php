@@ -12,6 +12,8 @@ use lib\Http;
 use app\common\service\OrderDaily as orderDailyService;
 use lib\jys\Jys;
 
+use think\Log;
+
 class PayOrders extends BaseModel
 {
 
@@ -163,7 +165,7 @@ class PayOrders extends BaseModel
         if ($startTime && $endTime) {
             $startTime = strtotime($startTime);
             $endTime = strtotime($endTime);
-            $query->where('create_time', '>=', $startTime)->where('create_time', '<=', $endTime);
+            $query->where('pay_time', '>=', $startTime)->where('pay_time', '<', $endTime);
         }
         return $query;
     }
@@ -725,7 +727,7 @@ class PayOrders extends BaseModel
                 $this->rollback(); // 回滚事务
                 exception('更新订单表失败');
             }
-
+            Log::write("写入callback_content：".$descript, "debug");
             $assistRes = model('PayOrderAssists')
                 ->where(['order_no' => $order['order_no']])
                 ->update([

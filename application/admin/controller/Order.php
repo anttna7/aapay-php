@@ -119,7 +119,7 @@ class Order extends AdminBase
         }
 
         if ($start_time || $end_time) {
-            $map['create_time'] = ['between time', [$start_time, $end_time]];
+            $map['pay_time'] = ['between time', [$start_time, $end_time]];
         }
         $where = [];
         if($pay_trade_no){
@@ -155,9 +155,9 @@ class Order extends AdminBase
             $st2 = $nowTime-1800;
             $st3 = $nowTime-3600;
 
-            $str1 = 'create_time > '.$st1;
-            $str2 = 'create_time > '.$st2;
-            $str3 = 'create_time > '.$st3;
+            $str1 = 'pay_time > '.$st1;
+            $str2 = 'pay_time > '.$st2;
+            $str3 = 'pay_time > '.$st3;
 
             $orderSuccessOne = model('PayOrders')->getOrderSuccessRate($orWhere,$str1);
             $orderSuccessTwo = model('PayOrders')->getOrderSuccessRate($orWhere,$str2);
@@ -213,7 +213,7 @@ class Order extends AdminBase
 
 
         if($start_time && $end_time){
-            $where['create_time'] = ['between time', [$start_time, $end_time]];
+            $where['pay_time'] = ['between time', [$start_time, $end_time]];
         }
         if ($userName || $merchantName || $channelId ) {
 
