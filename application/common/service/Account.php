@@ -18,7 +18,7 @@ class Account extends Model
         //需要调用`Model`的`initialize`方法
         parent::initialize();
         $this->redis = RedisService::getInstance();
-        if ($this->redis->status !== true) {
+        if(RedisService::$status !== true){
             echo (json_encode(['code'=>0,'msg'=>'未连接redis'],JSON_UNESCAPED_UNICODE));die;
         }
         // if(!extension_loaded('Redis')){

@@ -138,7 +138,7 @@ class Order extends AdminBase
             ->CallbackStatus($callback_status)
             ->Status($orderStatus)
             ->No($order_no)
-            ->Time($start_time, $end_time)
+            ->PayTime($start_time, $end_time)
             ->OutNo($out_trade_no)
             ->UnitId($this->unitId)
             ->where($where)
@@ -155,9 +155,9 @@ class Order extends AdminBase
             $st2 = $nowTime-1800;
             $st3 = $nowTime-3600;
 
-            $str1 = 'pay_time > '.$st1;
-            $str2 = 'pay_time > '.$st2;
-            $str3 = 'pay_time > '.$st3;
+            $str1 = 'create_time > '.$st1;
+            $str2 = 'create_time > '.$st2;
+            $str3 = 'create_time > '.$st3;
 
             $orderSuccessOne = model('PayOrders')->getOrderSuccessRate($orWhere,$str1);
             $orderSuccessTwo = model('PayOrders')->getOrderSuccessRate($orWhere,$str2);

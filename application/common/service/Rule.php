@@ -286,12 +286,12 @@ class Rule extends Model
 
             if(!empty($data)){
                 $ret = ['code'=>1,'data'=>$data,'msg'=>'success'];
-                Log::write("getQueueAccount::".json_encode($ret), 'DEBUG');
+                Log::write("getQueueAccount::".json_encode($ret), 'debug');
                 return $ret;
             }
         }
         $ret = ['code'=>0,'msg'=>'agent_id'.$userInfo['agent_id'].',designation:'.$designation.',amountid:'.$accountId.',unitId:'.$unitId.",amount:".$amount.",channelId:".$channelId.",channelType:".$channelType.",training:".$training];
-        Log::write("getQueueAccount::".json_encode($ret), 'DEBUG');
+        Log::write("getQueueAccount::".json_encode($ret), 'debug');
         return $ret;
     }
 

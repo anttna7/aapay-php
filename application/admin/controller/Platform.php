@@ -27,11 +27,11 @@ class Platform extends AdminBase
                     return $query->where(['channel_id' => ['in', $openChannel]]);
                 },
                 'merchantsBalance' => function($query) use ($unitId) {
-                    $query->where(['merchant_id' => ['eq', $unitId]]);
+                    return $query->where(['merchant_id' => ['eq', $unitId]]);
                 }])
-            ->where(['unit_id' => ['neq', -1]])
-            ->order('id', 'desc')
-            ->paginate(10,false, ['query'=>request()->param()]);
+                ->where(['unit_id' => ['neq', -1]])
+                ->order('id', 'desc')
+                ->paginate(10,false, ['query'=>request()->param()]);
 
         return view('platform/index', ['channels'=>get_channels(),'result'=>$result]);
     }
