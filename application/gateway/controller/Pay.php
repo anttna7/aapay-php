@@ -106,22 +106,22 @@ class Pay extends GatewayBase
      */
     public function payOrderTwo()
     {
+
         $input = input();
         $key = 111;
         $order_no = isset($input['order_no'])?$input['order_no']:'1';
-        // if (strlen ($order_no) > 30) {
-        //     Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
-        //     return '';
-        // }
-//        if ( empty($key) && strlen($orderNo) > 6 ){
-//            return json(['code' => -1, 'msg' => '请求出错！']);
-//        }
-//
-//        $order_no = decrypt($key);
-//
-//        if ( strlen($orderNo) > 6 ){
-//            $order_no = $orderNo;
-//        }
+
+        // 处理黑名单
+        $black_payer = getVariable('black_payer', -1, true);
+        if (in_array(request()->ip(), $black_payer)) {
+            model('PayOrders')->where('order_no',$order_no)->update(['deadline_time'=>time()]);
+            $osData = $this->getOS();
+            $osData['pay_type'] = 'BL';
+            $osData['order_no'] = $order_no;
+            $this->mobileModelRecord($osData);
+            return json(['code' => -1, 'msg' => '黑名单IP：'.request()->ip()]);    
+        }
+    
         $orderSInfo = model('PayOrders')->where(['order_no' => $order_no])->find();
 
         $channel_id = $orderSInfo['channel_id'];
@@ -2010,11 +2010,6 @@ class Pay extends GatewayBase
             if($key) $order_no = decrypt($key);
         }
         if (empty($order_no)) return json(['code' => 40005, 'msg' => '订单号不正确']);
-        // if (strlen ($order_no) > 30) {
-        //     Log::write(json_encode(['code'=>90001, 'ip' => isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']: 'unknown']), 'alert');
-        //     return '';
-        // }
-        //p($order_no);
         $orderService = new \app\common\service\Order();
         $order = $orderService->getOrderInfo($order_no);
 

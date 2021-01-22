@@ -27,11 +27,11 @@ class Variable extends BaseModel
      * @param $name
      * @return mixed
      */
-    public function getRow($name,$unitId)
+    public function getRow($name,$unitId, $flush = false)
     {
         // 从缓存中获取
         $value = handleCache('variable_' . $name.':'.$unitId);
-        if (!$value) {
+        if (!$value || $flush) {
             $data['name'] = $name;
             $data['unit_id'] = $unitId;
             $value = $this->where($data)->value('value');

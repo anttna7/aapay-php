@@ -201,9 +201,9 @@ function addAdminLog($info, $type = 'action', $extra = [])
  * @Note   获取系统变量
  *
  */
-function getVariable($name = '', $unitId = -1)
+function getVariable($name = '', $unitId = -1, $flush = false)
 {
-    return model('Variable')->getRow($name, $unitId);
+    return model('Variable')->getRow($name, $unitId, $flush);
 }
 
 /**
@@ -320,7 +320,7 @@ function get_order_phone_type($order_no)
         '<br>类型:' . $data['type'] . 
         '<br>系统:' . $data['model'].
         '<br>IP:'.$data['client_ip'].
-        '<br>'.$title .$data['update_time'];
+        '<br>'.$data['update_time'];
     return $title;
 }
 
