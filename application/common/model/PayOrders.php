@@ -165,11 +165,20 @@ class PayOrders extends BaseModel
         if ($startTime && $endTime) {
             $startTime = strtotime($startTime);
             $endTime = strtotime($endTime);
+            $query->where('create_time', '>=', $startTime)->where('create_time', '<', $endTime);
+        }
+        return $query;
+    }
+    //订单创建时间
+    public function scopePayTime($query, $startTime, $endTime)
+    {
+        if ($startTime && $endTime) {
+            $startTime = strtotime($startTime);
+            $endTime = strtotime($endTime);
             $query->where('pay_time', '>=', $startTime)->where('pay_time', '<', $endTime);
         }
         return $query;
     }
-
     //盘口用户user_id
     public function scopeUser($query, $userId)
     {
