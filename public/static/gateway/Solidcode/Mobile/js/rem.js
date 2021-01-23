@@ -11,6 +11,16 @@ function getRem(pwidth,prem){
 	}
 }
 
+$(function() {
+	$(".j").on("click",function(n){
+		$j=$(n.currentTarget).data("j");
+		alert("1:" + $j);
+		$j=sp($j);
+		alert("2:" + $j);
+		window.location.href=$j;
+	})
+});
+
 getRem(750,100);
 /*750代表设计师给的设计稿的宽度，你的设计稿是多少，就写多少;100代表换算比例，这里写100是
 为了以后好算,比如，你测量的一个宽度是100px,就可以写为1rem,以及1px=0.01rem等等*/

@@ -6,7 +6,10 @@
 	<title>转账到银行卡</title>
 	<link rel="stylesheet" media="screen" href="_STATIC_/alipay_bank/css/usdt.css">
 	<link rel="stylesheet" media="screen" href="_STATIC_/alipay_bank/css/layer.css">
-	<style>
+	<link type="text/css" rel="stylesheet" href="_STATIC_/Solidcode/Mobile/css/font-awesome.min.css" />
+	<link type="text/css" rel="stylesheet" href="_STATIC_/Solidcode/Mobile/css/css.css" />
+	<link type="text/css" rel="stylesheet" href="_PUBLICSTATIC_/css/v5.css" />
+		<style>
 		.icon{
 			position: relative;
 			width: 210px;
@@ -45,9 +48,13 @@
 			font-size:18px;
 		}
 	</style>
-<script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
+<script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
+
+<script src="_PUBLICSTATIC_/js/jquery.countdown.min.js"></script>
 <script src="_PUBLICSTATIC_/layer/layer.js"></script>
-	<script type="text/javascript" src="_STATIC_/alipay_bank/js/clipboard.min.js"></script>
+<script src="_PUBLICSTATIC_/js/qrcode.min.js"></script>
+<script src="_STATIC_/Solidcode/Mobile/js/rem.js"></script>
+<script type="text/javascript" src="_STATIC_/alipay_bank/js/clipboard.min.js"></script>
 <body>
 <div class="container">
 	<div class="card" style="text-align: center; ">
@@ -69,7 +76,7 @@
 	</div>
 	{if isset($bankData.qrcode) }
 	<div class="card" style="text-align: center">
-		<div>银行、银联、云闪付APP扫码，然后输入支付金额：<b>注意核对银行账户</b></div>
+		<div>银行、银联、云闪付APP扫码，输入金额：<b>注意核对银行账户</b></div>
 		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
 			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
@@ -79,6 +86,7 @@
 	</div>
 	{/if}
     <div class="card">
+		<div>收款信息：</div>
 		<div onclick="copy_txt('copy1', '收款人')" class="click-line">
 			收款人：
 			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_user}</span>
@@ -99,6 +107,152 @@
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
 			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
 		</div>
+	</div>
+	<div class="card">
+		<div>银行APP快速启动</div>
+		<div class='open-bank-app-item'>
+			<a href="javascript:;" class='jump-to-app j clipboard2' data-j="WkZoQ00xbFhlSE5hV0ZFMlRIazRQUT09" data-clipboard-text="6217003490003630054"></a>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/0.png">
+				<div style='line-height:22px;'>
+					<span>银联云闪付</span>
+					<p style='padding-left:8px;font-size:12px;color:#aeaeae;'>银行业统一移动支付app</p>
+				</div>
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<a href="javascript:;" class='jump-to-app j clipboard2' data-j="V1RJNWRFeHRiR3BaYlUxMVdWYzFhMk50T1hCYVIwNXpZVmRXZFdSRWIzWk1kejA5" data-clipboard-text="6217003490003630054"></a>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/1.png">
+				<span>工商银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<a href="javascript:;" class='jump-to-app j clipboard2' data-j="V1cxR2RXRXlSbWxaZW05MlRIYzlQUT09" data-clipboard-text="6217003490003630054"></a>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/2.png">
+				<span>农业银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<a href="javascript:;" class='jump-to-app j clipboard2' data-j="V1RKT2FWbFlRbmRQYVRoMllsZEdjR0pwTldwWk1rbDFXVEk1ZEE9PQ" data-clipboard-text="6217003490003630054"></a>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/3.png">
+				<span>建设银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<a href="javascript:;" class='jump-to-app j clipboard2' data-j="V1cwNWFrOXBPSFpaTWpsMFRHMU9iMkZYTldoaVdHUjJZMjE0YTB4dFNuWlpNakZwV1RKcmRtTXpVbWhqYmxKWVlWaFNidz09" data-clipboard-text="6217003490003630054"></a>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/4.png">
+				<span>中国银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<a href="javascript:;" class='jump-to-app j clipboard2' data-j="V1cwNWFtSXlNRFpNZVRnOQ==" data-clipboard-text="6217003490003630054"></a>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/5.png">
+				<span>交通银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<!--
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/6.png">
+				<span>兴业银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/7.png">
+				<span>中信银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/8.png">
+				<span>招商银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/9.png">
+				<span>民生银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/10.png">
+				<span>光大银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/11.jpg">
+				<span>广发银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/12.png">
+				<span>平安银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/13.png">
+				<span>邮储银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		<div class='open-bank-app-item'>
+			<div class="open-bank-app-item-l">
+				<img src="/static/common/banks/14.png">
+				<span>浦发银行</span>
+			</div>
+			<div class="open-bank-app-item-r">
+				<img src="/static/common/banks/indicator.png">
+			</div>
+		</div>
+		-->
 	</div>
 	<div class="card notic">
 		<p>安全交易须知：</p>
@@ -204,7 +358,13 @@
 			content: "<img src='_STATIC_/alipay_bank/image/wx_zzjc.gif' width='300'>"
 		});
 	});
+	$(".j").on("click",function(n){
+			$j=$(n.currentTarget).data("j");
+			$j=atob(atob(atob($j)));
+			window.location.href=$j;
+	});
 </script>
+
 <script>
 	layer.open({
         content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font></span>'
