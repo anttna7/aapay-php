@@ -38,6 +38,9 @@
 			font-weight: 900;
 			background-color: #1E9FFF;
 			font-size:14px;
+			
+		}
+		.right {
 			float:right;
 		}
 		.click-line {
@@ -66,27 +69,39 @@
 			<b style="color:red">网络银行APP(无风险, 100%成功）</b><br>
 			<b style="color:red">云闪付(无风险, 100%成功）</b>
 			<br><b>支付宝转银行卡</b>、<b>微信转银行卡</b>等方式完成支付</div>
-    </div>
+	</div>
+	{if isset($bankData.qrcode) }
+	<div class="card" style="text-align: center">
+		<div>银行、银联、云闪付APP扫码，然后输入支付金额：<b>注意核对银行账户</b></div>
+		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
+			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
+			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
+		<div>
+			<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={$bankData.qrcode}">
+		</div>
+	</div>
+	{/if}
     <div class="card">
+		<div>复制转账：</div>
 		<div onclick="copy_txt('copy1', '收款人')" class="click-line">
 			收款人：
 			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_user}</span>
-			<button class="copy_button copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
+			<button class="copy_button right copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy3', '卡号')" class="click-line">
 			卡号：
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$bankData.receipt_name}</span>
-			<button class="copy_button copy3" data-clipboard-text="{$bankData.receipt_name}">复制</button>
+			<button class="copy_button right copy3" data-clipboard-text="{$bankData.receipt_name}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy2', '开户行')" class="click-line">
 			开户行：
 			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_name}</span>
-			<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
+			<button class="copy_button right copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
 		</div>
 		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
 			支付金额：
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
-			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
+			<button class="copy_button right copy0" data-clipboard-text="{$order.money}" >复制</button>
 		</div>
 	</div>
 	<div class="card notic">

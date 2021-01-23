@@ -24,6 +24,12 @@
 
 <form id="add-form" class="form-horizontal" role="form" data-toggle="validator" method="POST" action="">
     <div class="alert alert-info-light">
+        <!--转银行卡-->
+        {if in_array(input('channel_id'),[51])}
+        通过各银行生成无金额收款二维码<br>
+        只能上传一张无固定金额的收款二维码<br>
+        <b>请确保您上传的二维码与所填写的银行账号是一致的。</b>
+        {/if}
         {if in_array(input('channel_id'),[16,13,47]) }
         只能上传一张无固定金额的收款二维码<br>
         {else /}

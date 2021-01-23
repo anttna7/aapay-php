@@ -203,6 +203,7 @@
                                 {else /}
                                     <a href="javascript:void(0)" class="qdbtn on x-training-on" account-id="{$merchantsAccountsVo['id']}" training-type="{$merchantsAccountsVo['training_type']}">开启轮训</a>
                                 {/if}
+                                <a href="javascript:void(0)" class="qdbtn on x-qrcode" channel-id="{$merchantsAccountsVo['channel_id']}" account-id="{$merchantsAccountsVo['id']}" training-type="{$merchantsAccountsVo['training_type']}">管理二维码</a>
                                 <a href="#" class="qdbtn qdbtn2 success-click" data-toggle="modal" data-target="#myModal" successid="{$merchantsAccountsVo['id']}">账号成功率</a>
                             {/if}
                             <a href="javascript:void(0);"  id_dei="{$merchantsAccountsVo['id']}" class="qdbtn qdbtn1 del-click">删除</a>

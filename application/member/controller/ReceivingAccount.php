@@ -21,8 +21,7 @@ class ReceivingAccount extends MemberBase
 {
 
     /**
-     * @author Mr.zhou  2019/1/5 17:17 AA支付 <85·8*887906@qq.com>
-     * @Note   码商账号管理首页 - ，免签
+     * 免签账号管理
      */
     public function index()
     {
@@ -1596,7 +1595,7 @@ class ReceivingAccount extends MemberBase
             } else {
                 $is_de = model('MerchantsAccountsSolidCode')->where(['account_id'=>$postData['account_id'],'is_default'=>1])->find();
                 if($is_de && $accountInfo['channel_id'] != 42 ){
-                    return false;
+                    return json(['code'=>0,'msg'=>'无金额二维码只能上传一个']);
                 }
                 $issetdata['is_default'] = 1;
                 $issetdata['money'] = 0;
@@ -1637,7 +1636,7 @@ class ReceivingAccount extends MemberBase
             // 一个银卡只能有一张
             $is_xxxx =  model('MerchantsAccountsSolidCode')->where(['account_id'=>$postData['account_id'],'bank_desc'=>$issetdata['bank_desc']])->find();
             if ( $is_xxxx ){
-                return false;
+                return json(['code'=>0,'msg'=>'银行卡二维码只能有一张']);
             }
         }
 

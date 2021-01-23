@@ -189,6 +189,11 @@ class Pay extends GatewayBase
         $surname = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('surname');
         $data['squeak'] = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('squeak');
         $bankData = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->field('bank_user,receipt_name,bank_name')->find();
+        // 获取二维码
+        $solidCode = model('MerchantsAccountsSolidCode')->where(['account_id' => $merchantAccountId, 'switch' => 1, 'is_default' => 1])->field('qrcode')->find();
+        if ($solidCode) {
+            $bankData['qrcode'] = $solidCode['qrcode'];
+        }
         $data['timeout'] = date('H:i:s',$deadline_time);
 
         $data['payUrl'] = '';

@@ -422,6 +422,7 @@ class Index extends GatewayBase
                 Log::write("订单完成返回结果[".$data['out_trade_no']."]：". json_encode($return), "debug");
                 return json($return);
             }else {
+                Log::write("订单完成返回结果2[".$data['out_trade_no']."]：". json_encode($return), "debug");
                 header("Location:{$return['url']}");
             }
             exit;
