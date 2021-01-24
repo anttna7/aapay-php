@@ -28,19 +28,14 @@ return [
     // 域名路由
 
     '__domain__'=>[
-        'user-onepay'      => 'user',
-        'member-onepay'      => 'member',
-        'admin-onepay'  => 'admin',
-        'socket-onepay' => 'socket',
-        'gateway-onepay'    => 'gateway',
-        'agent-onepay'  => 'agent',
-        'index-onepay'    => 'index',
-        // 泛域名规则建议在最后定义
+        '*.opus'        => 'user',
+        '*.opms'        => 'member',
+        '*.opad'        => 'admin',
+        '*.opsk'        => 'socket',
+        '*.opgw'        => 'gateway',
+        '*.opag'        => 'agent',
+        '*.opdx'        => 'index',
+       // 泛域名规则建议在最后定义
         //'*'      => 'index',
     ],
-
-
-
-
-
 ];
