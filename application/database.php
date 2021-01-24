@@ -14,14 +14,14 @@ return [
     'type'            => 'mysql',
     // 服务器地址
     // 'hostname'        => '127.0.0.1',
-    'hostname'        => 'mysql.x-rv.com',
+    'hostname'        => 'mysql.optec2.com',
     // 数据库名
     'database'        => 'natural',
     // 用户名
     'username'        => 'root',
     // 密码
     // 'password'        => 'zP5vUqJ0ITlJcYrxlTMFlkODWjKc3ZS=',
-    'password'        => 'Mysql123$',
+    'password'        => 'SV*8vGlUD1n*dSmf',
     // 端口
     'hostport'        => '3306',
     // 连接dsn
