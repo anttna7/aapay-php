@@ -55,53 +55,54 @@
 <div class="container">
 	<div class="card" style="text-align: center; ">
 		<div style="font-weight: bold;color: #40649F;font-size: 18px;">转账到银行卡 | 收银台</div>
-	</div>
-	<div class="card">
 		<div id="timer">
-			当前订单剩余支付时间：
+			订单支付剩余时间：
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold;color:red">
 				<span id="hour_show"></span>
 				<span id="minute_show"></span>
 				<span id="second_show"></span>
 			</span>
 		</div>
-		<div>您可以使用：<br>
-			<b style="color:red">网络银行APP(无风险, 100%成功）</b><br>
-			<b style="color:red">云闪付(无风险, 100%成功）</b>
-			<br><b>支付宝转银行卡</b>、<b>微信转银行卡</b>等方式完成支付</div>
 	</div>
 	{if isset($bankData.qrcode) }
-	<div class="card" style="text-align: center">
-		<div>银行、银联、云闪付APP扫码，然后输入支付金额：<b>注意核对银行账户</b></div>
-		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
-			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
-			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
-		<div>
-			<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={$bankData.qrcode}">
+	<div class="card">
+		<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
+		<div style="display: inline-block; width:55%">
+			<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
+			<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+				<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
+			<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.receipt_name}</b></div>
+			<div style="text-align: center;">
+				<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
+			</div>
+		</div>
+		<div style="text-align: center; display: block; width:40%; float:right;">
+			<img src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data={$bankData.qrcode}">
 		</div>
 	</div>
 	{/if}
     <div class="card">
-		<div>复制转账：</div>
+		<div><b>复制账号转账：</b><font style="color:red">云闪付、网银APP、支付宝、微信 <b>转账到银行卡</b></font></div>
+		<div>打开APP（<b style="color:red">推荐使用 云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。</div>
 		<div onclick="copy_txt('copy1', '收款人')" class="click-line">
 			收款人：
 			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_user}</span>
-			<button class="copy_button right copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
+			<button class="copy_button copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy3', '卡号')" class="click-line">
 			卡号：
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$bankData.receipt_name}</span>
-			<button class="copy_button right copy3" data-clipboard-text="{$bankData.receipt_name}">复制</button>
+			<button class="copy_button copy3" data-clipboard-text="{$bankData.receipt_name}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy2', '开户行')" class="click-line">
 			开户行：
 			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_name}</span>
-			<button class="copy_button right copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
+			<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
 		</div>
 		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
 			支付金额：
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
-			<button class="copy_button right copy0" data-clipboard-text="{$order.money}" >复制</button>
+			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
 		</div>
 	</div>
 	<div class="card notic">
