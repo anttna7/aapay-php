@@ -8,6 +8,8 @@ use think\Session;
 // 应用公共文件
 session_start();
 
+error_reporting(E_ERROR | E_WARNING | E_PARSE);
+
 function curl_post_form($url, array $params = array())
 {
     $postData = http_build_query($params);
