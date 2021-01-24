@@ -16,7 +16,7 @@ return [
     // 'hostname'        => '127.0.0.1',
     'hostname'        => 'mysql.optec2.com',
     // 数据库名
-    'database'        => 'natural',
+    'database'        => 'optec2',
     // 用户名
     'username'        => 'root',
     // 密码
