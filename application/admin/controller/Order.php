@@ -213,7 +213,7 @@ class Order extends AdminBase
 
 
         if($start_time && $end_time){
-            $where['pay_time'] = ['between time', [$start_time, $end_time]];
+            $where['create_time'] = ['between time', [$start_time, $end_time]];
         }
         if ($userName || $merchantName || $channelId ) {
 
