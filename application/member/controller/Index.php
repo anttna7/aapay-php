@@ -299,7 +299,6 @@ class Index extends MemberBase
         return json(['code' => 0, 'msg' => '操作失败']);
     }
     public function download() {
-        $baseDownload = "https://socket-onepay.erosir.com/static/socket/";
         $this->assign([
             'list' => [
                 [
@@ -307,16 +306,16 @@ class Index extends MemberBase
                     "path" => $baseDownload."集合APP.apk",
                 ],
                 [
-                    "name" => "银行卡复制卡号转卡通知1.1.5",
+                    "name" => "银行卡复制卡号转卡通知1.1.6",
                     "path" => $baseDownload."banksms_latest.apk"
                 ],
                 [
                     "name" => "三方固码短信助手",
-                    "path" => $baseDownload."/ThirdSmsBankProject.apk"
+                    "path" => $baseDownload."ThirdSmsBankProject.apk"
                 ],
                 [
                     "name" => "VirtualXposed_0.18.2",
-                    "path" => $baseDownload."/VirtualXposed_0.18.2.apk"
+                    "path" => $baseDownload."VirtualXposed_0.18.2.apk"
                 ],
                 [
                     "name" => "XposedInstaller_3.1.5（魅族手机必须）",

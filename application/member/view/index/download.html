@@ -14,7 +14,7 @@
             </p>
             {volist name="list" id="vo"}
             <div style="display: inline-block; width:200px; height:200px; margin:16px; text-align:center; line-height: 200%; ">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={$vo.path}"/><br/>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=_STATIC_/{$vo.path}"/><br/>
                 <font style="font-size:1em">{$vo.name}</font>
             </div>
             {/volist}
