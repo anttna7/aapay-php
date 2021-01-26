@@ -4,11 +4,29 @@
 // +----------------------------------------------------------------------
 use think\Config;
 use think\Session;
+use think\Url;
 
 // 应用公共文件
 session_start();
 
 error_reporting(E_ERROR | E_WARNING | E_PARSE);
+
+/**
+ * Url生成
+ * @param string        $url 路由地址
+ * @param string|array  $vars 变量
+ * @param bool|string   $suffix 生成的URL后缀
+ * @param bool|string   $domain 域名
+ * @return string
+ */
+function url($url = '', $vars = '', $suffix = true, $domain = false)
+{
+    // Url::build下无法准确获取泛域名。
+    if (!$domain) {
+        $domain = request()->domain();
+    }
+    return Url::build($url, $vars, $suffix, $domain);
+}
 
 function curl_post_form($url, array $params = array())
 {
