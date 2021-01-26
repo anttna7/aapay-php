@@ -1,7 +1,7 @@
 <?php
 namespace app\member\controller;
 use think\Db;
-
+use think\Request;
 class Index extends MemberBase
 {
 
@@ -300,6 +300,7 @@ class Index extends MemberBase
     }
     public function download() {
         $this->assign([
+            'domain' => Request::instance()->domain(),
             'list' => [
                 [
                     "name" => "集合APP",
