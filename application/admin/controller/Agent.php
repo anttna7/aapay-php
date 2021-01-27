@@ -315,7 +315,12 @@ class Agent extends AdminBase
     {
         if ($this->request->isPost()) {
             $postData = input('post.');
-            $res = model('Agents')->where('id', $postData['id'])->update(['is_use_google' => $postData['value']]);
+            if ($postData['value'] == 1) {
+                $res = model('Agents')->where('id', $postData['id'])->update(['is_use_google' => $postData['value']]);
+            }
+            else {
+                $res = model('Agents')->where('id', $postData['id'])->update(['is_use_google' => $postData['value'], 'google_token' => '']);
+            }
             if ($res) {
                 $info = $postData['value'] == 1 ? '开启' : '关闭';
                 addAdminLog($info . '代理编号为' . $postData['id'] . '的谷歌验证');

@@ -148,7 +148,7 @@ class Index extends MemberBase
         if (!$model->checkPasswd($passwd, $data))
             return json(['code' => 0, 'msg' => '密码错误']);
 
-        if (!$model->where('id', $id)->update(['is_use_google' => 2]))
+        if (!$model->where('id', $id)->update(['is_use_google' => 2, 'google_token'=> '']))
             return json(['code' => 0, 'msg' => '修改is_use_google失败']);
 
         return json(['code' => 1, 'msg' => '操作成功']);
