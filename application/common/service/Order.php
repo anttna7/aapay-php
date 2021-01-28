@@ -14,6 +14,8 @@ use app\gateway\controller\Pay;
 use app\gateway\controller\Praise;
 use app\common\service\RedisService;
 
+use think\Log;
+
 class Order extends Model
 {
     protected $amount = 0;
