@@ -16,7 +16,7 @@ return [
     // 应用命名空间
     //'app_namespace'          => 'app',
     // 应用调试模式
-    'app_debug'              => true, // 上线改成 false
+    'app_debug'              => false, // 上线改成 false
     // 应用Trace
     'app_trace'              => false, // 上线改成 false
     // 应用模式状态
