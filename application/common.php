@@ -22,10 +22,26 @@ error_reporting(E_ERROR | E_WARNING | E_PARSE);
 function url($url = '', $vars = '', $suffix = true, $domain = false)
 {
     // Url::build下无法准确获取泛域名。
-    if (!$domain) {
-        $domain = request()->domain();
+    // if (!$domain) {
+    //     $domain = request()->domain();
+    // }
+    $retUrl = Url::build($url, $vars, $suffix, $domain);
+    // 存在泛域名通配符
+    if (strpos($retUrl, '*')) {
+        $host = request() -> host();
+        $hostArray = explode('.', $host);
+        if (count($hostArray) > 3) {
+            // 多级域名
+            $hostLevel = count($hostArray);
+            $rootHost = $hostArray[$hostLevel - 2].'.'.$hostArray[$hostLevel - 1];
+            $contextHost = $hostArray[0].'.'.$hostArray[1];
+            $retUrl = str_replace('*.'.$hostArray[1], $contextHost, $retUrl);
+        }
+        else {
+            $retUrl = str_replace('*.', $contextHost, $retUrl);
+        }
     }
-    return Url::build($url, $vars, $suffix, $domain);
+    return $retUrl;
 }
 
 function curl_post_form($url, array $params = array())

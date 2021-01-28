@@ -1153,6 +1153,8 @@ class ReceivingAccount extends MemberBase
         }
         //p($appid);
 
+        $gatewayDomain = request()->domain();
+        $gatewayDomain = str_replace("opms", "opgw");
         // 类型
         $postData['pay_type'] = get_channels_type($data['channel_id']);
         $postData['appid'] = $setting['appid'];
@@ -1173,8 +1175,8 @@ class ReceivingAccount extends MemberBase
         $postData['order_status'] = 3;//原生单通道测试
         $postData['receipt_name'] = $data['receipt_name'];
         $postData['merchant_id'] = $merchantId;
-
-        $url = url('gateway/index/unifiedorder') . '?format=json';
+    
+        $url = url('index/unifiedorder', gatewayDomain) . '?format=json';
 
         $bool = Http::sendRequest($url, $postData);
 
