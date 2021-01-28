@@ -28,18 +28,22 @@ function url($url = '', $vars = '', $suffix = true, $domain = false)
     $retUrl = Url::build($url, $vars, $suffix, $domain);
     // 存在泛域名通配符
     if (strpos($retUrl, '*')) {
+        // 请求的域名
         $host = request() -> host();
         $hostArray = explode('.', $host);
+        $hostLevel = count($hostArray);
+        // 返回的新域名
+        $retHost = substr($retUrl, strpos($retUrl, '//') + 2);
+        $retHost = substr($retHost, 0, strpos($retHost, '/'));
+        $retHostArray = explode('.', $retHost);
         if (count($hostArray) > 3) {
-            // 多级域名
-            $hostLevel = count($hostArray);
-            $rootHost = $hostArray[$hostLevel - 2].'.'.$hostArray[$hostLevel - 1];
-            $contextHost = $hostArray[0].'.'.$hostArray[1];
-            $retUrl = str_replace('*.'.$hostArray[1], $contextHost, $retUrl);
+            // 多级域名的格式是 *.l1.host.com 替换后变成了 *.l2.l1.host.com。正确的格式应该是 *.l2.host.com
+            // 替换原先的二级域名
+            if (count($retHostArray) > count($hostArray)) {
+                $retUrl = str_replace($hostArray[1].'.'.$hostArray[2], $hostArray[2], $retUrl);
+            }
         }
-        else {
-            $retUrl = str_replace('*.', $contextHost, $retUrl);
-        }
+        $retUrl = str_replace('*', $hostArray[0], $retUrl);
     }
     return $retUrl;
 }
