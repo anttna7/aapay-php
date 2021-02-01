@@ -14,7 +14,7 @@ return [
     'type'            => 'mysql',
     // 服务器地址
     // 'hostname'        => '127.0.0.1',
-    'hostname'        => 'mysql.optec2.com',
+    'hostname'        => 'mysql.optecx.com',
     // 数据库名
     'database'        => 'onepay',
     // 用户名

@@ -252,7 +252,7 @@ return [
     //     'pwd' => '123456',
     // ],
     'redis' =>[
-        'hostname'=>'redis.optec2.com',
+        'hostname'=>'redis.optecx.com',
         'hostport'=>6379,
         'pwd' => 'Redis123$',
         'database' => 2
