@@ -289,7 +289,7 @@ class Merchants extends BaseModel
            handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
             return ['code' => 0, 'msg' => '密码错误'];
         }
-        handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
+        // handleCache(request()->controller() . $data['name'] . request()->ip(), 'set', $lastTime + 1, 3600);
 
         $res['id'] = $row['id'];
         $res['name'] = $row['name'];
