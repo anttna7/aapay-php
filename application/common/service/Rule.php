@@ -251,27 +251,31 @@ class Rule extends Model
 
         //查找是否存在指定码商
         $designation = $this->redis->lLen('u'.$unitId.'_'.'list_designation_pool_'.$userInfo['id']);
+        Log::write("getQueueAccount::lLen=".designation, 'debug');
 
         if($userInfo['agent_id']>0){
             //判断是否存在父码商（该商户是否是子商户）
             //p('is_agent:'.$userInfo['agent_id']);
             $accountId = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training);
+            Log::write("getQueueAccount:0:accountId=".accountId, 'debug');
             //echo '|||';p($accountId);
 
         }elseif( $designation > 0  ){
 
             //存在指定码商
             $accountId = $this->getDesignationAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training);
+            Log::write("getQueueAccount:1:accountId=".accountId, 'debug');
 
         }else{
 
             //系统轮训算法
             if( $training==2 ){
                 $accountId = $this->getAccountIdCommon($unitId,$amount,$channelType);
+                Log::write("getQueueAccount:2:accountId=".accountId, 'debug');
             }else{
 
                 $accountId = $this->getAccountId($unitId,$channelId,$amount,$training);
-
+                Log::write("getQueueAccount:3:accountId=".accountId, 'debug');
                 //p($accountId);
             }
 
@@ -283,7 +287,7 @@ class Rule extends Model
 
             $adminUnitId = ($unitId == 0) ? '-1' : $unitId;
             //获取通道信息
-            $data = model('MerchantsAccounts')->where(['id'=>$accountId,'unit_id'=>$adminUnitId, 'is_receiving'=>1])->find();
+            $data = model('MerchantsAccounts')->where(['id'=>$accountId,'unit_id'=>$adminUnitId])->find();
 
             if(!empty($data)){
                 $ret = ['code'=>1,'data'=>$data,'msg'=>'success'];
