@@ -41,7 +41,7 @@ class Rule extends Model
         // ]);
 
         // //选择数据库
-        // $this->redis->select(1);
+        $this->redis->select(1);
     }
 
 
@@ -271,6 +271,7 @@ class Rule extends Model
             }else{
 
                 $accountId = $this->getAccountId($unitId,$channelId,$amount,$training);
+
                 //p($accountId);
             }
 
@@ -282,7 +283,7 @@ class Rule extends Model
 
             $adminUnitId = ($unitId == 0) ? '-1' : $unitId;
             //获取通道信息
-            $data = model('MerchantsAccounts')->where(['id'=>$accountId,'unit_id'=>$adminUnitId])->find();
+            $data = model('MerchantsAccounts')->where(['id'=>$accountId,'unit_id'=>$adminUnitId, 'is_receiving'=>1])->find();
 
             if(!empty($data)){
                 $ret = ['code'=>1,'data'=>$data,'msg'=>'success'];
@@ -833,6 +834,7 @@ class Rule extends Model
         }
         //p($tmoney);
         if(($amount > $maxMoney) || $amount < $minMoney ){
+            Log::write("金额范围获取失败： amount=" & $amount & ", min=" & $minMoney & ", max=" & $maxMoney, "debug");
             //继续回调获取
             return false;
         }
@@ -850,6 +852,7 @@ class Rule extends Model
         $xpool=[];
         //获取该码商的通道
         $account = $this->getMerchantAccountId($unitId,$merchantId,$channelId,$amount,$training);
+        Log::write("获取码商账号：" & $account, "debug");
         if(!$account){
             $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
             return $account;
@@ -873,6 +876,8 @@ class Rule extends Model
         if(!$channelSwitch){
             return false;
         }
+
+        Log::write("getMerchantAccountId::::" & json_encode($this->redis->lIndex('u'.$unitId.'_'.'list_account_pool_'.$merchantId.'_'.$channelId)));
 
         if($count >= $this->redis->lLen('u'.$unitId.'_'.'list_account_pool_'.$merchantId.'_'.$channelId)){
             return false;

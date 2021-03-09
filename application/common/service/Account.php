@@ -36,7 +36,7 @@ class Account extends Model
         //     $this->redis->select(config('redis.database'));
         // }
         // else {
-        //     $this->redis->select(1);
+             $this->redis->select(1);
         // }
         
     }
