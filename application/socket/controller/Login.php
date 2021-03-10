@@ -194,7 +194,7 @@ class Login extends SocketBase
         $phoneId = trim($passData['phoneId']);
 
         // 当前回话的IP
-        $ip = request()->ip();
+        $ip = _SERVER['REMOTE_ADDR'];
 
         // 当前时间
         $nowTime = time();
