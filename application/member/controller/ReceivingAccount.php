@@ -16,6 +16,7 @@ use app\common\service\Sign;
 use think\Db;
 use app\common\service\Qiniu;
 use app\common\service\AlipayOss;
+use think\Log;
 
 class ReceivingAccount extends MemberBase
 {
@@ -1376,6 +1377,7 @@ class ReceivingAccount extends MemberBase
         //修改轮训状态
         $res = model('MerchantsAccounts')->where(['id'=>$postData['account_id']])->update(['is_training'=>$is_training]);
         if($res){
+            Log::write("updataMerchantPool...".json_encode($accountInfo), "debug");
             if($is_training==1){
                 // 更新池子
                 (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'on',$type);
