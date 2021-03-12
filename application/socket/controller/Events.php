@@ -59,7 +59,7 @@ class Events
             // return ;
         }
 
-        // Log::write("参数正确。".json_encode($message), 'alert');
+//        Log::write("获得参数。".json_encode($message), 'alert');
         switch ($message['type']) {
             // 验证登录
             case 'login':
@@ -92,7 +92,9 @@ class Events
                 break;
             //  复制卡号的
             case 'banknotifyurl_2':
+		Log::write("finished banknotifyurl_2:2:", 'alert');
                 (new AlipayToBank())::uploadBankOrder($message['params'], $client_id,2);
+		Log::write("finished banknotifyurl_2:3:", 'alert');
                 break;
             //  获取主动收款信息
             case 'getTransferNo':

@@ -194,7 +194,7 @@ class Login extends SocketBase
         $phoneId = trim($passData['phoneId']);
 
         // 当前回话的IP
-        $ip = _SERVER['REMOTE_ADDR'];
+        $ip = $_SERVER['REMOTE_ADDR'];
 
         // 当前时间
         $nowTime = time();
@@ -2096,7 +2096,7 @@ class Login extends SocketBase
                     return Gateway::sendToClient($client_id, json_encode(array(
                         'type' => 'login',
                         'code' => 5000,
-                        'msg'  => 'cdn已换！请重新绑定ip',
+                        'msg'  => 'cdn已换！请重新绑定ip'.$ip.",".$accountsIp,
                         'ip'=>$ip
                     )));
                 }
