@@ -419,10 +419,10 @@ class Index extends GatewayBase
                 return json($return);
             }
             if ($format == 'json') {
-                Log::write("订单完成返回结果[".$data['out_trade_no']."]：". json_encode($return), "debug");
+                Log::write("订单完成返回结果[".$data['out_trade_no']."]：". json_encode($return), "alert");
                 return json($return);
             }else {
-                Log::write("订单完成返回结果2[".$data['out_trade_no']."]：". json_encode($return), "debug");
+                Log::write("订单完成返回结果2[".$data['out_trade_no']."]：". json_encode($return), "alert");
                 header("Location:{$return['url']}");
             }
             exit;

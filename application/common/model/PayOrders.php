@@ -736,7 +736,7 @@ class PayOrders extends BaseModel
                 $this->rollback(); // 回滚事务
                 exception('更新订单表失败');
             }
-            Log::write("写入callback_content：".$descript, "debug");
+            Log::write("写入callback_content：".$descript, "alert");
             $assistRes = model('PayOrderAssists')
                 ->where(['order_no' => $order['order_no']])
                 ->update([

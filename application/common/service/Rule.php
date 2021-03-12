@@ -319,22 +319,22 @@ class Rule extends Model
     {
         $designation = $this->redis->lLen('u'.$unitId.'_'.'list_designation_pool_'.$userInfo['id']);
 
-        Log::write("getDesignationAccount:0: designation=".$designation.", $count=".$count, "debug");
+        Log::write("getDesignationAccount:0: designation=".$designation.", $count=".$count, "alert");
 
         //回调次数不能超过关系池长度
         if($count >= $designation){
             return false;
         }
-        Log::write("getDesignationAccount:1: designation=".$designation.", count=".$count, "debug");
+        Log::write("getDesignationAccount:1: designation=".$designation.", count=".$count, "alert");
 
         //根据index 获取list值 获取一个指定码商ID
         $merchantId = $this->redis->lIndex('u'.$unitId.'_'.'list_designation_pool_'.$userInfo['id'],$count);
-        Log::write("getDesignationAccount:2: merchantId=".$merchantId, "debug");
+        Log::write("getDesignationAccount:2: merchantId=".$merchantId, "alert");
         
         //存在已回调数组，直接回调
         if(in_array($merchantId,$xpool)){
             $account = $this->getDesignationAccount( $unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
-            Log::write("getDesignationAccount:3: account=".$account, "debug");
+            Log::write("getDesignationAccount:3: account=".$account, "alert");
             return $account;
         }
 
@@ -345,7 +345,7 @@ class Rule extends Model
 
         if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
             $account = $this->getDesignationAccount( $unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
-            Log::write("getDesignationAccount:4: account=".$account, "debug");
+            Log::write("getDesignationAccount:4: account=".$account, "alert");
             return $account;
         }
 
@@ -355,14 +355,14 @@ class Rule extends Model
             $account = $this->getTypeMerchantAccountId($unitId,$merchantId,$channelType,$amount);
             if( !isset($account) || !($account > 0) ){
                 $account = $this->getDesignationAccount( $unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
-                Log::write("getDesignationAccount:5: account=".$account, "debug");
+                Log::write("getDesignationAccount:5: account=".$account, "alert");
                 return $account;
             }
         }else{
             $account = $this->getMerchantAccountId($unitId,$merchantId,$channelId,$amount,$training);
             if( !isset($account) || !($account > 0) ){
                 $account = $this->getDesignationAccount( $unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
-                Log::write("getDesignationAccount:6: account=".$account, "debug");
+                Log::write("getDesignationAccount:6: account=".$account, "alert");
                 return $account;
             }
         }
@@ -375,7 +375,7 @@ class Rule extends Model
         //把该码商移到关系池的底部
         $this->pxListEnd('u'.$unitId.'_'.'list_designation_pool_'.$userInfo['id'],$merchantId);
         //p($merchantId.'|'.$account);
-        Log::write("getDesignationAccount:7: account=".$account, "debug");
+        Log::write("getDesignationAccount:7: account=".$account, "alert");
         return $account;
     }
 
@@ -818,7 +818,7 @@ class Rule extends Model
         if(!$channelSwitch){
             return false;
         }
-        Log::write("getAccountId:0:, key=". 'u'.$unitId.'_'.'list_merchant_pool_'.$channelId, "debug");
+        Log::write("getAccountId:0:, key=". 'u'.$unitId.'_'.'list_merchant_pool_'.$channelId, "alert");
         //回调次数不能超过list长度
         if($count >= $this->redis->lLen('u'.$unitId.'_'.'list_merchant_pool_'.$channelId)){
             return false;
@@ -826,13 +826,13 @@ class Rule extends Model
 
         // 根据 index  获取list 信息
         $merchantId = $this->redis->lIndex('u'.$unitId.'_'.'list_merchant_pool_'.$channelId,$count);
-        Log::write("getAccountId:1:, merchantId=". $merchantId, "debug");
+        Log::write("getAccountId:1:, merchantId=". $merchantId, "alert");
         
         //记录已轮询的码商的id
         if(in_array($merchantId,$xpool)){
             //继续回调获取
             $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
-            Log::write("getAccountId:2:, account=". $account, "debug");
+            Log::write("getAccountId:2:, account=". $account, "alert");
             return $account;
         }
         $xpool[]=$merchantId;
@@ -848,7 +848,7 @@ class Rule extends Model
         }
         //p($tmoney);
         if(($amount > $maxMoney) || $amount < $minMoney ){
-            Log::write("金额范围获取失败： amount=" & $amount & ", min=" & $minMoney & ", max=" & $maxMoney, "debug");
+            Log::write("金额范围获取失败： amount=" & $amount & ", min=" & $minMoney & ", max=" & $maxMoney, "alert");
             //继续回调获取
             return false;
         }
@@ -860,14 +860,14 @@ class Rule extends Model
         if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
             //继续回调获取
             $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
-            Log::write("getAccountId:4:, account=". $account, "debug");
+            Log::write("getAccountId:4:, account=". $account, "alert");
             return $account;
         }
 
         $xpool=[];
         //获取该码商的通道
         $account = $this->getMerchantAccountId($unitId,$merchantId,$channelId,$amount,$training);
-        Log::write("获取码商账号：" & $account, "debug");
+        Log::write("获取码商账号：" & $account, "alert");
         if(!$account){
             $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
             return $account;
