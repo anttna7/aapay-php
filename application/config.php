@@ -255,7 +255,7 @@ return [
         'hostname'=>'redis.optecx.com',
         'hostport'=>6379,
         'pwd' => 'Redis123$',
-        'database' => 2
+        'database' => 1
     ],
 
 

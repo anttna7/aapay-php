@@ -32,13 +32,7 @@ class Account extends Model
         //     'pwd' => config('redis.pwd'),
         // ]);
         // //选择数据库
-        // if (config('redis.database')) {
-        //     $this->redis->select(config('redis.database'));
-        // }
-        // else {
-             $this->redis->select(1);
-        // }
-        
+       
     }
 
 
