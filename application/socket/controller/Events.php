@@ -45,7 +45,7 @@ class Events
      */
     public static function onMessage($client_id, $messages)
     {
-        self::$ReDB->select(0);
+        // self::$ReDB->select(0);
 //        echo $messages."\n";
         $message = json_decode($messages, true);
         // 暂时不做此强制限定 TODO： 未来限定必须要版本和应用信息
