@@ -71,7 +71,7 @@
 			<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
 			<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
 				<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
-			<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.receipt_name}</b></div>
+			<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
 			<div style="text-align: center;">
 				<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
 			</div>
@@ -91,8 +91,8 @@
 		</div>
 		<div onclick="copy_txt('copy3', '卡号')" class="click-line">
 			卡号：
-			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$bankData.receipt_name}</span>
-			<button class="copy_button copy3" data-clipboard-text="{$bankData.receipt_name}">复制</button>
+			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$bankData.card_id}</span>
+			<button class="copy_button copy3" data-clipboard-text="{$bankData.card_id}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy2', '开户行')" class="click-line">
 			开户行：

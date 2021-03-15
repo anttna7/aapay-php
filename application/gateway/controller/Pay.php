@@ -2026,8 +2026,8 @@ class Pay extends GatewayBase
         $alipayUserId = model('MerchantsAccounts')->where(['id' => $order['merchant_account_id']])->field('receipt_name,alipay_user_id,bank_user,bank_name,bank_desc,channel_id,card_id,account_no,unit_id')->find();
 
         $order['alipayUserId'] = $alipayUserId['alipay_user_id'];
-        $order['receipt_name'] = $alipayUserId['receipt_name'];//账号
-
+        $order['receipt_name'] = $alipayUserId['receipt_name'];//识别账号
+        $order['card_id'] = $alipayUserId['card_id'];   // 显示的卡号
         $order['img'] = model('MerchantsAccountsSolidCode')->where(['account_id' => $order['merchant_account_id']])->value('img');
         if(strpos($order['img'],'uploads/') === false){
             if( strpos($order['img'],'http://') === false ){

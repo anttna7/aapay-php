@@ -142,7 +142,9 @@
                     <tr class="x-tr-relation">
                         <td class="tdwidth50">{$merchantsAccountsVo['id']}</td>
                         <td>
-                            渠道: {$merchantsAccountsVo['channel_id']|get_channels_name} <br> 设备keyID: {$merchantsAccountsVo['receipt_name']}
+                            渠道: {$merchantsAccountsVo['channel_id']|get_channels_name} <br> 
+                            识别信息: {$merchantsAccountsVo['receipt_name']} <br>
+                            设备卡号：{$merchantsAccountsVo['card_id']} 
                             {if $merchantsAccountsVo['channel_id'] == 4 || $merchantsAccountsVo['channel_id'] == 51 }
                                 <br>所属银行:{$merchantsAccountsVo['bank_name']}
                             {/if}
@@ -354,9 +356,9 @@
                             </td>
                         </tr>
                         <tr>
-                            <td class="blue1 t_r"><span style="color: red">* </span>收款账号</td>
+                            <td class="blue1 t_r"><span style="color: red">* </span>回调识别</td>
                             <td>
-                                <input type="text" name="receipt_name" id="receipt_name" class="form-control form-control01" value="" placeholder="支转卡则为银行卡号，其他则为微信、支付宝的登录账号">
+                                <input type="text" name="receipt_name" id="receipt_name" class="form-control form-control01" value="" placeholder="银行卡号，微信支付宝账号。中行收款人名称。">
                             </td>
                         </tr>
                         <tr>
@@ -375,7 +377,7 @@
                             </td>
                         </tr>
                         <tr style="display: none" id="bank_cardid">
-                            <td class="blue1 t_r"><span style="color: red">* </span>cardid(<a style="color: blue" href='http://note.youdao.com/noteshare?id=f22a498bfe450493d1934924da1a210f&sub=B8301EABAEB9415689758704A5E1C797' target='_blank'>点击查看如何获取</a>)</td>
+                            <td class="blue1 t_r"><span style="color: red">* </span>银行卡号（显示给用户）</td>
                             <td>
                                 <input type="text" name="name" id="cardid" class="form-control form-control01" value="">
                             </td>
