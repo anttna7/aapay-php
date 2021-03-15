@@ -183,6 +183,7 @@ class Pay extends GatewayBase
         $data['qrcode'] = model('PayOrders')->where(['order_no' => $order_no])->value('qrcode');
         $merchantAccountId = model('PayOrders')->where(['order_no' => $order_no])->value('merchant_account_id');
         $data['userId'] = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('alipay_user_id');
+        $data['card_id'] = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('card_id');
         $data['receipt_name'] = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('receipt_name');
         $userId = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('alipay_user_id');
         $url = '订单金额:'.$data['amount'].'，实付金额:'.$data['money'].'，付款链接:'.url('gateway/pay/openAlipay', ['order_no' => $order_no]);
