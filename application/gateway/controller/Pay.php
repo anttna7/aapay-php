@@ -189,7 +189,7 @@ class Pay extends GatewayBase
         $url = '订单金额:'.$data['amount'].'，实付金额:'.$data['money'].'，付款链接:'.url('gateway/pay/openAlipay', ['order_no' => $order_no]);
         $surname = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('surname');
         $data['squeak'] = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('squeak');
-        $bankData = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->field('bank_user,receipt_name,bank_name')->find();
+        $bankData = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->field('bank_user,receipt_name,bank_name, card_id')->find();
         // 获取二维码
         $solidCode = model('MerchantsAccountsSolidCode')->where(['account_id' => $merchantAccountId, 'switch' => 1, 'is_default' => 1])->field('qrcode')->find();
         if ($solidCode) {
