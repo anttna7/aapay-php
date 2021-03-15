@@ -193,7 +193,7 @@
                             {/if}
                         </td>
                         <td >
-                            <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" max_money="{$merchantsAccountsVo['max_money']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" is_search="{$merchantsAccountsVo['is_alipay_account']}" is_channel_id="{$merchantsAccountsVo['channel_id']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
+                            <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" cardid="{$merchantsAccountsVo['card_id']}" max_money="{$merchantsAccountsVo['max_money']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" is_search="{$merchantsAccountsVo['is_alipay_account']}" is_channel_id="{$merchantsAccountsVo['channel_id']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
                             {if $merchantsAccountsVo['nail_type']==1}
                                 {if $merchantsAccountsVo['is_receiving']==2}
                                     <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
@@ -517,6 +517,11 @@
                         <tr>
                             <td class="blue1 t_r">收款账户：</td>
                             <td id="edit_name">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r">收款账户：</td>
+                            <td id="edit_card">
                             </td>
                         </tr>
 
@@ -1017,8 +1022,10 @@
             var e_id = $(this).attr('eid');
             // 账号
             var e_name = $(this).attr('name');
+
             // 名称
             var e_nickname = $(this).attr('nickname');
+            var e_card = $(this).attr('card_id');
             // 限额
             var e_max_money = $(this).attr('max_money');
             var e_in_amount = $(this).attr('in_amount');
@@ -1040,10 +1047,10 @@
 
             $("#edit_in_amount option[value="+e_in_amount+"]").attr('selected', true);
 
-
             $('#edit_id').html(e_id);
             $('#edit_id').attr('edit_value_id',e_id);
             $('#edit_name').html(e_name);
+            $('#edit_card').html(e_card);
             $('#edit_nickname').val(e_nickname);
             $('#edit_max_money').val(e_max_money);
             $('#edit_rest_time').val(e_rest_time);
