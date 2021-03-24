@@ -375,7 +375,7 @@ class Order extends Model
             return ['code' => 1, 'data' => ['id'=>$orderRes,'order_no' => $orderNo, 'qrcode' => $qrcode,'merchant_gain'=>$addData['merchant_gain'], 'money' => $addData['money']]];
 
         } catch (\Exception $e) {
-            throw $e;
+            Log.write($e, 'error');
             return ['code' => 0, 'msg' => $e->getMessage()];
         }
     }
