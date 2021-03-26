@@ -81,6 +81,10 @@
 		</div>
 	</div>
 	{/if}
+	<div class="card">
+		<div><b>扫码打开手机收银台</b><font style="color:red">扫描下方二维码打开手机网页，方便进行信息复制</font></div>
+		<div><img id="pageUrl"></img></div>
+	</div>
     <div class="card">
 		<div><b>复制账号转账：</b><font style="color:red">云闪付、网银APP、支付宝、微信 <b>转账到银行卡</b></font></div>
 		<div>打开APP（<b style="color:red">推荐使用 云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。</div>
@@ -215,6 +219,7 @@
         content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font></span>'
 		,btn: '我知道了'
 	});
+	document.getElementById("pageUrl").src = "https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=" + escape(wndow.location);
 </script><div class="layui-layer-move"></div>
 
 </body></html>
