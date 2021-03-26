@@ -215,11 +215,11 @@
 	});
 </script>
 <script>
+	document.getElementById("pageUrl").src = "https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=" + escape(window.location);
 	layer.open({
         content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font></span>'
 		,btn: '我知道了'
 	});
-	document.getElementById("pageUrl").src = "https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=" + escape(wndow.location);
 </script><div class="layui-layer-move"></div>
 
 </body></html>
