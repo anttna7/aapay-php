@@ -77,8 +77,8 @@ class Sign
         // 生成新的签名、验证传过来的签名
         $sign2 = $this->getSign($secret, $data);
         if ($sign != $sign2) {
-            //$this->error = '签名错误：' . $sign . '不等于' . $sign2;
-            $this->error = '签名错误';
+            $this->error = '签名错误：' . $sign . '不等于' . $sign2;
+            // $this->error = '签名错误';
             return false;
         }
         return true;

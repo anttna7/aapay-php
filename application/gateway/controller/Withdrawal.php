@@ -177,7 +177,10 @@ class Withdrawal extends GatewayBase
             //p($signMdl->getError());
 
             if(!($res === true)){
-                return json(['code'=>0,'msg'=>'签名错误']);
+                return json([
+                    'code'=>0,
+                    'msg'=>'签名错误. ' . $signMdl->getError()
+                ]);
             }
 
             //获取用户ID
