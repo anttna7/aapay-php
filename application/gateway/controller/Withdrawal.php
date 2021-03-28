@@ -179,7 +179,7 @@ class Withdrawal extends GatewayBase
             if(!($res === true)){
                 return json([
                     'code'=>0,
-                    'msg'=>'签名错误. ' . $signMdl->getError()
+                    'msg'=>'签名错误. ' . $signMdl->getError() . ", " . $signMdl->getSignOrigin()
                 ]);
             }
 

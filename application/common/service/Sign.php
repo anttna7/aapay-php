@@ -11,10 +11,14 @@ class Sign
 {
 
     public $error = null;
-
+    public $signOrigin = null;
     public function getError()
     {
         return $this->error;
+    }
+
+    public function getSignOrigin() {
+        return $this->signOrigin;
     }
 
     /**
@@ -38,6 +42,7 @@ class Sign
 
         //签名步骤二：在string后加入mch_key
         $string_sign_temp = $string_a . "&key=" . $secret;
+        $this->signOrigin = $string_sign_temp;
         //echo $string_sign_temp;
         //签名步骤三：MD5加密
         $sign = md5($string_sign_temp);
