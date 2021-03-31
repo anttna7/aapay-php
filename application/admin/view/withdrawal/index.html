@@ -110,17 +110,11 @@
 							<th>订单号</th>
 							<th>抢单码商</th>
 							<th>提现盘口</th>
-							<!--<th>提现金额</th>
-							<th>手续费</th>
-							<th>收款人姓名</th>
-							<th>到账类型</th>
-							<th>到账账号</th>-->
 							<th>收款人姓名</th>
 							<th>到账账号</th>
 							<th>提现金额</th>
 							<th>到账类型</th>
 							<th>手续费</th>
-
 							<th>提交时间</th>
 							<th>订单状态</th>
 							<th>操作</th>
@@ -132,24 +126,6 @@
 							<td>{$list.order_no}</td>
 							<td>{$list.merchants.name}</td>
 							<td>{$list.muser.name}</td>
-							<!--<td>{$list.amount|round=2}</td>
-							<td>{$list.fees|round=2}</td>
-							{if $list['is_api']==1}
-							<td>{:json_decode($list['account_info'],true)['name']}</td>
-							{else /}
-							<td>{$list.user_bank.account_name}</td>
-							{/if}
-							{if $list['is_api']==1}
-							<td>{if json_decode($list['account_info'],true)['bank_type']==2}银行卡{else /}支付宝{/if}</td>
-							{else /}
-							<td>{$list.user_bank.bank_type_str}</td>
-							{/if}
-							{if $list['is_api']==1}
-							<td>{:json_decode($list['account_info'],true)['account_number']}</td>
-							{else /}
-							<td>{$list.user_bank.account_number}</td>
-							{/if}-->
-
 							{if $list['is_api']==1}
 							<td>{:json_decode($list['account_info'],true)['name']}</td>
 							{else /}

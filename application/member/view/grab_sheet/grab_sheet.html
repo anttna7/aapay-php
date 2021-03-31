@@ -76,10 +76,23 @@
                     <td>{$list.amount|round=2}</td>
                     <td>{$list.SurplusMoney|round=2}</td>
                     <td>{$list.muser.name}</td>
+                    {if $list['is_api']==1}
+                    <td>{:json_decode($list['account_info'],true)['name']}</td>
+                    {else /}
                     <td>{$list.user_bank.account_name}</td>
+                    {/if}
+                    {if $list['is_api']==1}
+                    <td>{if json_decode($list['account_info'],true)['bank_type']==2}银行卡{else /}支付宝{/if}</td>
+                    {else /}
                     <td>{$list.user_bank.bank_type_str}</td>
-                    <td>{$list.user_bank.account_number}</td>
-                    <td>{$list.user_bank.banks.name}</td>
+                    {/if}
+                    {if $list['is_api']==1}
+                    <td>{:json_decode($list['account_info'],true)['account_number']}</td>
+                    {else /}
+                    <td>{$list.user_bank.account_number} {$list.user_bank.banks.name}</td>
+                    {/if}
+                    <td>{$list.amount|round=2}</td>
+            
                     <td>{$list.apply_time}</td>
                     <td><span class="blue">{$list.status_str}</span></td>
                    <!-- <td><span class="orange">{$list.status}</span></td>-->

@@ -195,6 +195,8 @@ class Withdrawal extends GatewayBase
                 return json(['code'=>0,'msg'=>'提现操作过于频繁，请一分钟后再尝试']);
             }
 
+            $data['create_time'] = time();
+            $data['update_time'] = time();
             //生成提现订单
             $res = model('UserWithdrawal')->creatWithdrawalOrder($data,$userId);
 
