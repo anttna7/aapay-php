@@ -1181,7 +1181,7 @@ class ReceivingAccount extends MemberBase
 
         $bool = Http::sendRequest($url, $postData);
         // zhuang
-        $bool = json_decode($bool, true);
+        $bool = json_decode($bool['msg'], true);
 
         if ($bool['code'] == 200) {
 
