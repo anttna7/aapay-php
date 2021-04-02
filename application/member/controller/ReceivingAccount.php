@@ -1182,14 +1182,14 @@ class ReceivingAccount extends MemberBase
         $bool = Http::sendRequest($url, $postData);
 
         // zhuang
-        $bool = json_decode($bool['msg'], true);
+        $bool = json_decode($bool, true);
 
         if ($bool['code'] == 200) {
 
             return json(['status' => 1, 'msg' => '创建成功', 'url' => $bool['url']]);
         }
 
-        return json(['status' => -1, 'msg' => $bool['msg'].",".$postData]);
+        return json(['status' => -1, 'msg' => $bool['msg']."---,".json_encode($postData)]);
     }
 
 
@@ -1253,7 +1253,7 @@ class ReceivingAccount extends MemberBase
         $bool = Http::sendRequest($url, $postData);
 
         // zhuang
-        $bool = json_decode($bool['msg'], true);
+        $bool = json_decode($bool, true);
 
         if ($bool['code'] == 200) {
             return json(['status' => 1, 'msg' => '创建成功', 'url' => $bool['url'],'key'=>123]);
