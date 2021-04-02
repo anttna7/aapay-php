@@ -311,6 +311,10 @@ class Index extends MemberBase
                     "path" => $baseDownload."banksms_latest.apk"
                 ],
                 [
+                    "name" => "支付宝微信通知栏监听",
+                    "path" => $baseDownload."newAlipayWechatNotice_latest.apk"
+                ],
+                [
                     "name" => "三方固码短信助手",
                     "path" => $baseDownload."ThirdSmsBankProject.apk"
                 ],
