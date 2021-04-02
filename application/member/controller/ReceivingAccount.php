@@ -1177,7 +1177,7 @@ class ReceivingAccount extends MemberBase
         $postData['receipt_name'] = $data['receipt_name'];
         $postData['merchant_id'] = $merchantId;
     
-        $url = url('index/unifiedorder', gatewayDomain) . '?format=json';
+        $url = url('index/unifiedorder', $gatewayDomain) . '?format=json';
 
         $bool = Http::sendRequest($url, $postData);
 
