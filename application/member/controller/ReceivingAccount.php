@@ -1177,10 +1177,9 @@ class ReceivingAccount extends MemberBase
         $postData['receipt_name'] = $data['receipt_name'];
         $postData['merchant_id'] = $merchantId;
     
-        $url = url('index/unifiedorder', $gatewayDomain) . '?format=json';
+        $url = url('gateway/index/unifiedorder') . '?format=json';
 
         $bool = Http::sendRequest($url, $postData);
-
         // zhuang
         $bool = json_decode($bool, true);
 
@@ -1189,7 +1188,7 @@ class ReceivingAccount extends MemberBase
             return json(['status' => 1, 'msg' => '创建成功', 'url' => $bool['url']]);
         }
 
-        return json(['status' => -1, 'msg' => $bool['msg']."---,".json_encode($postData)]);
+        return json(['status' => -1, 'msg' => $bool['msg'].",".json_encode($postData)]);
     }
 
 

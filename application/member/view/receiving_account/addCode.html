@@ -207,15 +207,13 @@ function ulImghtml(data){
 }
 
 function deqrcode(enid,url){
-    qrcode.decode(url);
     qrcode.callback = function (imgMsg) {
+        $(enid).val(imgMsg);
         if(imgMsg != 'error decoding QR Code'){
-            $(enid).val(imgMsg);
             code_url_change(enid);
         }
     };
+    qrcode.decode(url);
 }
-
-
 </script>
 

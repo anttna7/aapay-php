@@ -398,9 +398,9 @@ class Index extends GatewayBase
                 return json(['code' => 20003, 'msg' => '码商用户状态未审核']);
             }
         }
-        else {
-            return json(['code' => 20004, 'msg' => '未知的 orderStatus：'.$orderStatus]);
-        }
+        // else {
+        //    return json(['code' => 20004, 'msg' => '未知的 orderStatus：'.$orderStatus]);
+        // }
 
 
         //2：签名验证
