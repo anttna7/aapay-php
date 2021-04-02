@@ -1155,7 +1155,7 @@ class ReceivingAccount extends MemberBase
         //p($appid);
 
         $gatewayDomain = request()->domain();
-        $gatewayDomain = str_replace("opms", "opgw", gatewayDomain);
+        $gatewayDomain = str_replace("opms", "opgw", $gatewayDomain);
         // 类型
         $postData['pay_type'] = get_channels_type($data['channel_id']);
         $postData['appid'] = $setting['appid'];
