@@ -1511,6 +1511,23 @@ class ReceivingAccount extends MemberBase
                 }
             }
         }
+        // 识别二维码
+        if ($return['code'] == 1) {
+            $url = request()->domain().$return['data'][0]['img'];
+            $decodeData = [
+                'data' => $url
+            ];
+            // 调用草料二维码识别二维码信息
+            $decodeReturn = Http::sendRequest("https://cli.im/Api/Browser/deqr", $decodeData);
+            if ($decodeReturn['ret']) {
+                $respMsg = json_decode($decodeReturn['msg'], true);
+                $return['data'][0]['rawData'] = $respMsg['data']['RawData'];
+            }
+            else {
+                $return['data'][0]['msg'] = "Error QR Code.";
+            }
+            $return['data'][0]['fullUrl'] = $url;
+        }
         return json($return);
     }
 
