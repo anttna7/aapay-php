@@ -1524,6 +1524,7 @@ class ReceivingAccount extends MemberBase
                 $return['data'][0]['rawData'] = $respMsg['data']['RawData'];
             }
             else {
+                $return['code'] = 0;
                 $return['data'][0]['msg'] = "Error QR Code.";
             }
             $return['data'][0]['fullUrl'] = $url;
