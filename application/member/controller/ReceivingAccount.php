@@ -1662,7 +1662,10 @@ class ReceivingAccount extends MemberBase
 
         //修改二维码参数
         model('MerchantsAccountsSolidCode')->update($issetdata,['id'=> $postData['code_id'],'account_id' => $postData['account_id']]);
-
+        return json([
+            'code' => 1,
+            'msg' => 'success'
+        ]);
     }
 
 

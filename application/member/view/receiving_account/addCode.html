@@ -96,7 +96,7 @@ $(function(){
         // 保存數據
         for(var i=0;uploadedData && i<uploadedData.length;i++){
             var data = uploadedData[i];
-            code_url_change('qrcode-url-'+data[i]['id']);
+            code_url_change('#qrcode-url-'+data['id']);
         }
     })
 
@@ -163,7 +163,9 @@ function uploadCode(e){
                 uploadedData = response.data
                 //ulImghtml(response.data);
             }
-
+            else {
+                layer.alert(response.msg);
+            }
         }
     })
 }
@@ -186,7 +188,7 @@ function code_url_change(obj){
         success: function (res) {
             saved ++;
             if (res.code == 1) {
-                if (saved == uploadedData.length) {}
+                if (saved == uploadedData.length) {
                     window.parent.location.reload();
                     var index = parent.layer.getFrameIndex(window.name);
                     parent.layer.close(index);
