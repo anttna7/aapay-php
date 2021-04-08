@@ -65,6 +65,7 @@ class UserBase extends Base
     {
         $unitId = session('users.unit_id');
         $this->assign([
+            'user' => session('users'),
             'setting' => getVariable('setting',$unitId)
         ]);
     }

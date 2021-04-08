@@ -163,5 +163,4 @@ class Index extends UserBase
         return json(['code' => 0, 'msg' => 0]);
     }
 
-
 }
