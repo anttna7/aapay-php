@@ -174,7 +174,7 @@ class Index extends MemberBase
 
         $data = model('RechargeLog')
             ->where(['merchant_id' => session('merchants')['id']])
-            ->order('status asc, id desc')
+            ->order('id desc')
             ->paginate(10);
 
         $this->assign([

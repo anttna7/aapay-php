@@ -15,7 +15,7 @@ class Recharge extends UserBase
     {
         $data = model('RechargeLog')
             ->where(['merchant_id' => session('users.id')])
-            ->order('status asc, id desc')
+            ->order('id desc')
             ->paginate(10);
 
         $this->assign([
