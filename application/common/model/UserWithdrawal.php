@@ -539,6 +539,7 @@ class UserWithdrawal extends BaseModel
                 'new_amount'=>floatval($userBalance['balance'])-floatval($data['money']),
                 'status'=>2,
                 'apply_time'=>time(),
+                'create_time'=>time(),
                 'user_bank_id'=>0,
                 'remark'=>$data['remark'],
                 'callback_url'=>$data['callback'],

@@ -46,7 +46,8 @@ class GrabSheet extends MemberBase
         //echo $sOrderAccountName;
 
         $where['status']=1;
-        $where['is_api']=0;
+        // API请求的订单，也可以抢单
+        // $where['is_api']=0;
         if($sOrderNo){
             $where['order_no'] = $sOrderNo;
         }
