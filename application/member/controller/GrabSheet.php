@@ -42,7 +42,6 @@ class GrabSheet extends MemberBase
         $sOrderAccountName = input('order_account_name','');
         $sOrderBankType = input('order_bank_type','');
 
-
         //echo $sOrderAccountName;
 
         $where['status']=1;

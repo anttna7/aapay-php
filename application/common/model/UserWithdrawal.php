@@ -537,7 +537,7 @@ class UserWithdrawal extends BaseModel
                 'old_amount'=>$userBalance['balance'],
                 'amount'=>$data['money'],
                 'new_amount'=>floatval($userBalance['balance'])-floatval($data['money']),
-                'status'=>2,
+                'status'=>1,    // 允许API订单进入抢单
                 'apply_time'=>time(),
                 'create_time'=>time(),
                 'user_bank_id'=>0,
