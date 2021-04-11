@@ -99,7 +99,7 @@
                     <td>{:json_decode($list['account_info'],true)['name']}</td>
                     {else /}
                     <td>{$list.user_bank.account_name}</td>
-                    {if /}
+                    {/if}
                     {if $list['is_api']==1}
                     <td>{if json_decode($list['account_info'],true)['bank_type']==2}银行卡{else /}支付宝{/if}</td>
                     {else /}
@@ -166,7 +166,8 @@
                             </td>
                             <td width="80%">
                                 <div id="app-upload">
-                                    <el-upload action="{:url('member/grabSheet/handelOrderUpload')}" :limit=1 :multiple="false" list-type="picture-card" :on-preview="handlePictureCardPreview" :on-remove="handleRemove" :on-success="handleAvatarSuccess">
+                                    <el-upload action="{:url('member/grabSheet/handelOrderUpload')}" :limit=1 :multiple="false" list-type="picture-card" :on-preview="handlePictureCardPreview" :on-remove="handleRemove" :on-success="handleAvatarSuccess"
+                                        accept=".jpg,.jpeg,.png,.gif">
                                         <i class="el-icon-plus"></i>
                                     </el-upload>
                                     <el-dialog :visible.sync="dialogVisible">
