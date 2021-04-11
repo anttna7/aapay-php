@@ -358,7 +358,12 @@
 				data: balanceData,
 				success: function (res) {
 					//console.log(res);
-					message(res.msg);
+					if (res.code == 1) {
+						message(res.msg, 1, 'reload');
+					}
+					else {
+						message(res.msg, 2);
+					}
 				}
 			})
 		});
