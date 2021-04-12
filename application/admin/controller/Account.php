@@ -503,7 +503,8 @@ class Account extends AdminBase
             $res = $model->where('id', $postData['id'])->update(['switch' => $switch]);
             if ($res) {
                 $channelInfo = $model->where('id', $postData['id'])->find();
-
+                // 刷新缓存
+                model('Channels')->where(['id'=>$postData['id']])->cache('sqlChannelsList')->update(['switch' => $switch]);
                 // -----author xi 更新redis channel 池---------
                 $channelId = $postData['id'];
                 $action = ( $switch == 1 ) ? 'On' : 'Off';
