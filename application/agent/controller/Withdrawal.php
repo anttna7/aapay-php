@@ -37,7 +37,7 @@ class Withdrawal extends AgentBase
         }
         if($sOrderStime && $sOrderTtime){
             // $where['rob_time'] = $sOrderBankType;
-            $where['apply_time'] = ['between time',[$sOrderStime, $sOrderTtime]];
+            $where['create_time'] = ['between time',[$sOrderStime, $sOrderTtime]];
         }
 
         //实例化
