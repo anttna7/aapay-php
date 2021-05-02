@@ -68,7 +68,7 @@ class AgentsWithdrawal extends BaseModel
 
     public function getApplyTimeAttr($value, $data)
     {
-        return $data['apply_time'] ? date('Y-m-d H:i:s', $data['apply_time']) : '';
+        return $data['create_time'] ? date('Y-m-d H:i:s', $data['create_time']) : '';
     }
 
     public function getRobTimeAttr($value, $data)

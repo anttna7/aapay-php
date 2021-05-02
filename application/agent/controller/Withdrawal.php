@@ -190,7 +190,7 @@ class Withdrawal extends AgentBase
         }
         if($sOrderStime && $sOrderTtime){
             // $where['rob_time'] = $sOrderBankType;
-            $where['apply_time'] = ['between time',[$sOrderStime, $sOrderTtime]];
+            $where['create_time'] = ['between time',[$sOrderStime, $sOrderTtime]];
         }
         //p($where);
         //实例化
@@ -202,7 +202,7 @@ class Withdrawal extends AgentBase
 
 
         $coulumnName = [ '系统ID', '订单号', '提现前金额',  '提现金额','提现后金额','订单状态','接口手续费','申请时间','抢单码商','码商ID','上次抢单时间','抢单次数','提现账号','提现账号类型','收款人姓名','审核状态'];
-        $fieldName = [ 'id', 'order_no','old_amount', 'amount', 'new_amount', 'status_str','fees','apply_time', 'name@merchants','merchant_id','rob_time','rob_count', 'account_number@user_bank',  'bank_type_str','account_name@user_bank', 'review_str'];
+        $fieldName = [ 'id', 'order_no','old_amount', 'amount', 'new_amount', 'status_str','fees','create_time', 'name@merchants','merchant_id','rob_time','rob_count', 'account_number@user_bank',  'bank_type_str','account_name@user_bank', 'review_str'];
         $csvName = $csvName. date('Y-m-d').'.csv';
 
         Csv::downCsv($AgentsWithdrawal, $coulumnName, $fieldName,$csvName);
