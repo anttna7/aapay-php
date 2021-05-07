@@ -111,13 +111,22 @@
                     <td>{$list.user_bank.account_number} {$list.user_bank.banks.name}</td>
                     {/if}
                     <td>{$list.rob_time}</td>
-                    <td><span class="blue">{$list.status_str}</span></td>
+                    <td>
+                        <span class="blue">{$list.status_str}</span>
+                        {if in_array($list['status'],[3])}
+                        <span style="color:gray">凭证待审</span>
+                        {/if}
+                    </td>
                    <!-- <td><span class="orange">{$list.status}</span></td>-->
-                    {if condition="$list['status'] >= 3"}
-                    <td><a  order-id="{$list.id}"  href="javascript:void(0)"  class="qdbtn on">已处理</a><a order-id="{$list.id}" href="javascript:void(0)" class="qdbtn on get-this-order-info">查看</a></td>
-                    {else /}
-                    <td><a  order-id="{$list.id}" user-id="{$list.user_id}" href="javascript:void(0)"  class="qdbtn on mode-order-action-but">处理</a><a order-id="{$list.id}" href="javascript:void(0)" class="qdbtn on get-this-order-info">查看</a></td>
-                    {/if}
+                    <td>    
+                        {if in_array($list['status'],[2])}
+                        <a  order-id="{$list.id}" user-id="{$list.user_id}" href="javascript:void(0)"  class="qdbtn on mode-order-action-but">上传凭证</a>
+                        {/if}
+                        {if in_array($list['status'],[3])}
+                        <a  order-id="{$list.id}" user-id="{$list.user_id}" href="javascript:void(0)"  class="qdbtn on mode-order-action-but">重传凭证</a>
+                        {/if}
+                        <a order-id="{$list.id}" href="javascript:void(0)" class="qdbtn qdbtn2 get-this-order-info">查看详情</a>
+                    </td>
                 </tr>
                 {/volist}
             </table>
@@ -126,9 +135,6 @@
                 {$grabSheetList->render()}
             </nav>
         </div>
-
-
-
     </DIV>
 </div>
 

@@ -118,39 +118,11 @@ class MerchantsBalance extends BaseModel
                 $this->error = '更新码商余额失败';
                 return false;
             }
-            // //1，查找用户
-            // $banlanceInfo = $this->with('merchant')->where(['merchant_id' => $orderInfo['merchant_id']])->find();
-            // if (empty($banlanceInfo)) {
-            //     return false;
-            // }
-            // //给码商增加余额
-            // $updateData = [
-            //     'balance' => floatval($banlanceInfo['balance']) + $money,
-            //     'money' => (floatval($banlanceInfo['money']) + $money),
-            // ];
-            // //修改用户余额
-            // $res = $this->where(['merchant_id' => $orderInfo['merchant_id']])->inc('balance',$money)->inc('money',$money)->update();
-            // if ($res) {
-            //     //写入金额流水
-            //     $balances_records = [
-            //         'type' => 1,//增加
-            //         'scene' => 3,
-            //         'merchant_id' => $orderInfo['merchant_id'],
-            //         'descript' => '码商' . $banlanceInfo['merchant']['name'] . '(订单ID:' . $orderId . ')已打款，审核通过，增加余额',
-            //         'money' => $money,//变动金额
-            //         'before_money' => $banlanceInfo['balance'],
-            //         'after_money' => floatval($banlanceInfo['balance']) + $money,
-            //         'source_table' => 'user_withdrawal',
-            //         'data_id' => $orderId,
-            //         'create_time' => time()
-            //     ];
-            //     model('MerchantsBalanceRecords')->addData($balances_records);
-
-
-                //$this->operationBalance($banlanceInfo['merchant_id'],$money,'add',$balances_records);
 
             $updateData = [
                 'review' => 2,
+                'status' => 5,
+                'remark'      => '管理员审核通过['.$orderInfo['user_id'].']',
             ];
 
             //修改审核状态

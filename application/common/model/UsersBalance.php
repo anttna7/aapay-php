@@ -65,7 +65,7 @@ class UsersBalance extends BaseModel
      * @param int $isSplit     是否可以分开抢单 1是 0否
      * @return bool|int|string
      */
-    public function updateBalance($money,$userBankId,$bankType, $isSplit = 0){
+    public function withdrawalBalance($money,$userBankId,$bankType, $isSplit = 0){
 
         //登录信息
         $user = session('users');
@@ -118,7 +118,7 @@ class UsersBalance extends BaseModel
                 'rate' =>0,
                 'apply_time'=>time(),
                 'deal_time'=>'0',
-                'status'=>1,
+                'status'=>0,    // 需要进行审核
                 'is_notice'=>0,
                 'bank_type' =>$bankType,
                 'remark'=>'',

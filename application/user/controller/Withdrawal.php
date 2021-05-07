@@ -224,13 +224,6 @@ class Withdrawal extends UserBase
             return json(['code' => '0', 'msg' => '请选择提现收款账号']);
         }
 
-
-        //校检提现金额
-        $res = model('UsersBalance')->isWithdrawal($money);
-        if (!$res) {
-            return json(['code' => '0', 'msg' => model('UsersBalance')->getError()]);
-        }
-
         $ip = getIp();
         //获取绑定的ip
         $thisIp = model('UserWithdrawalIp')->where(['user_id' => session('users')['id'], 'status' => 1])->value('ip');
@@ -243,8 +236,14 @@ class Withdrawal extends UserBase
             return json(['code' => '0', 'msg' => '谷歌令牌错误']);
         }
 
+        //校检提现金额
+        $res = model('UsersBalance')->isWithdrawal($money);
+        if (!$res) {
+            return json(['code' => '0', 'msg' => model('UsersBalance')->getError()]);
+        }
+
         //修改用户账户信息,并生成订单
-        $res = model('UsersBalance')->updateBalance($money, $userBankId, $bankType, $is_split);
+        $res = model('UsersBalance')->withdrawalBalance($money, $userBankId, $bankType, $is_split);
 
         if ($res !== true) {
             return json(['code' => '0', 'msg' => $res]);
@@ -433,7 +432,22 @@ class Withdrawal extends UserBase
         }
         return json(['code' => 0, 'msg' => '操作错误']);
     }
+    /** ip白名单列表
+     * @author xi 2019/5/29 11:14
+     * @Note
+     * @return \think\response\View
+     */
+    public function userip(){
 
+        $list = model('UserWithdrawalIp')->where(['user_id' => session('users')['id']])->order('status asc,id desc')->paginate(10);
+
+        $view_data=[
+            'list'      =>  $list,
+        ];
+
+        //输出视图
+        return view('withdrawal/userip',$view_data);
+    }
     /** 提交申请提现IP
      * @return \think\response\Json
      * @throws \think\db\exception\DataNotFoundException
@@ -449,8 +463,8 @@ class Withdrawal extends UserBase
             return json(['code' => 0, 'msg' => '参数错误']);
         }
 
-        //删除以往IP
-        model('UserWithdrawalIp')->where(['user_id' => session('users')['id']])->delete();
+        // 删除以往IP， 不删除历史IP
+        // model('UserWithdrawalIp')->where(['user_id' => session('users')['id']])->delete();
 
         //插入数据
         model('UserWithdrawalIp')->insert([
@@ -463,6 +477,23 @@ class Withdrawal extends UserBase
 
 
         return json(['code' => 1, 'msg' => '成功提交申请，等待管理员审核']);
+
+    }
+
+    public function delWithdrawalIp()
+    {
+        $id = input('post.id', '');
+        if (!$id) {
+            return json(['code' => 0, 'msg' => '参数错误']);
+        }
+
+        // 删除以往IP， 不删除历史IP
+        model('UserWithdrawalIp')->where([
+            'user_id' => session('users')['id'],
+            "id" => $id])
+        ->delete();
+
+        return json(['code' => 1, 'msg' => '删除成功']);
 
     }
 

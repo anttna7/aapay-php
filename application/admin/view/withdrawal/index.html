@@ -146,23 +146,80 @@
 							<td>{$list.fees|round=2}</td>
 
 							<td>{if condition="!empty($list['apply_time'])"}{$list.apply_time}{else /}0{/if}</td>
-							<td><span class="{if condition="$list['status'] eq '3'"}green{else /}blue{/if}">{$list.status_str}</span>
+							<td nowrap style="text-align:center">
+                                <br>
+								{if in_array($list['status'],[0])}
+                                    <span class="blue">平台待审</span>
+                                {/if}
+                                {if in_array($list['status'],[1])}
+                                    <span class="blue">码商抢单</span>
+                                {/if}
+                                {if in_array($list['status'],[2])}
+                                    <span class="blue">码商待付</span>
+                                {/if}
+                                {if in_array($list['status'],[8])}
+                                    <span class="blue">平台待付</span>
+                                {/if}
+                                {if in_array($list['status'],[3])}
+                                    <span class="blue">支付中</span>
+                                {/if}
+                                {if in_array($list['status'],[4])}
+                                    <span class="blue">凭证待审</span>
+                                {/if}
+                                {if in_array($list['status'],[5])}
+                                    <span class="green">出金完成</span>
+                                {/if}
+                                {if in_array($list['status'],[6])}
+                                    <span style="color:gray">取消出金</span>
+                                {/if}
+                                <br>
+                                {if in_array($list['is_api'],[0])}
+                                    <span style="color:gray">后台提交</span>
+                                {/if}
+                                {if in_array($list['is_api'],[1])}
+                                    {if in_array($list['callback_status'],[1])}
+                                        <span class="blue">未回调</span>
+                                    {/if}
+                                    {if in_array($list['callback_status'],[2])}
+                                        <span class="green">已回调</span>
+                                    {/if} 
+                                    {if in_array($list['callback_status'],[3])}
+                                        <span class="red">回调失败</span>
+                                    {/if} 
+                                {/if}
+                                <!--                               
+                                <span class="{if condition="$list['status'] eq '3'"}green{else /}blue{/if}">{$list.status_str}</span>
 								<br/><span class="{if condition="$list['review'] eq '2'"}green {else /}blue{/if}">{$list.review_str}
+                                -->
 							</td>
 							<td>
-								<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 get-this-order-info">查看</a>
-								{if in_array($list['status'],[3,4])  && $list['review'] eq '1'}
-								<a href="javascript:void(0)" order-id="{$list.id}" class="qdbtn mr10 x-review">审核</a>
+								{if in_array($list['status'],[0])}
+                                    <a href="javascript:void(0)" order-id="{$list.id}" id="statusPermitEndeavour" class="qdbtn qdbtn2 mr10">码商抢单</a>
+                                    <a href="javascript:void(0)" order-id="{$list.id}" id="statusPlatformRemitting" class="qdbtn qdbtn2 mr10">平台接单</a>
+                                    <a href="javascript:void(0)" order-id="{$list.id}" id="statusCancelWithdrawal" class="qdbtn qdbtn1 mr10" data-target="#statusCancelWithDrawal_modal">取消提现</a>
 								{/if}
-								{if $list['status'] eq 2   && $list['review'] eq '1'}
-								<a order-id="{$list.id}" class="order-but-cancel qdbtn" href="javascript:void(0)">平台取消</a>
+                                {if in_array($list['status'],[1])}
+                                    <a href="javascript:void(0)" order-id="{$list.id}" id="statusForbidEndeavour" class="qdbtn qdbtn1 mr10">禁止抢单</a>
 								{/if}
+                                {if in_array($list['status'],[8])}
+                                    <a href="javascript:void(0)" order-id="{$list.id}" id="showUploadVoucherModal" class="qdbtn blue mr10">上传凭证</a>
+								{/if}
+                                {if in_array($list['status'],[3, 4])}
+								<a href="javascript:void(0)" order-id="{$list.id}" class="qdbtn mr10 x-review">凭证审核</a>
+								{/if}
+                                {if in_array($list['status'],[5, 6]) && in_array($list['is_api'],[1])}
+                                    <a href="javascript:void(0)" order-id="{$list.id}" class="qdbtn blue mr10 manualCallback">手动回调</a>
+								{/if}
+                                
+                                <!--
 								{if $list['status'] neq 6}
 								{if $list['status'] eq 1 || ($list['is_api']==1 && $list['review']==1)}
 								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminqueren" href="javascript:void(0)">平台确认</a>
-								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminbohui" href="javascript:void(0)">驳回</a>
+								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn red adminbohui" href="javascript:void(0)">已驳回</a>
 								{/if}
 								{/if}
+                                -->
+								<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 get-this-order-info">查看详情</a>
 							</td>
 						</tr>
 						<!--隐藏域-->
@@ -177,8 +234,209 @@
 			</DIV>
 		</div>
 
-<input type="hidden" id="set-order-id" value="0">
+        <div class="modal fade" id="statusCancelWithDrawal_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header modal-header1">
+						<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+						<h4 class="modal-title f16" >取消提现:</h4>
+					</div>
+					<div class="modal-body">
+                        <div class="pl30 pr30">取消提现后的订单将无法再次启用。</div>
+                        <div class="pl30 pr30">
+							<table width="100%" class="table01" id="appTable">
+								<tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">订单ID:</div>
+									</td>
+									<td><input type="text" id="statusCancelWithDrawal_orderid" name="statusCancelWithDrawal_orderid" readonly class="readonly">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">备注(<font class="red">*</font>):</div>
+									</td>
+									<td>
+                                        <textarea id="statusCancelWithDrawal_comment" name="statusCancelWithDrawal_comment" class="form-control form-control01" placeholder="请输入取消理由。"></textarea>
+                                        <div id="statusCancelWithDrawal_comment_tip" class="tip red"></div>
+                                    </td>
+								</tr>
+							</table>
+						</div>
+					</div>
+					<div class="modal-footer modal-footer1 clearfix">
+						<button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">关闭</button>
+						<span class="fr">
+						    <button type="button" id="statusCancelWithDrawal_modal_yes" class="btn btn-primary pl20 pr20">确认</button>
+						</span>
+					</div>
+				</div>
+			</div>
+		</div>
 
+        <div class="modal fade" id="uploadVoucher_modal" tabindex="-1" role="dialog" aria-labelledby="uploadVoucher_modal" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header modal-header1">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                        <h4 class="modal-title f16" >上传打款凭证<span style="margin-left:15px;color:#999;font-size:12px;">可点击空白关闭</span></h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="pl30 pr30">
+                            <div id="action_txt_red" style="color:red;"></div>
+                            <form action="{:url('admin/withdrawal/handelOrder')}" enctype="multipart/form-data" id="handelOrder-submit" method="post">
+                                <input id="mode-rder-action-order-id" name="order_id" type="hidden" />
+                                <input id="mode-rder-action-order-user-id" name="user_id" type="hidden" />
+                                {:token()}
+                            <table width="100%" class="table01">
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">订单ID:</div>
+									</td>
+									<td><input type="text" id="uploadVoucher_modal_orderid" name="uploadVoucher_modal_orderid" readonly class="readonly">
+									</td>
+								</tr>
+                                <tr>
+                                    <td class="v_t blue1">
+                                        <div class="pt5">处理备注</div>
+                                    </td>
+                                    <td width="80%">
+                                        <div class="form-group">
+                                            <textarea class="form-control" id="uploadVoucher_modal_comment" name="uploadVoucher_modal_comment" rows="4"></textarea>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="v_t blue1">
+                                        <div class="pt5">上传打款截图</div>
+                                    </td>
+                                    <td width="80%">
+                                        <div id="app-upload">
+                                            <el-upload action="{:url('admin/withdraw/uploadFileImage')}" :limit=1 :multiple="false" list-type="picture-card" :on-preview="handlePictureCardPreview" :on-remove="handleRemove" :on-success="handleAvatarSuccess"
+                                                accept=".jpg,.jpeg,.png,.gif">
+                                                <i class="el-icon-plus"></i>
+                                            </el-upload>
+                                            <el-dialog :visible.sync="dialogVisible">
+                                                <img width="100%" :src="dialogImageUrl" alt>
+                                            </el-dialog>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                                <input id="file-upload" type="hidden" value=""/>
+                            </form>
+                            <div style="text-align:center;">
+                                <button type="button" id="statusVoucherUploaded" style="width:30%;margin-right:10%;" class="btn btn-primary">确认已付款</button>
+                                <!--<button type="button" id="grab-orders-danger" style="width:30%;" class="btn btn-danger">取消抢单</button>-->
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal -->
+        </div>
+
+        <div class="modal fade" id="withdrawalInfo_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header modal-header1">
+						<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+						<h4 class="modal-title f16" >出金详情:</h4>
+					</div>
+					<div class="modal-body">
+                        <div class="pl30 pr30">请仔细查看出金详情后再进行进一步操作。</div>
+                        <div class="pl30 pr30">
+							<table width="100%" class="table01" id="appTable">
+								<tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">平台单号(ID)/外单号:</div>
+									</td>
+									<td id="withdrawalInfo_orderNo">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">商户昵称/ID:</div>
+									</td>
+									<td id="withdrawalInfo_user">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">出金金额/手续费:</div>
+									</td>
+									<td id="withdrawalInfo_money">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">请求方式:</div>
+									</td>
+									<td id="withdrawalInfo_requestType">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">收款账号:</div>
+									</td>
+									<td id="withdrawalInfo_account">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">出款信息:</div>
+									</td>
+									<td id="withdrawalInfo_withdrawaler">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">申请时间/打款时间:</div>
+									</td>
+									<td id="withdrawalInfo_time">
+									</td>
+								</tr>
+                                <tr>
+									<td class="v_t blue1 t_r">
+										<div class="pt5 ">备注:</div>
+									</td>
+									<td id="withdrawalInfo_remark">
+									</td>
+								</tr>
+							</table>
+						</div>
+                        <div class="pl30 pr30">
+                            <table width="100%" class="table01">
+                                <thead><tr>
+                                    <th>操作员</th>
+                                    <th>商户</th>
+                                    <th>码商</th>
+                                    <th>说明</th>
+                                </tr></thead>
+                                <tbody id="withdrawalInfo_recordsList">
+
+                                </tbody>
+                            </table>
+                        </div>
+					</div>
+					<div class="modal-footer modal-footer1 clearfix">
+                        <table width="100%"><tr>
+                            <td></td>
+                            <td>
+                                <button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">关闭</button>
+                                <span class="fr">
+                                    <button type="button" id="statusCancelWithDrawal_modal_yes" class="btn btn-primary pl20 pr20">确认</button>
+                                </span>
+                            </td>
+                        </tr></table>
+						
+					</div>
+				</div>
+			</div>
+		</div>
+
+        
+<input type="hidden" id="set-order-id" value="0">
 
 {/block}
 {block name="js"}
@@ -224,6 +482,51 @@ $(function() {
             };
             var Ctor = Vue.extend(MainDateSelect)
             new Ctor().$mount('#app-select-date')
+            var MainUpload = {
+                data() {
+                    return {
+                        dialogImageUrl: '',
+                        dialogVisible: false,
+                    };
+                },
+                methods: {
+                    handleAvatarSuccess(res, file) {
+                        //this.imageUrl = URL.createObjectURL(file.raw);
+                        //console.log(res);
+                        var thisVal = $('#file-upload').val();
+                        if(thisVal == null || thisVal == '' || thisVal=='0'){
+                            $('#file-upload').val(res.data.path);
+                        }else{
+                            $('#file-upload').val(thisVal + '|' + res.data.path);
+                        }
+                        //console.log($('#img-'+res.data.name).val());
+                    },
+                    handleRemove(file, fileList) {
+                        if(fileList['length']>0){
+                            var ves = '';
+                            for( var i = 0; i < fileList['length']; i++){
+                                ves += fileList[i]['response']['data']['path']+'|';
+                            }
+                            ves = ves.substr(0, ves.length - 1);
+                            console.log(ves);
+                            $('#file-upload').val(ves);
+                            //console.log(fileList); //console.log(fileList['length']); //console.log(ves);
+
+                        }else{
+                            $('#file-upload').val('');
+                        }
+
+                        //删除文件
+                        // removeImgs();
+                    },
+                    handlePictureCardPreview(file) {
+                        this.dialogImageUrl = file.url;
+                        this.dialogVisible = true;
+                    }
+                }
+            }
+            var Ctor = Vue.extend(MainUpload)
+            new Ctor().$mount('#app-upload')
         }
     });
 	//----------------------------------------------------
@@ -231,14 +534,254 @@ $(function() {
     //查看订单详情
     $(".get-this-order-info").click(function () {
         var order_id = $(this).attr('order-id');
-        thisOrderInfo(order_id);
+        layer.open({
+            type: 2,
+            title: '提现抢单详情',
+            shadeClose: true,
+            shade: false,
+            maxmin: true, //开启最大化最小化按钮
+            area: ['893px', '600px'],
+            content: "{:url('Withdraw/getOrderInfo')}"+"?id="+order_id
+        });
     });
-
+    // 显示上传凭证界面
+    $("#showUploadVoucherModal").click(function() {
+        var order_id = $(this).attr('order-id');
+        $("#uploadVoucher_modal").modal("show");
+        $("#uploadVoucher_modal_orderid").val(order_id);
+    });
+    // 确认已付款
+    $('#statusVoucherUploaded').click(function() {
+        var order_id = $('#uploadVoucher_modal_orderid').val();
+        var comment = $('#uploadVoucher_modal_comment').val();
+        var voucherImage = $('#file-upload').val();
+        
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，一旦点击确认已付款，订单将最终完成，并回调商户, 是否继续?' + order_id, '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    $.ajax({
+                        type: "POST",
+                        url: "{:url('Withdraw/statusVoucherUploaded')}",
+                        data: {
+                            id: order_id,
+                            comment: comment,
+                            voucher: voucherImage
+                        },
+                        dataType: "json",
+                        success: function (res) {
+                            var type = 2;
+                            if (res.code == 1) {
+                                type = 1;
+                                $("#showUploadVoucherModal").modal('hide');
+                            }
+                            message(res.msg,type, 'reload');
+                        },
+                        error: function (data) {
+                            console.log('statusPermitEndeavour->系统异常');
+                        }
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+    $(".showWithdrawalInfoModal").click(function() {
+        var order_id = $(this).attr('order-id');
+        // $("#statusCancelWithDrawal_comment_tip").innerText = "";
+        $("#withdrawalInfo_modal").modal("show");
+        // $("#statusCancelWithDrawal_orderid").val(order_id);
+    })
     //关闭modal框
     $("#order-but-close").click(function () {
         $("#get-order-info").modal('hide');
     });
-
+    // 补发通知
+    $(".manualCallback").click(function() {
+        var order_id = $(this).attr('order-id');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认将再次发送回调通知, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    $.ajax({
+                        type: "POST",
+                        url: "{:url('Withdraw/manualCallback')}",
+                        data: {id: order_id},
+                        dataType: "json",
+                        success: function (res) {
+                            var type = 2;
+                            if (res.code == 1) {
+                                type = 1;
+                                $("#get-order-info").modal('hide');
+                            }
+                            message(res.msg,type, 'reload');
+                        },
+                        error: function (data) {
+                            console.log('statusPermitEndeavour->系统异常');
+                        }
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+    // 允许码商抢单
+    $("#statusPermitEndeavour").click(function() {
+        var order_id = $(this).attr('order-id');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，允许码商抢单, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    $.ajax({
+                        type: "POST",
+                        url: "{:url('Withdraw/statusPermitEndeavour')}",
+                        data: {id: order_id},
+                        dataType: "json",
+                        success: function (res) {
+                            var type = 2;
+                            if (res.code == 1) {
+                                type = 1;
+                                $("#get-order-info").modal('hide');
+                            }
+                            message(res.msg,type, 'reload');
+                        },
+                        error: function (data) {
+                            console.log('statusPermitEndeavour->系统异常');
+                        }
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+    // 允许码商抢单
+    $("#statusForbidEndeavour").click(function() {
+        var order_id = $(this).attr('order-id');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，禁止码商抢单, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    $.ajax({
+                        type: "POST",
+                        url: "{:url('Withdraw/statusForbidEndeavour')}",
+                        data: {id: order_id},
+                        dataType: "json",
+                        success: function (res) {
+                            var type = 2;
+                            if (res.code == 1) {
+                                type = 1;
+                                $("#get-order-info").modal('hide');
+                            }
+                            message(res.msg,type, 'reload');
+                        },
+                        error: function (data) {
+                            console.log('statusForbidEndeavour->系统异常');
+                        }
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+    // 平台出款
+    $("#statusPlatformRemitting").click(function() {
+        var order_id = $(this).attr('order-id');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，将由平台直接打款, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    $.ajax({
+                        type: "POST",
+                        url: "{:url('Withdraw/statusPlatformRemitting')}",
+                        data: {id: order_id},
+                        dataType: "json",
+                        success: function (res) {
+                            var type = 2;
+                            if (res.code == 1) {
+                                type = 1;
+                                $("#get-order-info").modal('hide');
+                            }
+                            message(res.msg,type, 'reload');
+                        },
+                        error: function (data) {
+                            console.log('statusPlatformRemitting->系统异常');
+                        }
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+    
+    // 取消抢单界面
+    $("#statusCancelWithDrawal").click(function() {
+        var order_id = $(this).attr('order-id');
+        $("#statusCancelWithDrawal_comment_tip").innerText = "";
+        $("#statusCancelWithDrawal_modal").modal("show");
+        $("#statusCancelWithDrawal_orderid").val(order_id);
+    });
+    // 取消抢单确认
+    $("#statusCancelWithDrawal_modal_yes").click(function() {
+        if ($("#statusCancelWithDrawal_comment").val().length == 0) {
+            $("#statusCancelWithDrawal_comment_tip").innerText = "备注信息必填！";
+            return false;
+        }
+        $.ajax({
+            type: "POST",
+            url: "{:url('Withdraw/statusCancelWithDrawal')}",
+            data: {
+                id: $("#statusCancelWithDrawal_orderid").val(),
+                comment: $("#statusCancelWithDrawal_comment").val()
+            },
+            dataType: "json",
+            success: function (res) {
+                var type = 2;
+                if (res.code == 1) {
+                    type = 1;
+                    $("#statusCancelWithDrawal_modal").modal("hide");
+                }
+                message(res.msg,type,'reload');
+            },
+            error: function (data) {
+                console.log('adminWithdrawalOrder->系统异常');
+            }
+        })
+    });
     //取消码商抢单
 	$('.order-but-cancel').click(function(){
         var order_id = $(this).attr('order-id');
@@ -407,43 +950,24 @@ function adminWithdrawalOrderbh(order_id,callback){
     })
 }
 
-/**
- * 获取订单信息
- * @param order_id
- */
-function thisOrderInfo(order_id){
-
-    //iframe窗
-    layer.open({
-        type: 2,
-        title: '提现抢单详情',
-        shadeClose: true,
-        shade: false,
-        maxmin: true, //开启最大化最小化按钮
-        area: ['893px', '600px'],
-        content: "{:url('Withdraw/getOrderInfo')}"+"?id="+order_id
-    });
-}
-
-
-	function review(order_id){
-        $.ajax({
-            type: "POST",
-            url: "{:url('Withdraw/orderReview')}",
-            data: {id: order_id},
-            dataType: "json",
-            success: function (res) {
-				if (res.code == 1) {
-					message(res.msg, 1, 'reload');
-					return false;
-				}
-				message(res.msg, 2);
-            },
-            error: function (data) {
-                console.log('orderInfo->系统异常');
+function review(order_id){
+    $.ajax({
+        type: "POST",
+        url: "{:url('Withdraw/orderReview')}",
+        data: {id: order_id},
+        dataType: "json",
+        success: function (res) {
+            if (res.code == 1) {
+                message(res.msg, 1, 'reload');
+                return false;
             }
-        })
-	}
+            message(res.msg, 2);
+        },
+        error: function (data) {
+            console.log('orderInfo->系统异常');
+        }
+    })
+}
 
 </script>
 {/block}

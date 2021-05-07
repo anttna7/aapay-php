@@ -224,7 +224,256 @@ class Withdraw extends AdminBase
         }
         return json(['code'=>0,'msg'=>'参数错误']);
     }
+    
+    /**
+     * @Note 允许会员抢单
+     * @return \think\response\Json
+     */
+    public function statusPermitEndeavour(){
+        if (request()->isPost()) {
+            $postData = input('post.','');
+            $unitId = session('admin.unit_id');
+            $operator = session('admin.id');
 
+            $orderId = $postData['id'];
+
+            //验证
+            $result = $this->validate($postData,'WithdrawValidate.id');
+            if( $result != 1 ){
+                return json(['code'=>-1,'msg'=>$result]);
+            }
+
+            $record = model('UserWithdrawal')->where(["id" => $orderId])->find();
+            if (!$record) {
+                return json(['code'=>-1, 'msg'=>'订单不存在。']);
+            }
+            if ($record['unit_id'] != $unitId) {
+                return json(['code'=>-1, 'msg'=>'无权操作。'.$unitId.", " . $record['unit_id']]);
+            }
+            $merchant_id = $record['merchant_id'];
+            $remark = "平台操作：允许码商抢单。[" . $operator . "]";
+            // 更新订单
+            $updata = [
+                'remark'      => $remark,
+                'merchant_id' => 0,
+                'status' => UserWithdrawal::STATUS_MEMBER_WITHDRAWAL,
+            ];
+            $res = model('UserWithdrawal')->where(['id'=>$orderId,'status'=>['in', '0']])->update($updata);
+
+            if($res){
+                // 插入抢单操作记录
+                $addData['user_id'] = $record['user_id'];
+                $addData['merchant_id'] = 0;
+                $addData['withdrawal_id'] = $orderId;
+                $addData['remark'] = $remark;
+                model('UserWithdrawalRecords')->addRecord($addData);
+            }
+
+            if($res){
+                addAdminLog('抢单管理-允许抢单，订单ID：' . $orderId, 'action'); // 日志
+                return json(['code'=>1,'msg'=>'设置允许抢单成功']);
+            }
+            return json(['code'=>0,'msg'=>'参数错误']);
+        }
+        return json(['code'=>0,'msg'=>'参数错误']);
+    }
+    /**
+     * @Note 禁止会员抢单
+     * @return \think\response\Json
+     */
+    public function statusForbidEndeavour(){
+        if (request()->isPost()) {
+            $postData = input('post.','');
+            $unitId = session('admin.unit_id');
+            $operator = session('admin.id');
+
+            $orderId = $postData['id'];
+
+            //验证
+            $result = $this->validate($postData,'WithdrawValidate.id');
+            if( $result != 1 ){
+                return json(['code'=>-1,'msg'=>$result]);
+            }
+
+            $record = model('UserWithdrawal')->where(["id" => $orderId])->find();
+            if (!$record) {
+                return json(['code'=>-1, 'msg'=>'订单不存在。']);
+            }
+            if ($record['unit_id'] != $unitId) {
+                return json(['code'=>-1, 'msg'=>'无权操作。'.$unitId.", " . $record['unit_id']]);
+            }
+            $merchant_id = $record['merchant_id'];
+            $remark = "平台操作：禁止码商抢单。[" . $operator . "]";
+            // 更新订单
+            $updata = [
+                'remark'      => $remark,
+                'merchant_id' => 0,
+                'status' => UserWithdrawal::STATUS_UNAUDIT,
+            ];
+            $res = model('UserWithdrawal')->where(['id'=>$orderId,'status'=>['in', '1']])->update($updata);
+
+            if($res){
+                // 插入抢单操作记录
+                $addData['user_id'] = $record['user_id'];
+                $addData['merchant_id'] = 0;
+                $addData['withdrawal_id'] = $orderId;
+                $addData['remark'] = $remark;
+                model('UserWithdrawalRecords')->addRecord($addData);
+            }
+
+            if($res){
+                addAdminLog('抢单管理-禁止抢单，订单ID：' . $orderId, 'action'); // 日志
+                return json(['code'=>1,'msg'=>'设置禁止抢单成功']);
+            }
+            return json(['code'=>0,'msg'=>'参数错误']);
+        }
+        return json(['code'=>0,'msg'=>'参数错误']);
+    }
+    /**
+     * @Note 由平台直接出款
+     * @return \think\response\Json
+     */
+    public function statusPlatformRemitting(){
+        if (request()->isPost()) {
+            $postData = input('post.','');
+            $unitId = session('admin.unit_id');
+            $operator = session('admin.id');
+
+            $orderId = $postData['id'];
+
+            //验证
+            $result = $this->validate($postData,'WithdrawValidate.id');
+            if( $result != 1 ){
+                return json(['code'=>-1,'msg'=>$result]);
+            }
+
+            $record = model('UserWithdrawal')->where(["id" => $orderId])->find();
+            if (!$record) {
+                return json(['code'=>-1, 'msg'=>'订单不存在。']);
+            }
+            if ($record['unit_id'] != $unitId) {
+                return json(['code'=>-1, 'msg'=>'无权操作。'.$unitId.", " . $record['unit_id']]);
+            }
+            $merchant_id = $record['merchant_id'];
+            $remark = "平台操作：禁止码商抢单。[" . $operator . "]";
+            // 更新订单
+            $updata = [
+                'remark'      => $remark,
+                'merchant_id' => 0,
+                'status' => UserWithdrawal::STATUS_PLATFORM_REMITTING,
+            ];
+            $res = model('UserWithdrawal')->where(['id'=>$orderId,'status'=>['in', '0']])->update($updata);
+
+            if($res){
+                // 插入抢单操作记录
+                $addData['user_id'] = $record['user_id'];
+                $addData['merchant_id'] = 0;
+                $addData['withdrawal_id'] = $orderId;
+                $addData['remark'] = $remark;
+                model('UserWithdrawalRecords')->addRecord($addData);
+            }
+
+            if($res){
+                addAdminLog('抢单管理-禁止抢单，订单ID：' . $orderId, 'action'); // 日志
+                return json(['code'=>1,'msg'=>'设置禁止抢单成功']);
+            }
+            return json(['code'=>0,'msg'=>'参数错误']);
+        }
+        return json(['code'=>0,'msg'=>'参数错误']);
+    }
+    /**
+     * @Note 取消提现订单
+     * @param id    提现订单ID
+     * @param comment    备注信息
+     * @return \think\response\Json
+     */
+    public function statusCancelWithdrawal(){
+        if (request()->isPost()) {
+            $postData = input('post.','');
+            $orderId = $postData["id"];
+            $comment = trim($postData["comment"]);
+
+            $unitId = session('admin.unit_id');
+            $operator = session('admin.id');
+
+            if (empty($comment)) {
+                return json(['code'=>-1, 'msg'=>'备注信息不能为空。']);
+            }
+
+            //验证
+            $result = $this->validate($postData,'WithdrawValidate.id');
+            if( $result != 1 ){
+                return json(['code'=>-1,'msg'=>$result]);
+            }
+
+            $res = model('UserWithdrawal')->statusCancelWithdrawal($operator, $unitId, $orderId, $comment);
+
+            return json($res);
+        }
+        return json(['code'=>0,'msg'=>'参数错误']);
+    }
+    /**
+     * @Note 上传凭证确认
+     * @param id    提现订单ID
+     * @param comment    备注信息
+     * @return \think\response\Json
+     */
+    public function statusVoucherUploaded(){
+        if (request()->isPost()) {
+            $postData = input('post.','');
+            $orderId = $postData["id"];
+            $comment = trim($postData["comment"]);
+            $voucher = trim($postData["voucher"]);  // 凭证信息
+            
+            $unitId = session('admin.unit_id');
+            $operator = session('admin.id');
+
+            if (empty($comment)) {
+                return json(['code'=>-1, 'msg'=>'备注信息不能为空。']);
+            }
+            if (empty($voucher)) {
+                return json(['code'=>-1, 'msg'=>'必须上传出款凭证图片。']);
+            }
+
+            //验证
+            $result = $this->validate($postData,'WithdrawValidate.id');
+            if( $result != 1 ){
+                return json(['code'=>-1,'msg'=>$result]);
+            }
+            
+            $orderInfo = model('UserWithdrawal')->where(["id" => $orderId])->find();
+            if (!$orderInfo) {
+                return json(['code'=>-1,'msg'=>'订单不存在。'.$orderId.json_encode($orderInfo)]);
+            }
+            if ($orderInfo['unit_id'] != $unitId) {
+                return json(['code'=>-1,'msg'=>'只能出款当前分站的申请。']);
+            }
+
+            // 只有在平台接单状态下才可以上传凭证
+            if ($orderInfo['status'] != 8) {
+                return json(['code'=>-1,'msg'=>'当前订单状态不符。']);
+            }
+
+            //写入抢单操作记录
+            $addData['user_id'] = $operator;
+            $addData['id'] = $orderId;
+            $res = model('UserWithdrawal')->adminUploadVouher($addData);
+
+            if($res){
+                addAdminLog('抢单管理-平台出款完成，id：' . $postData['id'], 'action');
+
+                //回调接口
+                $orderInfo = model('UserWithdrawal')->where(['id'=>$postData['id']])->find();
+                if($orderInfo['is_api']==1){
+                    $this->callback($orderInfo,true);
+                }
+
+                return json(['code'=>1,'msg'=>'打款审核成功']);
+            }
+            return json(['code'=>0,'msg'=>'打款审核失败']);
+        }
+        return json(['code'=>0,'msg'=>'参数错误']);
+    }
     /**
      * @author xi 2019/1/24 18:21 AA支付 <8*5·8887906@qq.com>
      * @Note 查看订单详情
@@ -275,6 +524,55 @@ class Withdraw extends AdminBase
 
     }
 
+        /**
+     * @author xi 2019/1/24 18:21 AA支付 <8*5·8887906@qq.com>
+     * @Note 查看订单详情
+     * @return \think\response\Json
+     */
+    public function getOrderInfoJson(){
+        if (request()->isGet()) {
+            $postData = input('get.','');
+
+            //验证
+            $result = $this->validate($postData,'WithdrawValidate.id');
+            if( $result != 1 ){
+                return json(['code'=>-1,'msg'=>$result]);
+            }
+
+            //查看订单详情
+            $thisInfo = UserWithdrawal::with('userBank.banks,muser,merchants')
+                ->find($postData['id']);
+
+            $bankType = config('dictionary')['bank_type'];
+            if(isset($thisInfo->user_bank->bank_type) && isset($bankType[$thisInfo->user_bank->bank_type])){
+                $thisInfo->user_bank->bank_type_str = $bankType[$thisInfo->user_bank->bank_type];
+            }
+            if($thisInfo->images){
+                $imagesArray = explode('|',$thisInfo->images);
+                $images='';
+                foreach($imagesArray as $k=>$v){
+                    $images.='<a href="'.$v.'" target="_blank"><img width="50px" src="'.$v.'" alt=""></a>';
+                }
+                $thisInfo->images = $images;
+            }
+            //dump($thisInfo->toArray());die;
+
+            $actionList = model('UserWithdrawalRecords')::with('merchant,user')
+                ->where(['withdrawal_id'=>$postData['id']])
+               // ->fetchSql(true)
+                ->select();
+            //p($actionList);
+            $view_data=[
+                'thisInfo'      =>  $thisInfo,
+                'actionList'    =>  $actionList,
+                'bankList'      => model('Banks')->select(),
+            ];
+
+            //输出视图
+            return json(['code'=>1, 'msg'=>$view_data]);
+        }
+
+    }
     /**
      * @author xi 2019/1/24 18:27 AA支付 <8*5·8887`906@qq.com>
      * @Note 审核打款
@@ -294,9 +592,12 @@ class Withdraw extends AdminBase
             $res = model('MerchantsBalance')->review($postData['id']);
             if($res){
                 addAdminLog('抢单管理-审核通过，id：' . $postData['id'], 'action');
+                $orderInfo = model('UserWithdrawal')->where(['id'=>$postData['id']])->find();
+                if($orderInfo['is_api']==1){
+                    $this->callback($orderInfo,true);
+                }
                 return json(['code'=>1,'msg'=>'打款审核成功']);
             }
-
             return json(['code'=>0,'msg'=> model('MerchantsBalance')->getError()]);
         }
     }
@@ -362,21 +663,46 @@ class Withdraw extends AdminBase
             if ($result != 1) {
                 return json(['code' => -1, 'msg' => $result]);
             }
-
             $orderInfo = model('UserWithdrawal')->where(['id'=>$postData['id']])->find();
             $res = model('UserWithdrawal')->delOrderApi($orderInfo['order_no'],$orderInfo['user_id']);
-
+            
             //回调接口
             if($orderInfo['is_api']==1){
-
                 $this->callback($orderInfo,false);
             }
 
             return json($res);
         }
     }
+    
+    /**
+     * @author xi 2019/3/6 13:37
+     * @Note    补发通知
+     * @return \think\response\Json
+     */
+    public function manualCallback(){
+        if (request()->isPost()) {
+            $postData = input('post.', '');
 
+            //验证
+            $result = $this->validate($postData, 'WithdrawValidate.id');
+            if ($result != 1) {
+                return json(['code' => -1, 'msg' => $result]);
+            }
 
+            $orderInfo = model('UserWithdrawal')->where(['id'=>$postData['id']])->find();
+            $unitId = session('admin.unit_id');
+            if ($orderInfo['unit_id'] != $unitId) {
+                return json(['code' => -1, 'msg' => "无权操作此订单。"]);
+            }
+            //回调接口
+            if($orderInfo['is_api']==1){
+                $this->callback($orderInfo,false);
+            }
+
+            return json($res);
+        }
+    }
     /** 平台回调提现qpi
      * @author xi 2019/4/3 15:11
      * @Note
@@ -393,27 +719,7 @@ class Withdraw extends AdminBase
         if(!$userInfo){
             return false;
         }
-
-        //获取
-        $accountInfo = model('UserBanks')->where(['id'=>$orderInfo['user_bank_id'],'user_id'=>$orderInfo['user_id']])->find();
-
-        $app_key = $userInfo['mch_key'];
-        $data =[
-            'appid' => $userInfo['mch_id'],
-            'order_no' => $orderInfo['order_no'],
-            'out_trade_no' => $orderInfo['out_trade_no'],
-            'account' => $accountInfo['account_number'],
-            'bank_type' => $accountInfo['bank_type'] == 2 ? '银行卡':'支付宝',
-            'money' => sprintf("%.2f",$orderInfo['amount']),
-        ];
-        $data['sign'] = (new Sign())->getSign($app_key, $data);
-        $return = [
-            'code' => $is==true ? 1 : 0,// 成功 0 驳回
-            'msg' => $is==true ? '平台确认提现订单' : '平台驳回提现订单',// 成功 0 驳回
-            'data' => $data,// 成功 0 驳回
-        ];
-
-        Http::sendRequest($orderInfo['callback_url'], $return);
+        return model("UserWithdrawal")->callback($orderInfo["id"]);
     }
 
     /** 审核ip提现白名单列表
@@ -535,4 +841,42 @@ class Withdraw extends AdminBase
         }
     }
 
+    /**
+     * 上传图片
+     * @return \think\response\Json
+     */
+    public function uploadFileImage(){
+
+        $files = request()->file('file');
+        if (empty($files)) {
+            return json(['code' => 0, 'msg' => '没有获取到上传文件']);
+        }
+
+        $setting = getVariable('setting',$this->merchants['unit_id']);
+
+        if(isset($setting['uploadTpye']) && $setting['uploadTpye'] == 1){
+            //获取模块名称
+            $model = strtolower(request()->module());
+            //获取登录id
+            $userId = $this->merchants;
+            //获取本地上传文件路径
+            $filePath = $files->getInfo()['tmp_name'];
+            //七牛云上传
+            $result = (new Qiniu())->qiniuUpload($filePath,$model,$userId);
+        } else if( isset($setting['uploadTpye']) && $setting['uploadTpye'] == 2 ){
+            //获取模块名称
+            $model = strtolower(request()->module());
+            //获取登录id
+            $userId = $this->merchants;
+            //获取本地上传文件路径
+            $filePath = $files->getInfo();
+            //阿里云上传
+            $result = (new AlipayOss())->oss_uploadImage($filePath, $model, $userId);
+        } else {
+            $img['file'] = $files->getInfo();
+            $result = uploadImgs($img);
+        }
+
+        return json($result);
+    }
 }

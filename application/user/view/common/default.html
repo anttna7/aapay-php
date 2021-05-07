@@ -48,6 +48,7 @@
 			<ul id="member" toggle="off" class="nav nav-list collapse secondmenu" >
 				<li><a id="user_withdrawal_index" href="{:url('user/withdrawal/index')}"><span>全额抢单列表</span></a></li>
 				<li><a id="user_withdrawal_indexsplit" href="{:url('user/withdrawal/indexSplit')}"><span>分发抢单列表</span></a></li>
+				<li><a id="user_withdrawal_index" href="{:url('user/withdrawal/userIp')}"><span>IP白名单</span></a></li>
 			</ul>
 		</li>
 		<li><a href="{:url('user/recharge/index')}"><i class="glyphicon glyphicon-open"></i> <span>充值记录</span></a></li>
@@ -82,9 +83,10 @@
 
 </body>
 {/block}
-
+{block name="injs"}
 <script src="_PUBLICSTATIC_/js/jquery.min.js"></script>
 <script src="_PUBLICSTATIC_/js/bootstrap.min.js"></script>
+<script src="_STATIC_/js/echarts.min.js"></script>
 <script src="_PUBLICSTATIC_/js/common.js"></script>
 <!--element js-->
 <script src="_PUBLICSTATIC_/vue/vue.js"></script>
@@ -92,7 +94,7 @@
 <!--element js-->
 <!--layer-->
 <script src="_PUBLICSTATIC_/layer/layer.js"></script>
-<!--layer-->
+
 <script>
 	var myAuto = document.getElementById('myaudio');
 	$(function(){
@@ -132,6 +134,7 @@
 	}
 
 </script>
+{/block}
 {block name="js"}{/block}
 <script src="_PUBLICSTATIC_/js/jquery.cookie.js"></script>
 

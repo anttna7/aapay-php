@@ -50,6 +50,7 @@ class Events
         $message = json_decode($messages, true);
         // 暂时不做此强制限定 TODO： 未来限定必须要版本和应用信息
         if (empty($message) || !isset($message['type']) || !isset($message['version']) || !isset($message['appname'])) {
+            
             Log::write("接受参数不完整。".json_encode($message), 'alert');
             // Gateway::sendToClient($client_id, json_encode(array(
             //     'type' => "Unknown",
@@ -231,6 +232,7 @@ class Events
      */
     public static function onWorkerStart($businessWorker)
     {
+        Log::write("Socket event onWorkerStart:::", "ERROR");
         // 调用Redis模型
         $redis = RedisService::getInstance();
         if (RedisService::$status !== true) {
@@ -241,12 +243,12 @@ class Events
 
         // 只在id编号为0的进程上设置定时器，其它1、2、3号进程不设置定时器
         if ($businessWorker->id === 0) {
-            // 定时器1
+            // 定时器1，检查在线状态
             Timer::add(20, function () {
                 self::checkOnline();
             });
 
-            // 定时器2
+            // 定时器2，检查待回调订单，自动回调
             Timer::add(5, function () {
                 self::callbank();
             });
@@ -262,16 +264,21 @@ class Events
                 self::closeAccount();
             });
 
-            // 定时器4
+            // 定时器4，支付订单超时
             Timer::add(120, function () {
                 self::payOrderTimeOut();
             });
 
-            // 定时器5
+            // 定时器5，手动补单后继续回调
             Timer::add(60, function () {
+                Log::write("makeUpOrderCallback:::", "DEBUG");
                 self::makeUpOrderCallback();
             });
-
+            // 代付订单回调
+            Timer::add(5, function() {
+                Log::write("remittingNotify:::", "ERROR");
+                self::remittingNotify();
+            });
             // 定时器5
             //Timer::add(60, function () {
             //    self::obtainDotWormResultNumber();
@@ -461,10 +468,37 @@ class Events
 
         if (!empty($data)) {
             foreach ($data as $k => $v) {
+                // 上游已回调
                 if (!empty($v['callback_ip'])) {
                     $bool = (new Service())->callBackOne($v['order_no']);
                 }
 //                print_r($bool);
+            }
+        }
+    }
+
+    /**
+     * 代付订单回调
+     * AA支付 <858887**906@qq.com>
+     */
+    public static function remittingNotify()
+    {
+        Log::write("remittingNotify callback:::", 'debug'); 
+        //查找所有免签通道，以及跑分固码 sign=0 and sign=2
+        $data = model('UserWithdrawal')
+            ->field('id')
+            ->where('callback_status', '=', 1)
+            ->where('callback_count', '<', 3) 
+            ->where('callback_url', '<>', '')
+            ->where('status', 'in', [5, 6])
+            ->limit(0, 30)
+            ->select();
+
+        if (!empty($data)) {
+            foreach ($data as $k => $v) {
+                Log::write("callback:::".$v['id'], 'debug'); 
+                $bool = model('UserWithdrawal')->callBack($v['id']);
+                Log::write("callback:::".$v['id'].":".$bool, 'debug'); 
             }
         }
     }

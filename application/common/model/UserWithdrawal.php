@@ -9,6 +9,9 @@ use app\common\model\BaseModel;
 use traits\model\SoftDelete;
 use think\Paginator;
 use app\common\service\Account;
+use app\common\service\Sign;
+use lib\Http;
+use Think\Log;
 
 class UserWithdrawal extends BaseModel
 {
@@ -16,6 +19,27 @@ class UserWithdrawal extends BaseModel
     use SoftDelete;
     protected $deleteTime = 'delete_time';
 
+    const STATUS_UNAUDIT = 0;   // 待审核，提现订单的初始状态
+    const STATUS_MEMBER_WITHDRAWAL = 1; // 允许码商抢单
+    const STATUS_MEMBER_REMITTING = 2;  // 码商待出
+    const STATUS_PLATFORM_REMITTING = 8;  // 平台待出
+    const STATUS_CHECKING = 3;  // 码商支付完成，等待平台确认
+    const STATUS_CHECKED = 4;   // 平台确认下发，或平台下发完成
+    const STATUS_CANCELED = 6;  // 订单已取消
+    const STATUS_FINISHED = 5;  // 订单完成
+    const STATUS_DISPUTE = 7;   // 存在争议的订单
+
+    const STATUS_MESSAGE = [
+        UserWithdrawal::STATUS_UNAUDIT => "待审核",
+        UserWithdrawal::STATUS_MEMBER_WITHDRAWAL => "待抢单",
+        UserWithdrawal::STATUS_PLATFORM_REMITTING => "平台待出",
+        UserWithdrawal::STATUS_MEMBER_REMITTING => "码商待出",
+        UserWithdrawal::STATUS_CHECKING => "待确认",
+        UserWithdrawal::STATUS_CHECKED => "已确认",
+        UserWithdrawal::STATUS_CANCELED => "已取消",
+        UserWithdrawal::STATUS_FINISHED => "已完成",
+        UserWithdrawal::STATUS_DISPUTE => "争议单"
+    ];
    // protected $insert = ['create_time' => time()];
    // protected $update = ['update_time' => time()];
     /**
@@ -271,7 +295,7 @@ class UserWithdrawal extends BaseModel
             $updata['images'] = $data['images'];
         }
 
-        $res = $this->where(['merchant_id'=>$merchants['id'],'status'=>2])->Id($data['id'])->update($updata);
+        $res = $this->where(['merchant_id'=>$merchants['id'],'status'=>['in', '2, 3']])->Id($data['id'])->update($updata);
 
         if($res){
             return true;
@@ -455,6 +479,38 @@ class UserWithdrawal extends BaseModel
         return false;
     }
 
+    /**管理员上传出金凭证，直接通过
+     * @author xi 2019/1/17 11:01
+     * @Note
+     * @param $data
+     * @return bool
+     */
+    public function adminUploadVouher($data){
+
+        //修改订单绑定的码商id merchant_id=0
+        //组装数据
+        $updata = [
+           // 'remark'      => $data['remark'],
+            'remark'      => '平台出款完成(ID：'.$data['user_id'].')',
+            'merchant_id' => 0,
+            'status' => 5,
+            'review' => 2
+        ];
+
+        $res = $this->where(['id'=>$data['id'],'status'=>['in', '8']])->update($updata);
+
+        if($res){
+            //插入抢单操作记录
+            $addData['user_id'] = $data['user_id'];
+            $addData['merchant_id'] = $data['merchant_id'];
+            $addData['withdrawal_id'] = $data['id'];
+            $addData['remark'] = '平台出款完成（ID:'.$data['user_id'].'）抢单';
+            model('UserWithdrawalRecords')->addRecord($addData);
+            return true;
+        }
+        return false;
+    }
+
     /**
      * @author LvGang
      * @Note   修改状态
@@ -537,7 +593,7 @@ class UserWithdrawal extends BaseModel
                 'old_amount'=>$userBalance['balance'],
                 'amount'=>$data['money'],
                 'new_amount'=>floatval($userBalance['balance'])-floatval($data['money']),
-                'status'=>1,    // 允许API订单进入抢单
+                'status'=>0,   
                 'apply_time'=>time(),
                 'create_time'=>time(),
                 'user_bank_id'=>0,
@@ -593,6 +649,84 @@ class UserWithdrawal extends BaseModel
             return ['code'=>0,'msg'=>$e->getMessage()];
         }
 
+    }
+    /**取消订单
+     * 
+     */
+    public function statusCancelWithdrawal($operator, $unitId, $orderId, $comment){
+        // 获取提现订单
+        $orderInfo = model('UserWithdrawal')->where(["id" => $orderId])->find();
+        if (!$orderInfo) {
+            return ['code'=>-1, 'msg'=>'订单不存在。'];
+        }        
+        
+        if ($orderInfo['unit_id'] != $unitId) {
+            return ['code'=>-1, 'msg'=>'无权操作。'];
+        }
+        $orderStatus = $orderInfo['status'];
+        
+        if (!in_array($orderStatus, [UserWithdrawal::STATUS_UNAUDIT, UserWithdrawal::STATUS_DISPUTE])) {
+            return ['code'=>-1, 'msg'=>'状态转换不合法。'];
+        }
+
+        $merchant_id = $orderInfo['merchant_id'];
+        $this->startTrans();
+        // 更新订单
+        $updata = [
+            'remark'      => $comment,
+            'status' => UserWithdrawal::STATUS_CANCELED,
+        ];
+        $res = $this->where(['id'=>$orderId,'status'=>['in', '0']])->update($updata);
+        if(!$res) {
+            return ['code'=>0,'msg'=>'操作失败1']; 
+        }
+        $balanceInfo = model('UsersBalance')->where(['user_id'=>$userId])->find();
+        
+        $userId = $orderInfo['user_id'];
+        //返回金额 取消，增加商户余额
+        $bres = model('UsersBalance')->update([
+            'balance' =>  [ 'inc', ($orderInfo['amount'] + $orderInfo['fees']) ],
+            'use_money' => [ 'dec', ($orderInfo['amount'] + $orderInfo['fees']) ],
+        ],['user_id'=>$userId]);
+        if(!$bres){
+            $this->rollback();
+            return ['code'=>0,'msg'=>'操作失败2'.$orderInfo['amount'].",". $orderInfo['fees'].",",$userId];
+        }
+        $comment = "平台操作：取消订单。[" . $operator . ", order: " . $orderId ."]" . $comment;
+        //写入金额流水
+        $balances_records = [
+            'type'                => 1,// 1充值 2扣除
+            'scene'               => 3,//场景 1交易订单 2管理员操作 3提现
+            'user_id'             => $userId,
+            'money'               => $orderInfo['amount'] + $orderInfo['fees'],//变动金额
+            'before_money'        => $balanceInfo['balance'],//变动前金额
+            'after_money'         => floatval($balanceInfo['balance'])+floatval($orderInfo['amount']) + $orderInfo['fees'],//变动后金额
+            'source_table'        => 'user_withdrawal',
+            'data_id'             => $orderInfo['id'],
+            'descript'            => $comment,
+            'create_time'         => time()
+        ];
+        $res = model('UserBalancesRecords')->userBalance($balances_records);
+        if (!$res) {
+            $this->rollback();
+            return ['code'=>0,'msg'=>'操作失败3'.$res];
+        }
+        //插入抢单操作记录
+        $addData['user_id'] = $userId;
+        $addData['merchant_id'] = 0;
+        $addData['withdrawal_id'] = $orderInfo['id'];
+        $addData['remark'] = $comment;
+        model('UserWithdrawalRecords')->addRecord($addData);
+        $this->commit();
+
+        if($orderInfo['is_api'] == 1) {
+            model('UserWithdrawal')->callback($orderId);
+        }
+        if($res){
+            addAdminLog('提现管理-取消提现，ID：' . $postData['id'], 'action'); // 日志
+            return ['code'=>1,'msg'=>'取消成功'];
+        }
+        return ['code'=>0,'msg'=>'参数错误'];
     }
 
     /** 取消删除提现订单API
@@ -734,6 +868,69 @@ class UserWithdrawal extends BaseModel
             //输出视图
             return view('withdrawal/merchant_withdrawal',$view_data);
         }
+    }
+
+    /** 回调通知
+     * @Note
+     * @param $orderId  提现订单编号
+     */
+    public function callback($orderId){
+        $orderInfo = model("UserWithdrawal")->where(['id' => $orderId])->find();
+        
+        if(!$orderInfo['callback_url']){
+            return false;
+        }
+        
+        // 获取商户信息
+        $userId = $orderInfo['user_id'];
+        $userInfo = model("Users")->where(['id' => $userId])->find();
+
+        // 账户信息
+        $accountInfo = json_decode($orderInfo['account_info']);
+        Log::write("callback::------------:".$userInfo['mch_id'], 'debug'); 
+        $app_key = $userInfo['mch_key'];
+        $data =[
+            'appid' => $userInfo['mch_id'],
+            'order_no' => $orderInfo['order_no'],
+            'out_trade_no' => $orderInfo['out_trade_no'],
+            'money' => sprintf("%.2f",$orderInfo['amount']),
+            'status' => $orderInfo['status'],
+        ];
+        $data['sign'] = (new Sign())->getSign($app_key, $data);
+        $return = [
+            'code' => 1,
+            'msg' => '完成',
+            'data' => $data,
+        ];
+
+        // 更新订单
+        $recvMessage = Http::sendRequest($orderInfo['callback_url'], $return);
+        Log::write("callback:-------------------------------::".json_encode($recvMessage), 'debug'); 
+        $callbackData = [
+            "callback_time" => time(),
+            "callback_count" => intval($orderInfo['callback_count']) + 1,
+        ];
+        if ($recvMessage['msg'] == 'success') {
+            $callbackData['callback_status'] = 2;
+        }
+        else {
+            $callbackData['callback_status'] = 1;
+        }
+        model("UserWithdrawal")->where(['id'=>$orderId])->update($callbackData);
+        // 保存操作记录
+        $recordData = [
+            'merchant_id' => $orderInfo['merchant_id'],
+            'user_id' => $orderInfo['user_id'],
+            'operator' => '-1',
+            'withdrawal_id' => $orderInfo['id'],
+            'unit_id' => $orderInfo['unit_id'],
+            'remark' => json([
+                "notify"=>$return,
+                'return'=>$recvMessage
+            ]),
+            'create_time' => time()
+        ];
+        model("UserWithdrawalRecords")->addRecord($recordData);
     }
 
 

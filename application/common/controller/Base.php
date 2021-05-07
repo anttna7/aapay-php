@@ -23,7 +23,4 @@ class Base extends Controller
 		return md5(md5($data['pass']).md5($data['salt']));
     }
 
-
-
-
 }

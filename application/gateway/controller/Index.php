@@ -1017,7 +1017,6 @@ class Index extends GatewayBase
         return view('index/payOrder', $data);
     }
 
-
     //测试请求接口
     public function getsign(){
 
@@ -1062,5 +1061,41 @@ class Index extends GatewayBase
     }
 
 
+    /**
+     * 尊享加密算法
+     */
+    public function zxEncrypt() {
+
+        
+        //data举例
+        $data = array(
+            'user_id' => '123456',
+            'type' => 1
+        );
+
+        foreach ($data as $k => $v) {
+            if ($v === '' || $v === null) {
+                unset($data[$k]);
+            }
+        }
+        unset($data['sign']);
+
+        ksort($data);
+        $dataStr = '';
+
+        foreach ($data as $k => $v) {
+            $dataStr .= $k . '=' . $v . "&";
+        }
+
+        $sign = md5(trim($dataStr, "&") . $secretKey);
+
+        $data["sign"] = $sign;
+
+                //随机字符串
+        $k = 'Xd9tAPPKEYtestTe648P';    
+
+        //对参数加密，函数Encrypt见附录
+        $m = Encrypt::getInstance()->Encrypt(json_encode($data), $secretKey . md5($k));
+    }
 
 }

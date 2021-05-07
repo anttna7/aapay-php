@@ -17,73 +17,66 @@
 		<div class="bgf">
 			<div class="modal-body-info">
 				<div width="100%" class="table03" id="show-this-order-info">
-					<blockquote class="layui-elem-quote">订单详情</blockquote>
 					<table class="table table-striped">
 						<tbody>
 						<tr>
-							<td>提现订单号/ID</td>
-							<td>{$thisInfo.order_no}/{$thisInfo.id}</td>
+							<td>平台单号（ID）/外单号</td>
+							<td>{$thisInfo.order_no}（{$thisInfo.id}） / {$thisInfo.out_trade_no}</td>
 						</tr>
-						{if condition="$thisInfo['merchant_id']>0"}
 						<tr>
-							<td>抢单码商</td>
-							<td>{$thisInfo.merchants.name}/{$thisInfo.merchants.id}</td>
-						</tr>
-						{/if}
-						<tr>
-							<td>提现盘口</td>
+							<td>盘口</td>
 							<td>{$thisInfo.muser.name}/{$thisInfo.muser.id}</td>
 						</tr>
 						<tr>
-							<td>提现金额</td>
-							<td>{$thisInfo.amount}</td>
+							<td>出金金额/手续费</td>
+							<td>{$thisInfo.amount} / {$thisInfo.fees}</td>
 						</tr>
 						<tr>
-							<td>手续费</td>
-							<td>{$thisInfo.fees}</td>
-						</tr>
-						{if $thisInfo['is_api']==1}
-						<tr>
-							<td>外订单号</td>
-							<td>{$thisInfo.out_trade_no}</td>
-						</tr>
-						<tr>
-							<td>提现账号</td>
-							<td>{:json_decode($thisInfo['account_info'],true)['account_number']}</td>
-						</tr>
-						{if json_decode($thisInfo['account_info'],true)['bank_type']==2}
-							{volist name="bankList" id="v"}
-								{if $v['id']==json_decode($thisInfo['account_info'],true)['bank_id']}
-								<tr>
-									<td>银行信息</td>
-									<td>{$v['name']}</td>
-								</tr>
+							<td>请求方式</td>
+							<td>
+								{if $thisInfo['is_api']==1}
+									<font color="red">接口调用</font> NO： {$thisInfo.out_trade_no}
+									<br>
+									<b>回调URL：</b>{$thisInfo.callback_url}
+									<br>
+									<b>回调状态：</b>
+									{if in_array($list['callback_status'],[1])}
+										<span class="red">未回调</span>
+									{/if}
+									{if in_array($list['callback_status'],[2])}
+										<span class="green">已回调</span>
+									{/if}
 								{/if}
-							{/volist}
-						{/if}
-						{else /}
-						<tr>
-							<td>提现账号</td>
-							<td>{$thisInfo.user_bank.account_number}</td>
-						</tr>
-						{if condition="$thisInfo['user_bank']['bank_type'] == '2'"}
-						<tr>
-							<td>银行信息</td>
-							<td>{$thisInfo.user_bank.banks.name}</td>
-						</tr>
-						{/if}
-						{/if}
-						<tr>
-							<td>姓名</td>
-							<td>{:json_decode($thisInfo['account_info'],true)['name']}</td>
+								{if $thisInfo['is_api']==0}
+									<font color="gray">后台提交</font>
+								{/if} 
+							</td>
 						</tr>
 						<tr>
-							<td>申请时间</td>
-							<td>{$thisInfo.apply_time}</td>
+							<td>收款账号</td>
+							<td>
+								{:json_decode($thisInfo['account_info'],true)['name']} - 
+								{:json_decode($thisInfo['account_info'],true)['account_number']} - 
+								{if json_decode($thisInfo['account_info'],true)['bank_type']==2}
+									{volist name="bankList" id="v"}
+										{if $v['id']==json_decode($thisInfo['account_info'],true)['bank_id']}
+										{$v['name']}
+										{/if}
+									{/volist}
+								{/if}
+							</td>
 						</tr>
 						<tr>
-							<td>打款时间</td>
-							<td>{$thisInfo.deal_time}</td>
+							<td>出款方</td>
+							<td>
+								{if condition="$thisInfo['merchant_id']>0"}
+									{$thisInfo.merchants.name}/{$thisInfo.merchants.id}
+								{/if}
+							</td>
+						</tr>
+						<tr>
+							<td>申请时间 / 打款时间</td>
+							<td>{$thisInfo.apply_time} / {$thisInfo.deal_time}</td>
 						</tr>
 						<tr>
 							<td>订单备注</td>
@@ -97,7 +90,6 @@
 					</table>
 
 					<blockquote class="layui-elem-quote">操作记录</blockquote>
-
 					<table class="table table-striped">
 						<thead>
 						<tr>
@@ -118,6 +110,13 @@
 						</tbody>
 					</table>
 					<div class="hr-line-dashed"></div>
+					<div>
+						{if in_array($thisInfo['status'],[0])}
+							<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 get-this-order-info">码商抢单</a>
+							<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 get-this-order-info">平台打款</a>
+							<a href="javascript:void(0)" order-id="{$list.id}" id="statusCancelWithDrawal" class="qdbtn red mr10" data-target="#statusCancelWithDrawal_modal">取消提现</a>
+						{/if}
+					</div>
 				</div>
 
 			</DIV>

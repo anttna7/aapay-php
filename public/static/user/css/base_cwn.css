@@ -309,15 +309,6 @@ background:#F03E41;
 	background:#1AA5DF;
 	border:1px solid #1AA5DF;
 }
-
-
-
-
-
-
-
-
-
 .table01>tbody>tr>td, .table01>tbody>tr>th, .table01>tfoot>tr>td, .table01>tfoot>tr>th, .table01>thead>tr>td, .table01>thead>tr>th {
 	border:none;
 	padding:15px;
@@ -344,34 +335,27 @@ background:#F03E41;
     }
 }
 @media (max-width:767px){
-.loginbox {
-	width:90%;
-	margin:0 auto ;
-	position:static;
-	height:auto;
-	background:#fff;
+	.loginbox {
+		width:90%;
+		margin:0 auto ;
+		position:static;
+		height:auto;
+		background:#fff;
+	}
+	.lo_left {
+		display:none;
+	}
+	.lo_right {
+		float:none;
+		width:100%;
+		padding:15px;
+
+	}
+	.bgimg {
+		padding-top:30vw;
+		background-size:auto 100%;
+	}
 }
-.lo_left {
-	display:none;
-}
-.lo_right {
-	float:none;
-	width:100%;
-	padding:15px;
-
-}
-.bgimg {
-	padding-top:30vw;
-	background-size:auto 100%;
-}
-
-
-
-
-}
-
-
-
 .search_box {
 	width:300px;
 	display:inline-block;
@@ -613,9 +597,14 @@ white-space: nowrap;
 	color:#6DD230;
 }
 .qdbtn3 {
-	background:rgba(254,77,151,0.2);
-	color:#FE4D97;
+	background:rgba(26,165,223,0.2);
+	color:#1AA5DF;
 }
+.qdbtn4 {
+	background:rgba(200,200,200,0.2);
+	color:#6d6d6d;
+}
+
 .bgdown {
 	background:url(../images/d.png) 95% center no-repeat rgba(242,244,246,1);
 	padding-right:30px;
