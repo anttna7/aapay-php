@@ -556,7 +556,7 @@ class Index extends GatewayBase
         //组装支付接口
         $key = urlencode(encrypt($orderNo));
         $code = $channel['code_name'];
-        $url = url("gateway/pay/payOrder",['order_no'=>$orderNo]);
+        $url = url("gateway/pay/payOrder",['order_no'=>$orderNo], true, "http://yft001.opgw.optec2.com/");
 
         $payUrlCode = 'null';
 
