@@ -557,7 +557,7 @@ class Index extends GatewayBase
         $key = urlencode(encrypt($orderNo));
         $code = $channel['code_name'];
         $setting = getVariable('setting',-1);
-        if (isset($setting['gwurl']) && strlen($setting['gwurl'] > 0)) {
+        if (isset($setting['gwurl']) && strlen($setting['gwurl']) > 0) {
             $url = url("gateway/pay/payOrder",['order_no'=>$orderNo], true, $setting['gwurl']);
         }
         else {
