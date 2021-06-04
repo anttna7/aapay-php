@@ -556,8 +556,14 @@ class Index extends GatewayBase
         //组装支付接口
         $key = urlencode(encrypt($orderNo));
         $code = $channel['code_name'];
-        $url = url("gateway/pay/payOrder",['order_no'=>$orderNo], true, "http://yft001.opgw.optec2.com");
-
+        $setting = getVariable('setting',-1);
+        if (isset($setting['gwurl']) && strlne($setting['gwurl'] > 0)) {
+            $url = url("gateway/pay/payOrder",['order_no'=>$orderNo], true, $setting['gwurl']);
+        }
+        else {
+            $url = url("gateway/pay/payOrder",['order_no'=>$orderNo]);
+        }
+        
         $payUrlCode = 'null';
 
         if ( in_array( $data['pay_type'], $this->payTypeArr ) ) {
