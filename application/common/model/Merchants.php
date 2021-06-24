@@ -122,6 +122,7 @@ class Merchants extends BaseModel
             'unit_id' => $row['unit_id'],
             'passwd' => $row['passwd'],
             'is_use_google'=>$row['is_use_google'],
+            'multin' => $row['multin'],
             'tid' => $row['tid'],
         ];
         if (empty($row)) {
