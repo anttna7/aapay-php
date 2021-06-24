@@ -696,9 +696,6 @@ class Index extends GatewayBase
             exit;
         }
         //---------银行卡转银行卡---------------
-
-
-
         if (isset($account['merchant_id']) && $account['merchant_id']) {  //码商费率
             $merRate = model('Rates')->where(['type' => 1, 'channel_id' => $channelInfo['id'], 'merchant_id' => $account['merchant_id']])->find();
             if (!$merRate || $merRate === null) {
@@ -731,8 +728,13 @@ class Index extends GatewayBase
 
         //组装支付接口
         $key = urlencode(encrypt($orderNo));
-
-        $url = url("gateway/pay/payOrder", "order_no={$orderNo}");
+        $setting = getVariable('setting',-1);
+        if (isset($setting['gwurl']) && strlen($setting['gwurl']) > 0) {
+            $url = url("gateway/pay/payOrder", "order_no={$orderNo}", true, $setting['gwurl']);
+        }
+        else {
+            $url = url("gateway/pay/payOrder", "order_no={$orderNo}");
+        }
         //p($url);
         $payUrlCode = 'null';
 
