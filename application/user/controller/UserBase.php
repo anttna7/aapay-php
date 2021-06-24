@@ -26,7 +26,7 @@ class UserBase extends Base
 
         $this->users = session('users');
 
-        $nowUser = model('Users')->where('id', $this->users['id'])->field('id,switch, is_use_google,passwd,login_ip,login_time')->find();
+        $nowUser = model('Users')->where('id', $this->users['id'])->field('id,switch, is_use_google,passwd,login_ip,login_time, multin')->find();
 
         // 检测账号是否禁用了
         if ($nowUser['switch'] == 2) {
