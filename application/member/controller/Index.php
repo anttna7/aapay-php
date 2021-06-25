@@ -314,10 +314,10 @@ class Index extends MemberBase
                     "name" => "支付宝微信通知栏监听",
                     "path" => $baseDownload."newAlipayWechatNotice_latest.apk"
                 ],
-                [
-                    "name" => "三方固码短信助手",
-                    "path" => $baseDownload."ThirdSmsBankProject.apk"
-                ],
+                // [
+                //     "name" => "三方固码短信助手",
+                //     "path" => $baseDownload."ThirdSmsBankProject.apk"
+                // ],
                 [
                     "name" => "VirtualXposed_0.18.2",
                     "path" => $baseDownload."VirtualXposed_0.18.2.apk"
@@ -334,30 +334,30 @@ class Index extends MemberBase
                     "name" => "支付宝10.1.35",
                     "path" => $baseDownload."支付宝10.1.35.apk"
                 ],
-                [
-                    "name" => "旺信4.4.4",
-                    "path" => $baseDownload."旺信4.4.4.apk"
-                ],
+                // [
+                //     "name" => "旺信4.4.4",
+                //     "path" => $baseDownload."旺信4.4.4.apk"
+                // ],
                 [
                     "name" => "云闪付6.1.2",
                     "path" => $baseDownload."云闪付6.1.2.apk"
                 ],
-                [
-                    "name" => "农信易扫2.0.3",
-                    "path" => $baseDownload."/农信易扫2.0.3.apk"
-                ],
-                [
-                    "name" => "微聊4.1.1",
-                    "path" => $baseDownload."/微聊4.1.1.apk"
-                ],
-                [
-                    "name" => "微博9.11.0",
-                    "path" => $baseDownload."/微博9.11.0.apk"
-                ],
-                [
-                    "name" => "飞聊1.2.6",
-                    "path" => $baseDownload."飞聊1.2.6.apk"
-                ],
+                // [
+                //     "name" => "农信易扫2.0.3",
+                //     "path" => $baseDownload."/农信易扫2.0.3.apk"
+                // ],
+                // [
+                //     "name" => "微聊4.1.1",
+                //     "path" => $baseDownload."/微聊4.1.1.apk"
+                // ],
+                // [
+                //     "name" => "微博9.11.0",
+                //     "path" => $baseDownload."/微博9.11.0.apk"
+                // ],
+                // [
+                //     "name" => "飞聊1.2.6",
+                //     "path" => $baseDownload."飞聊1.2.6.apk"
+                // ],
             ]
         ]);
         return $this->fetch();
