@@ -365,7 +365,7 @@ class PayOrders extends BaseModel
         $yesterdayTime = deal_time(1); // 昨日时间范围
         $weekTime = deal_time(6); // 一周时间范围
         // 筛选时间
-        if (isset($map['create_time']) {
+        if (isset($map['create_time'])) {
             $filtTime = $map['create_time'][1];
         }
 
