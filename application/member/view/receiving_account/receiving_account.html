@@ -282,6 +282,15 @@
                             订单成功率：<span id="fifteenRate">0</span>%（支付成功/订单数）
                         </li>
                         <li class="pt15">
+                            总收款：
+                            <div>
+                                今日 收款：<span class="pr20" id="todayMoney">0</span> / 订单：<span class="pr20" id="todayOrder">0</span>
+                                昨日 收款：<span class="pr20" id="yesterdayMoney">0</span> / 订单：<span class="pr20" id="yesterdayOrder">0</span>
+                                全部 收款：<span class="pr20" id="totalMoney">0</span> / 订单：<span class="pr20" id="totalOrder">0</span>
+                            </div>
+                            订单成功率：<span id="fifteenRate">0</span>%（支付成功/订单数）
+                        </li>
+                        <li class="pt15">
                             <div>
                                 <input type="text" placeholder="输入测试金额" name="money" id="money" style="width: 20%;background: rgba(242,244,246,1);height: 35px;padding: 6px 12px;" value="0.01">
                                 <button class="btn btn-info click_recharge"  aid="0" type="1">点击单通道测试</button>
@@ -1266,6 +1275,13 @@
                     $('#fiveRate').html(res.msg.fiveRate);
                     $('#tenRate').html(res.msg.tenRate);
                     $('#fifteenRate').html(res.msg.fifteenRate);
+
+                    $('#todayMoney').html(res.msg.todayMoney);
+                    $('#todayOrder').html(res.msg.todayOrder);
+                    $('#yesterdayMoney').html(res.msg.yesterdayMoney);
+                    $('#yesterdayOrder').html(res.msg.yesterdayOrder);
+                    $('#totalMoney').html(res.msg.totalMoney);
+                    $('#totalOrder').html(res.msg.totalOrder);
 
                     layer.close(loadindex);
                 },

@@ -589,6 +589,27 @@ class PayOrders extends BaseModel
             $data['fifteenRate'] = ($data['fifteenOrderSuccessNumber'] / $data['fifteenOrderAllNumber']) * 100;
         }
 
+        // 总计
+        $todayTime = deal_time(0);
+        $yesterdayTime = deal_time(1);
+
+        $theWhere = "merchant_account_id = " . $arr['id'];
+
+        // 今日收款
+        $data['totalMoney'] = $this->where($theWhere)->where(['status' => 4])->whereTime("pay_time", $todayTime)->sum("money");
+        // 今日订单
+        $data['totalOrder'] = $this->where($theWhere)->where(['status' => 4])->whereTime("pay_time", $todayTime)->count();
+
+        // 昨日收款
+        $data['yesterdayMoney'] = $this->where($theWhere)->where(['status' => 4])->whereTime("pay_time", $yesterdayTime)->sum("money");
+        // 昨日订单
+        $data['yesterdayOrder'] = $this->where($theWhere)->where(['status' => 4])->whereTime("pay_time", $yesterdayTime)->count();
+        
+        // 总收款
+        $data['totalMoney'] = $this->where($theWhere)->where(['status' => 4])->sum("money");
+        // 总订单
+        $data['totalOrder'] = $this->where($theWhere)->where(['status' => 4])->count();
+        
         return $data;
     }
 
