@@ -443,7 +443,7 @@ class Events
      */
     public static function callbank()
     {
-    //    Log::write("callback:::", 'debug'); 
+        Log::write("callback:::", 'alert'); 
         //查找所有免签通道，以及跑分固码 sign=0 and sign=2
         $channelListSignNot = model('Channels')->field('id')->where('sign','<>',1)->select();
 
@@ -483,7 +483,7 @@ class Events
      */
     public static function remittingNotify()
     {
-        Log::write("remittingNotify callback:::", 'debug'); 
+        Log::write("remittingNotify callback:::", 'alert'); 
         //查找所有免签通道，以及跑分固码 sign=0 and sign=2
         $data = model('UserWithdrawal')
             ->field('id')
@@ -496,9 +496,9 @@ class Events
 
         if (!empty($data)) {
             foreach ($data as $k => $v) {
-                Log::write("callback:::".$v['id'], 'debug'); 
+                Log::write("callback:::".$v['id'], 'alert'); 
                 $bool = model('UserWithdrawal')->callBack($v['id']);
-                Log::write("callback:::".$v['id'].":".$bool, 'debug'); 
+                Log::write("callback:::".$v['id'].":".$bool, 'alert'); 
             }
         }
     }

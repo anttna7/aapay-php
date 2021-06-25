@@ -140,6 +140,8 @@ class Service extends GatewayBase
      */
     public function callBackOne($orderNo = '')
     {
+        Log::write("callback One: " . $orderNo, 'alert');
+        
         //p($orderNo);
         if (!$orderNo || empty($orderNo) || $orderNo == '0') {
             return json(['code' => 0, 'msg' => 'orderNo->参数错误']);
