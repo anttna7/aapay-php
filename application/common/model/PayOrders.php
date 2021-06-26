@@ -364,6 +364,10 @@ class PayOrders extends BaseModel
         $todayTime = deal_time(0); // 今日时间范围
         $yesterdayTime = deal_time(1); // 昨日时间范围
         $weekTime = deal_time(6); // 一周时间范围
+        $filtTime = []; // 筛选时间
+        if (isset($map['create_time']) {
+            $filtTime = $map['create_time'][1];
+        }
 
         if ($merchantId) {
             $where['merchant_id'] = $merchantId;
@@ -416,6 +420,33 @@ class PayOrders extends BaseModel
         $allMerchantGain = $this->where($where)->whereTime('pay_time', 'between', $weekTime)->sum('merchant_gain');   // 码商盈利
         $data['all_merchant_gain'] = (($data['all_money'] * 100) - (number_format($allMerchantGain, 2, '.', '') * 100)) / 100;
 
+        if ($filtTime) {
+            $moneyAmount = $this->where($where)->whereTime('pay_time', 'between', $filtTime)->sum('amount');   // 应付
+            $data['filt_amount'] = number_format($moneyAmount, 2, '.', '');
+            $moneyMoney = $this->where($where)->whereTime('pay_time', 'between', $filtTime)->sum('money');     // 实付
+            $data['filt_money'] = number_format($moneyMoney, 2, '.', '');
+            $moneyFees = $this->where($where)->whereTime('pay_time', 'between', $filtTime)->sum('fees');      // 盘口手续费
+            $data['filt_fees'] = number_format($moneyFees, 2, '.', '');
+            $data['filt_num'] = $this->where($where)->whereTime('pay_time', 'between', $filtTime)->count();   // 订单数
+            $allPlatformGain = $this->where($where)->whereTime('pay_time', 'between', $filtTime)->sum('platform_gain');   // 平台盈利
+            $data['filt_platform_gain'] = number_format($allPlatformGain, 2, '.', '');
+            $allMerchantGain = $this->where($where)->whereTime('pay_time', 'between', $filtTime)->sum('merchant_gain');   // 码商盈利
+            $data['filt_merchant_gain'] = (($data['filt_money'] * 100) - (number_format($allMerchantGain, 2, '.', '') * 100)) / 100;
+        }
+        else {
+            $moneyAmount = $this->where($where)->sum('amount');   // 应付
+            $data['filt_amount'] = number_format($moneyAmount, 2, '.', '');
+            $moneyMoney = $this->where($where)->sum('money');     // 实付
+            $data['filt_money'] = number_format($moneyMoney, 2, '.', '');
+            $moneyFees = $this->where($where)->sum('fees');      // 盘口手续费
+            $data['filt_fees'] = number_format($moneyFees, 2, '.', '');
+            $data['filt_num'] = $this->where($where)->count();   // 订单数
+            $allPlatformGain = $this->where($where)->sum('platform_gain');   // 平台盈利
+            $data['filt_platform_gain'] = number_format($allPlatformGain, 2, '.', '');
+            $allMerchantGain = $this->where($where)->sum('merchant_gain');   // 码商盈利
+            $data['filt_merchant_gain'] = (($data['filt_money'] * 100) - (number_format($allMerchantGain, 2, '.', '') * 100)) / 100;    
+        } 
+        
         return $data;
     }
 
