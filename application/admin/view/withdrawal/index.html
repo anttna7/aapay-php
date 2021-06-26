@@ -110,10 +110,9 @@
 							<th>订单号</th>
 							<th>抢单码商</th>
 							<th>提现盘口</th>
-							<th>收款人姓名</th>
-							<th>到账账号</th>
 							<th>提现金额</th>
-							<th>到账类型</th>
+							<th>提现类型</th>
+                            <th>提现账号</th>
 							<th>手续费</th>
 							<th>提交时间</th>
 							<th>订单状态</th>
@@ -126,23 +125,26 @@
 							<td>{$list.order_no}</td>
 							<td>{$list.merchants.name}</td>
 							<td>{$list.muser.name}</td>
-							{if $list['is_api']==1}
-							<td>{:json_decode($list['account_info'],true)['name']}</td>
-							{else /}
-							<td>{$list.user_bank.account_name}</td>
-							{/if}
-							{if $list['is_api']==1}
-							<td>{:json_decode($list['account_info'],true)['account_number']}</td>
-							{else /}
-							<td>{$list.user_bank.account_number} {$list.user_bank.banks.name}</td>
-							{/if}
 							<td>{$list.amount|round=2}</td>
-							{if $list['is_api']==1}
-							<td>{if json_decode($list['account_info'],true)['bank_type']==2}银行卡{else /}支付宝{/if}</td>
+                            <td>
+                            {if $list['is_api']==1}
+							    {if json_decode($list['account_info'],true)['withdrawal_type']==2}银行卡{else /}支付宝{/if}
 							{else /}
-							<td>{$list.user_bank.bank_type_str}</td>
+							    {$list.user_bank.bank_type_str}
 							{/if}
-
+                            </td>
+                            <td>
+                                {if $list['is_api']==1}
+                                    {:json_decode($list['account_info'],true)['name']}<br>
+                                    {:json_decode($list['account_info'],true)['bank_name']}<br>
+                                    {:json_decode($list['account_info'],true)['account_number']}<br>
+                                {else /}
+                                    {$list.user_bank.account_name}<br>
+                                    {$list.user_bank.banks.name}<br>
+                                    {$list.user_bank.account_number}<br>
+                                {/if}
+                            </td>
+							
 							<td>{$list.fees|round=2}</td>
 
 							<td>{if condition="!empty($list['apply_time'])"}{$list.apply_time}{else /}0{/if}</td>

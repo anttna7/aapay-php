@@ -101,7 +101,7 @@
                     <td>{$list.user_bank.account_name}</td>
                     {/if}
                     {if $list['is_api']==1}
-                    <td>{if json_decode($list['account_info'],true)['bank_type']==2}银行卡{else /}支付宝{/if}</td>
+                    <td>{if json_decode($list['account_info'],true)['withdrawal_type']==2}银行卡{else /}支付宝{/if}</td>
                     {else /}
                     <td>{$list.user_bank.bank_type_str}</td>
                     {/if}

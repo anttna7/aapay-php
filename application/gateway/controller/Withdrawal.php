@@ -1,5 +1,4 @@
 <?php
-
 namespace app\gateway\controller;
 
 use app\common\service\RedisService;
@@ -23,7 +22,6 @@ class Withdrawal extends GatewayBase
 
 
     }
-
 
     /**  请求获取商户余额信息 API
      * @author xi 2019/4/1 14:48
@@ -129,8 +127,8 @@ class Withdrawal extends GatewayBase
             $data['appid'] = input('post.appid',0);
             $data['money'] = sprintf("%.2f", input('post.money/f', '0.00'));
             $data['account'] = input('post.account', '');
-            $data['bank_id'] = input('post.bank_id', '');
-            $data['bank_type'] = input('post.bank_type', '');
+            $data['bank_name'] = input('post.bank_name', '');
+            $data['withdrawal_type'] = input('post.withdrawal_type', '');
             $data['name'] = input('post.name', '');
             $data['callback'] = input('post.callback', '');
             $data['remark'] = input('post.remark/s', '');
@@ -148,14 +146,14 @@ class Withdrawal extends GatewayBase
             if (!$data['account']) {
                 return json(['code' => 0, 'msg' => '请传入提现账号']);
             }
-            if (!$data['bank_type']) {
+            if (!$data['withdrawal_type']) {
                 return json(['code' => 0, 'msg' => '请传入提现账号类型']);
             }
             if (!$data['name']) {
                 return json(['code' => 0, 'msg' => '请传入提现者姓名']);
             }
-            if ($data['bank_type']==2) {
-                if (!$data['bank_id']) {
+            if ($data['withdrawal_type']==2) {
+                if (!$data['bank_name']) {
                     return json(['code' => 0, 'msg' => '请传入银行代码ID']);
                 }
             }

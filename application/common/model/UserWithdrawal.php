@@ -579,9 +579,9 @@ class UserWithdrawal extends BaseModel
 
             $accountInfo = json_encode([
                 'account_number' =>$data['account'],
-                'bank_type' =>$data['bank_type'],
+                'withdrawal_type' =>$data['widthdrawal_type'],
                 'name' =>$data['name'],
-                'bank_id' =>$data['bank_id'],
+                'bank_name' =>$data['bank_name'],
             ]);
 
             $unit_id = model('Users')->where('id',$userId)->value('unit_id');
@@ -897,14 +897,11 @@ class UserWithdrawal extends BaseModel
             'status' => $orderInfo['status'],
         ];
         $data['sign'] = (new Sign())->getSign($app_key, $data);
-        $return = [
-            'code' => 1,
-            'msg' => '完成',
-            'data' => $data,
-        ];
+        $data['code'] = 1;
+        $data['msg'] = '完成';
 
         // 更新订单
-        $recvMessage = Http::sendRequest($orderInfo['callback_url'], $return);
+        $recvMessage = Http::sendRequest($orderInfo['callback_url'], $data);
         Log::write("callback:-------------------------------::".json_encode($recvMessage), 'debug'); 
         $callbackData = [
             "callback_time" => time(),
@@ -925,13 +922,11 @@ class UserWithdrawal extends BaseModel
             'withdrawal_id' => $orderInfo['id'],
             'unit_id' => $orderInfo['unit_id'],
             'remark' => json([
-                "notify"=>$return,
+                "notify"=>$data,
                 'return'=>$recvMessage
             ]),
             'create_time' => time()
         ];
         model("UserWithdrawalRecords")->addRecord($recordData);
     }
-
-
 }
