@@ -25,7 +25,7 @@ class MemberBase extends Base
 
             $this->merchants = session('merchants');
 
-            $nowMerchant = model('Merchants')->where('id', $this->merchants['id'])->field('id,switch, is_use_google,passwd,login_ip,login_time')->find();
+            $nowMerchant = model('Merchants')->where('id', $this->merchants['id'])->field('id,switch, is_use_google,passwd,login_ip,login_time,multin')->find();
 
             // 检测账号是否禁用了
             if ($nowMerchant['switch'] == 2) {

@@ -98,11 +98,22 @@ class Sign
      */
     public static function loginSign($data,$key){
 
-        $sData = [
-            'login_ip' =>   request()->ip(), // 获取当前IP参与签名
-            'login_time' =>   $data['login_time'],
-            'id' =>   $data['id'],
-        ];
+        // 允许多终端登陆
+        if (isset($data['multin']) && $data['multin'] > 1) {
+            $sData = [
+            //    'login_ip' =>   request()->ip(), // 获取当前IP参与签名
+            //    'login_time' =>   $data['login_time'],
+                'id' =>   $data['id'],
+            ];
+        }
+        else {
+            $sData = [
+                'login_ip' =>   request()->ip(), // 获取当前IP参与签名
+                'login_time' =>   $data['login_time'],
+                'id' =>   $data['id'],
+            ];
+        }
+
         // 去空
         $sData = array_filter($sData);
 
