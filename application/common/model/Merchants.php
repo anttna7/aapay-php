@@ -112,7 +112,7 @@ class Merchants extends BaseModel
     public function userLogin(array $data)
     {
 
-        $row = $this->where(['name|phone' => $data['name']])->field('id, name, phone, passwd,tid, switch, audit_status, is_use_google, google_tokens, paswd_salt,merchant_status,unit_id,multin')->find();
+        $row = $this->where(['name|phone' => $data['name']])->field('id, name, phone, passwd,tid, switch, audit_status, is_use_google, google_token, paswd_salt,merchant_status,unit_id,multin')->find();
         $returnData = [
             'id'    => $row['id'],
             'name'  => $row['name'],
