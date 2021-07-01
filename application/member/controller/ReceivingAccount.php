@@ -90,7 +90,7 @@ class ReceivingAccount extends MemberBase
                 'MerchantsAccountsData',
             ])
             ->order($orderSort)
-            ->paginate(10,false, ['query'=>request()->param()]);
+            ->paginate(50,false, ['query'=>request()->param()]);
 //        p($merchantsAccountsAllData);
 
 
