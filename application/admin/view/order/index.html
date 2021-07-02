@@ -338,6 +338,7 @@
 			var user_name = $(".user_name").val();
 			var merchant_name = $(".merchant_name").val();
 			var channel_id = $(".channel_id").val();
+			var order_status = $(".order_status").val();
 			var callback_status = $(".callback_status").val();
 			var order_no = $(".order_no").val();
 			var out_trade_no = $(".out_trade_no").val();
@@ -348,7 +349,7 @@
 			window.location.href = "{:url('order/index')}"+"?user_name=" + user_name + "&merchant_name=" + merchant_name +
 					"&channel_id=" + channel_id + '&order_no=' + order_no + '&out_trade_no=' + out_trade_no +
 					'&pay_trade_no=' + pay_trade_no + '&start_time=' + start_time + '&end_time=' + end_time +
-					'&unit_id=' + unit_id + '&account=' + account + '&callback_status=' + callback_status;
+					'&unit_id=' + unit_id + '&account=' + account + '&callback_status=' + callback_status + '&order_status=' + order_status;
 		});
 
 		//筛选条件清除
@@ -368,6 +369,7 @@
 						var user_name = $(".user_name").val();
 						var merchant_name = $(".merchant_name").val();
 						var channel_id = $(".channel_id").val();
+						var order_status = $(".order_status").val();
 						var callback_status = $(".callback_status").val();
 						var order_no = $(".order_no").val();
 						var out_trade_no = $(".out_trade_no").val();
@@ -377,7 +379,7 @@
                         var account = $(".account").val();
 						var url = "{:url('order/exportOrder')}"+"?user_name="+user_name+"&merchant_name="+merchant_name+"&channel_id="+channel_id +
 								'&order_no=' + order_no + '&out_trade_no=' + out_trade_no + '&start_time=' + start_time + '&end_time=' + end_time +
-								'&unit_id=' + unit_id + '&account=' + account + '&callback_status=' + callback_status;
+								'&unit_id=' + unit_id + '&account=' + account + '&callback_status=' + callback_status + '&order_status=' + order_status;
 
 						window.location.href = url;
 					}).catch(() => {
