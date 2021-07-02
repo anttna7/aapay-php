@@ -10,7 +10,7 @@
 			<table width="100%" class="table03">
 				<tbody>
 				<tr>
-					<td colspan="4">
+					<td colspan="3">
 						<label style="margin-left: 1%">
 							<div id="app-select-date">
 								<template>
@@ -35,7 +35,7 @@
 						<td class="blue1 t_r" width="80">收款账号</td>
 						<td width="130"><input type="text" class="form-control account" value="{:input('account')}"  placeholder="请输入"></td>
 					</label>
-
+<!--
 					<td width="100">
 						<select class="form-control callback_status">
 							<option value="">订单状态</option>
@@ -44,7 +44,23 @@
 							{/foreach}
 						</select>
 					</td>
-
+-->
+					<td>
+						<select class="form-control order_status">
+							<option value="">支付状态</option>
+							{foreach name="config.order_status" item="vo" key="k"}
+							<option value="{$k}" {if condition="$k eq input('order_status')" }selected {/if} >{$vo}</option>
+							{/foreach}
+						</select>
+					</td>
+					<td>
+						<select class="form-control callback_status" style="width:100px;min-width:20px">
+							<option value="">回调状态</option>
+							{foreach name="config.callback_status" item="vo" key="k"}
+							<option value="{$k}" {if condition="$k eq input('callback_status')" }selected {/if} >{$vo}</option>
+							{/foreach}
+						</select>
+					</td>
 				</tr>
 				<tr>
 					<td class="blue1 t_r" width="100">系统订单号</td>
