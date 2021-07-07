@@ -239,6 +239,8 @@ class Login extends SocketBase
                 )));
             }
 
+            $merchantAccountId = $bool['id'];
+
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
             // 获取通道绑定的ip
@@ -303,6 +305,8 @@ class Login extends SocketBase
                 )));
             }
 
+            $merchantAccountId = $bool['id'];
+
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
             // 获取通道绑定的ip
@@ -365,6 +369,7 @@ class Login extends SocketBase
                     'msg'  => '该银行卡通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -428,6 +433,7 @@ class Login extends SocketBase
                     'msg'  => '该红包通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -500,6 +506,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝收款模式（新）通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -583,6 +590,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝收款模式（新）通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -657,6 +665,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝钉钉收款模式（新）通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -729,6 +738,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝点点虫收款模式（新）通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -794,6 +804,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝旺信收款模式（新）通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -859,6 +870,7 @@ class Login extends SocketBase
                     'msg'  => '该钉钉群收款模式（新）通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -925,6 +937,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝可变转账通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -998,6 +1011,8 @@ class Login extends SocketBase
                     'msg'  => '该微信跑分固码通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
+
             // 获取通道绑定的ip
             $accountsIp = $bool['ip'];
 
@@ -1084,6 +1099,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝固码通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1148,6 +1164,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝吱口令通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1220,6 +1237,7 @@ class Login extends SocketBase
                     'msg'  => '该微聊红包通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1292,6 +1310,7 @@ class Login extends SocketBase
                     'msg'  => '该云闪付通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1357,6 +1376,7 @@ class Login extends SocketBase
                     'msg'  => '该搜索码通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1443,6 +1463,7 @@ class Login extends SocketBase
                     'msg'  => '该农信易扫通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1508,6 +1529,7 @@ class Login extends SocketBase
                     'msg'  => '该飞聊通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1594,6 +1616,7 @@ class Login extends SocketBase
                     'msg'  => '该浙江农信通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1667,6 +1690,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝网关支付通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1748,6 +1772,7 @@ class Login extends SocketBase
                     'msg'  => '该极简支付支付通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1822,6 +1847,7 @@ class Login extends SocketBase
                     'msg'  => '该糯米店铺支付宝模式通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1885,6 +1911,7 @@ class Login extends SocketBase
                     'msg'  => '该银行卡转银行卡支付通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -1949,6 +1976,7 @@ class Login extends SocketBase
                     'msg'  => '该菲付个人收款码支付通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2012,6 +2040,7 @@ class Login extends SocketBase
                     'msg'  => '该赞呗通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2075,6 +2104,7 @@ class Login extends SocketBase
                     'msg'  => '该复制转卡通道不存在:['.$bank_id_2.']'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2150,6 +2180,7 @@ class Login extends SocketBase
                     'msg'  => '该收钱吧通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2214,6 +2245,7 @@ class Login extends SocketBase
                     'msg'  => '该微信跑分固码（没有店员通）通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2278,6 +2310,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝数字口令红包通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2342,6 +2375,7 @@ class Login extends SocketBase
                     'msg'  => '该微信手机转账通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2405,6 +2439,7 @@ class Login extends SocketBase
                     'msg'  => '该支付宝活动收款通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id,int_uid')->find();
@@ -2477,6 +2512,7 @@ class Login extends SocketBase
                     'msg'  => '该微博红包通道不存在'
                 )));
             }
+            $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
             $activeTime = model('MerchantsAccountsData')->where(['merchant_account_id' => $bool['id']])->field('active_time,id')->find();
@@ -2534,10 +2570,23 @@ class Login extends SocketBase
         // 把当前的链接放到一个组里面
         Gateway::joinGroup($client_id, 'AApay:' . $merchant_id);
 
+        $retMsg = '';
+        if ($merchantAccountId) {
+            // 自动开启网关
+            $recevingRes = autoReceiving($merchantAccountId);
+            // 网关开启成功
+            if ($recevingRes['status'] == 1) {
+                $retMsg = "自动开启网关，"
+            }
+            else {
+                $retMsg = $recevingRes['msg'];
+            }
+        }
+
         return Gateway::sendToClient($client_id, json_encode(array(
             'type'         => 'login',
             'code'         => 200,
-            'msg'          => '登陆成功',
+            'msg'          => '登陆成功，' . $retMsg,
             'alipaystatus' => $alipayGatewayStatus,
             'wuchatstatus' => $wechatGatewayStatus,
             'redstatus' => $alipayRedGatewayStatus,
@@ -2550,6 +2599,334 @@ class Login extends SocketBase
             'expiration_date'=> time() + 300
         )));
 
+    }
+
+    /**
+     * 激活当前账号
+     */
+    function autoReceiving($id) {
+        
+        // 查询活跃时间
+        $data = model('MerchantsAccounts')::with('merchantsAccountsData')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find()->toArray();
+
+        //判断是否禁止类型通道
+        if(!(model('Channels')->isMerchantChannel($data['channel_id'],$data['merchant_id']))){
+            return json(['status' => 0, 'msg' => '该通道类型被禁止']);
+        }
+
+        // channel signe 处理，暂时不做修改。复制卡号转卡 sign = 0
+        $channelInfo = model('Channels')->where([ 'id' => $data['channel_id' ]])->find();
+        if($channelInfo['sign'] == 1){
+            return $this->editReceivingSign($id);
+        }
+        if($channelInfo['sign'] == 2){
+            return $this->editReceivingSignCode($id);
+        }
+
+        $nowTime = time();
+        if ($data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
+            return json(['status' => -1, 'msg' => '通道在线才能开启网关哦!']);
+        }
+
+        // 判断钉钉群收款
+        if ( $data['channel_id' ] == 12 && $data['nail_type' ] == 1 ){
+            if ( date('Ymd',time()) == $data['merchants_accounts_data']['now_data'] ){
+                $num = 30 - $data['merchants_accounts_data']['dingding_number'];
+                if ( $num < 1 ){
+                    return json(['status' => -1, 'msg' => '当天拉取码的次数已经达到上限！请切换其他主通道继续收款']);
+                }
+            }
+        }
+
+        // 拼接数据
+        $accountsdata['is_receiving'] = 1;
+        $accountsdata['confirm_ip_status'] = 1;
+
+        // // 关闭网关，这里只设定为激活
+        // if ($data['is_receiving'] == 1) {
+        //     $accountsdata['is_receiving'] = 2;
+        //     $accountsdata['last_off_desc'] = 'pc手动关闭';
+        //     $accountsdata['confirm_ip_status'] = 0;
+        //     // 0 关闭轮训 1 开启
+        //     $accountsdata['is_training'] = 0;
+        // }
+
+        // 判断是否是子账号开启网关  子账号不加Redis
+        if ( $data['parent_id'] > 0 ){
+            // 更新
+            $updateSonRes = model('MerchantsAccounts')->where(['id' => $id])->update($accountsdata);
+
+            if ( $accountsdata['is_receiving'] == 1 ){
+
+                $accountCallbackIPData['account_id'] = $id;
+                $accountCallbackIPData['callback_ip'] = $data['ip'];
+                $accountCallbackIPData['operation_ip'] = request()->ip();
+                $accountCallbackIPData['operation_type'] = 'pc';
+                $accountCallbackIPData['create_time'] = time();
+
+                // 记录绑定回调IP的记录
+                model('AccountCallbackIpRecord')->insert($accountCallbackIPData);
+
+                // 推送白名单ip
+                (new Api())->lowerHairGatewayIp($data['equipment_id'],$data['receipt_name'],$data['ip']);
+            }
+
+            if ($updateSonRes !== false) {
+
+                return json(['status' => 1, 'msg' => '修改成功']);
+            }
+
+            return json(['status' => 0, 'msg' => '修改失败']);
+        }
+
+        $nowTime = date('Y-m-d', time());
+
+        // 查询今日收了多少款
+        $nowOrderData = model('OrderDaily')
+            ->where(['date' => $nowTime, 'user_type' => 'merchant', 'money_data_id' => $data['id']])
+            ->field('total_money')->find();
+
+        // 收款达到上限，关闭
+        if (empty($nowOrderData) && $nowOrderData['total_money'] > $data['max_money']) {
+            $accountsdata['is_receiving'] = 2;
+            $accountsdata['last_off_desc'] = 'pc检测收款达到上限关闭';
+            $sign = 1;
+            // 0 关闭轮训 1 开启
+            $accountsdata['is_training'] = 0;
+        }
+
+        // 判断微聊
+        if ( $accountsdata['is_receiving'] == 1 && $data['channel_id'] == 18 && $data['nail_type'] == 1 ){
+            $time = time() - 30;
+            $activeTime = model('MerchantsAccounts')
+                ->alias('a')
+                ->join('ln_merchants_accounts_data d', 'a.id=d.merchant_account_id')
+                ->where('a.id','eq',$data['micro_chat_id'])
+                ->where('d.active_time', '>', $time)
+                ->value('d.active_time');
+            if ( empty($activeTime) ){
+                return json(['status' => -1, 'msg' => '当前微聊绑定的副通道不在线！']);
+            }
+        }
+
+        // 更新
+        $updateRes = model('MerchantsAccounts')->where(['id' => $id])->update($accountsdata);
+
+        if ($updateRes !== false) {
+
+            $str = 'on';
+            if ($accountsdata['is_receiving'] == 2) {
+                // 关闭
+                $str = 'off';
+                // 更新池子
+                (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'],$data['id'],'off');
+            }
+
+            if( $str == 'on' ){
+                $accountCallbackIPData['account_id'] = $id;
+                $accountCallbackIPData['callback_ip'] = $data['ip'];
+                $accountCallbackIPData['operation_ip'] = request()->ip();
+                $accountCallbackIPData['operation_type'] = 'pc';
+                $accountCallbackIPData['create_time'] = time();
+
+                // 记录绑定回调IP的记录
+                model('AccountCallbackIpRecord')->insert($accountCallbackIPData);
+
+                // 推送白名单ip
+                //(new Api())->lowerHairGatewayIp($data['equipment_id'],$data['receipt_name'],$data['ip']);
+            }
+
+            // 更新池子
+           // (new Account())->updataMerchantPool($data['merchant_id'], $data['channel_id'],$data['id'],$str);
+
+
+            // 推送网关状态
+            (new Api())->lowerHairGatewayStatus($data['equipment_id'],$accountsdata['is_receiving']);
+
+            if (isset($sign)) {
+                return json(['status' => -1, 'msg' => '当前通道收款达到上限']);
+            }
+
+            return json(['status' => 1, 'msg' => '修改成功']);
+        }
+
+        return json(['status' => 0, 'msg' => '修改失败']);
+    }
+
+    /** 修改轮训状态
+     * @author xi 2019/3/22 19:44
+     * @Note
+     * @return \think\response\Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function training(){
+        $postData = input('post.');
+        if(empty($postData)){
+            return json(['code'=>0,'msg'=>'参数错误']);
+        }
+
+        $type = isset($postData['type']) ? $postData['type'] : 'common';//common公共轮训池 self 码商个人池
+
+        //查找通道信息
+        $accountInfo = model('MerchantsAccounts')->where(['id'=>$postData['account_id'],'merchant_id'=>$this->merchants['id']])->find();
+        if(!$accountInfo){
+            return json(['code'=>0,'msg'=>'没有找到通道信息']);
+        }
+
+        $is_training = $accountInfo['is_training'] == 1 ? 0 : 1;
+
+        $msg = $accountInfo['is_training'] == 1 ? '关闭轮训成功' : '开启轮训成功';
+
+        if($is_training == 1){
+            if( !($accountInfo['is_receiving'] == 1) ){
+                return json(['code'=>0,'msg'=>'请先开启网关']);
+            }
+        }
+
+        //修改轮训状态
+        $res = model('MerchantsAccounts')->where(['id'=>$postData['account_id']])->update(['is_training'=>$is_training]);
+        if($res){
+            Log::write("updateMerchantPool...".json_encode($accountInfo), "alert");
+	    if($is_training==1){
+                // 更新池子
+                (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'on',$type);
+            }else{
+                // 更新池子
+                (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'off');
+            }
+            return json(['code'=>1,'msg'=>$msg]);
+        }
+        return json(['code'=>0,'msg'=>'fail']);
+
+    }
+        /**  修改网关 原生通道版本
+     * @author xi 2019/3/26 17:16
+     * @Note
+     * @param $id
+     * @return \think\response\Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function editReceivingSign($id){
+
+        $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
+        if(!$accountInfo){
+            return json(['code'=>0,'msg'=>'找不到通道信息']);
+        }
+
+        if($accountInfo['is_receiving'] == 1){
+            $data['is_receiving'] = 2;
+            $data['is_training'] = 0;
+            $data['last_off_desc'] = 'pc手动关闭';
+        }else{
+            $data['is_receiving'] = 1;
+            $data['last_off_desc'] = 'pc手动打开';
+        }
+
+        $updateSonRes = model('MerchantsAccounts')->update( $data,[ 'id' => $id ] );
+
+        if ( $updateSonRes ) {
+            if($data['is_receiving'] == 2){
+                // 更新池子
+                (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'off');
+
+            }
+
+            return json(['status' => 1, 'msg' => '修改成功']);
+        }
+
+        return json(['status' => 0, 'msg' => '修改失败']);
+    }
+
+    /**  修改网关 跑分固码
+     * @author xi 2019/3/26 17:16
+     * @Note
+     * @param $id
+     * @return \think\response\Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function editReceivingSignCode($id){
+
+        $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
+        if(!$accountInfo){
+            return json(['code'=>0,'msg'=>'找不到通道信息']);
+        }
+
+        if ( $accountInfo['channel_id']==15 && $accountInfo['shop_assistant_id'] < 1 ){
+            return json(['status' => -1, 'msg' => '请先绑定店员']);
+        }
+
+        if ( $accountInfo['channel_id']==15 && $accountInfo['shop_assistant_type'] == 0  ) {
+            return json(['status' => -1, 'msg' => '确认微信手动绑定了店员通,如果已绑定！请点击通道的确认绑定关系按钮']);
+        }
+
+        if($accountInfo['is_receiving'] == 1){
+            $data['is_receiving'] = 2;
+            $data['is_training'] = 0;
+            $data['last_off_desc'] = 'pc手动关闭';
+        }else{
+
+            if ( $accountInfo['channel_id']==15 ) {
+                $bindId = model('ShopAssistant')->where('id', $accountInfo['shop_assistant_id'])->value('bind_id');
+
+                if ($accountInfo['channel_id'] == 15 && empty($bindId)){
+                    return json(['status' => -1, 'msg' => '请先绑定店员']);
+                }
+
+                // 绑定店员信息
+                $clerk = model('ShopAssistant')->where('id', $bindId)->field('active_time,receipt_confirmation,nick')->find();
+
+                // 软件回调
+                if($accountInfo['channel_id'] == 15 && $clerk['receipt_confirmation'] == 0 ){
+                    // 不在线
+                    if ( (time() - $clerk['active_time']) > 30 ){
+                        return json(['status' => -1, 'msg' => '当前店员:['.$clerk['nick'].']为软件确认回调！并且不在线！请挂通道']);
+                    }
+                }
+            }
+
+            if ( in_array($accountInfo['channel_id'],[15,16,20,25,42,35,36,47,50,55,57,61,62,85])) {
+
+                $wh['account_id'] = $id;
+                $wh['is_default'] = 1;
+                $wh['switch'] = 1;
+
+                if ( $accountInfo['channel_id'] == 85 ){
+                    $wh['is_default'] = 0;
+                }
+
+                //判断是否有可用的二位码
+                $defaultCode = model('MerchantsAccountsSolidCode')->field('id,qrcode')->where($wh)->find();
+                if(!$defaultCode || empty($defaultCode['qrcode'])){
+                    return json(['status' => 0, 'msg' => '没有上传无固定金额的二维码']);
+                }
+            }
+
+            $data['is_receiving'] = 1;
+            $data['last_off_desc'] = 'pc手动打开';
+        }
+
+        $updateSonRes = model('MerchantsAccounts')->update( $data,[ 'id' => $id ] );
+
+        if ( $updateSonRes ) {
+
+            if($data['is_receiving'] == 2){
+                  // 关闭
+                    $str = 'off';
+                    // 更新池子
+                    (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'off');
+
+            }
+
+            return json(['status' => 1, 'msg' => '修改成功']);
+        }
+
+        return json(['status' => 0, 'msg' => '修改失败']);
     }
 
 }
