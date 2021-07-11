@@ -2570,7 +2570,7 @@ class Login extends SocketBase
         // 把当前的链接放到一个组里面
         Gateway::joinGroup($client_id, 'AApay:' . $merchant_id);
 
-        // $retMsg = '';
+        $retMsg = '';
         // if ($merchantAccountId) {
         //     // 自动开启网关
         //     $recevingRes = self::autoReceiving($merchantAccountId);
