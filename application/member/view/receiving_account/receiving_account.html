@@ -166,6 +166,8 @@
                             昨日: {$merchantsAccountsVo['yesterday_total_money']}元/{$merchantsAccountsVo['yesterday_total_count']}笔
                             <br>
                             一周: {$merchantsAccountsVo['all_money']}
+                            <br>
+                            成功率（笔）: <font color='green'>{$merchantsAccountsVo['success_total_count']}</font>/ {$merchantsAccountsVo['all_total_count']} / <b>{$merchantsAccountsVo['success_total_count'] * 100 / $merchantsAccountsVo['all_total_count']}%</b>
                         </td>
 
                         <td>

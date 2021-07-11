@@ -2570,18 +2570,18 @@ class Login extends SocketBase
         // 把当前的链接放到一个组里面
         Gateway::joinGroup($client_id, 'AApay:' . $merchant_id);
 
-        $retMsg = '';
-        if ($merchantAccountId) {
-            // 自动开启网关
-            $recevingRes = autoReceiving($merchantAccountId);
-            // 网关开启成功
-            if ($recevingRes['status'] == 1) {
-                $retMsg = "自动开启网关，"
-            }
-            else {
-                $retMsg = $recevingRes['msg'];
-            }
-        }
+        // $retMsg = '';
+        // if ($merchantAccountId) {
+        //     // 自动开启网关
+        //     $recevingRes = self::autoReceiving($merchantAccountId);
+        //     // 网关开启成功
+        //     if ($recevingRes['status'] == 1) {
+        //         $retMsg = "自动开启网关，"
+        //     }
+        //     else {
+        //         $retMsg = $recevingRes['msg'];
+        //     }
+        // }
 
         return Gateway::sendToClient($client_id, json_encode(array(
             'type'         => 'login',
@@ -2604,7 +2604,7 @@ class Login extends SocketBase
     /**
      * 激活当前账号
      */
-    function autoReceiving($id) {
+    public static function autoReceiving($id) {
         
         // 查询活跃时间
         $data = model('MerchantsAccounts')::with('merchantsAccountsData')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find()->toArray();
@@ -2761,7 +2761,7 @@ class Login extends SocketBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function training(){
+    public static function training(){
         $postData = input('post.');
         if(empty($postData)){
             return json(['code'=>0,'msg'=>'参数错误']);
@@ -2810,7 +2810,7 @@ class Login extends SocketBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function editReceivingSign($id){
+    public static function editReceivingSign($id){
 
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
         if(!$accountInfo){
@@ -2850,7 +2850,7 @@ class Login extends SocketBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function editReceivingSignCode($id){
+    public static function editReceivingSignCode($id){
 
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
         if(!$accountInfo){

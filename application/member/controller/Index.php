@@ -307,7 +307,7 @@ class Index extends MemberBase
                     "path" => $baseDownload."集合APP.apk",
                 ],
                 [
-                    "name" => "银行卡复制卡号转卡通知1.1.6",
+                    "name" => "银行卡复制卡号转卡通知",
                     "path" => $baseDownload."banksms_latest.apk"
                 ],
                 [
