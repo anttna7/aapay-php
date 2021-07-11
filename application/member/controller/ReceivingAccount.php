@@ -111,14 +111,20 @@ class ReceivingAccount extends MemberBase
                 // 一周
                 $allOrderData = model('PayOrders')->where(['status'=>'4','merchant_account_id'=>$v['id']])->whereTime('create_time','between',deal_time(6))->field('sum(money) as money')->find();
                 $merchantsAccountsAllData[$k]['all_money'] = (float)$allOrderData['money'];
-                
+
                 // 成功订单数
                 $totalOrderData = model('PayOrders')->where(['status'=>'4','merchant_account_id'=>$v['id']])->field('count(id) as total_count')->find();
                 $merchantsAccountsAllData[$k]['success_total_count'] = (float)$totalOrderData['total_count'];
                 // 总订单数
                 $totalOrderData = model('PayOrders')->where(['merchant_account_id'=>$v['id']])->field('count(id) as total_count')->find();
                 $merchantsAccountsAllData[$k]['all_total_count'] = (float)$totalOrderData['total_count'];
-                
+                // 总成功率
+                if ($merchantsAccountsAllData[$k]['all_total_count'] > 0) {
+                    $merchantsAccountsAllData[$k]['all_success_rate'] = round($merchantsAccountsAllData[$k]['success_total_count'] * 100 / $merchantsAccountsAllData[$k]['all_total_count'], 2);
+                }
+                else {
+                    $merchantsAccountsAllData[$k]['all_success_rate'] = '--';
+                }
                 // 活跃时间
                 if( $v['active_time'] == 0 ){
                     $merchantsAccountsAllData[$k]['active_time'] = 50;
