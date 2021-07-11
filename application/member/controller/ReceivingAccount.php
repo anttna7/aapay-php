@@ -120,7 +120,7 @@ class ReceivingAccount extends MemberBase
                 $merchantsAccountsAllData[$k]['all_total_count'] = (float)$totalOrderData['total_count'];
                 // 总成功率
                 if ($merchantsAccountsAllData[$k]['all_total_count'] > 0) {
-                    $merchantsAccountsAllData[$k]['all_success_rate'] = round($merchantsAccountsAllData[$k]['success_total_count'] * 100 / $merchantsAccountsAllData[$k]['all_total_count'], 2);
+                    $merchantsAccountsAllData[$k]['all_success_rate'] = round($merchantsAccountsAllData[$k]['success_total_count'] * 100 / $merchantsAccountsAllData[$k]['all_total_count'], 2) . '%';
                 }
                 else {
                     $merchantsAccountsAllData[$k]['all_success_rate'] = '--';
