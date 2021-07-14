@@ -283,11 +283,11 @@
 			$('#hour_show').html('<s id="h"></s>' + hour + '时');
 			$('#minute_show').html('<s></s>' + minute + '分');
 			$('#second_show').html('<s></s>' + second + '秒');
-			sTotal--;
+			sTotal -=5;
 			if (sTotal < 1) {
 				layer.msg('订单超时');
 			}
-		}, 1000);
+		}, 5000);
 	}
 	var is = false;
 
@@ -329,7 +329,7 @@
 		}, 'json');
 	}
 
-	var orderlst = setInterval("order()", 1000);
+	var orderlst = setInterval("order()", 5000);
 </script>
 
 <script>
