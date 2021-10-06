@@ -2577,18 +2577,18 @@ class Login extends SocketBase
             $recevingRes = self::autoReceiving($merchantAccountId);
             // 网关开启成功
             if ($recevingRes['status'] == 1) {
-                $retMsg += "，自动开启网关";
+                $retMsg = $retMsg . "，网关开启";
                 $recevingRes = self::training($merchantAccountId);
                 if ($recevingRes['code'] == 1) {
-                    $retMsg += "，自动开启轮询";
+                    $retMsg = $retMsg . "，轮询开启";
                 }
                 else {
-                    $retMsg += $recevingRes['msg'];
+                    $retMsg = $retMsg . "，" . $recevingRes['msg'];
                     $retCode = 202;
                 }
             }
             else {
-                $retMsg += $recevingRes['msg'];
+                $retMsg = $retMsg . ", " . $recevingRes['msg'];
                 $retCode = 201;
             }
         }
@@ -2782,9 +2782,9 @@ class Login extends SocketBase
             return ['code'=>0,'msg'=>'没有找到通道信息'];
         }
 
-        $is_training = $accountInfo['is_training'] == 1 ? 0 : 1;
+        $is_training = 1; //$accountInfo['is_training'] == 1 ? 0 : 1;
 
-        $msg = $accountInfo['is_training'] == 1 ? '关闭轮训成功' : '开启轮训成功';
+        $msg = '开启轮训成功';
 
         if($is_training == 1){
             if( !($accountInfo['is_receiving'] == 1) ){
@@ -2794,9 +2794,9 @@ class Login extends SocketBase
 
         //修改轮训状态
         $res = model('MerchantsAccounts')->where(['id'=>$id])->update(['is_training'=>$is_training]);
-        if($res){
-            Log::write("updateMerchantPool...".json_encode($accountInfo), "alert");
-	    if($is_training==1){
+        // if($res){
+            // Log::write("updateMerchantPool...".json_encode($accountInfo), "alert");
+	        if($is_training==1){
                 // 更新池子
                 (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'on',$type);
             }else{
@@ -2804,8 +2804,8 @@ class Login extends SocketBase
                 (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'off');
             }
             return ['code'=>1,'msg'=>$msg];
-        }
-        return ['code'=>0,'msg'=>'fail'];
+        // }
+        return ['code'=>0,'msg'=>'开启轮询失败'];
 
     }
         /**  修改网关 原生通道版本
