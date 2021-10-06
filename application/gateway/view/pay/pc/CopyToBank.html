@@ -148,7 +148,7 @@
 	//订单监控  {订单监控}
 	function order() {
 
-		$.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+		$.post("orderQuery.do?order_no={$order.order_no}", function (result) {
 
 			if (result.code == '-1') {
 				layer.msg('订单超时');

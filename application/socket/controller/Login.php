@@ -2571,22 +2571,35 @@ class Login extends SocketBase
         Gateway::joinGroup($client_id, 'AApay:' . $merchant_id);
 
         $retMsg = '';
-        // if ($merchantAccountId) {
-        //     // 自动开启网关
-        //     $recevingRes = self::autoReceiving($merchantAccountId);
-        //     // 网关开启成功
-        //     if ($recevingRes['status'] == 1) {
-        //         $retMsg = "自动开启网关，"
-        //     }
-        //     else {
-        //         $retMsg = $recevingRes['msg'];
-        //     }
-        // }
+        $retCode = 200;
+        if ($merchantAccountId) {
+            // 自动开启网关
+            $recevingRes = self::autoReceiving($merchantAccountId);
+            // 网关开启成功
+            if ($recevingRes['status'] == 1) {
+                $retMsg += "，自动开启网关";
+                $recevingRes = self::training($merchantAccountId);
+                if ($recevingRes['code'] == 1) {
+                    $retMsg += "，自动开启轮询";
+                }
+                else {
+                    $retMsg += $recevingRes['msg'];
+                    $retCode = 202;
+                }
+            }
+            else {
+                $retMsg += $recevingRes['msg'];
+                $retCode = 201;
+            }
+        }
+        else {
+            $retCode = 203;
+        }
 
         return Gateway::sendToClient($client_id, json_encode(array(
             'type'         => 'login',
-            'code'         => 200,
-            'msg'          => '登陆成功，' . $retMsg,
+            'code'         => $retCode,
+            'msg'          => '登陆成功' . $retMsg,
             'alipaystatus' => $alipayGatewayStatus,
             'wuchatstatus' => $wechatGatewayStatus,
             'redstatus' => $alipayRedGatewayStatus,
@@ -2607,11 +2620,11 @@ class Login extends SocketBase
     public static function autoReceiving($id) {
         
         // 查询活跃时间
-        $data = model('MerchantsAccounts')::with('merchantsAccountsData')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find()->toArray();
+        $data = model('MerchantsAccounts')::with('merchantsAccountsData')->where(['id'=>$id])->find()->toArray();
 
         //判断是否禁止类型通道
         if(!(model('Channels')->isMerchantChannel($data['channel_id'],$data['merchant_id']))){
-            return json(['status' => 0, 'msg' => '该通道类型被禁止']);
+            return ['status' => 0, 'msg' => '该通道类型被禁止'];
         }
 
         // channel signe 处理，暂时不做修改。复制卡号转卡 sign = 0
@@ -2625,7 +2638,7 @@ class Login extends SocketBase
 
         $nowTime = time();
         if ($data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
-            return json(['status' => -1, 'msg' => '通道在线才能开启网关哦!']);
+            return ['status' => -1, 'msg' => '通道在线才能开启网关哦!'];
         }
 
         // 判断钉钉群收款
@@ -2633,7 +2646,7 @@ class Login extends SocketBase
             if ( date('Ymd',time()) == $data['merchants_accounts_data']['now_data'] ){
                 $num = 30 - $data['merchants_accounts_data']['dingding_number'];
                 if ( $num < 1 ){
-                    return json(['status' => -1, 'msg' => '当天拉取码的次数已经达到上限！请切换其他主通道继续收款']);
+                    return ['status' => -1, 'msg' => '当天拉取码的次数已经达到上限！请切换其他主通道继续收款'];
                 }
             }
         }
@@ -2673,10 +2686,10 @@ class Login extends SocketBase
 
             if ($updateSonRes !== false) {
 
-                return json(['status' => 1, 'msg' => '修改成功']);
+                return ['status' => 1, 'msg' => '修改成功'];
             }
 
-            return json(['status' => 0, 'msg' => '修改失败']);
+            return ['status' => 0, 'msg' => '修改失败'];
         }
 
         $nowTime = date('Y-m-d', time());
@@ -2705,7 +2718,7 @@ class Login extends SocketBase
                 ->where('d.active_time', '>', $time)
                 ->value('d.active_time');
             if ( empty($activeTime) ){
-                return json(['status' => -1, 'msg' => '当前微聊绑定的副通道不在线！']);
+                return ['status' => -1, 'msg' => '当前微聊绑定的副通道不在线！'];
             }
         }
 
@@ -2744,13 +2757,13 @@ class Login extends SocketBase
             (new Api())->lowerHairGatewayStatus($data['equipment_id'],$accountsdata['is_receiving']);
 
             if (isset($sign)) {
-                return json(['status' => -1, 'msg' => '当前通道收款达到上限']);
+                return ['status' => -1, 'msg' => '当前通道收款达到上限'];
             }
 
-            return json(['status' => 1, 'msg' => '修改成功']);
+            return ['status' => 1, 'msg' => '修改成功'];
         }
 
-        return json(['status' => 0, 'msg' => '修改失败']);
+        return ['status' => 0, 'msg' => '修改失败'];
     }
 
     /** 修改轮训状态
@@ -2761,18 +2774,12 @@ class Login extends SocketBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function training(){
-        $postData = input('post.');
-        if(empty($postData)){
-            return json(['code'=>0,'msg'=>'参数错误']);
-        }
-
-        $type = isset($postData['type']) ? $postData['type'] : 'common';//common公共轮训池 self 码商个人池
-
+    public static function training($id, $type = 'self'){
+       
         //查找通道信息
-        $accountInfo = model('MerchantsAccounts')->where(['id'=>$postData['account_id'],'merchant_id'=>$this->merchants['id']])->find();
+        $accountInfo = model('MerchantsAccounts')->where(['id'=>$id])->find();
         if(!$accountInfo){
-            return json(['code'=>0,'msg'=>'没有找到通道信息']);
+            return ['code'=>0,'msg'=>'没有找到通道信息'];
         }
 
         $is_training = $accountInfo['is_training'] == 1 ? 0 : 1;
@@ -2781,12 +2788,12 @@ class Login extends SocketBase
 
         if($is_training == 1){
             if( !($accountInfo['is_receiving'] == 1) ){
-                return json(['code'=>0,'msg'=>'请先开启网关']);
+                return ['code'=>0,'msg'=>'请先开启网关'];
             }
         }
 
         //修改轮训状态
-        $res = model('MerchantsAccounts')->where(['id'=>$postData['account_id']])->update(['is_training'=>$is_training]);
+        $res = model('MerchantsAccounts')->where(['id'=>$id])->update(['is_training'=>$is_training]);
         if($res){
             Log::write("updateMerchantPool...".json_encode($accountInfo), "alert");
 	    if($is_training==1){
@@ -2796,9 +2803,9 @@ class Login extends SocketBase
                 // 更新池子
                 (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'off');
             }
-            return json(['code'=>1,'msg'=>$msg]);
+            return ['code'=>1,'msg'=>$msg];
         }
-        return json(['code'=>0,'msg'=>'fail']);
+        return ['code'=>0,'msg'=>'fail'];
 
     }
         /**  修改网关 原生通道版本

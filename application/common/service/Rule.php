@@ -251,7 +251,7 @@ class Rule extends Model
 
         //查找是否存在指定码商
         $designation = $this->redis->lLen('u'.$unitId.'_'.'list_designation_pool_'.$userInfo['id']);
-        Log::write("getQueueAccount::lLen=".$designation, 'debug');
+        Log::write("getQueueAccount::l:Len=".$designation, 'debug');
 
         if($userInfo['agent_id']>0){
             //判断是否存在父码商（该商户是否是子商户）
