@@ -2574,23 +2574,23 @@ class Login extends SocketBase
         $retCode = 200;
         if ($merchantAccountId) {
             // 自动开启网关
-            $recevingRes = self::autoReceiving($merchantAccountId);
+//            $recevingRes = self::autoReceiving($merchantAccountId);
             // 网关开启成功
-            if ($recevingRes['status'] == 1) {
-                $retMsg = $retMsg . "，网关开启";
-                $recevingRes = self::training($merchantAccountId);
-                if ($recevingRes['code'] == 1) {
-                    $retMsg = $retMsg . "，轮询开启";
-                }
-                else {
-                    $retMsg = $retMsg . "，" . $recevingRes['msg'];
-                    $retCode = 202;
-                }
-            }
-            else {
-                $retMsg = $retMsg . ", " . $recevingRes['msg'];
-                $retCode = 201;
-            }
+//            if ($recevingRes['status'] == 1) {
+//                $retMsg = $retMsg . "，网关开启";
+//                $recevingRes = self::training($merchantAccountId);
+//                if ($recevingRes['code'] == 1) {
+//                    $retMsg = $retMsg . "，轮询开启";
+//                }
+//                else {
+//                    $retMsg = $retMsg . "，" . $recevingRes['msg'];
+//                    $retCode = 202;
+//                }
+//           }
+//           else {
+//                $retMsg = $retMsg . ", " . $recevingRes['msg'];
+//                $retCode = 201;
+//            }
         }
         else {
             $retCode = 203;
@@ -2700,7 +2700,7 @@ class Login extends SocketBase
             ->field('total_money')->find();
 
         // 收款达到上限，关闭
-        if (empty($nowOrderData) && $nowOrderData['total_money'] > $data['max_money']) {
+        if (!empty($nowOrderData) && $nowOrderData['total_money'] > $data['max_money']) {
             $accountsdata['is_receiving'] = 2;
             $accountsdata['last_off_desc'] = 'pc检测收款达到上限关闭';
             $sign = 1;
@@ -2709,7 +2709,7 @@ class Login extends SocketBase
         }
 
         // 判断微聊
-        if ( $accountsdata['is_receiving'] == 1 && $data['channel_id'] == 18 && $data['nail_type'] == 1 ){
+        if ($accountsdata['is_receiving'] == 1 && $data['channel_id'] == 18 && $data['nail_type'] == 1 ){
             $time = time() - 30;
             $activeTime = model('MerchantsAccounts')
                 ->alias('a')
