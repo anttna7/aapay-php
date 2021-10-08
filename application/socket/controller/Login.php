@@ -2574,23 +2574,23 @@ class Login extends SocketBase
         $retCode = 200;
         if ($merchantAccountId) {
             // 自动开启网关
-//            $recevingRes = self::autoReceiving($merchantAccountId);
+            $recevingRes = self::autoReceiving($merchantAccountId);
             // 网关开启成功
-//            if ($recevingRes['status'] == 1) {
-//                $retMsg = $retMsg . "，网关开启";
-//                $recevingRes = self::training($merchantAccountId);
-//                if ($recevingRes['code'] == 1) {
-//                    $retMsg = $retMsg . "，轮询开启";
-//                }
-//                else {
-//                    $retMsg = $retMsg . "，" . $recevingRes['msg'];
-//                    $retCode = 202;
-//                }
-//           }
-//           else {
-//                $retMsg = $retMsg . ", " . $recevingRes['msg'];
-//                $retCode = 201;
-//            }
+           if ($recevingRes['status'] == 1) {
+               $retMsg = $retMsg . "，网关开启";
+               $recevingRes = self::training($merchantAccountId);
+               if ($recevingRes['code'] == 1) {
+                   $retMsg = $retMsg . "，轮询开启";
+               }
+               else {
+                   $retMsg = $retMsg . "，" . $recevingRes['msg'];
+                   $retCode = 202;
+               }
+          }
+          else {
+               $retMsg = $retMsg . ", " . $recevingRes['msg'];
+               $retCode = 201;
+            }
         }
         else {
             $retCode = 203;
