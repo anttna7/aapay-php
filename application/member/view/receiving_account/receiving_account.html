@@ -670,7 +670,6 @@
 
         //开启轮训
         $('.x-training-on').click(function(){
-            return false;
             var account_id = $(this).attr('account-id');
             var training_type = ($(this).attr('training-type')==1)?'common':'self';
             layer.confirm('<h5><b>请确定打开轮训？</b></h5>', {
@@ -705,7 +704,6 @@
 
         //关闭轮训
         $('.x-training-off').click(function(){
-            return false;
             var account_id = $(this).attr('account-id');
            // var training_type = $(this).attr('training-type')== '1' ? '系统公共轮训池' : $(this).attr('training-type')=='2' ? '码商轮训池' : '没有记录' ;
             layer.confirm('<h5><b>确认关闭轮训吗？</b></h5><br/>关闭之后将会在轮训池中删除该通道', {
@@ -986,44 +984,40 @@
         $(".autoOn-click").click(function(){
             var id = $(this).attr('id_auto');
             var autoOn = $(this).attr('auto_on');
-            new Vue({
-                created:function(){
-                    this.$confirm('修改网关轮询开启模式为：' + (autoOn == 1 ? '自动模式' : '手动模式') + '？', '提示', {
-                        confirmButtonText: '确定',
-                        cancelButtonText: '取消',
-                        type: 'info'
-                    }).then(() => {
-                        if ( id == '' ){
-                            message('异常操作！！',2);
-                            return false;
-                        }
-                        $.ajax({
-                            type : "post",
-                            url : "{:url('member/receiving_account/autoOn')}",
-                            data:{id:id, autoOn:autoOn},
-                            dataType : "json",
-                            success : function(res){
-                                if( res.status != 1 ){
-                                    message(res.msg,2);
-                                }else {
-                                    message('操作成功',1);
-                                }
-                                history.go(0);
-                            },
-                            error : function (data) {
-                                message('操作异常！请重新操作!',2);
-                                history.go(0);
+            layer.confirm('修改网关轮询开启模式为：<b color=red>' + (autoOn == 1 ? '自动模式' : '手动模式') + '</b>？'
+                , {
+                    title:'操作确认',
+                    area: ['420px', 'auto'],
+                    btn: ['确定','取消'] //按钮
+                }
+                , function(){
+                    if ( id == '' ){
+                        message('异常操作！！',2);
+                        return false;
+                    }
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('member/receiving_account/autoOn')}",
+                        data:{id:id, autoOn:autoOn},
+                        dataType : "json",
+                        success : function(res){
+                            if( res.status != 1 ){
+                                message(res.msg,2);
+                            }else {
+                                message('操作成功',1);
                             }
-                        });
-                    }).catch(() => {
-                        this.$message({
-                            type: 'info',
-                            message: '已取消'
-                        });
+                            history.go(0);
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作!',2);
+                            history.go(0);
+                        }
                     });
                 }
-            });
-
+                ,function(){
+                    layer.closeAll();
+                }
+            );
         });
         // 删除
         $(".del-click").click(function(){
@@ -1180,8 +1174,6 @@
 
         // 网关
         $(".receiving-click").click(function(){
-            alert("网关状态由监控APP控制，请使用禁用/启用操作！");
-            return false;
             // 1 开启 2 关闭
             var active_sign = $(this).attr('active_sign');
 
