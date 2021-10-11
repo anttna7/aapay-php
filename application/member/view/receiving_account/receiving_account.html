@@ -670,7 +670,6 @@
 
         //开启轮训
         $('.x-training-on').click(function(){
-            alert("轮询由监控APP控制，请使用禁用/启用操作！");
             return false;
             var account_id = $(this).attr('account-id');
             var training_type = ($(this).attr('training-type')==1)?'common':'self';
@@ -706,7 +705,6 @@
 
         //关闭轮训
         $('.x-training-off').click(function(){
-            alert("轮询由监控APP控制，请使用禁用/启用操作！");
             return false;
             var account_id = $(this).attr('account-id');
            // var training_type = $(this).attr('training-type')== '1' ? '系统公共轮训池' : $(this).attr('training-type')=='2' ? '码商轮训池' : '没有记录' ;
@@ -990,7 +988,7 @@
             var autoOn = $(this).attr('auto_on');
             new Vue({
                 created:function(){
-                    this.$confirm('修改网关轮询开启模式为：<b color=red>' + (autoOn == 1 ? '自动模式' : '手动模式') + '</b>？', '提示', {
+                    this.$confirm('修改网关轮询开启模式为：' + (autoOn == 1 ? '自动模式' : '手动模式') + '？', '提示', {
                         confirmButtonText: '确定',
                         cancelButtonText: '取消',
                         type: 'info'
