@@ -1144,7 +1144,7 @@ class ReceivingAccount extends MemberBase
         // 禁用成功
         if ($bool !== false) {
             // 操作日志
-            addAdminLog($prompt.'编号：' . $id);            }
+            addAdminLog($prompt.'编号：' . $id); 
             return json(['status' => 1, 'msg' => $prompt .'成功']);
         }
 

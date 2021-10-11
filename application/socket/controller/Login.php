@@ -2095,7 +2095,7 @@ class Login extends SocketBase
         // 复制转卡
         if (!empty($bank_id_2)) {
             // 查询
-            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'channel_id' => 51, 'receipt_name' => $bank_id_2])->field('id,merchant_id,channel_id,unit_id, auto_on')->find();
+            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'channel_id' => 51, 'receipt_name' => $bank_id_2])->field('id,merchant_id,channel_id,unit_id, is_receiving, is_training, auto_on')->find();
 
             if (empty($bool)) {
                 return Gateway::sendToClient($client_id, json_encode(array(
@@ -2574,11 +2574,12 @@ class Login extends SocketBase
         $retMsg = '';
         $retCode = 200;
 
-        if ($bool['auto_on'] == 0) {
+        // 手动启用网关和轮询
+        if ($bool['auto_on'] == 0 && $bool['is_receiving'] != 1 && $bool['is_training'] != 1) {
             return Gateway::sendToClient($client_id, json_encode(array(
                 'type' => 'login',
-                'code' => 5001,
-                'msg'  => '当前账户被禁用，待管理员开启后重新启动！'
+                'code' => 204,
+                'msg'  => '['.$bank_id_2.']: 手动模式，网关轮询未开启，请联系管理员开启网关轮询。'
             )));
         }
 
