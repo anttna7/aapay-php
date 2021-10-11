@@ -1110,6 +1110,59 @@ class ReceivingAccount extends MemberBase
         return json(['status' => 0, 'msg' => $delModel->getError()]);
     }
 
+        /**
+     * @author Mr.zhou  2019/1/5 17:17 AA支付 <85·8*88`7906@qq.com>
+     * @Note   禁用收款账号
+     */
+    public function forbid()
+    {
+        $id = input('post.id');
+        $is_forbid = input('post.forbid');
+        $prompt = $is_forbid ? "禁用操作" : "启用操作";
+
+        if (!$id) {
+            return json(['status' => -1, 'msg' => '禁用开关操作失败']);
+        }
+
+        // 查询是否有下级
+        $printData = model('MerchantsAccounts')->where('parent_id', $id)->count('id');
+
+        if ($printData > 0 && $is_forbid) {
+            return json(['status' => -1, 'msg' => '请把下级禁用干净']);
+        }
+
+        // 查询活跃时间
+        $data = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->field('merchant_id,channel_id,id,unit_id')->find();
+        if(!$data){
+            return json(['status' => -1, 'msg' => $prompt .'失败']);
+        }
+
+        $accountsdata['is_forbid'] = $is_forbid;
+        if ($is_forbid) {
+            $accountsdata['is_receiving'] = 2;
+            $accountsdata['last_off_desc'] = '手动禁用';
+            $accountsdata['confirm_ip_status'] = 0;
+            // 0 关闭轮训 1 开启
+            $accountsdata['is_training'] = 0;
+        }
+    
+        $bool = model('MerchantsAccounts')->where(['id'=>$id])->update( $accountsdata);
+
+        // 禁用成功
+        if ($bool !== false) {
+            if ($is_forbid == 1) {}
+                // 关闭
+                (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'],$data['id'],'off');
+
+                // 操作日志
+                addAdminLog('禁用收款账号，编号：' . $id);
+            }
+            return json(['status' => 1, 'msg' => $prompt .'成功']);
+        }
+
+        return json(['status' => 0, 'msg' => $delModel->getError()]);
+    }
+
     /**
      * @author Mr.zhou  2019/1/5 18:41 AA支付 <85·8*8`87906@qq.com>
      * @Note   收款账号的成功率

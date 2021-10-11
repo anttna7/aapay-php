@@ -2095,7 +2095,7 @@ class Login extends SocketBase
         // 复制转卡
         if (!empty($bank_id_2)) {
             // 查询
-            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'channel_id' => 51, 'receipt_name' => $bank_id_2])->field('id,merchant_id,channel_id,unit_id')->find();
+            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'channel_id' => 51, 'receipt_name' => $bank_id_2])->field('id,merchant_id,channel_id,unit_id, is_forbid')->find();
 
             if (empty($bool)) {
                 return Gateway::sendToClient($client_id, json_encode(array(
@@ -2104,6 +2104,16 @@ class Login extends SocketBase
                     'msg'  => '该复制转卡通道不存在:['.$bank_id_2.']'
                 )));
             }
+            
+            if ($bool['is_forbid']) {
+                return Gateway::sendToClient($client_id, json_encode(array(
+                    'type' => 'login',
+                    'code' => 5001,
+                    'msg'  => '当前账户被禁用，待管理员开启后重新启动！'.$ip.",".$accountsIp,
+                    'ip'=>$ip
+                )));
+            }
+
             $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
