@@ -2575,36 +2575,40 @@ class Login extends SocketBase
         $retCode = 200;
 
         // 手动启用网关和轮询
-        if ($bool['auto_on'] == 0 && $bool['is_receiving'] != 1 && $bool['is_training'] != 1) {
-            return Gateway::sendToClient($client_id, json_encode(array(
-                'type' => 'login',
-                'code' => 204,
-                'msg'  => '['.$bank_id_2.']: 手动模式，网关轮询未开启，请联系管理员开启网关轮询。'
-            )));
-        }
-
-        if ($merchantAccountId) {
-            // 自动开启网关
-            $recevingRes = self::autoReceiving($merchantAccountId);
-            // 网关开启成功
-           if ($recevingRes['status'] == 1) {
-               $retMsg = $retMsg . "，网关开启";
-               $recevingRes = self::training($merchantAccountId);
-               if ($recevingRes['code'] == 1) {
-                   $retMsg = $retMsg . "，轮询开启";
-               }
-               else {
-                   $retMsg = $retMsg . "，" . $recevingRes['msg'];
-                   $retCode = 202;
-               }
-          }
-          else {
-               $retMsg = $retMsg . ", " . $recevingRes['msg'];
-               $retCode = 201;
+        if ($bool['auto_on'] == 0) {
+            if ($bool['is_receiving'] != 1 && $bool['is_training'] != 1) {
+                return Gateway::sendToClient($client_id, json_encode(array(
+                    'type' => 'login',
+                    'code' => 204,
+                    'msg'  => '['.$bank_id_2.']: 手动模式，网关轮询未开启，请联系管理员开启网关轮询。'
+                )));
             }
+            $retMsg = $retMsg . "， 手动模式";
         }
         else {
-            $retCode = 203;
+            if ($merchantAccountId) {
+                // 自动开启网关
+                $recevingRes = self::autoReceiving($merchantAccountId);
+                // 网关开启成功
+            if ($recevingRes['status'] == 1) {
+                $retMsg = $retMsg . "，网关开启";
+                $recevingRes = self::training($merchantAccountId);
+                if ($recevingRes['code'] == 1) {
+                    $retMsg = $retMsg . "，轮询开启";
+                }
+                else {
+                    $retMsg = $retMsg . "，" . $recevingRes['msg'];
+                    $retCode = 202;
+                }
+            }
+            else {
+                $retMsg = $retMsg . ", " . $recevingRes['msg'];
+                $retCode = 201;
+                }
+            }
+            else {
+                $retCode = 203;
+            }
         }
 
         return Gateway::sendToClient($client_id, json_encode(array(
