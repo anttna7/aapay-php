@@ -1160,7 +1160,7 @@ class ReceivingAccount extends MemberBase
         if ($bool !== false) {
             if (!$auto_on) {
                 // 关闭网关
-                $closeGateway = changeReceiving($id, 2);
+                $closeGateway = $this->changeReceiving($id, 2);
                 if ($closeGateway['status'] != 1) {
                     return json(['status' => 0, 'msg' => $closeGateway['msg']]);
                 }
