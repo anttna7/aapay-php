@@ -1158,7 +1158,7 @@ class ReceivingAccount extends MemberBase
 
         // 禁用成功
         if ($bool !== false) {
-            if (!auto_on) {}
+            if (!auto_on) {
                 // 关闭网关
                 $closeGateway = changeReceiving($id, 2);
                 if ($closeGateway['status'] != 1) {
