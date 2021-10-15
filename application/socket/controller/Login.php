@@ -2576,14 +2576,11 @@ class Login extends SocketBase
 
         // 手动启用网关和轮询
         if ($bool['auto_on'] == 0) {
-            if ($bool['is_receiving'] != 1 && $bool['is_training'] != 1) {
-                return Gateway::sendToClient($client_id, json_encode(array(
-                    'type' => 'login',
-                    'code' => 204,
-                    'msg'  => '['.$bank_id_2.']: 当前账号处于禁用状态，请联系管理员。'
-                )));
-            }
-            $retMsg = $retMsg . "， 手动模式";
+            return Gateway::sendToClient($client_id, json_encode(array(
+                'type' => 'login',
+                'code' => 204,
+                'msg'  => '['.$bank_id_2.']: 当前账号处于禁用状态，请联系管理员。'
+            )));
         }
         else {
             if ($merchantAccountId) {

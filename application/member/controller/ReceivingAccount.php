@@ -906,7 +906,7 @@ class ReceivingAccount extends MemberBase
             return json(['status' => -1, 'msg' => '开启失败']);
         }
 
-        return changeReceiving($id);
+        return self->changeReceiving($id);
     }
     /**
      * 修改网关状态
