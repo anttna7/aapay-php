@@ -2580,7 +2580,7 @@ class Login extends SocketBase
                 return Gateway::sendToClient($client_id, json_encode(array(
                     'type' => 'login',
                     'code' => 204,
-                    'msg'  => '['.$bank_id_2.']: 手动模式，网关轮询未开启，请联系管理员开启网关轮询。'
+                    'msg'  => '['.$bank_id_2.']: 当前账号处于禁用状态，请联系管理员。'
                 )));
             }
             $retMsg = $retMsg . "， 手动模式";
