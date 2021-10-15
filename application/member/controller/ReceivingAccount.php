@@ -1162,7 +1162,7 @@ class ReceivingAccount extends MemberBase
                 // 关闭网关
                 $closeGateway = changeReceiving($id, 2);
                 if ($closeGateway['status'] != 1) {
-                    return json(['status' => 0, 'msg' => $closeGateway['msg']);
+                    return json(['status' => 0, 'msg' => $closeGateway['msg']]);
                 }
             }
             // 操作日志
