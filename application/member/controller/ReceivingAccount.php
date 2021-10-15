@@ -1133,7 +1133,7 @@ class ReceivingAccount extends MemberBase
     {
         $id = input('post.id');
         $auto_on = input('post.autoOn');
-        $prompt = $auto_on ? "禁用码商账号" : "启用码商账号";
+        $prompt = $auto_on ? "禁用收款账号" : "启用收款账号";
 
         if (!$id) {
             return json(['status' => -1, 'msg' => '启停失败！']);
@@ -1158,7 +1158,7 @@ class ReceivingAccount extends MemberBase
 
         // 禁用成功
         if ($bool !== false) {
-            if (!auto_on) {
+            if (!$auto_on) {
                 // 关闭网关
                 $closeGateway = changeReceiving($id, 2);
                 if ($closeGateway['status'] != 1) {
