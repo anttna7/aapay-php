@@ -906,6 +906,13 @@ class ReceivingAccount extends MemberBase
             return json(['status' => -1, 'msg' => '开启失败']);
         }
 
+        return changeReceiving($id);
+    }
+    /**
+     * 修改网关状态
+     */
+    public function changeReceiving($id, $is_receiving = null) {
+        
 
         // 查询活跃时间
         $data = model('MerchantsAccounts')::with('merchantsAccountsData')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find()->toArray();
@@ -945,11 +952,19 @@ class ReceivingAccount extends MemberBase
         }
 
         // 拼接数据
-        $accountsdata['is_receiving'] = 1;
         $accountsdata['confirm_ip_status'] = 1;
 
-        if ($data['is_receiving'] == 1) {
-            $accountsdata['is_receiving'] = 2;
+        if ($is_receiving) {
+             $accountsdata['is_receiving'] = $is_receiving;
+        }
+        else {
+            $accountsdata['is_receiving'] = 1;
+            if ($data['is_receiving'] == 1) {
+                $accountsdata['is_receiving'] = 2;
+            }
+        }
+
+        if ($accountsdata['is_receiving'] == 2) {
             $accountsdata['last_off_desc'] = 'pc手动关闭';
             $accountsdata['confirm_ip_status'] = 0;
             // 0 关闭轮训 1 开启
@@ -1118,13 +1133,13 @@ class ReceivingAccount extends MemberBase
     {
         $id = input('post.id');
         $auto_on = input('post.autoOn');
-        $prompt = $auto_on ? "禁用自动开启" : "允许自动开启";
+        $prompt = $auto_on ? "禁用码商账号" : "启用码商账号";
 
         if (!$id) {
-            return json(['status' => -1, 'msg' => '启停自动开启功能开关失败']);
+            return json(['status' => -1, 'msg' => '启停失败！']);
         }
 
-        // 查询是否有下级
+        // 查询是否有下级auto
         $printData = model('MerchantsAccounts')->where('parent_id', $id)->count('id');
 
         if ($printData > 0 && $auto_on) {
@@ -1143,8 +1158,15 @@ class ReceivingAccount extends MemberBase
 
         // 禁用成功
         if ($bool !== false) {
+            if (!auto_on) {}
+                // 关闭网关
+                $closeGateway = changeReceiving($id, 2);
+                if ($closeGateway['status'] != 1) {
+                    return json(['status' => 0, 'msg' => $closeGateway['msg']);
+                }
+            }
             // 操作日志
-            addAdminLog($prompt.'编号：' . $id); 
+            addAdminLog($prompt.'，编号：' . $id); 
             return json(['status' => 1, 'msg' => $prompt .'成功']);
         }
 
@@ -1197,7 +1219,7 @@ class ReceivingAccount extends MemberBase
             return json(['status' => -1, 'msg' => '异常操作']);
         }
 
-
+ 
         // 查询商户ID
         //$appid = config('base.api_demo');
         $setting = getVariable('setting',-1);
@@ -1274,7 +1296,7 @@ class ReceivingAccount extends MemberBase
         $nowTime = time();
 
         // 限制条件
-        if ($data['is_receiving'] == 2 || $data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
+        if ($data['is_receiving'] == receiv2 || $data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
             return json(['status' => -1, 'msg' => '请开启网关']);
         }
 

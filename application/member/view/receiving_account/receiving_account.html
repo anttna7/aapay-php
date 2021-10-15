@@ -198,9 +198,9 @@
                             <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" cardid="{$merchantsAccountsVo['card_id']}" max_money="{$merchantsAccountsVo['max_money']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" is_search="{$merchantsAccountsVo['is_alipay_account']}" is_channel_id="{$merchantsAccountsVo['channel_id']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
                             {if $merchantsAccountsVo['nail_type']==1}
                                 {if $merchantsAccountsVo['auto_on']==1}
-                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn2 autoOn-click">自动模式</a>
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn2 autoOn-click">启用</a>
                                 {else /}
-                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="1" class="qdbtn on autoOn-click">手动模式</a>
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="1" class="qdbtn on autoOn-click">禁用</a>
                                 {/if}
                                 {if $merchantsAccountsVo['is_receiving']==2}
                                     <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
@@ -984,7 +984,7 @@
         $(".autoOn-click").click(function(){
             var id = $(this).attr('id_auto');
             var autoOn = $(this).attr('auto_on');
-            layer.confirm('修改网关轮询开启模式为：<b color=red>' + (autoOn == 1 ? '自动模式' : '手动模式') + '</b>？'
+            layer.confirm('修改码商账号为：<b color=red>' + (autoOn == 1 ? '启用' : '禁用') + '</b>？'
                 , {
                     title:'操作确认',
                     area: ['420px', 'auto'],
