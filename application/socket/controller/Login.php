@@ -2579,6 +2579,7 @@ class Login extends SocketBase
             return Gateway::sendToClient($client_id, json_encode(array(
                 'type' => 'login',
                 'code' => 204,
+                'bank_id' => $bank_id_2,
                 'msg'  => '['.$bank_id_2.']: 当前账号处于禁用状态，请联系管理员。'
             )));
         }
@@ -2611,6 +2612,7 @@ class Login extends SocketBase
         return Gateway::sendToClient($client_id, json_encode(array(
             'type'         => 'login',
             'code'         => $retCode,
+            'bank_id'       => $bank_id_2,
             'msg'          => '登陆成功' . $retMsg,
             'alipaystatus' => $alipayGatewayStatus,
             'wuchatstatus' => $wechatGatewayStatus,
