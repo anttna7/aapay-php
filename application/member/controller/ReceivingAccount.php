@@ -906,7 +906,7 @@ class ReceivingAccount extends MemberBase
             return json(['status' => -1, 'msg' => '开启失败']);
         }
 
-        return $this->changeReceiving($id);
+        return json($this->changeReceiving($id));
     }
     /**
      * 修改网关状态
@@ -919,7 +919,7 @@ class ReceivingAccount extends MemberBase
 
         //判断是否禁止类型通道
         if(!(model('Channels')->isMerchantChannel($data['channel_id'],$data['merchant_id']))){
-            return json(['status' => 0, 'msg' => '该通道类型被禁止']);
+            return ['status' => 0, 'msg' => '该通道类型被禁止'];
         }
 
         //判断是否禁止类型通道
@@ -938,7 +938,7 @@ class ReceivingAccount extends MemberBase
 
         $nowTime = time();
         if ($data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
-            return json(['status' => -1, 'msg' => '通道在线才能开启网关哦!']);
+            return ['status' => -1, 'msg' => '通道在线才能开启网关哦!'];
         }
 
         // 判断钉钉群收款
@@ -946,7 +946,7 @@ class ReceivingAccount extends MemberBase
             if ( date('Ymd',time()) == $data['merchants_accounts_data']['now_data'] ){
                 $num = 30 - $data['merchants_accounts_data']['dingding_number'];
                 if ( $num < 1 ){
-                    return json(['status' => -1, 'msg' => '当天拉取码的次数已经达到上限！请切换其他主通道继续收款']);
+                    return ['status' => -1, 'msg' => '当天拉取码的次数已经达到上限！请切换其他主通道继续收款'];
                 }
             }
         }
@@ -993,10 +993,10 @@ class ReceivingAccount extends MemberBase
 
             if ($updateSonRes !== false) {
 
-                return json(['status' => 1, 'msg' => '修改成功']);
+                return ['status' => 1, 'msg' => '修改成功'];
             }
 
-            return json(['status' => 0, 'msg' => '修改失败']);
+            return ['status' => 0, 'msg' => '修改失败'];
         }
 
         $nowTime = date('Y-m-d', time());
@@ -1025,7 +1025,7 @@ class ReceivingAccount extends MemberBase
                 ->where('d.active_time', '>', $time)
                 ->value('d.active_time');
             if ( empty($activeTime) ){
-                return json(['status' => -1, 'msg' => '当前微聊绑定的副通道不在线！']);
+                return ['status' => -1, 'msg' => '当前微聊绑定的副通道不在线！'];
             }
         }
 
@@ -1064,13 +1064,13 @@ class ReceivingAccount extends MemberBase
             (new Api())->lowerHairGatewayStatus($data['equipment_id'],$accountsdata['is_receiving']);
 
             if (isset($sign)) {
-                return json(['status' => -1, 'msg' => '当前通道收款达到上限']);
+                return ['status' => -1, 'msg' => '当前通道收款达到上限'];
             }
 
-            return json(['status' => 1, 'msg' => '修改成功']);
+            return ['status' => 1, 'msg' => '修改成功'];
         }
 
-        return json(['status' => 0, 'msg' => '修改失败']);
+        return ['status' => 0, 'msg' => '修改失败'];
     }
 
     /**
@@ -1158,7 +1158,7 @@ class ReceivingAccount extends MemberBase
 
         // 禁用成功
         if ($bool !== false) {
-            if (!$auto_on) {
+            if ($auto_on = 0) {
                 // 关闭网关
                 $closeGateway = $this->changeReceiving($id, 2);
                 if ($closeGateway['status'] != 1) {
