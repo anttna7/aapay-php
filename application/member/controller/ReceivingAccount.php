@@ -797,10 +797,10 @@ class ReceivingAccount extends MemberBase
 
             }
 
-            return json(['status' => 1, 'msg' => '修改成功']);
+            return ['status' => 1, 'msg' => '修改成功'];
         }
 
-        return json(['status' => 0, 'msg' => '修改失败']);
+        return ['status' => 0, 'msg' => '修改失败'];
     }
 
     /**  修改网关 跑分固码
@@ -816,15 +816,15 @@ class ReceivingAccount extends MemberBase
 
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
         if(!$accountInfo){
-            return json(['code'=>0,'msg'=>'找不到通道信息']);
+            return ['code'=>0,'msg'=>'找不到通道信息'];
         }
 
         if ( $accountInfo['channel_id']==15 && $accountInfo['shop_assistant_id'] < 1 ){
-            return json(['status' => -1, 'msg' => '请先绑定店员']);
+            return ['status' => -1, 'msg' => '请先绑定店员'];
         }
 
         if ( $accountInfo['channel_id']==15 && $accountInfo['shop_assistant_type'] == 0  ) {
-            return json(['status' => -1, 'msg' => '确认微信手动绑定了店员通,如果已绑定！请点击通道的确认绑定关系按钮']);
+            return ['status' => -1, 'msg' => '确认微信手动绑定了店员通,如果已绑定！请点击通道的确认绑定关系按钮'];
         }
 
         if($accountInfo['is_receiving'] == 1){
@@ -837,7 +837,7 @@ class ReceivingAccount extends MemberBase
                 $bindId = model('ShopAssistant')->where('id', $accountInfo['shop_assistant_id'])->value('bind_id');
 
                 if ($accountInfo['channel_id'] == 15 && empty($bindId)){
-                    return json(['status' => -1, 'msg' => '请先绑定店员']);
+                    return ['status' => -1, 'msg' => '请先绑定店员'];
                 }
 
                 // 绑定店员信息
@@ -847,7 +847,7 @@ class ReceivingAccount extends MemberBase
                 if($accountInfo['channel_id'] == 15 && $clerk['receipt_confirmation'] == 0 ){
                     // 不在线
                     if ( (time() - $clerk['active_time']) > 30 ){
-                        return json(['status' => -1, 'msg' => '当前店员:['.$clerk['nick'].']为软件确认回调！并且不在线！请挂通道']);
+                        return ['status' => -1, 'msg' => '当前店员:['.$clerk['nick'].']为软件确认回调！并且不在线！请挂通道'];
                     }
                 }
             }
@@ -865,7 +865,7 @@ class ReceivingAccount extends MemberBase
                 //判断是否有可用的二位码
                 $defaultCode = model('MerchantsAccountsSolidCode')->field('id,qrcode')->where($wh)->find();
                 if(!$defaultCode || empty($defaultCode['qrcode'])){
-                    return json(['status' => 0, 'msg' => '没有上传无固定金额的二维码']);
+                    return ['status' => 0, 'msg' => '没有上传无固定金额的二维码'];
                 }
             }
 
@@ -885,10 +885,10 @@ class ReceivingAccount extends MemberBase
 
             }
 
-            return json(['status' => 1, 'msg' => '修改成功']);
+            return ['status' => 1, 'msg' => '修改成功'];
         }
 
-        return json(['status' => 0, 'msg' => '修改失败']);
+        return ['status' => 0, 'msg' => '修改失败'];
     }
 
 
