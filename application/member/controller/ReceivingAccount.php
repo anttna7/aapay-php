@@ -1133,7 +1133,7 @@ class ReceivingAccount extends MemberBase
     {
         $id = input('post.id');
         $auto_on = input('post.autoOn');
-        $prompt = $auto_on ? "禁用收款账号" : "启用收款账号";
+        $prompt = $auto_on == 0 ? "禁用收款账号" : "启用收款账号";
 
         if (!$id) {
             return json(['status' => -1, 'msg' => '启停失败！']);
@@ -1166,7 +1166,7 @@ class ReceivingAccount extends MemberBase
                 }
             }
             // 操作日志
-            addAdminLog($prompt.'，编号：' . $id); 
+            addAdminLog($prompt.'，编号：' . $id . ', 网关关闭: '. json_encode($closeGateway)); 
             return json(['status' => 1, 'msg' => $prompt .'成功']);
         }
 

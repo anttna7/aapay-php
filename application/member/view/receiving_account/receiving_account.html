@@ -198,9 +198,9 @@
                             <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" cardid="{$merchantsAccountsVo['card_id']}" max_money="{$merchantsAccountsVo['max_money']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" is_search="{$merchantsAccountsVo['is_alipay_account']}" is_channel_id="{$merchantsAccountsVo['channel_id']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
                             {if $merchantsAccountsVo['nail_type']==1}
                                 {if $merchantsAccountsVo['auto_on']==1}
-                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn3 autoOn-click">设为禁用</a>
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn3 autoOn-click">禁用通道</a>
                                 {else /}
-                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="1" class="qdbtn on autoOn-click">设为启用</a>
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="1" class="qdbtn on autoOn-click">启用通道</a>
                                 {/if}
                                 {if $merchantsAccountsVo['is_receiving']==2}
                                     <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
