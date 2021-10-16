@@ -922,6 +922,8 @@ class ReceivingAccount extends MemberBase
             return ['status' => 0, 'msg' => '该通道类型被禁止'];
         }
 
+        return ['status' => 1, 'msg' => 'test1....'.$id.', '.$is_receiving];
+
         //判断是否禁止类型通道
 //        if( $data['nail_type'] == 2 && $data['channel_id'] == 12 ){
 //            return json(['status' => 0, 'msg' => '该通道禁止开启网关']);
@@ -1158,7 +1160,7 @@ class ReceivingAccount extends MemberBase
 
         // 禁用成功
         if ($bool !== false) {
-            if ($auto_on = 0) {
+            if ($auto_on == 0) {
                 // 关闭网关
                 $closeGateway = $this->changeReceiving($id, 2);
                 if ($closeGateway['status'] != 1) {
