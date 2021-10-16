@@ -913,7 +913,6 @@ class ReceivingAccount extends MemberBase
      */
     public function changeReceiving($id, $is_receiving = null) {
         
-
         // 查询活跃时间
         $data = model('MerchantsAccounts')::with('merchantsAccountsData')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find()->toArray();
 
@@ -921,8 +920,6 @@ class ReceivingAccount extends MemberBase
         if(!(model('Channels')->isMerchantChannel($data['channel_id'],$data['merchant_id']))){
             return ['status' => 0, 'msg' => '该通道类型被禁止'];
         }
-
-        return ['status' => 1, 'msg' => 'test1....'.$id.', '.$is_receiving];
 
         //判断是否禁止类型通道
 //        if( $data['nail_type'] == 2 && $data['channel_id'] == 12 ){
