@@ -85,7 +85,7 @@
 			</span>
 		</div>
 	</div>
-	{if isset($bankData.qrcode) }
+	{if isset($bankData.qrcode) && !strstr($bankData.bank_name, '网商银行')}
 	<div class="card">
 		<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
 		<div style="display: inline-block; width:55%">
@@ -103,6 +103,7 @@
 	</div>
 	{/if}
 	<div class="card">
+		{if !strstr($bankData.bank_name, '网商银行') }
 		<div><b>支付APP捷径：</b><font style="color:red">点击快速打开支付APP</font></div>
 			<div style="text-align: center; ">
 			<div class='open-bank-app-item'>
@@ -232,28 +233,38 @@
 			-->
 		</div>
 	</div>
+	{/if}
     <div class="card">
 		<div><b>复制账号转账：</b></div>
-		<div>打开APP（<b style="color:red">推荐使用 云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。</div>
-		<div><b>网商银行特别提示：</b><font style="color:#34A853">收款银行一栏，请手动选择，找到“民营银行”→“浙江杭州”→浙江网商银行股份有限公司，点确定，即可完成转账！</font></div>
+		{if strstr($bankData.bank_name, '网商银行') }
+			<div style="font-weight:900; color:red">网商银行特别提示：<br>
+				<font style="font-size:1.5em">请使用网商银行进行转账方可成功，使用网商银行您的银行卡将不再被银行风控监管哦，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</font><br>
+				打开支付宝使用网商银行或者余利宝转账至该账号；<br>  
+				→ 若没有网商银行或者余利宝，在支付宝app内搜索网商银行即可开通；<br>
+				→ 网商银行可使用名下任何银行卡或支付宝进行充值；
+			</div>
+		{else /}
+			<div>打开APP（<b style="color:red">推荐使用 云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。</div>
+		{/if}
+		
 		<div onclick="copy_txt('copy1', '收款人')" class="click-line">
 			收款人：
-			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_user}</span>
+			<span style="font-weight: bold; font-size: 16px;color:black">{$bankData.bank_user}</span>
 			<button class="copy_button copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy3', '卡号')" class="click-line">
 			卡号：
-			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$bankData.card_id}</span>
+			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:black">{$bankData.card_id}</span>
 			<button class="copy_button copy3" data-clipboard-text="{$bankData.card_id}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy2', '开户行')" class="click-line">
 			开户行：
-			<span style="font-weight: bold; font-size: 16px;color:red">{$bankData.bank_name}</span>
+			<span style="font-weight: bold; font-size: 16px;color:black">{$bankData.bank_name}</span>
 			<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
 		</div>
 		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
 			支付金额：
-			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">￥{$order.money}元</span>
+			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:black">￥{$order.money}元</span>
 			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
 		</div>
 	</div>
