@@ -67,10 +67,11 @@
 	{if isset($bankData.qrcode) }
 	<div class="card">
 		{if strstr($bankData.bank_name, '网商银行') }
-			<div><b><font style="color:red;">网商银行特别提示：<br>
+			<div style="font-weight:900; color:red">网商银行特别提示：<br>
+				<font style="font-size:1.5em">使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</font><br>
 				打开支付宝使用网商银行或者余利宝转账至该账号；<br>  
 				→ 若没有网商银行或者余利宝，在支付宝app内搜索网商银行即可开通；<br>
-				→ 网商银行可使用名下任何银行卡或支付宝进行充值；</font></b>
+				→ 网商银行可使用名下任何银行卡或支付宝进行充值；
 			</div>
 		{else /}
 			<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
