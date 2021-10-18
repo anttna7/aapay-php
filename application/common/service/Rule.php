@@ -1262,10 +1262,15 @@ class Rule extends Model
      * @return mixed
      */
     private function addList($key,$value){
+        $listLen = $this->redis->lLen($key);
         //插入队列
-        if($this->redis->lLen($key)>0){
-            //在尾部插入一条数据
-            $res = $this->redis->rPushx($key,$value);
+        if(listLen > 0){
+            $list = $this->redis->lrange($key, 0, listLen);
+            $isExists = false;
+            for (!in_array($value, $list)) {
+                //在尾部插入一条数据
+                $res = $this->redis->rPushx($key,$value);
+            }
         }else{
             //不存在直接插入
             $res = $this->redis->lPush($key,$value);
