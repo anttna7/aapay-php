@@ -21,7 +21,7 @@ return [
         // 日志记录级别
         'level' => ['error', 'debug', 'sql', 'alert'],
         // 分离设置不起作用，且不能和level一起使用
-        'apart_level' => ['error', 'alert'], 
+        'apart_level' => ['error', 'debug', 'alert'], 
     ],
 
 ];

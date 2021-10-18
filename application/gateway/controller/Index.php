@@ -889,7 +889,8 @@ class Index extends GatewayBase
         //p($pay_type);
 
         //版本号
-        $version = 'v2.0';
+        // $version = 'v2.0';
+        $version = 'v1.1';
 
         //用户网站的请求支付用户信息，可以是帐号也可以是数据库的ID:15017399440
         $out_uid = mt_rand(1, 99999999);
