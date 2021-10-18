@@ -2788,7 +2788,7 @@ class Login extends SocketBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public static function training($id, $type = 'self'){
+    public static function training($id, $type = 'common'){
        
         //查找通道信息
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id])->find();
@@ -2808,7 +2808,7 @@ class Login extends SocketBase
 
         //修改轮训状态
         $res = model('MerchantsAccounts')->where(['id'=>$id])->update(['is_training'=>$is_training]);
-        // if($res){
+        if($res){
             // Log::write("updateMerchantPool...".json_encode($accountInfo), "alert");
 	        if($is_training==1){
                 // 更新池子
@@ -2817,6 +2817,7 @@ class Login extends SocketBase
                 // 更新池子
                 (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'off');
             }
+        }    
             return ['code'=>1,'msg'=>$msg];
         // }
         return ['code'=>0,'msg'=>'开启轮询失败'];

@@ -1452,7 +1452,7 @@ class ReceivingAccount extends MemberBase
         $res = model('MerchantsAccounts')->where(['id'=>$postData['account_id']])->update(['is_training'=>$is_training]);
         if($res){
             Log::write("updateMerchantPool...".json_encode($accountInfo), "alert");
-	    if($is_training==1){
+	        if($is_training==1){
                 // 更新池子
                 (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'on',$type);
             }else{
