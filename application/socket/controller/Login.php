@@ -2886,11 +2886,11 @@ class Login extends SocketBase
             return ['status' => -1, 'msg' => '确认微信手动绑定了店员通,如果已绑定！请点击通道的确认绑定关系按钮'];
         }
 
-        if($accountInfo['is_receiving'] == 1){
-            $data['is_receiving'] = 2;
-            $data['is_training'] = 0;
-            $data['last_off_desc'] = 'pc手动关闭';
-        }else{
+        // if($accountInfo['is_receiving'] == 1){
+        //     $data['is_receiving'] = 2;
+        //     $data['is_training'] = 0;
+        //     $data['last_off_desc'] = 'pc手动关闭';
+        // }else{
 
             if ( $accountInfo['channel_id']==15 ) {
                 $bindId = model('ShopAssistant')->where('id', $accountInfo['shop_assistant_id'])->value('bind_id');
@@ -2929,8 +2929,8 @@ class Login extends SocketBase
             }
 
             $data['is_receiving'] = 1;
-            $data['last_off_desc'] = 'pc手动打开';
-        }
+            $data['last_off_desc'] = '自动打开';
+        // }
 
         $updateSonRes = model('MerchantsAccounts')->update( $data,[ 'id' => $id ] );
 
