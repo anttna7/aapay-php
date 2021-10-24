@@ -2643,10 +2643,10 @@ class Login extends SocketBase
         // channel signe 处理，暂时不做修改。复制卡号转卡 sign = 0
         $channelInfo = model('Channels')->where([ 'id' => $data['channel_id' ]])->find();
         if($channelInfo['sign'] == 1){
-            return $this->editReceivingSign($id);
+            return self::editReceivingSign($id);
         }
         if($channelInfo['sign'] == 2){
-            return $this->editReceivingSignCode($id);
+            return self::editReceivingSignCode($id);
         }
 
         $nowTime = time();
@@ -2833,7 +2833,7 @@ class Login extends SocketBase
      */
     public static function editReceivingSign($id){
 
-        $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
+        $accountInfo = model('MerchantsAccounts')->where(['id'=>$id])->find();
         if(!$accountInfo){
             return ['code'=>0,'msg'=>'找不到通道信息'];
         }
@@ -2873,7 +2873,7 @@ class Login extends SocketBase
      */
     public static function editReceivingSignCode($id){
 
-        $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
+        $accountInfo = model('MerchantsAccounts')->where(['id'=>$id])->find();
         if(!$accountInfo){
             return ['code'=>0,'msg'=>'找不到通道信息'];
         }
