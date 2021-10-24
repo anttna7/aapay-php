@@ -190,8 +190,12 @@
                         </td>
                         <td >
                             <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" enick="{$merchantsAccountsVo['nick']}" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" max_money="{$merchantsAccountsVo['max_money']}" channel-id="{$merchantsAccountsVo['channel_id']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" bank_rate="{$merchantsAccountsVo['bank_rate']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
-                            <a href="javascript:void(0);"  id_dei="{$merchantsAccountsVo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
                             {if $merchantsAccountsVo['is_receiving']==2}
+                                {if $merchantsAccountsVo['auto_on']==1}
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn3 autoOn-click">禁用通道</a>
+                                {else /}
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="1" class="qdbtn on autoOn-click">启用通道</a>
+                                {/if}
                                 {if $is_shop_assistant ==1}
                                     <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="0" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
                                 {else /}
@@ -219,6 +223,7 @@
                                     <a href="#" class="qdbtn on is_bind" nick="{$merchantsAccountsVo['id']}" >确认微信手动绑定了店员通</a>
                                 {/if}
                             {/if}
+                            <a href="javascript:void(0);"  id_dei="{$merchantsAccountsVo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
                             {if  in_array($merchantsAccountsVo['channel_id'],[16,25,32,33,34,35,36,37,42,47,50,55,57,85]) }
                                 <a href="javascript:void(0);"  id_sq="{$merchantsAccountsVo['id']}"  class="btn qdbtn on sq-click">授权码</a>
                             {/if}
