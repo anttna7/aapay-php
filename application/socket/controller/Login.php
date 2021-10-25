@@ -216,6 +216,8 @@ class Login extends SocketBase
         // 钉钉模式下主账号是否能领取红包  1能领取红包 2 不能
         $dingdingReceiveRed = 2;
 
+        $deviceKeyID = "";
+
         // 支付宝登录
         if (!empty($alipay_id) || !empty($alipay_shishima_id)  ) {
 
@@ -1087,9 +1089,11 @@ class Login extends SocketBase
                 $alipayNoticeToAlipay = $alipay_notice;
                 $alipayNoticeChannelSign = 'alipaySolidCode';
             }
+            
+            $deviceKeyID = $alipayNoticeToAlipay;
 
             // 查询
-            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'receipt_name' => $alipayNoticeToAlipay])->field('id,is_receiving,merchant_id,channel_id,unit_id, auto_on')->find();
+            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'channel_id' => $alipayNoticeChannelId, 'receipt_name' => $alipayNoticeToAlipay])->field('id,is_receiving,merchant_id,channel_id,unit_id, auto_on')->find();
 
             if (empty($bool)) {
                 return Gateway::sendToClient($client_id, json_encode(array(
@@ -1098,21 +1102,6 @@ class Login extends SocketBase
                     'msg'  => '该支付宝固码通道不存在'
                 )));
             }
-            $alipayNoticeChannelId = $bool['channel_id'];
-            if ($alipayNoticeChannelId == 13) {
-                $alipayNoticeChannelSign = 'alipaySolidTransfer';
-            }
-            else if ($alipayNoticeChannelId == 16) {
-                $alipayNoticeChannelSign = 'alipaySolidCode';
-            }
-            else {
-                return Gateway::sendToClient($client_id, json_encode(array(
-                    'type' => 'login',
-                    'code' => 404,
-                    'msg'  => '未知的通道ID：' . $alipayNoticeChannelId
-                )));
-            }
-
             $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
@@ -2108,6 +2097,8 @@ class Login extends SocketBase
 
         // 复制转卡
         if (!empty($bank_id_2)) {
+
+            $deviceKeyID = $bank_id_2;
             // 查询
             $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'channel_id' => 51, 'receipt_name' => $bank_id_2])->field('id,merchant_id,channel_id,unit_id, is_receiving, is_training, auto_on')->find();
 
@@ -2593,8 +2584,8 @@ class Login extends SocketBase
             return Gateway::sendToClient($client_id, json_encode(array(
                 'type' => 'login',
                 'code' => 204,
-                'bank_id' => $bank_id_2,
-                'msg'  => '['.$bank_id_2.']: 当前账号处于禁用状态，请联系管理员。'
+                'bank_id' => $deviceKeyID,
+                'msg'  => '['.$deviceKeyID.']: 当前账号处于禁用状态，请联系管理员。'
             )));
         }
         else {
@@ -2626,7 +2617,7 @@ class Login extends SocketBase
         return Gateway::sendToClient($client_id, json_encode(array(
             'type'         => 'login',
             'code'         => $retCode,
-            'bank_id'       => $bank_id_2,
+            'bank_id'       => $deviceKeyID,
             'msg'          => '登陆成功' . $retMsg,
             'alipaystatus' => $alipayGatewayStatus,
             'wuchatstatus' => $wechatGatewayStatus,
@@ -2926,7 +2917,7 @@ class Login extends SocketBase
                 }
             }
 
-            if ( in_array($accountInfo['channel_id'],[15,16,20,25,42,35,36,47,50,55,57,61,62,85])) {
+            if ( in_array($accountInfo['channel_id'],[15,20,25,42,35,36,47,50,55,57,61,62,85])) {
 
                 $wh['account_id'] = $id;
                 $wh['is_default'] = 1;
