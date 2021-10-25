@@ -22,7 +22,7 @@ class Order extends Model
     protected static $ReDB;
 
     //返回qrcode支付链接的通道 如固码
-    protected  $aloidCodeChannel = [ 15,16,20,25,33,34,35,36,37,47,50,55,57,62,61,78];
+    protected  $aloidCodeChannel = [ 15,20,25,33,34,35,36,37,47,50,55,57,62,61,78];
 
     //不需要下发二维码的通道，status=2
     protected  $channelsStatus2 = [ 3, 4, 5, 6, 8, 13, 15, 16,17,20,25,26,31,33,34,35,36,37,41,47,50,51,54,55,57,62,61,65,67,68,69,70,71,72,78,82,85];

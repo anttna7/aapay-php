@@ -852,7 +852,7 @@ class ReceivingAccount extends MemberBase
                 }
             }
 
-            if ( in_array($accountInfo['channel_id'],[15,16,20,25,42,35,36,47,50,55,57,61,62,85])) {
+            if ( in_array($accountInfo['channel_id'],[15,20,25,42,35,36,47,50,55,57,61,62,85])) {
 
                 $wh['account_id'] = $id;
                 $wh['is_default'] = 1;
