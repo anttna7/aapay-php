@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="header"> <img src="_STATIC_/Solidcode/Mobile/images/logo2.png" alt=""> </div>
-<div class="t2"> 商户号：<span id="merchant"><strong>{$order.receipt_name}</strong></span>
+<div class="t2"> 商户号：<span id="merchant">{$order.receipt_name}</span>
     <div class="copy_mch">复制商户号</div>
 </div>
 <div class="t2"> 订单金额：<span>¥<strong>{$order.money}</strong></span>元
@@ -290,6 +290,15 @@
             }
         }, 'json');
     }
+    function copy(id,text){
+        const range = document.createRange();
+        range.selectNode(document.getElementById(id));
+
+        const selection = window.getSelection();
+        if(selection.rangeCount > 0) selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('copy');alert(text); 
+}  //id 是要复制的 元素id   text 是要显示的名字
     $(function() {
         $('.copy_mch').click(function () {  //点击位置的 class
 			copy('merchant','已复制商户号，请黏贴！'); //拷贝文本的id 显示的文字
