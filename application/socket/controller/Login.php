@@ -1079,7 +1079,7 @@ class Login extends SocketBase
         if (!empty($alipay_notice) || !empty($alipay_notice1)) {
             // 类型
             if ( empty($alipay_notice) ){
-                $alipayNoticeChannelId = 55;
+                $alipayNoticeChannelId = 13;
                 $alipayNoticeToAlipay = $alipay_notice1;
                 $alipayNoticeChannelSign = 'alipaySolidTransfer';
             } else {
@@ -1089,7 +1089,7 @@ class Login extends SocketBase
             }
 
             // 查询
-            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'channel_id' => $alipayNoticeChannelId, 'receipt_name' => $alipayNoticeToAlipay])->field('id,is_receiving,merchant_id,channel_id,unit_id, auto_on')->find();
+            $bool = model('MerchantsAccounts')->where(['merchant_id' => $merchant_id, 'receipt_name' => $alipayNoticeToAlipay])->field('id,is_receiving,merchant_id,channel_id,unit_id, auto_on')->find();
 
             if (empty($bool)) {
                 return Gateway::sendToClient($client_id, json_encode(array(
@@ -1098,6 +1098,21 @@ class Login extends SocketBase
                     'msg'  => '该支付宝固码通道不存在'
                 )));
             }
+            $alipayNoticeChannelId = $bool['channel_id'];
+            if ($alipayNoticeChannelId == 13) {
+                $alipayNoticeChannelSign = 'alipaySolidTransfer';
+            }
+            else if ($alipayNoticeChannelId == 16) {
+                $alipayNoticeChannelSign = 'alipaySolidCode';
+            }
+            else {
+                return Gateway::sendToClient($client_id, json_encode(array(
+                    'type' => 'login',
+                    'code' => 404,
+                    'msg'  => '未知的通道ID：' . $alipayNoticeChannelId
+                )));
+            }
+
             $merchantAccountId = $bool['id'];
 
             // 活跃时间  小于30m在线  则不能登陆
