@@ -8,16 +8,20 @@
     <script type="text/javascript" src="_STATIC_/Solidcode/Mobile/js/rem.js"></script>
     <link type="text/css" rel="stylesheet" href="_STATIC_/Solidcode/Mobile/css/font-awesome.min.css" />
     <link type="text/css" rel="stylesheet" href="_STATIC_/Solidcode/Mobile/css/css.css" />
-    <title>银联</title>
+    <title>支付宝扫码在线充值</title>
 </head>
 <body>
 <div class="header"> <img src="_STATIC_/Solidcode/Mobile/images/logo2.png" alt=""> </div>
+<div class="t2"> 商户号：<span id="merchant"><strong>{$order.receipt_name}</strong></span>
+    <div class="copy_mch">复制商户号</div>
+</div>
 <div class="t2"> 订单金额：<span>¥<strong>{$order.money}</strong></span>元
     <div class="copy">复制金额</div>
 </div>
+《div class="t2">当扫码无法完成支付，请复制商户号转账。</div>
 <div class="md">
     <marquee behavior="" direction="">
-        ※十分钟未到账，请速洽平台客服！
+        ※十分钟未到账，请速洽平台客服！<font color="red">※ 扫码无法完成支付，请直接复制商户号转账。</font>
     </marquee>
 </div>
 <div id="qrImg" class="code">
@@ -286,5 +290,10 @@
             }
         }, 'json');
     }
+    $(function() {
+        $('.copy_mch').click(function () {  //点击位置的 class
+			copy('merchant','已复制商户号，请黏贴！'); //拷贝文本的id 显示的文字
+		})
+    });
 </script>
 </html>

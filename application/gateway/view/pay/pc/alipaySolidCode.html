@@ -6,7 +6,7 @@
     <link type="text/css" rel="stylesheet" href="_STATIC_/Solidcode/Pc/css/font-awesome.min.css" />
     <script type="text/javascript" src="_STATIC_/Solidcode/Pc/js/jquery-1.7.2.min.js"></script>
     <script type="text/javascript" src="_STATIC_/Solidcode/Pc/js/base.js"></script>
-    <title>银联</title>
+    <title>支付宝扫码在线充值</title>
 </head>
 <body>
 <div class="header">
@@ -15,7 +15,7 @@
     </div>
 </div>
 <div class="head_tip">
-    <div class="cleft">收款商户：{$order.receipt_name}</div>
+    <div class="cleft">收款商户：<span id="merchant">{$order.receipt_name}</span></div><div class="copy_mch">点击复制商户号</div>
     <div class="je"> <span>订单金额：</span> <em>¥<strong>{$order.money}</strong></em>元 </div>
     <div class="copy">(点击复制金额)</div>
     <div id="article" style="position: absolute;left:0;top:-3000px;">{$order.money}</div>
@@ -23,7 +23,7 @@
 <div class="main">
     <div class="gg">
         <marquee behavior="" direction="">
-            ※十分钟未到账，请速洽平台客服！
+            ※十分钟未到账，请速洽平台客服！<font color="red">※ 扫码无法完成支付，请直接复制商户号转账。</font>
         </marquee>
     </div>
     <div class="ins"> <img src="_STATIC_/Solidcode/Pc/images/ico2.png" alt=""> 请打开支付宝APP扫一扫<br>
@@ -297,6 +297,11 @@
             }
         }, 'json');
     }
+    $(function() {
+        $('.copy_mch').click(function () {  //点击位置的 class
+			copy('merchant','已复制商户号，请黏贴！'); //拷贝文本的id 显示的文字
+		})
+    });
 </script>
 </body>
 </html>
