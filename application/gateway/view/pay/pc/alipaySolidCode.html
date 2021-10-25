@@ -199,7 +199,7 @@
         }, 'json');
     }
 
-    var orderlst = setInterval("order()", 1000);
+    var orderlst = setInterval("order()", 5000);
     function timer(intDiff) {
         var sTotal = parseInt(intDiff);
         window.setInterval(function () {
@@ -221,7 +221,7 @@
                 $('#qrImg').find('canvas').hide();
                 $('#img-load').show();
             }
-        }, 5000);
+        }, 1000);
     }
 
     function ok() {
