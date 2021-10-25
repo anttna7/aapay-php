@@ -213,7 +213,7 @@ class Order extends Model
             //     $money = $moneyBool['money'];
             // }
             $is_default = 0;
-
+            $solidCode = $this->getAmount($amount,$account['id'],$channelId,$data['user_id'],$deadline_time);
             ///solidCode 模式 返回qrcode，money
             if( in_array($channelId ,$this->aloidCodeChannel) ) {
 
@@ -236,7 +236,7 @@ class Order extends Model
                 */
 
                 //不存在，获取金额二维码
-                $solidCode = $this->getAmount($amount,$account['id'],$channelId,$data['user_id'],$deadline_time);
+                
                 if($solidCode===false){
                     exception('创建订单失败,找不到可以使用的金额');
                 }
@@ -245,11 +245,10 @@ class Order extends Model
                     exception('创建订单失败，该金额该金额通道已满。请使用金额：'.$solidCode['money']);
                 }
 
-                if($solidCode && $solidCode['code']==1){
-                    $money = $solidCode['amount'];
-                    $is_default = $solidCode['is_default'];
-                }
-
+            }
+            if($solidCode && $solidCode['code']==1){
+                $money = $solidCode['amount'];
+                $is_default = $solidCode['is_default'];
             }
 
             //获取码商代理的上级id
@@ -331,7 +330,9 @@ class Order extends Model
 
             // solidCode
             if( in_array($channelId ,$this->aloidCodeChannel) ) $addData['qrcode'] = $solidCode['qrcode'];
-
+            if ($solidCode && $channelId == 16) {
+                $addData['qrcode'] = $solidCode['qrcode'];
+            }
             $orderRes = model('PayOrders')->insertGetId($addData);
             if (!$orderRes) exception('创建订单失败');
 
