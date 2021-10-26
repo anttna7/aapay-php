@@ -135,7 +135,7 @@
 
     //订单监控  {订单监控}
     function order() {
-        $.post("{:url('gateway/pay/orderQuery', ['order_no' => $order.order_no])}", function (result) {
+        $.post("orderQuery.do?order_no={$order.order_no}", function (result) {
 
             if (result.code == '-1') {
                 $('#time').html('剩余付款时间(0秒)');
@@ -248,7 +248,7 @@
     function submitOrderData(s,t) {
         $.ajax({
             type: 'POST',
-            url: "{:url('gateway/pay/submitOrderData')}",
+            url: "gateway/pay/submitOrderData",
             data: {
                 order_no: "{$order.order_no}",
                 s: s,
