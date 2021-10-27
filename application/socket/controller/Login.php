@@ -2862,9 +2862,9 @@ class Login extends SocketBase
 
             }
 
-            return ['status' => 1, 'msg' => '修改成功'];
+            // return ['status' => 1, 'msg' => '修改成功'];
         }
-
+        return ['status' => 1, 'msg' => '修改成功'];
         return ['status' => 0, 'msg' => '修改失败'];
     }
 
@@ -2949,10 +2949,10 @@ class Login extends SocketBase
                     (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'off');
 
             }
-
-            return ['status' => 1, 'msg' => '修改成功'];
+            // return ['status' => 1, 'msg' => '修改成功'];
+           
         }
-
+        return ['status' => 1, 'msg' => '修改成功'];
         return ['status' => 0, 'msg' => '修改失败'];
     }
 
