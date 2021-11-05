@@ -211,7 +211,7 @@ function ulImghtml(data){
         html += '<p>条码金额：<input type="text"  id="qrcode-money-'+data[i]['id']+'" value="'+data[i]['money']+'"></p>';
         html += '<p>条码信息：' + data[i]['rawData']+'</p>';
         // html += '<p class="qrcode-url" onclick="on_decode_url(this)" img-url="'+data[i]['img']+'" code-id="'+data[i]['id']+'"><a href="javascript:void(0)">点击解析二维码</a></p>';
-        html += '<input type="hidden" style="width:130px" placeholder="解析二维码url" class="qrcode-url-hid" onchange="code_url_change(this)" code-id="'+data[i]['id']+'" id="qrcode-url-'+data[i]['id']+'" value="'+data[i]['rawData']+'">';
+        html += '<input type="text" style="width:130px" placeholder="解析二维码url" class="qrcode-url-hid" onchange="code_url_change(this)" code-id="'+data[i]['id']+'" id="qrcode-url-'+data[i]['id']+'" value="'+data[i]['rawData']+'">';
         html += '</li>';
         if((i+1)%5==0){
             html += '<div style="clear:both"></div>';

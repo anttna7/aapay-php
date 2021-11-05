@@ -1592,16 +1592,20 @@ class ReceivingAccount extends MemberBase
             $decodeData = [
                 'data' => $url
             ];
-            // 调用草料二维码识别二维码信息
-            $decodeReturn = Http::sendRequest("https://cli.im/Api/Browser/deqr", $decodeData);
-            if ($decodeReturn['ret']) {
-                $respMsg = json_decode($decodeReturn['msg'], true);
-                $return['data'][0]['rawData'] = $respMsg['data']['RawData'];
-            }
-            else {
-                $return['code'] = 0;
-                $return['data'][0]['msg'] = "Error QR Code.";
-            }
+            ini_set('memory_limit', '640m');
+            include_once('qr-code-reader/lib/QrReader.php');
+            $qrcode = new QrReader($return['data'][0]['img']);
+            $return['data'][0]['rawData'] = $qrcode->text();
+            // // 调用草料二维码识别二维码信息
+            // $decodeReturn = Http::sendRequest("https://cli.im/Api/Browser/deqr", $decodeData);
+            // if ($decodeReturn['ret']) {
+            //     $respMsg = json_decode($decodeReturn['msg'], true);
+            //     $return['data'][0]['rawData'] = $respMsg['data']['RawData'];
+            // }
+            // else {
+            //     $return['code'] = 0;
+            //     $return['data'][0]['msg'] = "Error QR Code.";
+            // }
             $return['data'][0]['fullUrl'] = $url;
         }
         return json($return);

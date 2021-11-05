@@ -13,7 +13,9 @@
 <body>
 <div class="header"> <img src="_STATIC_/Solidcode/Mobile/images/logo2.png" alt=""> </div>
 <div class="t2"> 商户号：<span id="merchant">{$order.receipt_name}</span>
+    <!--
     <div class="copy_mch">复制商户号</div>
+    -->
 </div>
 <div class="t2"> 订单金额：<span>¥<strong>{$order.money}</strong></span>元
     <div class="copy">复制金额</div>
@@ -21,13 +23,20 @@
 《div class="t2">当扫码无法完成支付，请复制商户号转账。</div>
 <div class="md">
     <marquee behavior="" direction="">
-        ※十分钟未到账，请速洽平台客服！<font color="red">※ 扫码无法完成支付，请直接复制商户号转账。</font>
+        ※十分钟未到账，请速洽平台客服！
+        <!--
+        <font color="red">※ 扫码无法完成支付，请直接复制商户号转账。</font>
+        -->
     </marquee>
 </div>
 <div id="qrImg" class="code">
     <img  id="img-load" src="_PUBLICSTATIC_/images/loading.gif" />
 </div>
-<div class="liang"> <a href="javascript:void(0)" class="btn1" onClick="showa()"><i class="fa fa-check-circle"></i> 付完款请点这里</a> <a href="javascript:void(0)" class="btn2" id="qxzf">取消支付</a> </div>
+<div class="liang"> 
+    <!--
+    <a href="javascript:void(0)" class="btn1" onClick="showa()"><i class="fa fa-check-circle"></i> 付完款请点这里</a> 
+    -->
+    <a href="javascript:void(0)" class="btn2" id="qxzf">取消支付</a> </div>
 <div class="limit"> <span id="minute_show"></span> <span id="second_show"></span> </div>
 <div class="tip">若遇风险提示中断支付<br>
     请更换金额重新发起订单！</div>
