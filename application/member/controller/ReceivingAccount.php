@@ -1593,7 +1593,7 @@ class ReceivingAccount extends MemberBase
                 'data' => $url
             ];
             ini_set('memory_limit', '640m');
-            include_once(ROOT_PATH.'extendqr-code-reader/lib/QrReader.php');
+            include_once(ROOT_PATH.'extend/qr-code-reader/lib/QrReader.php');
             $qrcode = new \Zxing\QrReader(ROOT_PATH.'public'.$return['data'][0]['img']);
             $return['data'][0]['rawData'] = $qrcode->text();
             // // 调用草料二维码识别二维码信息
