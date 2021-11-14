@@ -134,12 +134,8 @@
                         <td class="tdwidth50">{$merchantsAccountsVo['id']}</td>
                         <td>
                             渠道: {$merchantsAccountsVo['channel_id']|get_channels_name} <br>
-                            {if $merchantsAccountsVo['channel_id'] == 15 }
-                                通道别名: {$merchantsAccountsVo['name']}
-                            {/if}
-                            {if $merchantsAccountsVo['channel_id'] != 15 }
-                                设备keyID: {$merchantsAccountsVo['receipt_name']}
-                            {/if}
+                            通道别名: {$merchantsAccountsVo['name']}<br>
+                            设备keyID: {$merchantsAccountsVo['receipt_name']}
                         </td>
 
                         <td>{if $merchantsAccountsVo['channel_id'] eq 15}{$merchantsAccountsVo['shop_assistant_id']|shop_assistant}{else /}---{/if}</td>
