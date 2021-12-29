@@ -39,23 +39,6 @@ class BankCardTransferBankCard extends SocketBase
         // 银行卡后四位
         $bankno = isset($passData['bankno'])?$passData['bankno']:0;
 
-        // 更新卡内余额
-        $balance = isset($passData['balance'])?$passData['balance']:'--';
-        if ($balance) {
-            // 更新余额
-            model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => 51])->update(['balance' => $passData['balance']]);
-        }
-
-        $type = 'BankTransferBanknotifyurl';
-        if (empty($moneyStr)) {
-            return Gateway::sendToClient($client_id, json_encode(array(
-                'type' => $type,
-                'code' => 200,
-                'messageuuid' => $messageuuid,
-                'msg'  => '更新卡内余额：' . $balance
-            )));
-        }
-
         $money = str_replace(",", '', $moneyStr);
         // $money = str_replace("￥", '', $passData['money']);
         $money = sprintf("%.2f",$money);  // 金额
