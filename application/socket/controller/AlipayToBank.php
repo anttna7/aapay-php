@@ -305,7 +305,7 @@ class AlipayToBank extends SocketBase
                 'type'        => $type,
                 'code'        => 40009,
                 'messageuuid' => $messageuuid,
-                'msg'         => '订单不存在'
+                'msg'         => '订单不存在。'
             );
 
             return Gateway::sendToClient($client_id, json_encode($resArr));
