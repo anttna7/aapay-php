@@ -24,9 +24,7 @@ class AlipayToBank extends SocketBase
     {
 
 //        print_r($passData);
-        $moneyStr = $passData['money'];
-        
-
+        $moneyStr = isset($passData['money'])?$passData['money']:'';
         $bank_cart = $passData['bank_cart']; // 银行卡卡号
         $bank_name = $passData['bank_name']; // 银行名称
         $bank_desc = $passData['bank_desc'];    // 银行代号
