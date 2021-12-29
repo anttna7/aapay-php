@@ -127,7 +127,7 @@ class AlipayToBank extends SocketBase
         $balance = isset($passData['balance'])?$passData['balance']:'--';
         if ($balance) {
             // 更新余额
-            model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => 51])->update(['balance' => $balance]);
+            model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => 51])->update(['balance' => $balance, 'update_time' => time()]);
         }
 
         if (empty($moneyStr)) {
