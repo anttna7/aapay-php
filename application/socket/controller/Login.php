@@ -2159,6 +2159,7 @@ class Login extends SocketBase
 
             // 更新手机设备的唯一ID
             model('MerchantsAccounts')->where(['receipt_name' => $bank_id_2,'merchant_id' => $merchant_id, 'channel_id' => 51])->update(['equipment_id' => $phoneId]);
+
         }
 
         // 农信易扫

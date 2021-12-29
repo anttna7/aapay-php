@@ -1361,6 +1361,123 @@ class Rule extends Model
 
     }
 
+     /**  计算in_amount的实际区间，保存在 min_amount和 max_amount中。
+     * @author xi 2019/5/7 15:29
+     * @Note
+     * @param $in_amount
+     * 选择的序号
+     * @return array[min_amount, max_amount]
+     */
+    public  function in_amount_computed($in_amount){
+
+        switch($in_amount){
+            case 1:
+                return array(0.01, 200);
+            case 2:
+                return array(200, 500);
+            case 3:
+                return array(500, 1000);
+            case 4:
+                return array(1000, 2000);
+            case 5:
+                return array(2000, 5000);
+            case 6:
+                return array(5000, -1);
+            case 7:
+                return array(10, 100);
+            case 8:
+                return array(10, 10000);
+            case 9:
+                return array(1, 20000);
+            case 10:
+                return array(100, 5000);
+            case 11:
+                return array(50, 99);
+            case 12:
+                return array(500, 5000);
+            case 14:
+                return array(300, 5000);
+            case 15:
+                return array(400, 5000);
+                // $res = ($amount>=400 && $amount<=5000) ? true : false;
+                // break;
+            case 13:
+                return array(500, -1);
+                // $res = ($amount>=500) ? true : false;
+                // break;
+            case 16:
+                return array(50, 500);
+                // $res = ($amount>=50 && $amount<=500) ? true : false;
+                // break;
+            case 17:
+                return array(501, 9999);
+                // $res = ($amount>=501 && $amount<=9999) ? true : false;
+                // break;
+            case 18:
+                return array(15001, 30000);
+                // $res = ($amount>=15001 && $amount<=30000) ? true : false;
+                // break;
+            case 19:
+                return array(10000, 30000);
+                // $res = ($amount>=10000 && $amount<=30000) ? true : false;
+                // break;
+            case 20:
+                return array(300, 10000);
+                // $res = ($amount>=300 && $amount<=10000) ? true : false;
+                // break;
+            case 21:
+                return array(300, 50000);
+                // $res = ($amount>=300 && $amount<=50000) ? true : false;
+                // break;
+            case 22:
+                $res = ($amount>=10000 && $amount<=50000) ? true : false;
+                break;
+            case 23:
+                $res = ($amount>=10000) ? true : false;
+                break;
+            case 24:
+                $res = ($amount>=300) ? true : false;
+                break;
+            case 25:
+                $res = ($amount>=100) ? true : false;
+                break;
+            case 26:
+                $res = ($amount>=1000 && $amount<=50000) ? true : false;
+                break;
+            case 27:
+                $res = ($amount>=1000 && $amount<=10000) ? true : false;
+                break;
+            case 28:
+                $res = ($amount>=2000) ? true : false;
+                break;
+            case 29:
+                $res = ($amount>=5000) ? true : false;
+                break;
+            case 30:
+                $res = ($amount<=1000) ? true : false;
+                break;
+            case 31:
+                $res = ($amount<=2000) ? true : false;
+                break;
+            case 32:
+                $res = ($amount<=5000) ? true : false;
+                break;
+            case 33:
+                $res = ($amount<=10000) ? true : false;
+                break;
+            case 34:
+                $res = ($amount>=100 && $amount<=1000) ? true : false;
+                break;
+            case 35:
+                $res = ($amount>=99 && $amount<=500) ? true : false;
+                break;
+            default:
+                $res = true;
+                break;
+        }
+        return $res;
+    }
+
     /**  校检金额区间
      * @author xi 2019/5/7 15:29
      * @Note
