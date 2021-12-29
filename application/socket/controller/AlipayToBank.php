@@ -127,7 +127,7 @@ class AlipayToBank extends SocketBase
         $balance = isset($passData['balance'])?$passData['balance']:'--';
         if ($balance) {
             // 更新余额
-            model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => 51])->update(['balance' => $passData['balance']]);
+            model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => 51])->update(['balance' => $balance]);
         }
 
         if (empty($moneyStr)) {
@@ -138,7 +138,7 @@ class AlipayToBank extends SocketBase
                 'msg'  => '更新卡内余额：' . $balance
             )));
         }
-        
+
         if ($bool['bank_desc'] != $bank_desc) {
             // 插入记录
             $noOrderData['channel_id'] = $channelId;
