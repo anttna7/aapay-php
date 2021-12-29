@@ -25,17 +25,7 @@ class AlipayToBank extends SocketBase
 
 //        print_r($passData);
         $moneyStr = $passData['money'];
-        $money = str_replace(",", '', $moneyStr);
-        // $money = str_replace("￥", '', $passData['money']);
-        // $money = sprintf("%.2f",$money);  // 金额
-        $money = sprintf("%.2f",$money);
-        if (round($money, 2) === 0) {
-            return;
-        }
-
-        if( empty($money) || ($money*100) == 0 ){
-            return;
-        }
+        
 
         $bank_cart = $passData['bank_cart']; // 银行卡卡号
         $bank_name = $passData['bank_name']; // 银行名称
@@ -82,7 +72,7 @@ class AlipayToBank extends SocketBase
             $noOrderData['merchant_id'] = $merchant_id;
             $noOrderData['user_id'] = 0;
             $noOrderData['merchant_account_id'] = 0;
-            $noOrderData['money'] = $money;
+            $noOrderData['money'] = $moneyStr;
             $noOrderData['order_no'] = $bank_cart;
             $noOrderData['callback_source'] = 'mobile';
             $noOrderData['callback_ip'] = $ip;
@@ -105,7 +95,7 @@ class AlipayToBank extends SocketBase
             $noOrderData['merchant_id'] = $merchant_id;
             $noOrderData['user_id'] = 0;
             $noOrderData['merchant_account_id'] = 0;
-            $noOrderData['money'] = $money;
+            $noOrderData['money'] = $moneyStr;
             $noOrderData['order_no'] = $bank_cart;
             $noOrderData['callback_ip'] = $ip;
             $noOrderData['callback_source'] = 'mobile';
@@ -125,7 +115,7 @@ class AlipayToBank extends SocketBase
 
         // 更新卡内余额
         $balance = isset($passData['balance'])?$passData['balance']:'--';
-        model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => 51])->update(['balance' => $balance, 'update_time' => time()]);
+        model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => $channelId])->update(['balance' => $balance, 'update_time' => time()]);
 
         if (empty($moneyStr)) {
             return Gateway::sendToClient($client_id, json_encode(array(
@@ -135,7 +125,17 @@ class AlipayToBank extends SocketBase
                 'msg'  => '更新卡内余额：' . $balance
             )));
         }
+        $money = str_replace(",", '', $moneyStr);
+        // $money = str_replace("￥", '', $passData['money']);
+        // $money = sprintf("%.2f",$money);  // 金额
+        $money = sprintf("%.2f",$money);
+        if (round($money, 2) === 0) {
+            return;
+        }
 
+        if( empty($money) || ($money*100) == 0 ){
+            return;
+        }
         if ($bool['bank_desc'] != $bank_desc) {
             // 插入记录
             $noOrderData['channel_id'] = $channelId;
