@@ -327,10 +327,11 @@ class Events
     public static function scanUsdtTrc20Wallet($wallet, $checkTime, $start = 0) {
         $walletAddress = $wallet['receipt_name'];
         $merchantAccountId = $wallet['merchant_account_id'];
+        Log::write("Scan usdt-trc20: " . $walletAddress, 'alert');
         // 每次取 100 条记录
         $transferResp = curl_get('https://apilist.tronscan.org/api/token_trc20/transfers?limit=100&start=' . $start .'&sort=-timestamp&count=true&relatedAddress=' . $walletAddress);
         $transferList = json_decode($transferResp, true)['token_transfers'];
-        if ($empty($transferList)) {
+        if (empty($transferList)) {
             Log::wriete("Empty transer data: " . $walletAddress, 'alert');
             return;
         }
