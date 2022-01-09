@@ -772,19 +772,29 @@ class ReceivingAccount extends MemberBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function editReceivingSign($id){
+    public function editReceivingSign($id, $is_receiving = null){
 
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
         if(!$accountInfo){
             return json(['code'=>0,'msg'=>'找不到通道信息']);
         }
 
-        if($accountInfo['is_receiving'] == 1){
-            $data['is_receiving'] = 2;
+        if ($is_receiving) {
+            $data['is_receiving'] = $is_receiving;
+        }
+        else {
+            if($accountInfo['is_receiving'] == 1){
+                $data['is_receiving'] = 2;
+            }
+            else {
+                $data['is_receiving'] = 1;
+            }        
+        }
+
+        if($data['is_receiving'] == 2){
             $data['is_training'] = 0;
             $data['last_off_desc'] = 'pc手动关闭';
         }else{
-            $data['is_receiving'] = 1;
             $data['last_off_desc'] = 'pc手动打开';
         }
 
@@ -812,7 +822,7 @@ class ReceivingAccount extends MemberBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function editReceivingSignCode($id){
+    public function editReceivingSignCode($id, $is_receiving = null){
 
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
         if(!$accountInfo){
@@ -826,9 +836,19 @@ class ReceivingAccount extends MemberBase
         if ( $accountInfo['channel_id']==15 && $accountInfo['shop_assistant_type'] == 0  ) {
             return ['status' => -1, 'msg' => '确认微信手动绑定了店员通,如果已绑定！请点击通道的确认绑定关系按钮'];
         }
-
-        if($accountInfo['is_receiving'] == 1){
-            $data['is_receiving'] = 2;
+        if ($is_receiving) {
+            $data['is_receiving'] = $is_receiving;
+        }
+        else {
+            if($accountInfo['is_receiving'] == 1){
+                $data['is_receiving'] = 2;
+            }
+            else {
+                $data['is_receiving'] = 1;
+            }        
+        }
+        if($data['is_receiving'] == 2){
+            // $data['is_receiving'] = 2;
             $data['is_training'] = 0;
             $data['last_off_desc'] = 'pc手动关闭';
         }else{
@@ -869,7 +889,7 @@ class ReceivingAccount extends MemberBase
                 }
             }
 
-            $data['is_receiving'] = 1;
+            // $data['is_receiving'] = 1;
             $data['last_off_desc'] = 'pc手动打开';
         }
 
@@ -928,11 +948,11 @@ class ReceivingAccount extends MemberBase
 
         $channelInfo = model('Channels')->where([ 'id' => $data['channel_id' ]])->find();
         if($channelInfo['sign'] == 1){
-            return $this->editReceivingSign($id);
+            return $this->editReceivingSign($id, $is_receiving);
         }
 
         if($channelInfo['sign'] == 2){
-            return $this->editReceivingSignCode($id);
+            return $this->editReceivingSignCode($id, $is_receiving);
         }
 
         $nowTime = time();
@@ -953,7 +973,7 @@ class ReceivingAccount extends MemberBase
         // 拼接数据
         $accountsdata['confirm_ip_status'] = 1;
 
-        if ($is_receiving) {
+        if ($is_receiving != null) {
              $accountsdata['is_receiving'] = $is_receiving;
         }
         else {
@@ -1165,6 +1185,7 @@ class ReceivingAccount extends MemberBase
                 }
                 // 删除池子
                 (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'], $id, 'off');
+                addAdminLog($prompt.'，编号：' . $id . ', 网关关闭: '. json_encode($closeGateway)); 
             }
             else {                
                  // 开启网关
@@ -1174,9 +1195,9 @@ class ReceivingAccount extends MemberBase
                  }    
                 // 加入池子
                 (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'], $id, 'on');
+                addAdminLog($prompt.'，编号：' . $id . ', 网关开启: '. json_encode($closeGateway)); 
             }
             // 操作日志
-            addAdminLog($prompt.'，编号：' . $id . ', 网关关闭: '. json_encode($closeGateway)); 
             return json(['status' => 1, 'msg' => $prompt .'成功']);
         }
 
