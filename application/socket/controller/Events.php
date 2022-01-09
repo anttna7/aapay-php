@@ -298,11 +298,11 @@ class Events
         $channel = $channelsList[0];
         // 订单过期时间
         $idleTime = $channel['order_time'];
-        $checkTime = time() - idleTime * 2;
+        $checkTime = time() - $idleTime * 2;
         // 获取 USDT-TRC20 未支付订单，按创建时间排序；关联码商账号，获取所有待查码商账号收款地址。
         $walletList = model('PayOrders')
         ->alias('a')
-        ->join('ln_merchants_accounts_data d', 'a.merchant_account_id = d.id')
+        ->join('ln_merchants_accounts d', 'a.merchant_account_id = d.id')
         ->where(['a.status' => '2', 'a.channel_id' => $channel['id']])
         ->where('a.create_time', '>', $checkTime)
         ->group('a.merchant_account_id')
@@ -315,7 +315,7 @@ class Events
         }
 
         foreach($walletList as $wallet) {
-            self::scanUsdtTrc20Wallet($wallet, $walletAddress);
+            self::scanUsdtTrc20Wallet($wallet, $checkTime);
         }
 
     }
@@ -324,13 +324,12 @@ class Events
      * $wallet 钱包信息
      * $start 开始获取记录的位置
      */
-    public static function scanUsdtTrc20Wallet($wallet, $start = 0) {
+    public static function scanUsdtTrc20Wallet($wallet, $checkTime, $start = 0) {
         $walletAddress = $wallet['receipt_name'];
         $merchantAccountId = $wallet['merchant_account_id'];
         // 每次取 100 条记录
-        $curl = new Curl();
-        $curl->get('https://apilist.tronscan.org/api/token_trc20/transfers?limit=100&start=' . $start .'&sort=-timestamp&count=true&relatedAddress=' . $walletAddress);
-        $transferList = json_decode($curl->response, true)['token_transfers'];
+        $transferResp = curl_get('https://apilist.tronscan.org/api/token_trc20/transfers?limit=100&start=' . $start .'&sort=-timestamp&count=true&relatedAddress=' . $walletAddress);
+        $transferList = json_decode($transferResp, true)['token_transfers'];
         if ($empty($transferList)) {
             Log::wriete("Empty transer data: " . $walletAddress, 'alert');
             return;
