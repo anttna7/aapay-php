@@ -112,8 +112,10 @@ class AlipayToBank extends SocketBase
         }
 
         // 更新卡内余额
-        $balance = isset($passData['balance'])?$passData['balance']:'--';
-        model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => $channelId])->update(['balance' => $balance, 'update_time' => time()]);
+        $balance = isset($passData['balance'])?$passData['balance']:'';
+        if (!empty($balance)) {
+            model('MerchantsAccounts')->where(['receipt_name' => $bank_cart,'merchant_id' => $merchant_id, 'channel_id' => $channelId])->update(['balance' => $balance, 'update_time' => time()]);
+        }
 
         if (empty($moneyStr)) {
             return Gateway::sendToClient($client_id, json_encode(array(

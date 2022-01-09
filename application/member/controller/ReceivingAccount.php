@@ -1163,6 +1163,17 @@ class ReceivingAccount extends MemberBase
                 if ($closeGateway['status'] != 1) {
                     return json(['status' => 0, 'msg' => $closeGateway['msg']]);
                 }
+                // 删除池子
+                (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'], $id, 'off');
+            }
+            else {                
+                 // 开启网关
+                 $closeGateway = $this->changeReceiving($id, 1);
+                 if ($closeGateway['status'] != 1) {
+                     return json(['status' => 0, 'msg' => $closeGateway['msg']]);
+                 }    
+                // 加入池子
+                (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'], $id, 'on');
             }
             // 操作日志
             addAdminLog($prompt.'，编号：' . $id . ', 网关关闭: '. json_encode($closeGateway)); 
