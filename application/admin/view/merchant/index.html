@@ -44,8 +44,7 @@
 			<table class="table table01 table-striped f12">
 				<tr>
 					<th>编号</th>
-					<th>登录账号</th>
-					<th>手机号</th>
+					<th>账号</th>
 					<th>最后登录信息</th>
 					<th>收款统计</th>
 					<th>账户余额</th>
@@ -56,9 +55,12 @@
 				{volist name="data" id="vo"}
 				<tr>
 					<td>{$vo.id}</td>
-					<td>{$vo.merchant_status==1?'系统码商':'独立码商'}<br/>{$vo.name}</td>
-					<td>{$vo.phone}</td>
+					<td>
+						{$vo.merchant_status==1?'系统码商':'独立码商'}<br/>
+						昵称：{$vo.name}<br/>
+						手机：{$vo.phone}
 
+					</td>
 					<td>
 						IP：{$vo.login_ip}
 						<br/>
@@ -67,7 +69,11 @@
 					<td>今日收款：<span class="blue">¥ {$vo.today_money}/</span>{$vo.today_num}笔<br/>
 						昨日收款：<span class="green">¥ {$vo.yesterday_money}/</span>{$vo.yesterday_num}笔<br/>
 						一周收款：<span class="red">¥ {$vo.all_money}/</span>{$vo.all_num}笔</td>
-					<td class="orange">{$vo.balance}</td>
+					<td class="orange">
+						￥{$vo.balance}<br/>
+						$ {$vo.balance * $vo.exurate}<br>
+						汇率：{$vo.exurate}
+					</td>
 					<td>{$vo.weight}</td>
 					<td >
 						{if condition="$vo.switch eq '1'"}
@@ -172,6 +178,12 @@
 							</td>
 						</tr>
 						<tr>
+							<td class="t_r">USDT汇率</td>
+							<td>
+								<input type="text" class="form-control form-control01 add-exurate" placeholder="USDT 汇率">
+							</td>
+						</tr>
+						<tr>
 							<td class="t_r">费率设置</td>
 							<td>
 								{volist name="channels" id="vo"}
@@ -248,6 +260,12 @@
 							<td class="t_r">权重</td>
 							<td>
 								<input type="text" class="form-control form-control01 edit-weight" placeholder="请输入权重">
+							</td>
+						</tr>
+						<tr>
+							<td class="t_r">USDT汇率</td>
+							<td>
+								<input type="text" class="form-control form-control01 edit-exurate" placeholder="USDT 汇率">
 							</td>
 						</tr>
 						<tr>
@@ -444,6 +462,7 @@
 					$('.edit-balance').text(res.data.balance);
 					$('.edit-weight').val(res.data.weight);
                     $('.edit-min-balance').val(res.data.min_balance);
+					$('.edit-exurate').val(res.data.exurate);
 					$("input:radio[name=edit-switch][value="+res.data.switch+"]").prop("checked",true);
 					$("input:radio[name=edit-audit][value="+res.data.audit_status+"]").prop("checked",true);
 					$('.opt-id').val(res.data.id);
@@ -490,7 +509,7 @@
 			var status = $('input:radio[name="edit-switch"]:checked').val();
 			var audit_status = $('input:radio[name="edit-audit"]:checked').val();
             var min_balance = $('.edit-min-balance').val();
-
+			var exurate = $('.edit-exurate').val();
 			var rate = '';
 			$('.edit-rate').each(function(){
 				rate += $(this).attr('channel-id')+'-'+$(this).val()+',';
@@ -512,7 +531,7 @@
 				switch:status,
 				audit_status:audit_status,
                 min_balance:min_balance,
-
+                exurate:exurate,
 				rate:rate
 			};
 			//console.log(postData); return false;
@@ -551,6 +570,8 @@
 			var audit_status = $('input:radio[name="add-audit-status"]:checked').val();
             var merchant_status = $('#merchant_status option:selected').val();
             var min_balance = $('.add-min-balance').val();
+			var exurate = $('.add-exurate').val();
+			
 			var rate = '';
 			$('.add-rate').each(function(){
 				rate += $(this).attr('channel-id')+'-'+$(this).val()+',';
@@ -571,6 +592,7 @@
 				audit_status:audit_status,
 				merchant_status:merchant_status,
                 min_balance:min_balance,
+                exurate:exurate,
 				rate:rate
 			};
 

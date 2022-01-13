@@ -67,15 +67,17 @@ class Order extends Model
                 }
             }
             //-----------银行卡转银行卡--------
-
             //平台id
             if($data['user_id']){
-                $unitId = model('Users')->where(['id'=>$data['user_id']])->value('unit_id');
+                $merchant = model('Users')->where(['id'=>$data['user_id']])->field('unit_id', 'exurate')->find();
                 $rates = model('Rates')->where(['user_id'=>$data['user_id'], 'channel_id'=>$channelId])->find();
             }else{
-                $unitId = model('Merchants')->where(['id'=>$account['merchant_id']])->value('unit_id');
+                $merchant = model('Merchants')->where(['id'=>$account['merchant_id']])->field('unit_id', 'exurate')->find();
                 $rates = model('Rates')->where(['merchant_id'=>$account['merchant_id'], 'channel_id'=>$channelId])->find();
             }
+
+            $unitId = $merchant['unit_id'];
+            $exurate = $merchant['exurate'];
 
             //获取订单过期时间---优先从通道表获取
             $channelOrderTime = model('Channels')->where(['id'=>$channelId])->value('order_time');
@@ -258,6 +260,9 @@ class Order extends Model
             // 创建订单来源的ip
             $ip = request()->ip();
 
+            // 绑定 usdt 支付信息
+            
+
             $addData = [
                 'order_no'            => $orderNo,
                 'out_trade_no'        => $data['out_trade_no'],
@@ -333,6 +338,17 @@ class Order extends Model
             if ($solidCode && $channelId == 16) {
                 $addData['qrcode'] = $solidCode['qrcode'];
             }
+
+            // 判定是否有加密支付扩展 channel_id = 84
+            $usdtSolidCode = model('MerchantsAccountsSolidCode') 
+                -> where(['account_id' => $accountId, 'channel_id' => 84, 'is_default' => 1])
+                ->find();
+            if ($usdtSolidCode && $exurate > 0) {
+                $addData['usdt_addr'] = $usdtSolidCode['qrcode'];
+                $addData['usdt_amount'] = $addData['amount'] * $exurate;
+                $addData['usdt_money'] = $addData['money'] * $exurate;
+            }
+
             $orderRes = model('PayOrders')->insertGetId($addData);
             if (!$orderRes) exception('创建订单失败');
 

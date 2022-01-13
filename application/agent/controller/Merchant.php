@@ -120,6 +120,7 @@ class Merchant extends AgentBase
         $merchantStatus = trim(input('post.merchant_status',''));
         $rate = trim(input('post.rate',''));
         $minBalance = trim(input('post.min_balance',0));
+        $exurate = trim(input('post.exurate',0));
         $adminId = session('agents')['unit_id'];
        // p($rate);
 
@@ -138,7 +139,7 @@ class Merchant extends AgentBase
         $rate = $model->dealRate($rate);
         if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
 
-        $result = $model->addMerchant($adminId,$name,$passwd,$phone,$switch,$auditStatus,$rate,$merchantStatus, $minBalance, 'tid');
+        $result = $model->addMerchant($adminId,$name,$passwd,$phone,$switch,$auditStatus,$rate,$merchantStatus, $minBalance, $exurate, 'tid');
 
         if($result['code'] != 1) return json(['status'=>0,'msg'=>$result['msg']]);
 
@@ -182,6 +183,7 @@ class Merchant extends AgentBase
         $switch = trim(input('post.switch',''));
         $auditStatus = trim(input('post.audit_status',''));
         $minBalance = trim(input('post.min_balance',0));
+        $exurate = trim(input('post.exurate',0));
         $rate = trim(input('post.rate',''));
 
         $merchant = model('Merchants')->where(['id'=>$merchantId])->find();
@@ -210,7 +212,7 @@ class Merchant extends AgentBase
         if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
 
         // 代理不能编辑码商密码
-        $result = (new Merchants())->updateMerchant($name,'',$phone,$weight,$switch,$auditStatus,$rate,$merchant,$minBalance);
+        $result = (new Merchants())->updateMerchant($name,'',$phone,$weight,$switch,$auditStatus,$rate,$merchant,$minBalance, $exurate);
 
         if($result['code'] != 1) return json(['status'=>0,'msg'=>$result['msg']]);
 

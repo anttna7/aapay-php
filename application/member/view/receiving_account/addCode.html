@@ -61,7 +61,13 @@
                     <form method="post" enctype="multipart/form-data" id="qrcode-from">
                         <input type="hidden" id="account-id" value="{:input('id')}" />
                         <input type="file" id="x-uploadCode" onchange="uploadCode(this)" style="display:none;" name="image[]" multiple/>
-
+                        <div style="line-height: 200%; margin-top:10px;">
+                            绑定固码类型：
+                            <select id="exchannel">
+                                <option value="0">原生固码（原有固码支持方式）</option>
+                                <option value="84" selected style="color:red">USDT-TRC20</option>
+                            </select>
+                        </div>
                     <ul id="code-list">
 
                     </ul>
@@ -174,7 +180,8 @@ function uploadCode(e){
 function code_url_change(obj){
     //alert(1);return;
     var code_id = $(obj).attr('code-id'),
-        account_id = $('#account-id').val();
+        account_id = $('#account-id').val(),
+        exchannel = $('#exchannel').val(),
         money =$('#qrcode-money-'+code_id).val();
     if(money<=0 && money!='all'){
         message('请填入二维码金额,无金额二维码请填入‘NO’');return;
@@ -183,7 +190,13 @@ function code_url_change(obj){
     $.ajax({
         type: "POST",
         url: "{:url('receiving_account/updateCodeUrl')}",
-        data: {account_id:account_id,code_id:code_id,code_url:code_url,money:money},
+        data: {
+            account_id:account_id,
+            code_id:code_id,
+            code_url:code_url,
+            money:money,
+            exchannel:exchannel
+        },
         dataType: "json",
         success: function (res) {
             saved ++;

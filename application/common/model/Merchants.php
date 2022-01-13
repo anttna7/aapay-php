@@ -381,7 +381,7 @@ class Merchants extends BaseModel
 
 
     //添加码商
-    public function addMerchant($adminId, $name, $passwd, $phone, $switch, $audit_status, $rate,$merchant_status,$minBalance = 0,$type='')
+    public function addMerchant($adminId, $name, $passwd, $phone, $switch, $audit_status, $rate,$merchant_status,$minBalance = 0, $exurate = 0,$type='')
     {
         try {
             $this->startTrans();
@@ -402,6 +402,7 @@ class Merchants extends BaseModel
                 'unit_id'      => $adminId, // 平台id
                 'create_time'  => time(),
                 'min_balance'  => $minBalance,
+                'exurate'       => $exurate,
             ];
 
             // xi 代理添加码商
@@ -470,7 +471,7 @@ class Merchants extends BaseModel
     }
 
     //更新码商资料
-    public function updateMerchant($name, $passwd, $phone, $weight, $switch, $audit_status, $rate, $merchant,$minBalance = 0)
+    public function updateMerchant($name, $passwd, $phone, $weight, $switch, $audit_status, $rate, $merchant,$minBalance = 0, $exurate = 0)
     {
         try {
             $this->startTrans();
@@ -484,6 +485,7 @@ class Merchants extends BaseModel
                 'audit_status' => $audit_status,
                 'update_time'  => time(),
                 'min_balance'  => $minBalance,
+                'exurate'       => $exurate,
             ];
 
             if ($passwd) {

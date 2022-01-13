@@ -54,7 +54,7 @@
 <body>
 <div class="container">
 	<div class="card" style="text-align: center; ">
-		<div style="font-weight: bold;color: #40649F;font-size: 18px;">转账到银行卡 | 收银台</div>
+		<div style="font-weight: bold;color: #40649F;font-size: 18px;">收银台</div>
 		<div id="timer">
 			订单支付剩余时间：
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold;color:red">
@@ -65,7 +65,7 @@
 		</div>
 	</div>
 	{if isset($bankData.qrcode) && !strstr($bankData.bank_name, '网商银行') }
-	<div class="card">
+	<div class="card bank-card">
 		<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
 		<div style="display: inline-block; width:55%">
 			<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
@@ -81,7 +81,28 @@
 		</div>
 	</div>
 	{/if}
-    <div class="card">
+	<div class="card bank-card">
+		<button class="switch-bank">切换至 <b>USDT-TRC20</b> 更安全、快捷</button>
+	</div>
+	<div class="card usdt-card">
+		<button class="switch-usdt">切换至 <b>复制卡号转卡</b></button>
+	</div>
+	<div class="card usdt-card">
+		<div class="je"> <span>订单金额：</span> <em>$<strong>{$order.usdt_money}</strong></em>USDT </div>
+		<div class="copy_usdt_money">(点击复制金额)</div>
+		<div id="usdt_money" style="position: absolute;left:0;top:-3000px;">${$order.usdt_money}</div>
+		<div class="ins"> <img src="_STATIC_/images/usdt_trc20.jpg" alt=""> 
+			请打开任意支持USDT-TRC20的钱包或交易所<br>
+			扫描二维码或复制地址完成交易<br>
+			<font color="red">请注意：<b>订单金额</b>为扣除交易付费的实际到账金额。</font> 
+		</div>
+		<div id="qrImg" class="code">
+			<img  id="img-load" src="_PUBLICSTATIC_/images/loading.gif" />
+		</div>
+		<div class="cleft" style="text-align:center; font-size:24px;">收款地址：<span id="usdt_addr">{$order.usdt_addr}</span></div>
+		<div class="copy_usdt_addr" style="text-align:center; font-size:16px">(点击复制收款地址)</div>
+	</div>
+    <div class="card bank-card">
 		<div><b>复制账号转账：</b></div>
 		<div style="display:inline-block; width:55%">
 			{if strstr($bankData.bank_name, '网商银行') }
@@ -121,7 +142,7 @@
 			<div><b>使用微信/浏览器/支付宝扫码复制</b></div>
 		</div>
 	</div>
-	<div class="card notic">
+	<div class="card notic bank-card">
 		<p>安全交易须知：</p>
 		<p class="red" style="font-weight: bold;">1、请严格按照页面显示的支付金额在规定时间内完成转账，否则可能无法及时到账！</p>
 		<p>2、每次支付<span class="red">随机匹配</span>的收款人银行卡不同，<span class="red">请按照每次所显示的付款信息打款，</span>请勿直接打款到之前充值过的卡号，<span class="red">否则可能无法到账，</span>造成的损失平台概不负责。</p>
@@ -236,6 +257,138 @@
 		{/if}
 		,btn: '我知道了'
 	});
-</script><div class="layui-layer-move"></div>
+</script>
+<script src="_PUBLICSTATIC_/js/jquery.qrcode.min.js"></script>
+<script src="_PUBLICSTATIC_/layer/layer.js"></script>
+<script>
+    var success_img = '_PUBLICSTATIC_/rec/success.png';
+    var timeout_img = '_PUBLICSTATIC_/rec/timeout.png';
+    var is = false;
+    var updateQrImg = 0;
+    var deadline_time = 10000;
+    var qrCode = null;
+    //生成二维码
+    function getQrcode(url,qrcode_with=250,qrcode_height=250){
+        var qrCode = $("#qrImg").qrcode({
+            render: "canvas",
+            width:250,
+            height:250,
+            text: decodeURIComponent(url)
+        });
+        $('#img-load').hide();
+        $('#qrImg').find('canvas').css({'width':qrcode_with,'height':qrcode_height});
+        return qrCode;
+    }
+    
+    //订单监控  {订单监控}
+    function order() {
+        $.post("orderQuery.do?order_no={$order.order_no}", function (result) {
+
+            if (result.code == '-1') {
+                $('#time').html('剩余付款时间(0秒)');
+                document.getElementById("img-load").src = timeout_img;
+                $('#qrImg').find('canvas').hide();
+                $('#img-load').show();
+                clearTimeout(orderlst);
+                return;
+            }
+
+
+            if (is == false && result.code == '100') {
+                deadline_time = result.data.deadline_time;
+                timer(deadline_time);
+                is = true;
+            }
+
+            //成功
+            if (result.code == '200') {
+                $('#time').html('剩余付款时间(0秒)');
+                document.getElementById("img-load").src = success_img;
+                $('#qrImg').find('canvas').hide();
+                $('#img-load').show();
+                clearTimeout(orderlst);
+                layer.confirm('支付成功', {
+                    icon: 1,
+                    title: '支付成功',
+                    btn: ['我知道了'] //按钮
+                });
+                // layer.confirm('支付成功', {
+                //     icon: 1,
+                //     title: '支付成功',
+                //     btn: ['我知道了'] //按钮
+                // }, function () {
+                //     location.href = result.data.success_url;
+                // });
+            }
+
+            //支付二维码
+            // if (result.code == '100') {
+            //     getQrcode('{$order.receipt_name}','100%','100%');
+            //     turl = 1;
+            //     updateQrImg = 1;
+            // }
+            //订单已经超时
+            if (result.code == '-1') {
+                $('#time').html('剩余付款时间(0秒)');
+                document.getElementById("img-load").src = timeout_img;
+                $('#qrImg').find('canvas').hide();
+                $('#img-load').show();
+                clearTimeout(orderlst);
+                layer.confirm(result.msg, {
+                    icon: 2,
+                    title: '支付超时',
+                    btn: ['确认'] //按钮
+                }, function () {
+                    location.href = location.href = result.data.error_url;
+                });
+                return;
+            }
+        }, 'json');
+    }
+
+    var orderlst = setInterval("order()", 5000);
+    function timer(intDiff) {
+        var sTotal = parseInt(intDiff);
+        window.setInterval(function () {
+            var minute = 0, second = 0;//时间默认值
+            if (sTotal > 0) {
+                day = Math.floor(sTotal / (60 * 60 * 24));
+                hour = Math.floor(sTotal / (60 * 60)) - (day * 24);
+                minute = Math.floor(sTotal / 60) - (day * 24 * 60) - (hour * 60);
+                second = Math.floor(sTotal) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+            }
+            if (minute <= 9) minute = '0' + minute;
+            if (second <= 9) second = '0' + second;
+            $('#minute_show').html(minute + '分');
+            $('#second_show').html(second + '秒');
+            $('#hour_show').html( minute +':'+ second);
+            sTotal--;
+            if (sTotal < 1) {
+                document.getElementById("img-load").src = timeout_img;
+                $('#qrImg').find('canvas').hide();
+                $('#img-load').show();
+            }
+        }, 1000);
+    }
+	function copy(id,text){
+        const range = document.createRange();
+        range.selectNode(document.getElementById(id));
+
+        const selection = window.getSelection();
+        if(selection.rangeCount > 0) selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('copy');alert(text); 
+    }  //id 是要复制的 元素id   text 是要显示的名字
+    $(function() {
+        qrCode = getQrcode('{$order.receipt_name}','100%','100%');
+        $('.copy_usdt_addr').click(function () {  //点击位置的 class
+			copy('usdt_addr','已复制收款地址，请黏贴！'); //拷贝文本的id 显示的文字
+		})
+		$('.copy_usdt_money').click(function () {  //点击位置的 class
+			copy('usdt_money','已复制收款金额，请黏贴！'); //拷贝文本的id 显示的文字
+		})
+    });
+</script>
+<div class="layui-layer-move"></div>
 
 </body></html>

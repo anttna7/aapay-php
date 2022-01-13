@@ -18,7 +18,7 @@ return [
     // 数据库名
     'database'        => 'onepay',
     // 用户名
-    'username'        => 'root',
+    'username'        => 'onepay',
     // 密码
     // 'password'        => 'zP5vUqJ0ITlJcYrxlTMFlkODWjKc3ZS=',
     'password'        => 'SV*8vGlUD1n*dSmf',

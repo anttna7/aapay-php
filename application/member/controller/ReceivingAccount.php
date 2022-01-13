@@ -1704,7 +1704,7 @@ class ReceivingAccount extends MemberBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function updateCodeUrl(){
+    public function updateCodeUrl() {
         $postData = input('post.');
 
         if(empty($postData) || empty($postData['code_url'])){
@@ -1715,7 +1715,7 @@ class ReceivingAccount extends MemberBase
             return json(['code'=>0,'msg'=>'找不到通道信息']);
         }
 
-        $issetdata = ['switch'=>1,'qrcode'=>$postData['code_url'],'money'=>$postData['money']];
+        $issetdata = ['switch'=>1,'qrcode'=>$postData['code_url'],'money'=>$postData['money'], 'channel_id'=>$postData['exchannel']];
         //查找是否存在主二维码
         if($postData['money']=='NO'){
             if ( $accountInfo['channel_id'] == 85 ){
