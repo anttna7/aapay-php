@@ -378,7 +378,7 @@ class Events
             return;
         }
         // 订单超时
-        if ( $find_order['deadline_time'] < (time()-1) ){
+        if ($find_order['deadline_time'] < (time()-1) ) {
             $merchantAccount = model('MerchantAccount')
                 ->where(['id' => $merchantAccountId])
                 ->find();

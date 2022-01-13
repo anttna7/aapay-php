@@ -393,7 +393,7 @@
         document.execCommand('copy');alert(text); 
     }  //id 是要复制的 元素id   text 是要显示的名字
     $(function() {
-        qrCode = getQrcode('{$order.receipt_name}','250','250');
+        qrCode = getQrcode('{$order.usdt_addr}','250','250');
         $('.copy_usdt_addr').click(function () {  //点击位置的 class
 			copy('usdt_addr','已复制收款地址，请黏贴！'); //拷贝文本的id 显示的文字
 		})
