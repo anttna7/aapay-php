@@ -301,13 +301,12 @@ class Events
         $checkTime = time() - $idleTime * 2;
         // 获取 USDT-TRC20 未支付订单，按创建时间排序；关联码商账号，获取所有待查码商账号收款地址。
         $walletList = model('PayOrders')
-        ->alias('a')
-        ->join('ln_merchants_accounts d', 'a.merchant_account_id = d.id')
-        ->where(['a.status' => '2', 'a.channel_id' => $channel['id']])
-        ->where('a.create_time', '>', $checkTime)
-        ->group('a.merchant_account_id')
-        ->field('a.merchant_account_id, d.receipt_name')
-        ->select();
+            ->alias('a')
+            ->where(['a.status' => '2', 'a.channel_id' => $channel['id']])
+            ->where('a.create_time', '>', $checkTime)
+            ->group('a.merchant_account_id')
+            ->field('a.merchant_account_id, a.usdt_addr, a.usdt_money')
+            ->select();
 
         if (empty($walletList)) {
             Log::write("Empty wallet for checking!", 'alert');
@@ -325,7 +324,7 @@ class Events
      * $start 开始获取记录的位置
      */
     public static function scanUsdtTrc20Wallet($wallet, $checkTime, $start = 0) {
-        $walletAddress = $wallet['receipt_name'];
+        $walletAddress = $wallet['usdt_addr'];
         $merchantAccountId = $wallet['merchant_account_id'];
         Log::write("Scan usdt-trc20: " . $walletAddress, 'alert');
         // 每次取 100 条记录
@@ -369,7 +368,7 @@ class Events
         $money = $transfer['quant'] / 1000000;
         // 根据付款账号和金额查询匹配订单
         $find_order = model('PayOrders')
-            ->where(['merchant_account_id' => $merchantAccountId, 'status' => 2, 'money' => $money])
+            ->where(['merchant_account_id' => $merchantAccountId, 'status' => 2, 'usdt_money' => $money])
             ->order('id desc')
             ->field('id,deadline_time,order_no,amount,user_id,out_uid')
             ->find();
@@ -407,6 +406,7 @@ class Events
         $oidData['pay_time'] = time();
         $oidData['callback_ip'] = '';
         $oidData['callback_source'] = 'usdt-trc20 scanner';
+        $oidData['usdt_trace'] = $transfer['transaction_id'];
 
         // 更新
         model('PayOrders')->where(['id' => $find_order['id']])->update($oidData);

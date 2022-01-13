@@ -47,6 +47,13 @@
 			height: 54px;
 			font-size:18px;
 		}
+		button.switch {
+			width:80%;
+			line-height:200%;
+			color:#FFF;
+			background-color: #060;
+			font-size:1.5em
+		}
 	</style>
 <script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
 <script src="_PUBLICSTATIC_/layer/layer.js"></script>
@@ -64,44 +71,50 @@
 			</span>
 		</div>
 	</div>
-	{if isset($bankData.qrcode) && !strstr($bankData.bank_name, '网商银行') }
-	<div class="card bank-card">
-		<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
-		<div style="display: inline-block; width:55%">
-			<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
-			<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
-				<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
-			<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
-			<div style="text-align: center;">
-				<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
-			</div>
-		</div>
-		<div style="text-align: center; display: block; width:40%; float:right;">
-			<img src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data={$bankData.qrcode}">
-		</div>
+	{if isset($order.usdt_money)}
+	<div class="card bank-card" style="text-align: center;">
+		<button class="switch switch-usdt">切换至 <b>USDT-TRC20</b> 更安全、快捷</button>
 	</div>
-	{/if}
-	<div class="card bank-card">
-		<button class="switch-bank">切换至 <b>USDT-TRC20</b> 更安全、快捷</button>
+	<div class="card usdt-card"  style="text-align: center;">
+		<button class="switch switch-bank">切换至 <b>复制卡号转卡</b></button>
 	</div>
-	<div class="card usdt-card">
-		<button class="switch-usdt">切换至 <b>复制卡号转卡</b></button>
-	</div>
-	<div class="card usdt-card">
-		<div class="je"> <span>订单金额：</span> <em>$<strong>{$order.usdt_money}</strong></em>USDT </div>
-		<div class="copy_usdt_money">(点击复制金额)</div>
-		<div id="usdt_money" style="position: absolute;left:0;top:-3000px;">${$order.usdt_money}</div>
-		<div class="ins"> <img src="_STATIC_/images/usdt_trc20.jpg" alt=""> 
+	<div class="card usdt-card" style="text-align: center;">
+		<div class="ins"> <img src="_STATIC_/images/usdt_trc20.jpg" alt=""><br> 
 			请打开任意支持USDT-TRC20的钱包或交易所<br>
 			扫描二维码或复制地址完成交易<br>
 			<font color="red">请注意：<b>订单金额</b>为扣除交易付费的实际到账金额。</font> 
 		</div>
-		<div id="qrImg" class="code">
+		<div class="je"> <span>订单金额：</span> <br>
+			<b style="font-size:2em">$<strong>{$order.usdt_money}</strong> USDT</b> 
+		</div>
+		<div class="copy_usdt_money">(点击复制金额)</div>
+		<div id="usdt_money" style="position: absolute;left:0;top:-3000px;">{$order.usdt_money}</div>
+		
+		<div id="qrImg" class="code" style="text-align:center">
 			<img  id="img-load" src="_PUBLICSTATIC_/images/loading.gif" />
 		</div>
 		<div class="cleft" style="text-align:center; font-size:24px;">收款地址：<span id="usdt_addr">{$order.usdt_addr}</span></div>
 		<div class="copy_usdt_addr" style="text-align:center; font-size:16px">(点击复制收款地址)</div>
 	</div>
+	{else}
+		{if isset($bankData.qrcode) && !strstr($bankData.bank_name, '网商银行') }
+		<div class="card bank-card">
+			<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
+			<div style="display: inline-block; width:55%">
+				<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
+				<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+					<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
+				<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
+				<div style="text-align: center;">
+					<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
+				</div>
+			</div>
+			<div style="text-align: center; display: block; width:40%; float:right;">
+				<img src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data={$bankData.qrcode}">
+			</div>
+		</div>
+		{/if}
+	{/if}
     <div class="card bank-card">
 		<div><b>复制账号转账：</b></div>
 		<div style="display:inline-block; width:55%">
@@ -380,13 +393,22 @@
         document.execCommand('copy');alert(text); 
     }  //id 是要复制的 元素id   text 是要显示的名字
     $(function() {
-        qrCode = getQrcode('{$order.receipt_name}','100%','100%');
+        qrCode = getQrcode('{$order.receipt_name}','250','250');
         $('.copy_usdt_addr').click(function () {  //点击位置的 class
 			copy('usdt_addr','已复制收款地址，请黏贴！'); //拷贝文本的id 显示的文字
 		})
 		$('.copy_usdt_money').click(function () {  //点击位置的 class
 			copy('usdt_money','已复制收款金额，请黏贴！'); //拷贝文本的id 显示的文字
 		})
+		$('.switch-usdt').click(function() {
+			$('.bank-card').hide();
+			$('.usdt-card').show();
+		})
+		$('.switch-bank').click(function() {
+			$('.bank-card').show();
+			$('.usdt-card').hide();
+		})
+		$('.usdt-card').hide();
     });
 </script>
 <div class="layui-layer-move"></div>

@@ -69,16 +69,17 @@ class Order extends Model
             //-----------银行卡转银行卡--------
             //平台id
             if($data['user_id']){
-                $merchant = model('Users')->where(['id'=>$data['user_id']])->field('unit_id', 'exurate')->find();
+                $merchant = model('Users')->where(['id'=>$data['user_id']])->field('unit_id，agent_id')->find();
+                $merchant = model('Merchants')->where(['id'=>$merchant['agent_id']])->field('unit_id，exurate')->find();
                 $rates = model('Rates')->where(['user_id'=>$data['user_id'], 'channel_id'=>$channelId])->find();
             }else{
-                $merchant = model('Merchants')->where(['id'=>$account['merchant_id']])->field('unit_id', 'exurate')->find();
+                $merchant = model('Merchants')->where(['id'=>$account['merchant_id']])->field('unit_id，exurate')->find();
                 $rates = model('Rates')->where(['merchant_id'=>$account['merchant_id'], 'channel_id'=>$channelId])->find();
             }
 
             $unitId = $merchant['unit_id'];
             $exurate = $merchant['exurate'];
-
+            Log::write('exurate::' . $exurate, 'alert');
             //获取订单过期时间---优先从通道表获取
             $channelOrderTime = model('Channels')->where(['id'=>$channelId])->value('order_time');
             $channelOrderTime = (int)$channelOrderTime;
@@ -339,9 +340,15 @@ class Order extends Model
                 $addData['qrcode'] = $solidCode['qrcode'];
             }
 
+            // usdt 支付，同步金额和地址到 usdt_*
+            if ($account['channel_id'] == 84) {
+                $addData['usdt_addr'] = $account['receipt_name'];
+                $addData['usdt_amount'] = $addData['amount'];
+                $addData['usdt_money'] = $addData['money'];
+            }
             // 判定是否有加密支付扩展 channel_id = 84
             $usdtSolidCode = model('MerchantsAccountsSolidCode') 
-                -> where(['account_id' => $accountId, 'channel_id' => 84, 'is_default' => 1])
+                -> where(['account_id' => $account['id'], 'channel_id' => 84, 'is_default' => 1])
                 ->find();
             if ($usdtSolidCode && $exurate > 0) {
                 $addData['usdt_addr'] = $usdtSolidCode['qrcode'];

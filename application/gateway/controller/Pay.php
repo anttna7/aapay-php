@@ -176,7 +176,7 @@ class Pay extends GatewayBase
             $this->mobileModelRecord($osData);
         }
 
-        $data = [];
+        $data = model('PayOrders')->where(['order_no' => $order_no])->field('usdt_money, usdt_addr, usdt_amount')->find();
         $deadline_time = model('PayOrders')->where(['order_no' => $order_no])->value('deadline_time');
         $data['amount'] = model('PayOrders')->where(['order_no' => $order_no])->value('amount');
         $data['money'] = model('PayOrders')->where(['order_no' => $order_no])->value('money');
