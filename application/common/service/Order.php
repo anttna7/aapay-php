@@ -69,7 +69,7 @@ class Order extends Model
             //-----------银行卡转银行卡--------
             //平台id
             if($data['user_id']){
-                $merchant = model('Users')->where(['id'=>$data['user_id']])->field('unit_id，agent_id')->find();
+                $merchant = model('Users')->where(['id'=>$data['user_id']])->field('unit_id, agent_id')->find();
                 $merchant = model('Merchants')->where(['id'=>$merchant['agent_id']])->field('unit_id，exurate')->find();
                 $rates = model('Rates')->where(['user_id'=>$data['user_id'], 'channel_id'=>$channelId])->find();
             }else{
