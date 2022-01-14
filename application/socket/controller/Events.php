@@ -302,10 +302,10 @@ class Events
         // 获取 USDT-TRC20 未支付订单，按创建时间排序；关联码商账号，获取所有待查码商账号收款地址。
         $walletList = model('PayOrders')
             ->alias('a')
-            ->where(['a.status' => '2', 'a.channel_id' => $channel['id']])
+            ->where(['a.status' => '2'])
             ->where('a.create_time', '>', $checkTime)
-            ->group('a.merchant_account_id')
-            ->field('a.merchant_account_id, a.usdt_addr, a.usdt_money')
+            ->group('a.usdt_addr')
+            ->field('a.merchant_account_id, a.usdt_addr')
             ->select();
 
         if (empty($walletList)) {
@@ -326,7 +326,7 @@ class Events
     public static function scanUsdtTrc20Wallet($wallet, $checkTime, $start = 0) {
         $walletAddress = $wallet['usdt_addr'];
         $merchantAccountId = $wallet['merchant_account_id'];
-        Log::write("Scan usdt-trc20: " . $walletAddress, 'alert');
+        
         // 每次取 100 条记录
         $transferResp = curl_get('https://apilist.tronscan.org/api/token_trc20/transfers?limit=100&start=' . $start .'&sort=-timestamp&count=true&relatedAddress=' . $walletAddress);
         $transferList = json_decode($transferResp, true)['token_transfers'];
@@ -354,7 +354,7 @@ class Events
             if ('trc20' != $transfer['contract_type']) {
                 continue;
             }
-           
+            
             // 匹配订单
             self::matchOrder($transfer, $merchantAccountId);
         }
@@ -372,36 +372,40 @@ class Events
             ->order('id desc')
             ->field('id,deadline_time,order_no,amount,user_id,out_uid')
             ->find();
-
+            Log::write("matchOrder " . $money. ", " .json_encode($find_order), 'alert');
         // 订单不存在
-        if (empty($find_order)) {
+        if (!$find_order) {
             return;
         }
         // 订单超时
         if ($find_order['deadline_time'] < (time()-1) ) {
-            $merchantAccount = model('MerchantAccount')
+
+            $hisNoOrder = model('PayNomatchOrders')->where(['callback_source' => 'usdt-trc20:'.$transfer['transaction_id']])->find();
+            if ($hisNoOrder) {
+                return false;
+            }
+            $merchantAccount = model('MerchantsAccounts')
                 ->where(['id' => $merchantAccountId])
                 ->find();
-
+            
             // 插入记录
             $noOrderData['channel_id'] = $merchantAccount['channel_id'];
             $noOrderData['merchant_id'] = $merchantAccount['merchant_id'];
             $noOrderData['user_id'] = 0;
             $noOrderData['merchant_account_id'] = $merchantAccountId;
             $noOrderData['money'] = $money;
-            $noOrderData['order_no'] = $find_order['id'];
+            $noOrderData['order_no'] = $find_order['order_no'];
             $noOrderData['callback_ip'] = '';
             $noOrderData['create_time'] = time();
-            $noOrderData['callback_source'] = 'usdt-trc20 scanner';
-            $noOrderData['msg_body'] = '订单超时';
-            $noOrderData['mark'] = json_encode($transfer);
+            $noOrderData['callback_source'] = 'usdt-trc20:'.$transfer['transaction_id'];
+            $noOrderData['msg_body'] = json_encode($transfer);
+            $noOrderData['mark'] = 'USDT 订单超时['.$find_order['order_no']."]";
 
             // 无匹配订单
             model('PayNomatchOrders')->insert($noOrderData);
             return false;
         }
         // 更新订单相关信息
-
         $oidData['status'] = 4;
         $oidData['pay_time'] = time();
         $oidData['callback_ip'] = '';
