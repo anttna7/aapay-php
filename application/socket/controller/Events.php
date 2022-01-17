@@ -427,6 +427,7 @@ class Events
         model('AccountOffRecord')->reduceNumber($merchantAccountId);
         
         // 释放金额缓存
+        Log::write('remove redis key: '.'USDT_MONEY_' . $transfer['to_address'] . '_' . $money);
         $usdtMoneyKey = 'USDT_MONEY_' . $transfer['to_address'] . '_' . $money;
         self::$ReDBTwo->remove($usdtMoneyKey);
 
