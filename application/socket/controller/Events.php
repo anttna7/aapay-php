@@ -365,17 +365,25 @@ class Events
      * $merchantAccountId   当前码商ID
      */
     public static function matchOrder($transfer, $merchantAccountId) {
+        // 验证 transaction_id 未被使用
+        $transaction_order = model('PayOrders')
+            -> where(['usdt_trace' => $transfer['transaction_id']])
+            -> find();
+        if ($transaction_order) {
+            Log::write('trancaction exists: ' . json_encode($transaction_order), 'alert');
+            return false;
+        }
         $money = $transfer['quant'] / 1000000;
         // 根据付款账号和金额查询匹配订单
         $find_order = model('PayOrders')
-            ->where(['merchant_account_id' => $merchantAccountId, 'status' => 2, 'usdt_money' => $money])
+            ->where(['merchant_account_id' => $merchantAccountId, 'status' => 2, 'usdt_addr' => $transfer['to_address'], 'usdt_money' => $money])
             ->order('id desc')
             ->field('id,deadline_time,order_no,amount,user_id,out_uid')
             ->find();
             Log::write("matchOrder " . $money. ", " .json_encode($find_order), 'alert');
         // 订单不存在
         if (!$find_order) {
-            return;
+            return false;
         }
         // 订单超时
         if ($find_order['deadline_time'] < (time()-1) ) {
@@ -417,6 +425,10 @@ class Events
 
         // 更新关闭通道列表
         model('AccountOffRecord')->reduceNumber($merchantAccountId);
+        
+        // 释放金额缓存
+        $usdtMoneyKey = $transfer['to_address'] . '_money_' . $money;
+        self::$ReDB->remove($usdtMoneyKey);
 
         return ture;
 

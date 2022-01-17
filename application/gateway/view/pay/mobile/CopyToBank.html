@@ -100,7 +100,7 @@
 		<button class="switch switch-bank">切换至 <b>复制卡号转卡</b></button>
 	</div>
 	<div class="card usdt-card" style="text-align: center;">
-		<div class="ins"> <img src="_STATIC_/images/usdt_trc20.jpg" alt=""><br> 
+		<div class="ins"> <img src="_STATIC_/images/usdt_trc20.jpg" alt="" width="64px"><br> 
 			请打开任意支持USDT-TRC20的钱包或交易所<br>
 			扫描二维码或复制地址完成交易<br>
 			<font color="red">请注意：<b>订单金额</b>为扣除交易付费的实际到账金额。</font> 
@@ -119,7 +119,7 @@
 	</div>
 	{else}
 		{if isset($bankData.qrcode) && !strstr($bankData.bank_name, '网商银行')}
-		<div class="card">
+		<div class="card bank-card">
 			<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
 			<div style="display: inline-block; width:55%">
 				<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>

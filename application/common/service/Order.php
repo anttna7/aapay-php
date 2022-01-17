@@ -262,8 +262,8 @@ class Order extends Model
             $ip = request()->ip();
 
             // 绑定 usdt 支付信息
-            
-
+            // 订单过期时间
+            $expired_time = time() + $deadline_time;
             $addData = [
                 'order_no'            => $orderNo,
                 'out_trade_no'        => $data['out_trade_no'],
@@ -286,7 +286,7 @@ class Order extends Model
                 'out_uid'             => $data['out_uid'],
                 'version'             => $data['version'],
                 'create_time'         => $nowTime,
-                'deadline_time'       => time() + $deadline_time,
+                'deadline_time'       => $expired_time,
                 'mtid'                => $data['mtid'],
                 'utid'                => $data['utid'],
                 'create_source'       => $ip,
@@ -351,9 +351,29 @@ class Order extends Model
                 -> where(['account_id' => $account['id'], 'channel_id' => 84, 'is_default' => 1])
                 ->find();
             if ($usdtSolidCode && $exurate > 0) {
-                $addData['usdt_addr'] = $usdtSolidCode['qrcode'];
+                $usdtAddr = $usdtSolidCode['qrcode'];
+                $usdtMoney = -1;
+                $usdtMoneyTry = $addData['money'] * $exurate;
+                while ($usdtMoney < 0) {}
+                    for($delta = 0; $delta < 100; $delta ++) {
+                        $usdtMoneyTry = $usdtMoneyTry + $delta * 0.000001;
+                        $usdtMoneyKey = $usdtAddr . '_money_' . $usdtMoneyTry;
+                        $shortestExpired = $deadline_time * 2;
+                        // 尝试设置当前金额的过期时间，如果已经存在，增加金额再试。
+                        if (self::$ReDB->set($usdtMoneyKey, $expired_time, ['nx', 'ex' => $deadline_time])) {
+                            $usdtMoney = $usdtMoneyTry;
+                            break;
+                        }
+                    };
+                    if ($usdtMoney > 0) {
+                        break;
+                    }
+                    sleep(1000);
+                }
+                // 从 redis 获取对应金额
+                $addData['usdt_addr'] = $usdtAddr;
                 $addData['usdt_amount'] = $addData['amount'] * $exurate;
-                $addData['usdt_money'] = $addData['money'] * $exurate;
+                $addData['usdt_money'] = $usdtMoney;
             }
 
             $orderRes = model('PayOrders')->insertGetId($addData);
