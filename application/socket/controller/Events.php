@@ -428,7 +428,7 @@ class Events
         
         // 释放金额缓存
         $usdtMoneyKey = 'USDT_MONEY_' . $transfer['to_address'] . '_' . $money;
-        self::$ReDB->remove($usdtMoneyKey);
+        self::$ReDBTwo->remove($usdtMoneyKey);
 
         return ture;
 
