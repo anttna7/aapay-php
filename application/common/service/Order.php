@@ -354,7 +354,7 @@ class Order extends Model
                 $usdtAddr = $usdtSolidCode['qrcode'];
                 $usdtMoney = -1;
                 $usdtMoneyTry = $addData['money'] * $exurate;
-                while ($usdtMoney < 0) {}
+                while ($usdtMoney < 0) {
                     for($delta = 0; $delta < 100; $delta ++) {
                         $usdtMoneyTry = $usdtMoneyTry + $delta * 0.000001;
                         $usdtMoneyKey = $usdtAddr . '_money_' . $usdtMoneyTry;
