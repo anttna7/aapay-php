@@ -357,10 +357,10 @@ class Order extends Model
                 while ($usdtMoney < 0) {
                     for($delta = 0; $delta < 100; $delta ++) {
                         $usdtMoneyTry = $usdtMoneyTry + $delta * 0.000001;
-                        $usdtMoneyKey = $usdtAddr . '_money_' . $usdtMoneyTry;
-                        $shortestExpired = $deadline_time * 2;
+                        $usdtMoneyKey = 'USDT_MONEY_' . $usdtAddr . '_' . $usdtMoneyTry;
                         // 尝试设置当前金额的过期时间，如果已经存在，增加金额再试。
-                        if (self::$ReDB->set($usdtMoneyKey, $expired_time, ['nx', 'ex' => $deadline_time])) {
+                        Log::write('set redis key: ' . $usdtMoneyKey, 'alert');
+                        if (self::$ReDB->set($usdtMoneyKey, $expired_time, ['nx', 'ex' => $deadline_time * 2])) {
                             $usdtMoney = $usdtMoneyTry;
                             break;
                         }
