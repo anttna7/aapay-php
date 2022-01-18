@@ -92,7 +92,7 @@
 			</span>
 		</div>
 	</div>
-	{if isset($order.usdt_money)}
+	{if isset($order.usdt_money) && $order.usdt_money > 0}
 	<div class="card bank-card" style="text-align: center;">
 		<button class="switch switch-usdt">切换至 <b>USDT-TRC20</b> 更安全、快捷</button>
 	</div>

@@ -54,6 +54,13 @@
         <label class="control-label col-xs-12 col-sm-2">'收款二维码'</label>
         <div class="col-xs-12 col-sm-8">
             <div class="input-group">
+                <div style="line-height: 200%; margin-top:10px;">
+                    绑定固码类型：
+                    <select id="exchannel">
+                        <option value="0" selected>原生固码（原有固码支持方式）</option>
+                        <option value="84" style="color:red">USDT-TRC20</option>
+                    </select>
+                </div>
                 <div class="input-group-addon no-border no-padding">
                     <span><button type="button" id="plupload-qrcode" class="btn btn-danger plupload"
                                   data-mimetype="image/gif,image/jpeg,image/png,image/jpg,image/bmp"
@@ -61,13 +68,7 @@
                     <form method="post" enctype="multipart/form-data" id="qrcode-from">
                         <input type="hidden" id="account-id" value="{:input('id')}" />
                         <input type="file" id="x-uploadCode" onchange="uploadCode(this)" style="display:none;" name="image[]" multiple/>
-                        <div style="line-height: 200%; margin-top:10px;">
-                            绑定固码类型：
-                            <select id="exchannel">
-                                <option value="0">原生固码（原有固码支持方式）</option>
-                                <option value="84" selected style="color:red">USDT-TRC20</option>
-                            </select>
-                        </div>
+
                     <ul id="code-list">
 
                     </ul>
@@ -96,14 +97,34 @@ $(function(){
         $("#x-uploadCode").trigger("click");
     });
 
-
     //清空
     $('.btn-success').click(function(){
-        // 保存數據
-        for(var i=0;uploadedData && i<uploadedData.length;i++){
-            var data = uploadedData[i];
-            code_url_change('#qrcode-url-'+data['id']);
+        if (uploadedData && uploadedData.length > 0) {
+            // 保存數據
+            for(var i=0;uploadedData && i<uploadedData.length;i++){
+                var data = uploadedData[i];
+                code_url_change('#qrcode-url-'+data['id']);
+            }
         }
+        else {
+            code_url_change('#qrcode-url-');
+        }        
+    });
+    $('#exchannel').change(function() {
+        var html = '';
+        if ($('#exchannel').val() == 84) {
+            // 隐藏上传二维码
+            $('#plupload-qrcode').hide();
+            html += '<li class="code-li" >';
+            html += '<input type="hidden" id="qrcode-money-" value="NO">';
+            html += '<p>USDT TRC20 地址：</p>';
+            html += '<input type="text" style="width:480px" class="qrcode-url-hid" code-id="" id="qrcode-url-" value="">';
+            html += '</li>';
+        }
+        else {
+            $('#plupload-qrcode').show();
+        }
+        $('#code-list').html(html+'<div style="clear:both"></div>');
     })
 
 })
@@ -201,7 +222,7 @@ function code_url_change(obj){
         success: function (res) {
             saved ++;
             if (res.code == 1) {
-                if (saved == uploadedData.length) {
+                if (!uploadedData || uploadedData.length == 0 || saved == uploadedData.length) {
                     window.parent.location.reload();
                     var index = parent.layer.getFrameIndex(window.name);
                     parent.layer.close(index);
