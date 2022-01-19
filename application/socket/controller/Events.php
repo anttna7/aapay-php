@@ -308,9 +308,8 @@ class Events
             ->group('a.usdt_addr')
             ->field('a.merchant_account_id, a.usdt_addr')
             ->select();
-
+        Log::write("Process wallet: " . json_encode($walletList), 'alert');
         if (empty($walletList)) {
-            Log::write("Empty wallet for checking!", 'alert');
             return;
         }
 
