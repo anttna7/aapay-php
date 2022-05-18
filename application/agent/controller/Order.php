@@ -94,16 +94,23 @@ class Order extends AgentBase
         $query = PayOrders::with('assists')
             ->User($userId);
 
-        if ($orderNo || $outTradeNo || $status || $money || $startTime || $endTime){
-
-            $query = $query->Status($status)
-                ->No($orderNo)
-                ->OutNo($outTradeNo)
-                ->Money($money)
-                ->Time(strtotime($startTime),strtotime($endTime))
-                 ->where(['mtid'=>$this->users['id']])
-                ->whereOr(['utid'=>$this->users['id']]);
+        if ($status) {
+            $query = $query->Status($status);
         }
+        if ($orderNo) {
+            $query = $query->No($orderNo);
+        }
+        if ($outTradeNo) {
+            $query = $query->OutNo($outTradeNo);
+        }
+        if ($money) {
+            $query = $query->Money($money);
+        }
+        if ($startTime && $endTime) {
+            $query = $query->Time(strtotime($startTime),strtotime($endTime));
+        }
+        $query = $query->where(['mtid'=>$this->users['id']])
+        ->whereOr(['utid'=>$this->users['id']]);
 
         $coulumnName = [ '系统订单号', '商户订单号', '通道',  '应付','实付','条码金额','费率','接口手续费','创建时间','支付时间','回调时间','订单状态','回调状态','回调内容','重试次数'];
         $fieldName = [ 'order_no', 'out_trade_no','channel_id', 'pricing', 'money', 'amount', 'user_rate','fees','create_time', 'pay_time','callback_time@assists','status_str', 'callback_status_str',  'callback_content@assists', 'callback_count@assists'];
