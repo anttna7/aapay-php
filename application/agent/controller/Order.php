@@ -94,16 +94,16 @@ class Order extends AgentBase
         $query = PayOrders::with('assists')
             ->User($userId);
 
-        if ($status) {
+        if (!empty($status)) {
             $query = $query->Status($status);
         }
-        if ($orderNo) {
+        if (!empty($orderNo)) {
             $query = $query->No($orderNo);
         }
-        if ($outTradeNo) {
+        if (!empty($outTradeNo)) {
             $query = $query->OutNo($outTradeNo);
         }
-        if ($money) {
+        if ($money > 0) {
             $query = $query->Money($money);
         }
         if ($startTime && $endTime) {
