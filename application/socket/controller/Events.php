@@ -50,12 +50,8 @@ class Events
         $message = json_decode($messages, true);
         // 暂时不做此强制限定 TODO： 未来限定必须要版本和应用信息
         if (empty($message) || !isset($message['type']) || !isset($message['version']) || !isset($message['appname'])) {
-<<<<<<< HEAD
             
             Log::write("接受参数不完整。".json_encode($message), 'alert');
-=======
-//            Log::write("接受参数不完整。".json_encode($message), 'alert');
->>>>>>> refs/remotes/origin/Branch_fbf36732
             // Gateway::sendToClient($client_id, json_encode(array(
             //     'type' => "Unknown",
             //     'code' => 30001,
