@@ -566,7 +566,7 @@ class Rule extends Model
             }
             if (!$isFloat) {
                 // 从 redis 中获取是否存在金额
-                $redisKey = md5($account['id'] . "_" . $amount);
+                $redisKey = md5($account . "_" . $amount);
                 //获取redis存的key对应的值（json）
                 $keyValueJson = self::$ReDB->exists($redisKey);
                 if ($keyValueJson) {
@@ -807,7 +807,7 @@ class Rule extends Model
 
         if (!$isFloat) {
             // 从 redis 中获取是否存在金额
-            $redisKey = md5($account['id'] . "_" . $amount);
+            $redisKey = md5($account . "_" . $amount);
             //获取redis存的key对应的值（json）
             $keyValueJson = self::$ReDB->exists($redisKey);
             if ($keyValueJson) {
