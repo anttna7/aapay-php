@@ -564,7 +564,7 @@ class Rule extends Model
             if( in_array( $accountChannelArr[2], [42] ) ){
                 return '11BankCardTransferBankCard';
             }
-            if (!isFloat) {
+            if (!$isFloat) {
                 // 从 redis 中获取是否存在金额
                 $redisKey = md5($account['id'] . "_" . $amount);
                 //获取redis存的key对应的值（json）
@@ -805,7 +805,7 @@ class Rule extends Model
         
         // 账号当前订单金额判定
 
-        if (!isFloat) {
+        if (!$isFloat) {
             // 从 redis 中获取是否存在金额
             $redisKey = md5($account['id'] . "_" . $amount);
             //获取redis存的key对应的值（json）
