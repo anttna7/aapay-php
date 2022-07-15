@@ -568,7 +568,7 @@ class Rule extends Model
                 // 从 redis 中获取是否存在金额
                 $redisKey = md5($account . "_" . $amount);
                 //获取redis存的key对应的值（json）
-                $keyValueJson = self::$ReDB->exists($redisKey);
+                $keyValueJson =  $this->redis->exists($redisKey);
                 if ($keyValueJson) {
                     $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool,$isFloat);
                     return $account;
@@ -809,7 +809,7 @@ class Rule extends Model
             // 从 redis 中获取是否存在金额
             $redisKey = md5($account . "_" . $amount);
             //获取redis存的key对应的值（json）
-            $keyValueJson = self::$ReDB->exists($redisKey);
+            $keyValueJson =  $this->redis->exists($redisKey);
             if ($keyValueJson) {
                 $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool,$isFloat);
                 return $account;
