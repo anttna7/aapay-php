@@ -572,10 +572,10 @@ class Order extends Model
 
         //拼接key
         $redisKey = md5($id . "_" . $amountTrue);
-        Log::write('redisKey:'.$redisKey.":".$id . "_" . $amountTrue);
         //获取redis存的key对应的值（json）
         $keyValueJson = self::$ReDB->exists($redisKey);
-
+        Log::write('redisKey:'.$redisKey.":".$id . "_" . $amountTrue. ':' . $deadline_time . ':' . json_encode($keyValueJson), 'debug');
+        
         //不开启浮动
         if($isFloat<1){
             if($keyValueJson){

@@ -270,7 +270,8 @@ class Rule extends Model
 
             //系统轮训算法
             if( $training==2 ){
-                $accountId = $this->getAccountIdCommon($unitId,$amount,$channelType);
+                $rates = model('Rates')->where(['user_id'=>$userInfo['id'], 'channel_id'=>$channelId])->find();
+                $accountId = $this->getAccountIdCommon($unitId, $amount,$channelType, $rates['is_float']);
                 Log::write("getQueueAccount:2:accountId=".$accountId, 'debug');
             }else{
 
@@ -701,7 +702,6 @@ class Rule extends Model
         return ['code'=>0,'msg'=>'没有可用的码商通道'];
     }
 
-
     /** v1.0.3 顺序轮训算法
      * @author xi 2019/3/19 17:26
      * @Note
@@ -711,7 +711,7 @@ class Rule extends Model
      * @param array $xpool
      * @return bool|int
      */
-    public function getAccountIdCommon($unitId,$amount,$type,$count=0,$xpool=[])
+    public function getAccountIdCommon($unitId,$amount,$type,$count=0,$xpool=[], $isFloat=true)
     {
         $index = 0;
         $account = 0;
@@ -725,25 +725,25 @@ class Rule extends Model
             return false;
         }
 
-        // 根据 index  获取list 信息  格式  ：account|channle
+        // 根据 index  获取list 信息  格式  ：account|merchant_id|channle|status
         $accountChannel = $this->redis->lIndex('u'.$unitId.'_'.'list_common_channel_pool_'.$type,$count);
 
-
+        Log::write("getAccountIdCommon:found channel: ".json_encode($accountChannel), 'debug');
         if(in_array($accountChannel,$xpool)){
             //继续回调获取
-            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool);
+            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool,$isFloat);
             return $account;
         }
         $xpool[] = $accountChannel;
 
         //分割成数组 0=>account_id  1=>merchant_id 2=>channel_id
         $accountChannelArr = explode('|',$accountChannel);
-
+        
         //判断通道状态
         $channelSwitch = $this->isChannelSwitch($accountChannelArr[2]);
         if(!$channelSwitch){
             //继续回调获取
-            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool);
+            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool,$isFloat);
             return $account;
         }
 
@@ -770,28 +770,40 @@ class Rule extends Model
         //p($tmoney);
         if(($amount > $maxMoney) || $amount < $minMoney ){
             //继续回调获取
-            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool);
+            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool,$isFloat);
             return $account;
         }
 
         //判断轮训间隔时间
         if($this->isAccountRestTime($account) === false){
             //继续回调获取
-            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool);
+            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool,$isFloat);
             return $account;
         }
 
         //判断金额区间
         if($this->in_amount($account,$amount,$unitId) === false){
             //继续回调获取
-            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool);
+            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool,$isFloat);
             return $account;
         }
 
         if( in_array( $accountChannelArr[2], [42] ) ){
             return '11BankCardTransferBankCard';
         }
+        
+        // 账号当前订单金额判定
 
+        if (!isFloat) {
+            // 从 redis 中获取是否存在金额
+            $redisKey = md5($account['id'] . "_" . $amount);
+            //获取redis存的key对应的值（json）
+            $keyValueJson = self::$ReDB->exists($redisKey);
+            if ($keyValueJson) {
+                $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool,$isFloat);
+                return $account;
+            }
+        }
         //将该码商移到码商池尾部
         $this->pxListEnd('u'.$unitId.'_'.'list_common_channel_pool_'.$type,$accountChannel);
 
