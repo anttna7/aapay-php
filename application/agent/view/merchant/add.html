@@ -84,6 +84,12 @@
 							</td>
 						</tr>
 						<tr>
+							<td class="t_r">USDT汇率</td>
+							<td>
+								<input type="text" class="form-control form-control01 edit-exurate" placeholder="USDT 汇率">
+							</td>
+						</tr>
+						<tr>
 							<td class="t_r">费率设置</td>
 							<td>
 								{volist name="channels" id="vo" key="k"}
@@ -143,6 +149,7 @@ $(function(){
         var audit_status = $('input:radio[name="add-audit-status"]:checked').val();
         var merchant_status = $('#merchant_status option:selected').val();
         var min_balance = $('.add-min-balance').val();
+		var exurate = $('.add-exurate').val();
         var rate = '';
         $('.add-rate').each(function(){
             rate += $(this).attr('channel-id')+'-'+(Number($(this).attr('m-rate')*1000)-Number($(this).val())*1000)/1000+',';
@@ -164,6 +171,7 @@ $(function(){
             audit_status:audit_status,
             merchant_status:merchant_status,
             min_balance:min_balance,
+			exurate:exurate,
             rate:rate
         };
 

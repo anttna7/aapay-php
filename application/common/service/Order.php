@@ -22,10 +22,10 @@ class Order extends Model
     protected static $ReDB;
 
     //返回qrcode支付链接的通道 如固码
-    protected  $aloidCodeChannel = [ 15,16,20,25,33,34,35,36,37,47,50,55,57,62,61,78];
+    protected  $aloidCodeChannel = [ 15,20,25,33,34,35,36,37,47,50,55,57,62,61,78];
 
     //不需要下发二维码的通道，status=2
-    protected  $channelsStatus2 = [ 3, 4, 5, 6, 8, 13, 15, 16,17,20,25,26,31,33,34,35,36,37,41,47,50,51,54,55,57,62,61,65,67,68,69,70,71,72,78,82,85];
+    protected  $channelsStatus2 = [ 3, 4, 5, 6, 8, 13, 15, 16,17,20,25,26,31,33,34,35,36,37,41,47,50,51,54,55,57,62,61,65,67,68,69,70,71,72,78,82,85, 84];
 
     //走redis浮动金额的非固码通道  需要走浮动的模式
     protected  $redisFloatChannels = [4,6,13,17,19,22,23,27,28,29,26,41,42,43,51,54,62,82];
@@ -67,16 +67,16 @@ class Order extends Model
                 }
             }
             //-----------银行卡转银行卡--------
-
             //平台id
             if($data['user_id']){
-                $unitId = model('Users')->where(['id'=>$data['user_id']])->value('unit_id');
                 $rates = model('Rates')->where(['user_id'=>$data['user_id'], 'channel_id'=>$channelId])->find();
             }else{
-                $unitId = model('Merchants')->where(['id'=>$account['merchant_id']])->value('unit_id');
                 $rates = model('Rates')->where(['merchant_id'=>$account['merchant_id'], 'channel_id'=>$channelId])->find();
             }
-
+            $merchant = model('Merchants')->where(['id'=>$account['merchant_id']])->field('unit_id, exurate')->find();
+            $unitId = $merchant['unit_id'];
+            $exurate = $merchant['exurate'];
+            Log::write('exurate::' . $exurate, 'alert');
             //获取订单过期时间---优先从通道表获取
             $channelOrderTime = model('Channels')->where(['id'=>$channelId])->value('order_time');
             $channelOrderTime = (int)$channelOrderTime;
@@ -213,7 +213,7 @@ class Order extends Model
             //     $money = $moneyBool['money'];
             // }
             $is_default = 0;
-
+            $solidCode = $this->getAmount($amount,$account['id'],$channelId,$data['user_id'],$deadline_time);
             ///solidCode 模式 返回qrcode，money
             if( in_array($channelId ,$this->aloidCodeChannel) ) {
 
@@ -236,7 +236,7 @@ class Order extends Model
                 */
 
                 //不存在，获取金额二维码
-                $solidCode = $this->getAmount($amount,$account['id'],$channelId,$data['user_id'],$deadline_time);
+                
                 if($solidCode===false){
                     exception('创建订单失败,找不到可以使用的金额');
                 }
@@ -245,11 +245,10 @@ class Order extends Model
                     exception('创建订单失败，该金额该金额通道已满。请使用金额：'.$solidCode['money']);
                 }
 
-                if($solidCode && $solidCode['code']==1){
-                    $money = $solidCode['amount'];
-                    $is_default = $solidCode['is_default'];
-                }
-
+            }
+            if($solidCode && $solidCode['code']==1){
+                $money = $solidCode['amount'];
+                $is_default = $solidCode['is_default'];
             }
 
             //获取码商代理的上级id
@@ -259,6 +258,9 @@ class Order extends Model
             // 创建订单来源的ip
             $ip = request()->ip();
 
+            // 绑定 usdt 支付信息
+            // 订单过期时间
+            $expired_time = time() + $deadline_time;
             $addData = [
                 'order_no'            => $orderNo,
                 'out_trade_no'        => $data['out_trade_no'],
@@ -281,7 +283,7 @@ class Order extends Model
                 'out_uid'             => $data['out_uid'],
                 'version'             => $data['version'],
                 'create_time'         => $nowTime,
-                'deadline_time'       => time() + $deadline_time,
+                'deadline_time'       => $expired_time,
                 'mtid'                => $data['mtid'],
                 'utid'                => $data['utid'],
                 'create_source'       => $ip,
@@ -331,6 +333,45 @@ class Order extends Model
 
             // solidCode
             if( in_array($channelId ,$this->aloidCodeChannel) ) $addData['qrcode'] = $solidCode['qrcode'];
+            if ($solidCode && $channelId == 16) {
+                $addData['qrcode'] = $solidCode['qrcode'];
+            }
+
+            // usdt 支付，同步金额和地址到 usdt_*
+            if ($account['channel_id'] == 84) {
+                $addData['usdt_addr'] = $account['receipt_name'];
+                $addData['usdt_amount'] = $addData['amount'];
+                $addData['usdt_money'] = $addData['money'];
+            }
+            // 判定是否有加密支付扩展 channel_id = 84
+            $usdtSolidCode = model('MerchantsAccountsSolidCode') 
+                -> where(['account_id' => $account['id'], 'channel_id' => 84, 'is_default' => 1])
+                ->find();
+            if ($usdtSolidCode && $exurate > 0) {
+                $usdtAddr = $usdtSolidCode['qrcode'];
+                $usdtMoney = -1;
+                $usdtMoneyTry = $addData['money'] * $exurate;
+                while ($usdtMoney < 0) {
+                    for($delta = 0; $delta < 100; $delta ++) {
+                        $usdtMoneyTry = $usdtMoneyTry + $delta * 0.000001;
+                        $usdtMoneyKey = 'USDT_MONEY_' . $usdtAddr . '_' . $usdtMoneyTry;
+                        // 尝试设置当前金额的过期时间，如果已经存在，增加金额再试。
+                        Log::write('set redis key: ' . $usdtMoneyKey, 'alert');
+                        if (self::$ReDB->set($usdtMoneyKey, $expired_time, ['nx', 'ex' => $deadline_time * 2])) {
+                            $usdtMoney = $usdtMoneyTry;
+                            break;
+                        }
+                    };
+                    if ($usdtMoney > 0) {
+                        break;
+                    }
+                    sleep(1000);
+                }
+                // 从 redis 获取对应金额
+                $addData['usdt_addr'] = $usdtAddr;
+                $addData['usdt_amount'] = $addData['amount'] * $exurate;
+                $addData['usdt_money'] = $usdtMoney;
+            }
 
             $orderRes = model('PayOrders')->insertGetId($addData);
             if (!$orderRes) exception('创建订单失败');

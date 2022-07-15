@@ -50,8 +50,12 @@ class Events
         $message = json_decode($messages, true);
         // 暂时不做此强制限定 TODO： 未来限定必须要版本和应用信息
         if (empty($message) || !isset($message['type']) || !isset($message['version']) || !isset($message['appname'])) {
+<<<<<<< HEAD
             
             Log::write("接受参数不完整。".json_encode($message), 'alert');
+=======
+//            Log::write("接受参数不完整。".json_encode($message), 'alert');
+>>>>>>> refs/remotes/origin/Branch_fbf36732
             // Gateway::sendToClient($client_id, json_encode(array(
             //     'type' => "Unknown",
             //     'code' => 30001,
@@ -283,7 +287,167 @@ class Events
             //Timer::add(60, function () {
             //    self::obtainDotWormResultNumber();
             //});
+
+            // 定时器6， USDT-TRC20 监听
+            Timer::add(5, function () {
+                self::usdtTrc20Monitor();
+            });
         }
+    }
+
+    /**
+     * 检测USDT-TRC20 付款信息
+     */
+    public static function usdtTrc20Monitor() {
+        // 获取 usdt-trc20 频道配置信息
+        $channelsList = model("Channels")
+            ->where(['name'=>'USDT-TRC20'])
+            ->select();
+        if (empty($channelsList)) {
+            return;
+        }
+        $channel = $channelsList[0];
+        // 订单过期时间
+        $idleTime = $channel['order_time'];
+        $checkTime = time() - $idleTime * 2;
+        // 获取 USDT-TRC20 未支付订单，按创建时间排序；关联码商账号，获取所有待查码商账号收款地址。
+        $walletList = model('PayOrders')
+            ->alias('a')
+            ->where(['a.status' => '2'])
+            ->where('a.create_time', '>', $checkTime)
+            ->where('a.usdt_addr', 'NOT NULL')
+            ->group('a.usdt_addr')
+            ->field('a.merchant_account_id, a.usdt_addr')
+            ->select();
+        Log::write("Process wallet: " . json_encode($walletList), 'alert');
+        if (empty($walletList)) {
+            return;
+        }
+
+        foreach($walletList as $wallet) {
+            self::scanUsdtTrc20Wallet($wallet, $checkTime);
+        }
+
+    }
+
+    /**
+     * $wallet 钱包信息
+     * $start 开始获取记录的位置
+     */
+    public static function scanUsdtTrc20Wallet($wallet, $checkTime, $start = 0) {
+        $walletAddress = $wallet['usdt_addr'];
+        $merchantAccountId = $wallet['merchant_account_id'];
+        
+        // 每次取 100 条记录
+        $transferResp = curl_get('https://apilist.tronscan.org/api/token_trc20/transfers?limit=100&start=' . $start .'&sort=-timestamp&count=true&relatedAddress=' . $walletAddress);
+        $transferList = json_decode($transferResp, true);
+        if (!$transferList || !isset($transferList['token_transfers'])) {
+            return;
+        };
+        $transferList = $transferList['token_transfers'];
+        if (empty($transferList)) {
+            Log::wriete("Empty transer data: " . $walletAddress, 'alert');
+            return;
+        }
+        foreach ($transferList as $transfer) {
+            // 获取时间
+            $transferTimestamp = $transfer['block_ts'] / 1000;
+            // 当查询到过早支付的交易当前检查结束
+            if ($transferTimestamp < $checkTime) {
+                break;
+            }
+            $transferToAddress = $transfer['to_address'];
+            // 忽略出款信息
+            if ($transferToAddress != $walletAddress) {
+                continue;
+            }
+            // 尚未确认的订单不处理
+            if (!$transfer['confirmed']) {
+                continue;
+            }
+            // 忽略非 TRC20 交易
+            if ('trc20' != $transfer['contract_type']) {
+                continue;
+            }
+            
+            // 匹配订单
+            self::matchOrder($transfer, $merchantAccountId);
+        }
+    }
+
+    /**
+     * $transfer    交易信息
+     * $merchantAccountId   当前码商ID
+     */
+    public static function matchOrder($transfer, $merchantAccountId) {
+        // 验证 transaction_id 未被使用
+        $transaction_order = model('PayOrders')
+            -> where(['usdt_trace' => $transfer['transaction_id']])
+            -> find();
+        if ($transaction_order) {
+            Log::write('trancaction exists: ' . json_encode($transaction_order), 'alert');
+            return false;
+        }
+        $money = $transfer['quant'] / 1000000;
+        // 根据付款账号和金额查询匹配订单
+        $find_order = model('PayOrders')
+            ->where(['merchant_account_id' => $merchantAccountId, 'status' => 2, 'usdt_addr' => $transfer['to_address'], 'usdt_money' => $money])
+            ->order('id desc')
+            ->field('id,deadline_time,order_no,amount,user_id,out_uid')
+            ->find();
+            Log::write("matchOrder " . $money. ", " .json_encode($find_order), 'alert');
+        // 订单不存在
+        if (!$find_order) {
+            return false;
+        }
+        // 订单超时
+        if ($find_order['deadline_time'] < (time()-1) ) {
+
+            $hisNoOrder = model('PayNomatchOrders')->where(['callback_source' => 'usdt-trc20:'.$transfer['transaction_id']])->find();
+            if ($hisNoOrder) {
+                return false;
+            }
+            $merchantAccount = model('MerchantsAccounts')
+                ->where(['id' => $merchantAccountId])
+                ->find();
+            
+            // 插入记录
+            $noOrderData['channel_id'] = $merchantAccount['channel_id'];
+            $noOrderData['merchant_id'] = $merchantAccount['merchant_id'];
+            $noOrderData['user_id'] = 0;
+            $noOrderData['merchant_account_id'] = $merchantAccountId;
+            $noOrderData['money'] = $money;
+            $noOrderData['order_no'] = $find_order['order_no'];
+            $noOrderData['callback_ip'] = '';
+            $noOrderData['create_time'] = time();
+            $noOrderData['callback_source'] = 'usdt-trc20:'.$transfer['transaction_id'];
+            $noOrderData['msg_body'] = json_encode($transfer);
+            $noOrderData['mark'] = 'USDT 订单超时['.$find_order['order_no']."]";
+
+            // 无匹配订单
+            model('PayNomatchOrders')->insert($noOrderData);
+            return false;
+        }
+        // 更新订单相关信息
+        $oidData['status'] = 4;
+        $oidData['pay_time'] = time();
+        $oidData['callback_ip'] = '';
+        $oidData['callback_source'] = 'usdt-trc20 scanner';
+        $oidData['usdt_trace'] = $transfer['transaction_id'];
+
+        // 更新
+        model('PayOrders')->where(['id' => $find_order['id']])->update($oidData);
+
+        // 更新关闭通道列表
+        model('AccountOffRecord')->reduceNumber($merchantAccountId);
+        
+        // 释放金额缓存
+        Log::write('remove redis key: '.'USDT_MONEY_' . $transfer['to_address'] . '_' . $money);
+        $usdtMoneyKey = 'USDT_MONEY_' . $transfer['to_address'] . '_' . $money;
+        self::$ReDBTwo->remove($usdtMoneyKey);
+
+        return ture;
+
     }
 
     /**

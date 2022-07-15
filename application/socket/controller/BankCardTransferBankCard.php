@@ -24,9 +24,7 @@ class BankCardTransferBankCard extends SocketBase
     {
 //        print_r($passData);
         $moneyStr = $passData['money'];
-        $money = str_replace(",", '', $moneyStr);
-        // $money = str_replace("￥", '', $passData['money']);
-        $money = sprintf("%.2f",$money);  // 金额
+
         $bank_cart = $passData['bank_cart']; // 银行卡卡号
         $bank_name = $passData['bank_name']; // 银行名称
         $msgBody = $passData['msg_body'];
@@ -40,12 +38,15 @@ class BankCardTransferBankCard extends SocketBase
         $banknumber = isset($passData['banknumber'])?$passData['banknumber']:0;
         // 银行卡后四位
         $bankno = isset($passData['bankno'])?$passData['bankno']:0;
+
+        $money = str_replace(",", '', $moneyStr);
+        // $money = str_replace("￥", '', $passData['money']);
+        $money = sprintf("%.2f",$money);  // 金额
         // 当前回话的IP
         $ip = $_SERVER['REMOTE_ADDR'];
         // 拿存登录绑定的Redis设备ID
         $config_id = self::$ReDB->get('BankCardTransferBankCard'.$bank_cart);
 
-        $type = 'BankTransferBanknotifyurl';
         // 判断传参
         if (  $phoneId == 0 || $config_id != $phoneId ){
             $resArr = array(

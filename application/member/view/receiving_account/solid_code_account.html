@@ -134,12 +134,8 @@
                         <td class="tdwidth50">{$merchantsAccountsVo['id']}</td>
                         <td>
                             渠道: {$merchantsAccountsVo['channel_id']|get_channels_name} <br>
-                            {if $merchantsAccountsVo['channel_id'] == 15 }
-                                通道别名: {$merchantsAccountsVo['name']}
-                            {/if}
-                            {if $merchantsAccountsVo['channel_id'] != 15 }
-                                设备keyID: {$merchantsAccountsVo['receipt_name']}
-                            {/if}
+                            通道别名: {$merchantsAccountsVo['name']}<br>
+                            设备keyID: {$merchantsAccountsVo['receipt_name']}
                         </td>
 
                         <td>{if $merchantsAccountsVo['channel_id'] eq 15}{$merchantsAccountsVo['shop_assistant_id']|shop_assistant}{else /}---{/if}</td>
@@ -165,7 +161,7 @@
                         </td>
                             <?php $is_shop_assistant = is_shop_assistant($merchantsAccountsVo['shop_assistant_id']);?>
                         <td class="tdwidth25">
-                            {if in_array($merchantsAccountsVo['channel_id'],[20,35,36,78])}
+                            {if in_array($merchantsAccountsVo['channel_id'],[20,35,36,78,84])}
                                 <span style="color: #33d876"><i class="glyphicon glyphicon-ok-sign" ></i> </span>
                             {else /}
                                 {if $is_shop_assistant == 2 }
@@ -190,7 +186,11 @@
                         </td>
                         <td >
                             <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" enick="{$merchantsAccountsVo['nick']}" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" max_money="{$merchantsAccountsVo['max_money']}" channel-id="{$merchantsAccountsVo['channel_id']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" bank_rate="{$merchantsAccountsVo['bank_rate']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
-                            <a href="javascript:void(0);"  id_dei="{$merchantsAccountsVo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
+                            {if $merchantsAccountsVo['auto_on']==1}
+                                <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn3 autoOn-click">禁用通道</a>
+                            {else /}
+                                <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="1" class="qdbtn on autoOn-click">启用通道</a>
+                            {/if}
                             {if $merchantsAccountsVo['is_receiving']==2}
                                 {if $is_shop_assistant ==1}
                                     <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="0" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
@@ -219,6 +219,7 @@
                                     <a href="#" class="qdbtn on is_bind" nick="{$merchantsAccountsVo['id']}" >确认微信手动绑定了店员通</a>
                                 {/if}
                             {/if}
+                            <a href="javascript:void(0);"  id_dei="{$merchantsAccountsVo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
                             {if  in_array($merchantsAccountsVo['channel_id'],[16,25,32,33,34,35,36,37,42,47,50,55,57,85]) }
                                 <a href="javascript:void(0);"  id_sq="{$merchantsAccountsVo['id']}"  class="btn qdbtn on sq-click">授权码</a>
                             {/if}
@@ -606,7 +607,46 @@
             layer.full(code_list);
         });
 
-
+        // 禁用
+        $(".autoOn-click").click(function(){
+            var id = $(this).attr('id_auto');
+            var autoOn = $(this).attr('auto_on');
+            layer.confirm('修改码商账号为：<b color=red>' + (autoOn == 1 ? '启用' : '禁用') + '</b>？'
+                , {
+                    title:'操作确认',
+                    area: ['420px', 'auto'],
+                    btn: ['确定','取消'] //按钮
+                }
+                , function(){
+                    if ( id == '' ){
+                        message('异常操作！！',2);
+                        return false;
+                    }
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('member/receiving_account/autoOn')}",
+                        data:{id:id, autoOn:autoOn},
+                        dataType : "json",
+                        success : function(res){
+                            if( res.status != 1 ){
+                                message(res.msg,2);
+                            }else {
+                                message('操作成功',1);
+                            }
+                            history.go(0);
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作!',2);
+                            history.go(0);
+                        }
+                    });
+                }
+                ,function(){
+                    layer.closeAll();
+                }
+            );
+        });
+        
         //开启轮训
         $('.x-training-on').click(function(){
             var account_id = $(this).attr('account-id');

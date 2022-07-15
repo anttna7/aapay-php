@@ -61,6 +61,7 @@ class Merchant extends AdminBase
         $auditStatus = trim(input('post.audit_status',''));
         $merchantStatus = trim(input('post.merchant_status',''));
         $minBalance = trim(input('post.min_balance',0));
+        $exurate = trim(input('post.exurate',0));
         $rate = trim(input('post.rate',''));
         $adminId = session('admin')['unit_id'];
 
@@ -83,7 +84,7 @@ class Merchant extends AdminBase
         $rate = $merchants->dealRate($rate);
         if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
 
-        $result = $merchants->addMerchant($adminId,$name,$passwd,$phone,$switch,$auditStatus,$rate,$merchantStatus,$minBalance);
+        $result = $merchants->addMerchant($adminId,$name,$passwd,$phone,$switch,$auditStatus,$rate,$merchantStatus,$minBalance, $exurate);
 
         if($result['code'] != 1) return json(['status'=>0,'msg'=>$result['msg']]);
 
@@ -117,6 +118,7 @@ class Merchant extends AdminBase
         $switch = trim(input('post.switch',''));
         $auditStatus = trim(input('post.audit_status',''));
         $minBalance = trim(input('post.min_balance',0));
+        $exurate = trim(input('post.exurate',0));
         $rate = trim(input('post.rate',''));
 
         $merchantsMdl = new Merchants();
@@ -138,7 +140,7 @@ class Merchant extends AdminBase
         $rate = $merchantsMdl->dealRate($rate);
         if($rate === false || !is_array($rate) || empty($rate)) return json(['status'=>0,'msg'=>'请输入合法的费率设置']);
 
-        $result = $merchantsMdl->updateMerchant($name,$passwd,$phone,$weight,$switch,$auditStatus,$rate,$merchant,$minBalance);
+        $result = $merchantsMdl->updateMerchant($name,$passwd,$phone,$weight,$switch,$auditStatus,$rate,$merchant,$minBalance, $exurate);
 
         if($result['code'] != 1) return json(['status'=>0,'msg'=>$result['msg']]);
 

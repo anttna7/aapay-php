@@ -65,8 +65,8 @@ class Http
         $defaults[CURLOPT_USERAGENT] = "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.98 Safari/537.36";
         $defaults[CURLOPT_FOLLOWLOCATION] = TRUE;
         $defaults[CURLOPT_RETURNTRANSFER] = TRUE;
-        $defaults[CURLOPT_CONNECTTIMEOUT] = 8;
-        $defaults[CURLOPT_TIMEOUT] = 8;
+        $defaults[CURLOPT_CONNECTTIMEOUT] = 60;
+        $defaults[CURLOPT_TIMEOUT] = 60;
 
         // disable 100-continue
         curl_setopt($ch, CURLOPT_HTTPHEADER, array('Expect:'));

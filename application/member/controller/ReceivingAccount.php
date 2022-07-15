@@ -90,7 +90,7 @@ class ReceivingAccount extends MemberBase
                 'MerchantsAccountsData',
             ])
             ->order($orderSort)
-            ->paginate(10,false, ['query'=>request()->param()]);
+            ->paginate(50,false, ['query'=>request()->param()]);
 //        p($merchantsAccountsAllData);
 
 
@@ -112,6 +112,19 @@ class ReceivingAccount extends MemberBase
                 $allOrderData = model('PayOrders')->where(['status'=>'4','merchant_account_id'=>$v['id']])->whereTime('create_time','between',deal_time(6))->field('sum(money) as money')->find();
                 $merchantsAccountsAllData[$k]['all_money'] = (float)$allOrderData['money'];
 
+                // 成功订单数
+                $totalOrderData = model('PayOrders')->where(['status'=>'4','merchant_account_id'=>$v['id']])->field('count(id) as total_count')->find();
+                $merchantsAccountsAllData[$k]['success_total_count'] = (float)$totalOrderData['total_count'];
+                // 总订单数
+                $totalOrderData = model('PayOrders')->where(['merchant_account_id'=>$v['id']])->field('count(id) as total_count')->find();
+                $merchantsAccountsAllData[$k]['all_total_count'] = (float)$totalOrderData['total_count'];
+                // 总成功率
+                if ($merchantsAccountsAllData[$k]['all_total_count'] > 0) {
+                    $merchantsAccountsAllData[$k]['all_success_rate'] = round($merchantsAccountsAllData[$k]['success_total_count'] * 100 / $merchantsAccountsAllData[$k]['all_total_count'], 2) . '%';
+                }
+                else {
+                    $merchantsAccountsAllData[$k]['all_success_rate'] = '--';
+                }
                 // 活跃时间
                 if( $v['active_time'] == 0 ){
                     $merchantsAccountsAllData[$k]['active_time'] = 50;
@@ -759,19 +772,29 @@ class ReceivingAccount extends MemberBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function editReceivingSign($id){
+    public function editReceivingSign($id, $is_receiving = null){
 
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
         if(!$accountInfo){
             return json(['code'=>0,'msg'=>'找不到通道信息']);
         }
 
-        if($accountInfo['is_receiving'] == 1){
-            $data['is_receiving'] = 2;
+        if ($is_receiving) {
+            $data['is_receiving'] = $is_receiving;
+        }
+        else {
+            if($accountInfo['is_receiving'] == 1){
+                $data['is_receiving'] = 2;
+            }
+            else {
+                $data['is_receiving'] = 1;
+            }        
+        }
+
+        if($data['is_receiving'] == 2){
             $data['is_training'] = 0;
             $data['last_off_desc'] = 'pc手动关闭';
         }else{
-            $data['is_receiving'] = 1;
             $data['last_off_desc'] = 'pc手动打开';
         }
 
@@ -784,10 +807,10 @@ class ReceivingAccount extends MemberBase
 
             }
 
-            return json(['status' => 1, 'msg' => '修改成功']);
+            return ['status' => 1, 'msg' => '修改成功'];
         }
 
-        return json(['status' => 0, 'msg' => '修改失败']);
+        return ['status' => 0, 'msg' => '修改失败'];
     }
 
     /**  修改网关 跑分固码
@@ -799,23 +822,33 @@ class ReceivingAccount extends MemberBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function editReceivingSignCode($id){
+    public function editReceivingSignCode($id, $is_receiving = null){
 
         $accountInfo = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find();
         if(!$accountInfo){
-            return json(['code'=>0,'msg'=>'找不到通道信息']);
+            return ['code'=>0,'msg'=>'找不到通道信息'];
         }
 
         if ( $accountInfo['channel_id']==15 && $accountInfo['shop_assistant_id'] < 1 ){
-            return json(['status' => -1, 'msg' => '请先绑定店员']);
+            return ['status' => -1, 'msg' => '请先绑定店员'];
         }
 
         if ( $accountInfo['channel_id']==15 && $accountInfo['shop_assistant_type'] == 0  ) {
-            return json(['status' => -1, 'msg' => '确认微信手动绑定了店员通,如果已绑定！请点击通道的确认绑定关系按钮']);
+            return ['status' => -1, 'msg' => '确认微信手动绑定了店员通,如果已绑定！请点击通道的确认绑定关系按钮'];
         }
-
-        if($accountInfo['is_receiving'] == 1){
-            $data['is_receiving'] = 2;
+        if ($is_receiving) {
+            $data['is_receiving'] = $is_receiving;
+        }
+        else {
+            if($accountInfo['is_receiving'] == 1){
+                $data['is_receiving'] = 2;
+            }
+            else {
+                $data['is_receiving'] = 1;
+            }        
+        }
+        if($data['is_receiving'] == 2){
+            // $data['is_receiving'] = 2;
             $data['is_training'] = 0;
             $data['last_off_desc'] = 'pc手动关闭';
         }else{
@@ -824,7 +857,7 @@ class ReceivingAccount extends MemberBase
                 $bindId = model('ShopAssistant')->where('id', $accountInfo['shop_assistant_id'])->value('bind_id');
 
                 if ($accountInfo['channel_id'] == 15 && empty($bindId)){
-                    return json(['status' => -1, 'msg' => '请先绑定店员']);
+                    return ['status' => -1, 'msg' => '请先绑定店员'];
                 }
 
                 // 绑定店员信息
@@ -834,12 +867,12 @@ class ReceivingAccount extends MemberBase
                 if($accountInfo['channel_id'] == 15 && $clerk['receipt_confirmation'] == 0 ){
                     // 不在线
                     if ( (time() - $clerk['active_time']) > 30 ){
-                        return json(['status' => -1, 'msg' => '当前店员:['.$clerk['nick'].']为软件确认回调！并且不在线！请挂通道']);
+                        return ['status' => -1, 'msg' => '当前店员:['.$clerk['nick'].']为软件确认回调！并且不在线！请挂通道'];
                     }
                 }
             }
 
-            if ( in_array($accountInfo['channel_id'],[15,16,20,25,42,35,36,47,50,55,57,61,62,85])) {
+            if ( in_array($accountInfo['channel_id'],[15,20,25,42,35,36,47,50,55,57,61,62,85])) {
 
                 $wh['account_id'] = $id;
                 $wh['is_default'] = 1;
@@ -852,11 +885,11 @@ class ReceivingAccount extends MemberBase
                 //判断是否有可用的二位码
                 $defaultCode = model('MerchantsAccountsSolidCode')->field('id,qrcode')->where($wh)->find();
                 if(!$defaultCode || empty($defaultCode['qrcode'])){
-                    return json(['status' => 0, 'msg' => '没有上传无固定金额的二维码']);
+                    return ['status' => 0, 'msg' => '没有上传无固定金额的二维码'];
                 }
             }
 
-            $data['is_receiving'] = 1;
+            // $data['is_receiving'] = 1;
             $data['last_off_desc'] = 'pc手动打开';
         }
 
@@ -872,10 +905,10 @@ class ReceivingAccount extends MemberBase
 
             }
 
-            return json(['status' => 1, 'msg' => '修改成功']);
+            return ['status' => 1, 'msg' => '修改成功'];
         }
 
-        return json(['status' => 0, 'msg' => '修改失败']);
+        return ['status' => 0, 'msg' => '修改失败'];
     }
 
 
@@ -893,13 +926,19 @@ class ReceivingAccount extends MemberBase
             return json(['status' => -1, 'msg' => '开启失败']);
         }
 
-
+        return json($this->changeReceiving($id));
+    }
+    /**
+     * 修改网关状态
+     */
+    public function changeReceiving($id, $is_receiving = null) {
+        
         // 查询活跃时间
         $data = model('MerchantsAccounts')::with('merchantsAccountsData')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->find()->toArray();
 
         //判断是否禁止类型通道
         if(!(model('Channels')->isMerchantChannel($data['channel_id'],$data['merchant_id']))){
-            return json(['status' => 0, 'msg' => '该通道类型被禁止']);
+            return ['status' => 0, 'msg' => '该通道类型被禁止'];
         }
 
         //判断是否禁止类型通道
@@ -909,16 +948,16 @@ class ReceivingAccount extends MemberBase
 
         $channelInfo = model('Channels')->where([ 'id' => $data['channel_id' ]])->find();
         if($channelInfo['sign'] == 1){
-            return $this->editReceivingSign($id);
+            return $this->editReceivingSign($id, $is_receiving);
         }
 
         if($channelInfo['sign'] == 2){
-            return $this->editReceivingSignCode($id);
+            return $this->editReceivingSignCode($id, $is_receiving);
         }
 
         $nowTime = time();
         if ($data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
-            return json(['status' => -1, 'msg' => '通道在线才能开启网关哦!']);
+            return ['status' => -1, 'msg' => '通道在线才能开启网关哦!'];
         }
 
         // 判断钉钉群收款
@@ -926,17 +965,25 @@ class ReceivingAccount extends MemberBase
             if ( date('Ymd',time()) == $data['merchants_accounts_data']['now_data'] ){
                 $num = 30 - $data['merchants_accounts_data']['dingding_number'];
                 if ( $num < 1 ){
-                    return json(['status' => -1, 'msg' => '当天拉取码的次数已经达到上限！请切换其他主通道继续收款']);
+                    return ['status' => -1, 'msg' => '当天拉取码的次数已经达到上限！请切换其他主通道继续收款'];
                 }
             }
         }
 
         // 拼接数据
-        $accountsdata['is_receiving'] = 1;
         $accountsdata['confirm_ip_status'] = 1;
 
-        if ($data['is_receiving'] == 1) {
-            $accountsdata['is_receiving'] = 2;
+        if ($is_receiving != null) {
+             $accountsdata['is_receiving'] = $is_receiving;
+        }
+        else {
+            $accountsdata['is_receiving'] = 1;
+            if ($data['is_receiving'] == 1) {
+                $accountsdata['is_receiving'] = 2;
+            }
+        }
+
+        if ($accountsdata['is_receiving'] == 2) {
             $accountsdata['last_off_desc'] = 'pc手动关闭';
             $accountsdata['confirm_ip_status'] = 0;
             // 0 关闭轮训 1 开启
@@ -965,10 +1012,10 @@ class ReceivingAccount extends MemberBase
 
             if ($updateSonRes !== false) {
 
-                return json(['status' => 1, 'msg' => '修改成功']);
+                return ['status' => 1, 'msg' => '修改成功'];
             }
 
-            return json(['status' => 0, 'msg' => '修改失败']);
+            return ['status' => 0, 'msg' => '修改失败'];
         }
 
         $nowTime = date('Y-m-d', time());
@@ -997,7 +1044,7 @@ class ReceivingAccount extends MemberBase
                 ->where('d.active_time', '>', $time)
                 ->value('d.active_time');
             if ( empty($activeTime) ){
-                return json(['status' => -1, 'msg' => '当前微聊绑定的副通道不在线！']);
+                return ['status' => -1, 'msg' => '当前微聊绑定的副通道不在线！'];
             }
         }
 
@@ -1036,13 +1083,13 @@ class ReceivingAccount extends MemberBase
             (new Api())->lowerHairGatewayStatus($data['equipment_id'],$accountsdata['is_receiving']);
 
             if (isset($sign)) {
-                return json(['status' => -1, 'msg' => '当前通道收款达到上限']);
+                return ['status' => -1, 'msg' => '当前通道收款达到上限'];
             }
 
-            return json(['status' => 1, 'msg' => '修改成功']);
+            return ['status' => 1, 'msg' => '修改成功'];
         }
 
-        return json(['status' => 0, 'msg' => '修改失败']);
+        return ['status' => 0, 'msg' => '修改失败'];
     }
 
     /**
@@ -1097,6 +1144,66 @@ class ReceivingAccount extends MemberBase
         return json(['status' => 0, 'msg' => $delModel->getError()]);
     }
 
+        /**
+     * @author Mr.zhou  2019/1/5 17:17 AA支付 <85·8*88`7906@qq.com>
+     * @Note   禁用收款账号
+     */
+    public function autoOn()
+    {
+        $id = input('post.id');
+        $auto_on = input('post.autoOn');
+        $prompt = $auto_on == 0 ? "禁用收款账号" : "启用收款账号";
+
+        if (!$id) {
+            return json(['status' => -1, 'msg' => '启停失败！']);
+        }
+
+        // 查询是否有下级auto
+        $printData = model('MerchantsAccounts')->where('parent_id', $id)->count('id');
+
+        if ($printData > 0 && $auto_on) {
+            return json(['status' => -1, 'msg' => '请把下级禁用干净']);
+        }
+
+        // 查询活跃时间
+        $data = model('MerchantsAccounts')->where(['id'=>$id,'merchant_id'=>$this->merchants['id']])->field('merchant_id,channel_id,id,unit_id')->find();
+        if(!$data){
+            return json(['status' => -1, 'msg' => $prompt .'失败']);
+        }
+
+        $accountsdata['auto_on'] = $auto_on;
+        
+        $bool = model('MerchantsAccounts')->where(['id'=>$id])->update( $accountsdata);
+
+        // 禁用成功
+        if ($bool !== false) {
+            if ($auto_on == 0) {
+                // 关闭网关
+                $closeGateway = $this->changeReceiving($id, 2);
+                if ($closeGateway['status'] != 1) {
+                    return json(['status' => 0, 'msg' => $closeGateway['msg']]);
+                }
+                // 删除池子
+                (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'], $id, 'off');
+                addAdminLog($prompt.'，编号：' . $id . ', 网关关闭: '. json_encode($closeGateway)); 
+            }
+            else {                
+                 // 开启网关
+                 $closeGateway = $this->changeReceiving($id, 1);
+                 if ($closeGateway['status'] != 1) {
+                     return json(['status' => 0, 'msg' => $closeGateway['msg']]);
+                 }    
+                // 加入池子
+                (new Account())->updataMerchantPool($data['unit_id'],$data['merchant_id'], $data['channel_id'], $id, 'on');
+                addAdminLog($prompt.'，编号：' . $id . ', 网关开启: '. json_encode($closeGateway)); 
+            }
+            // 操作日志
+            return json(['status' => 1, 'msg' => $prompt .'成功']);
+        }
+
+        return json(['status' => 0, 'msg' => $delModel->getError()]);
+    }
+
     /**
      * @author Mr.zhou  2019/1/5 18:41 AA支付 <85·8*8`87906@qq.com>
      * @Note   收款账号的成功率
@@ -1143,7 +1250,7 @@ class ReceivingAccount extends MemberBase
             return json(['status' => -1, 'msg' => '异常操作']);
         }
 
-
+ 
         // 查询商户ID
         //$appid = config('base.api_demo');
         $setting = getVariable('setting',-1);
@@ -1220,7 +1327,7 @@ class ReceivingAccount extends MemberBase
         $nowTime = time();
 
         // 限制条件
-        if ($data['is_receiving'] == 2 || $data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
+        if ($data['is_receiving'] == receiv2 || $data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
             return json(['status' => -1, 'msg' => '请开启网关']);
         }
 
@@ -1377,7 +1484,7 @@ class ReceivingAccount extends MemberBase
         $res = model('MerchantsAccounts')->where(['id'=>$postData['account_id']])->update(['is_training'=>$is_training]);
         if($res){
             Log::write("updateMerchantPool...".json_encode($accountInfo), "alert");
-	    if($is_training==1){
+	        if($is_training==1){
                 // 更新池子
                 (new Account())->updataMerchantPool($accountInfo['unit_id'],$accountInfo['merchant_id'], $accountInfo['channel_id'],$accountInfo['id'],'on',$type);
             }else{
@@ -1517,16 +1624,20 @@ class ReceivingAccount extends MemberBase
             $decodeData = [
                 'data' => $url
             ];
-            // 调用草料二维码识别二维码信息
-            $decodeReturn = Http::sendRequest("https://cli.im/Api/Browser/deqr", $decodeData);
-            if ($decodeReturn['ret']) {
-                $respMsg = json_decode($decodeReturn['msg'], true);
-                $return['data'][0]['rawData'] = $respMsg['data']['RawData'];
-            }
-            else {
-                $return['code'] = 0;
-                $return['data'][0]['msg'] = "Error QR Code.";
-            }
+            ini_set('memory_limit', '640m');
+            include_once(ROOT_PATH.'extend/lib/qr-code-reader/lib/QrReader.php');
+            $qrcode = new \Zxing\QrReader(ROOT_PATH.'public'.$return['data'][0]['img']);
+            $return['data'][0]['rawData'] = $qrcode->text();
+            // // 调用草料二维码识别二维码信息
+            // $decodeReturn = Http::sendRequest("https://cli.im/Api/Browser/deqr", $decodeData);
+            // if ($decodeReturn['ret']) {
+            //     $respMsg = json_decode($decodeReturn['msg'], true);
+            //     $return['data'][0]['rawData'] = $respMsg['data']['RawData'];
+            // }
+            // else {
+            //     $return['code'] = 0;
+            //     $return['data'][0]['msg'] = "Error QR Code.";
+            // }
             $return['data'][0]['fullUrl'] = $url;
         }
         return json($return);
@@ -1593,7 +1704,7 @@ class ReceivingAccount extends MemberBase
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    public function updateCodeUrl(){
+    public function updateCodeUrl() {
         $postData = input('post.');
 
         if(empty($postData) || empty($postData['code_url'])){
@@ -1604,7 +1715,7 @@ class ReceivingAccount extends MemberBase
             return json(['code'=>0,'msg'=>'找不到通道信息']);
         }
 
-        $issetdata = ['switch'=>1,'qrcode'=>$postData['code_url'],'money'=>$postData['money']];
+        $issetdata = ['switch'=>1,'qrcode'=>$postData['code_url'],'money'=>$postData['money'], 'channel_id'=>$postData['exchannel']];
         //查找是否存在主二维码
         if($postData['money']=='NO'){
             if ( $accountInfo['channel_id'] == 85 ){
@@ -1661,8 +1772,15 @@ class ReceivingAccount extends MemberBase
             }
         }
 
-        //修改二维码参数
-        model('MerchantsAccountsSolidCode')->update($issetdata,['id'=> $postData['code_id'],'account_id' => $postData['account_id']]);
+        if (empty($postData['code_id'])) {
+            $issetdata['account_id'] = $postData['account_id'];
+            model('MerchantsAccountsSolidCode')->insert($issetdata);
+        }
+        else {
+            //修改二维码参数
+            model('MerchantsAccountsSolidCode')->update($issetdata,['id'=> $postData['code_id'],'account_id' => $postData['account_id']]);
+        }
+
         return json([
             'code' => 1,
             'msg' => 'success'

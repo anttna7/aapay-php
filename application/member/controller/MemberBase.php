@@ -43,13 +43,13 @@ class MemberBase extends Base
                 exit;
             }
 
-            //验证的登录签名
-            if(!isset($this->merchants['sign']) ||  $this->merchants['sign'] != Sign::loginSign($nowMerchant,$nowMerchant['passwd'])){
-                $this->merchants = [];
-                session('merchants', null);
-                $this->error('账号信息发生改变，如非本人操作，该账号可能存在风险', url('/member/Login/index'));
-                exit;
-            }
+            // //验证的登录签名
+            // if(!isset($this->merchants['sign']) ||  $this->merchants['sign'] != Sign::loginSign($nowMerchant,$nowMerchant['passwd'])){
+            //     $this->merchants = [];
+            //     session('merchants', null);
+            //     $this->error('账号信息发生改变，如非本人操作，该账号可能存在风险', url('/member/Login/index'));
+            //     exit;
+            // }
 
             $this->publicAssign();
 

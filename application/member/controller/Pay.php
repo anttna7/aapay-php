@@ -164,8 +164,8 @@ class Pay extends MemberBase
                 ->Time($startTime,$endTime);
         }
 
-        $coulumnName = [ '系统订单号', '商户订单号', '渠道名称', '通道名字', '应付','实付','码商费率','码商扣钱','创建时间','支付时间','回调时间','订单状态','回调状态','回调内容','重试次数'];
-        $fieldName = [ 'order_no', 'out_trade_no','channel_id_str','merchant_account_id_str', 'pricing', 'money', 'mer_rate', 'merchant_gain', 'create_time', 'pay_time','callback_time@assists','status_str', 'callback_status_str', 'callback_content@assists', 'callback_count@assists'];
+        $coulumnName = [ '系统订单号', '商户订单号', '渠道名称', '通道名字', '通道昵称', '应付','实付','码商费率','码商扣钱','创建时间','支付时间','回调时间','订单状态','回调状态','回调内容','重试次数'];
+        $fieldName = [ 'order_no', 'out_trade_no','channel_id_str','merchant_account_id_str', 'name@accounts', 'pricing', 'money', 'mer_rate', 'merchant_gain', 'create_time', 'pay_time','callback_time@assists','status_str', 'callback_status_str', 'callback_content@assists', 'callback_count@assists'];
         $csvName =  $merchantName. date('Y-m-d').'.csv';
 
         Csv::downCsv($query, $coulumnName, $fieldName,$csvName);

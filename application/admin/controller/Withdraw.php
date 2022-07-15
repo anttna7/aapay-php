@@ -30,8 +30,8 @@ class Withdraw extends AdminBase
         $sOrderStatus = input('order_status','');
         $sOrderReview = input('order_review','');
         $sOrderBankType = input('order_bank_type','');
-        $sOrderStime = input('s','');
-        $sOrderTtime = input('t','');
+        $sOrderStime = input('start_time','');
+        $sOrderTtime = input('end_time','');
 
         $where=['is_split'=>0];
 
@@ -83,7 +83,7 @@ class Withdraw extends AdminBase
             ->where($where)
             ->order('id desc')
 //            ->order('review asc, apply_time desc')
-            ->paginate(10);
+            ->paginate(10,false,['query'=>request()->param()]);
 
         //p(collection($withdrawList->all())->toArray());
 

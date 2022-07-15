@@ -42,6 +42,12 @@
 								</td>
 							</tr>
 							<tr>
+								<td class="t_r">USDT汇率</td>
+								<td>
+									<input type="text" class="form-control form-control01 edit-exurate" placeholder="USDT 汇率">
+								</td>
+							</tr>
+							<tr>
 								<td class="t_r" style="color:red;">费率设置说明：</td>
 								<td>
 									<div class="row" style="margin-bottom: 10px;color:red;">
@@ -135,7 +141,7 @@ $(function(){
         var status = $('input:radio[name="edit-switch"]:checked').val();
         var audit_status = $('input:radio[name="edit-audit"]:checked').val();
         var min_balance = $('.edit-min-balance').val();
-
+		var exurate = $('.edit-exurate').val();
         var rate = '';
         $('.edit-rate').each(function(){
             rate += $(this).attr('channel-id')+'-'+(Number($(this).attr('m-rate')*1000)-Number($(this).val())*1000)/1000+',';
@@ -157,6 +163,7 @@ $(function(){
             switch:status,
             audit_status:audit_status,
             min_balance:min_balance,
+            exurate:exurate,
             rate:rate
         };
 

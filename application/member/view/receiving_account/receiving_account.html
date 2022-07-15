@@ -128,8 +128,8 @@
                 <table class="table table01 table-striped">
                     <tr>
                         <th class="tdwidth50">编号</th>
-                        <th>通道类型</th>
-                        <th>主通道备注</th>
+                        <th>通道信息</th>
+                        <th>余额</th>
                         <th>每日收款限额</th>
                         <th>收款统计</th>
                         <th>轮训类型</th>
@@ -142,6 +142,11 @@
                     <tr class="x-tr-relation">
                         <td class="tdwidth50">{$merchantsAccountsVo['id']}</td>
                         <td>
+                            别名: <b>{$merchantsAccountsVo['name']}
+                            {if $merchantsAccountsVo['active_time'] < 30 && $merchantsAccountsVo['channel_id'] == 12  }
+                                {$merchantsAccountsVo['id']|getNailGroupCollection}
+                            {/if}
+                            {$merchantsAccountsVo['micro_chat_id']|getMicroChat}</b><br>
                             渠道: {$merchantsAccountsVo['channel_id']|get_channels_name} <br> 
                             识别信息: {$merchantsAccountsVo['receipt_name']} <br>
                             设备卡号：{$merchantsAccountsVo['card_id']} 
@@ -151,11 +156,8 @@
                         </td>
 
                         <td>
-                            别名: {$merchantsAccountsVo['name']}
-                            {if $merchantsAccountsVo['active_time'] < 30 && $merchantsAccountsVo['channel_id'] == 12  }
-                                {$merchantsAccountsVo['id']|getNailGroupCollection}
-                            {/if}
-                            {$merchantsAccountsVo['micro_chat_id']|getMicroChat}
+                            余额：{$merchantsAccountsVo['balance']}<br>
+                            {$merchantsAccountsVo['update_time']}
                         </td>
 
                         <td>{$merchantsAccountsVo['max_money']}</td>
@@ -166,6 +168,8 @@
                             昨日: {$merchantsAccountsVo['yesterday_total_money']}元/{$merchantsAccountsVo['yesterday_total_count']}笔
                             <br>
                             一周: {$merchantsAccountsVo['all_money']}
+                            <br>
+                            成功率（笔）: <span style='color:green'>{$merchantsAccountsVo['success_total_count']}</span> / {$merchantsAccountsVo['all_total_count']} / <span style='color:red'>{$merchantsAccountsVo['all_success_rate']}</span>
                         </td>
 
                         <td>
@@ -195,6 +199,11 @@
                         <td >
                             <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" cardid="{$merchantsAccountsVo['card_id']}" max_money="{$merchantsAccountsVo['max_money']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" is_search="{$merchantsAccountsVo['is_alipay_account']}" is_channel_id="{$merchantsAccountsVo['channel_id']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
                             {if $merchantsAccountsVo['nail_type']==1}
+                                {if $merchantsAccountsVo['auto_on']==1}
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn3 autoOn-click">禁用通道</a>
+                                {else /}
+                                    <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="1" class="qdbtn on autoOn-click">启用通道</a>
+                                {/if}
                                 {if $merchantsAccountsVo['is_receiving']==2}
                                     <a href="javascript:void(0);" class="qdbtn on receiving-click" active_time="{$merchantsAccountsVo['active_time']}" account_ip="{$merchantsAccountsVo['ip']}" active_sign="1" receiving_id="{$merchantsAccountsVo['id']}">开启网关</a>
                                 {else /}
@@ -983,6 +992,45 @@
             window.location.href= "{:url('member/receiving_account/index')}"+'?seach_receiving='+seach_receiving+'&seach_name='+seach_name+'&seach_channels='+seach_channels+'&account_id='+account_id+'&seach_sort='+seach_sort;
         });
 
+        // 禁用
+        $(".autoOn-click").click(function(){
+            var id = $(this).attr('id_auto');
+            var autoOn = $(this).attr('auto_on');
+            layer.confirm('修改码商账号为：<b color=red>' + (autoOn == 1 ? '启用' : '禁用') + '</b>？'
+                , {
+                    title:'操作确认',
+                    area: ['420px', 'auto'],
+                    btn: ['确定','取消'] //按钮
+                }
+                , function(){
+                    if ( id == '' ){
+                        message('异常操作！！',2);
+                        return false;
+                    }
+                    $.ajax({
+                        type : "post",
+                        url : "{:url('member/receiving_account/autoOn')}",
+                        data:{id:id, autoOn:autoOn},
+                        dataType : "json",
+                        success : function(res){
+                            if( res.status != 1 ){
+                                message(res.msg,2);
+                            }else {
+                                message('操作成功',1);
+                            }
+                            history.go(0);
+                        },
+                        error : function (data) {
+                            message('操作异常！请重新操作!',2);
+                            history.go(0);
+                        }
+                    });
+                }
+                ,function(){
+                    layer.closeAll();
+                }
+            );
+        });
         // 删除
         $(".del-click").click(function(){
             var id = $(this).attr('id_dei');
@@ -1138,7 +1186,6 @@
 
         // 网关
         $(".receiving-click").click(function(){
-
             // 1 开启 2 关闭
             var active_sign = $(this).attr('active_sign');
 

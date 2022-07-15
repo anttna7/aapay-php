@@ -92,7 +92,8 @@ class Index extends GatewayBase
         'AABankDistribution',
         'ysPay',
         'AlipayActivitiesReceivables',
-        'MicroblogRed'
+        'MicroblogRed',
+        'usdt_trc20'
     ];
 
     private  $payTypeArrAll = [
@@ -178,7 +179,8 @@ class Index extends GatewayBase
         'AABankDistribution',
         'ysPay',
         'AlipayActivitiesReceivables',
-        'MicroblogRed'
+        'MicroblogRed',
+        'usdt_trc20'
     ];
 
     //需要返回码串的通道
@@ -186,7 +188,7 @@ class Index extends GatewayBase
     //需要返回码串的通道ID
     private $payTypeQrcodeId = [1,2,15,16,19,20,22,25,27,28,29,33,34,35,36,47,50,55,56,61,57,73];
 
-    private $payType1_1 = ['wechat', 'alipay','unionpay','bank','activity'];
+    private $payType1_1 = ['wechat', 'alipay','unionpay','bank','activity', 'usdt_trc20'];
 
     private $payTypeChannelId = [ 'pddAlipay' => 21,'pddWechat'=>21 ];
 
@@ -887,7 +889,8 @@ class Index extends GatewayBase
         //p($pay_type);
 
         //版本号
-        $version = 'v2.0';
+        // $version = 'v2.0';
+        $version = 'v1.1';
 
         //用户网站的请求支付用户信息，可以是帐号也可以是数据库的ID:15017399440
         $out_uid = mt_rand(1, 99999999);
