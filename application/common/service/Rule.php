@@ -254,9 +254,10 @@ class Rule extends Model
         Log::write("getQueueAccount::l:Len=".$designation, 'debug');
 
         if($userInfo['agent_id']>0){
+            $rates = model('Rates')->where(['user_id'=>$userInfo['id'], 'channel_id'=>$channelId])->find();
             //判断是否存在父码商（该商户是否是子商户）
             //p('is_agent:'.$userInfo['agent_id']);
-            $accountId = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training);
+            $accountId = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training, 0, [], $rates['is_float']);
             Log::write("getQueueAccount:0:accountId=".$accountId, 'debug');
             //echo '|||';p($accountId);
 
@@ -271,7 +272,7 @@ class Rule extends Model
             //系统轮训算法
             if( $training==2 ){
                 $rates = model('Rates')->where(['user_id'=>$userInfo['id'], 'channel_id'=>$channelId])->find();
-                $accountId = $this->getAccountIdCommon($unitId, $amount,$channelType, $rates['is_float']);
+                $accountId = $this->getAccountIdCommon($unitId, $amount,$channelType, 0, [], $rates['is_float']);
                 Log::write("getQueueAccount:2:accountId=".$accountId, 'debug');
             }else{
 
@@ -296,7 +297,7 @@ class Rule extends Model
                 return $ret;
             }
         }
-        $ret = ['code'=>0,'msg'=>'agent_id'.$userInfo['agent_id'].',designation:'.$designation.',amountid:'.$accountId.',unitId:'.$unitId.",amount:".$amount.",channelId:".$channelId.",channelType:".$channelType.",training:".$training];
+        $ret = ['code'=>0,'msg'=>'agent_id:'.$userInfo['agent_id'].',designation:'.$designation.',amountid:'.$accountId.',unitId:'.$unitId.",amount:".$amount.",channelId:".$channelId.",channelType:".$channelType.",training:".$training];
         Log::write("getQueueAccount::".json_encode($ret), 'debug');
         return $ret;
     }
@@ -481,14 +482,14 @@ class Rule extends Model
      * @throws \think\db\exception\ModelNotFoundException
      * @throws \think\exception\DbException
      */
-    private function getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count=0,$xpool=[])
+    private function getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count=0,$xpool=[],$isFloat=true)
     {
         $agentId = $userInfo['agent_id'];
         $account = '';
 
         //对比码商余额，找不到余额 or 余额不足则 回调方法
         $tmoney = $this->redis->hGet('u'.$unitId.'_'.'hash_merchant_balance_pool',$agentId);
-
+        Log::write('getParentAccount:tmoney:'.$tmoney.", agentId:".$agentId, 'debug');
         if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
             return false;
         }
@@ -513,7 +514,7 @@ class Rule extends Model
 
             if(in_array($accountChannel,$xpool)){
                 //继续回调获取
-                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
+                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool,$isFloat);
                 return $account;
             }
             $xpool[] = $accountChannel;
@@ -525,7 +526,7 @@ class Rule extends Model
             $channelSwitch = $this->isChannelSwitch($accountChannelArr[2]);
             if(!$channelSwitch){
                 //继续回调获取
-                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
+                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool,$isFloat);
                 return $account;
             }
 
@@ -534,14 +535,14 @@ class Rule extends Model
             //判断轮训间隔时间
             if($this->isAccountRestTime($account) === false){
                 //继续回调获取
-                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
+                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool,$isFloat);
                 return $account;
             }
 
             //判断金额区间
             if($this->in_amount($account,$amount,$unitId) === false){
                 //继续回调获取
-                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
+                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool,$isFloat);
                 return $account;
             }
 
@@ -556,14 +557,24 @@ class Rule extends Model
             //p($tmoney);
             if(($amount > $maxMoney) || $amount < $minMoney ){
                 //继续回调获取
-                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool);
+                $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool,$isFloat);
                 return $account;
             }
 
             if( in_array( $accountChannelArr[2], [42] ) ){
                 return '11BankCardTransferBankCard';
             }
-
+            if (!isFloat) {
+                // 从 redis 中获取是否存在金额
+                $redisKey = md5($account['id'] . "_" . $amount);
+                //获取redis存的key对应的值（json）
+                $keyValueJson = self::$ReDB->exists($redisKey);
+                if ($keyValueJson) {
+                    $account = $this->getParentAccount($unitId,$userInfo,$amount,$channelId,$channelType,$training,$count+1,$xpool,$isFloat);
+                    return $account;
+                }
+            }
+            
             //将该码商移到码商池尾部
             $this->pxListEnd('u'.$unitId.'_'.'list_channel_pool_'.$channelType.'_'.$agentId,$accountChannel);
 
