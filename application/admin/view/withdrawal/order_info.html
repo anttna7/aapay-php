@@ -112,7 +112,7 @@
 					<div class="hr-line-dashed"></div>
 					<div>
 						{if in_array($thisInfo['status'],[0])}
-							<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 get-this-order-info">码商抢单</a>
+							<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 update_status">码商抢单</a>
 							<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 get-this-order-info">平台打款</a>
 							<a href="javascript:void(0)" order-id="{$list.id}" id="statusCancelWithDrawal" class="qdbtn red mr10" data-target="#statusCancelWithDrawal_modal">取消提现</a>
 						{/if}
@@ -124,3 +124,30 @@
 	</div>
 
 	{/block}
+{block name="js"}
+<script>
+$(function() {
+    //取消码商抢单
+	$('.order-but-cancel').click(function(){
+        var order_id = $(this).attr('order-id');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，取消码商抢单, 是否继续?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    cancleWithdrawalOrder(order_id);
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+
+	});
+}
+</script>
+{/block}

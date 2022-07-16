@@ -152,16 +152,19 @@
 							<td>
 								<a href="javascript:void(0)" order-id="{$list.id}" order-status="{$list.status}" class="qdbtn qdbtn2 mr10 get-this-order-info">查看</a>
 								{if in_array($list['status'],[3,4])  && $list['review'] eq '1'}
-								<a href="javascript:void(0)" order-id="{$list.id}" class="qdbtn mr10 x-review">审核</a>
+								<a href="javascript:void(0)" order-id="{$list.id}" class="qdbtn mr10 x-review">审核到账</a>
 								{/if}
 								{if $list['status'] eq 2   && $list['review'] eq '1'}
 								<a order-id="{$list.id}" class="order-but-cancel qdbtn" href="javascript:void(0)">平台取消</a>
 								{/if}
-								{if $list['status'] neq 6}
 								{if $list['status'] eq 1 || ($list['is_api']==1 && $list['review']==1)}
-								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminqueren" href="javascript:void(0)">平台确认</a>
+								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminqueren" href="javascript:void(0)">平台出款</a>
 								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminbohui" href="javascript:void(0)">驳回</a>
 								{/if}
+								{if $list['status'] eq 0 || ($list['is_api']==1 && $list['review']==1)}
+								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn statusPermitEndeavour" href="javascript:void(0)">码商抢单</a>
+								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminqueren" href="javascript:void(0)">平台出款</a>
+								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminbohui" href="javascript:void(0)">驳回</a>
 								{/if}
 							</td>
 						</tr>
@@ -285,6 +288,28 @@ $(function() {
         });
     });
 
+    // 设置为码商抢单
+    $('.statusPermitEndeavour').click(function(){
+        var order_id = $(this).attr('order-id');
+        var callback = $(this).attr('callback-url');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，由码商抢单付款?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                	statusPermitEndeavour(order_id,callback);
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+    
     //驳回
     $('.adminbohui').click(function(){
         var order_id = $(this).attr('order-id');
@@ -328,9 +353,6 @@ $(function() {
         });
 
 	});
-
-
-
 
 })
 
@@ -385,14 +407,38 @@ function adminWithdrawalOrder(order_id,callback){
     })
 }
 
-/** 平台直接驳回提现订单
+/** 平台直接确认提现订单
  * author xi
  * @param order_id
  */
-function adminWithdrawalOrderbh(order_id,callback){
+function adminWithdrawalOrder(order_id,callback){
     $.ajax({
         type: "POST",
-        url: "{:url('Withdraw/adminWithdrawalOrderbh')}",
+        url: "{:url('Withdraw/adminWithdrawalOrder')}",
+        data: {id: order_id,callback:callback},
+        dataType: "json",
+        success: function (res) {
+            var type = 2;
+            if (res.code == 1) {
+                type = 1;
+                $("#get-order-info").modal('hide');
+            }
+            message(res.msg,type,'reload');
+        },
+        error: function (data) {
+            console.log('adminWithdrawalOrder->系统异常');
+        }
+    })
+}
+
+/** 设置为等待码商抢单
+ * author xi
+ * @param order_id
+ */
+function statusPermitEndeavour(order_id,callback){
+    $.ajax({
+        type: "POST",
+        url: "{:url('Withdraw/statusPermitEndeavour')}",
         data: {id: order_id,callback:callback},
         dataType: "json",
         success: function (res) {
