@@ -158,6 +158,7 @@
 								<a order-id="{$list.id}" class="order-but-cancel qdbtn" href="javascript:void(0)">平台取消</a>
 								{/if}
 								{if $list['status'] eq 1 || ($list['is_api']==1 && $list['review']==1)}
+								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn statusForbidEndeavour" href="javascript:void(0)">取消抢单</a>
 								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminqueren" href="javascript:void(0)">平台出款</a>
 								<a order-id="{$list.id}" callback-url="{$list.callback_url}" class="qdbtn adminbohui" href="javascript:void(0)">驳回</a>
 								{/if}
@@ -309,6 +310,74 @@ $(function() {
             }
         });
     });
+    /** 设置为等待码商抢单
+     * author xi
+     * @param order_id
+     */
+    function statusPermitEndeavour(order_id,callback){
+        $.ajax({
+            type: "POST",
+            url: "{:url('Withdraw/statusPermitEndeavour')}",
+            data: {id: order_id,callback:callback},
+            dataType: "json",
+            success: function (res) {
+                var type = 2;
+                if (res.code == 1) {
+                    type = 1;
+                    $("#get-order-info").modal('hide');
+                }
+                message(res.msg,type,'reload');
+            },
+            error: function (data) {
+                console.log('adminWithdrawalOrder->系统异常');
+            }
+        })
+    }
+    
+    // 取消码商抢单
+    $('.statusForbidEndeavour').click(function(){
+        var order_id = $(this).attr('order-id');
+        var callback = $(this).attr('callback-url');
+        new Vue({
+            created:function(){
+                this.$confirm('点击确认，取消码商抢单?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                	statusForbidEndeavour(order_id,callback);
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消操作'
+                    });
+                });
+            }
+        });
+    });
+    /** 取消码商抢单
+     * author xi
+     * @param order_id
+     */
+    function statusForbidEndeavour(order_id,callback){
+        $.ajax({
+            type: "POST",
+            url: "{:url('Withdraw/statusForbidEndeavour')}",
+            data: {id: order_id,callback:callback},
+            dataType: "json",
+            success: function (res) {
+                var type = 2;
+                if (res.code == 1) {
+                    type = 1;
+                    $("#get-order-info").modal('hide');
+                }
+                message(res.msg,type,'reload');
+            },
+            error: function (data) {
+                console.log('adminWithdrawalOrder->系统异常');
+            }
+        })
+    }
     
     //驳回
     $('.adminbohui').click(function(){
@@ -431,29 +500,7 @@ function adminWithdrawalOrder(order_id,callback){
     })
 }
 
-/** 设置为等待码商抢单
- * author xi
- * @param order_id
- */
-function statusPermitEndeavour(order_id,callback){
-    $.ajax({
-        type: "POST",
-        url: "{:url('Withdraw/statusPermitEndeavour')}",
-        data: {id: order_id,callback:callback},
-        dataType: "json",
-        success: function (res) {
-            var type = 2;
-            if (res.code == 1) {
-                type = 1;
-                $("#get-order-info").modal('hide');
-            }
-            message(res.msg,type,'reload');
-        },
-        error: function (data) {
-            console.log('adminWithdrawalOrder->系统异常');
-        }
-    })
-}
+
 
 /**
  * 获取订单信息
