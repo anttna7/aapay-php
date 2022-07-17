@@ -481,6 +481,7 @@ function adminWithdrawalOrder(order_id,callback){
  * @param order_id
  */
 function adminWithdrawalOrderbh(order_id,callback){
+	 user_id = $('#user-'+order_id).val();
     $.ajax({
         type: "POST",
         url: "{:url('Withdraw/statusCancelWithdrawal')}",
