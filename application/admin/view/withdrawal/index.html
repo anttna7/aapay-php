@@ -480,10 +480,10 @@ function adminWithdrawalOrder(order_id,callback){
  * author xi
  * @param order_id
  */
-function adminWithdrawalOrder(order_id,callback){
+function adminWithdrawalOrderbh(order_id,callback){
     $.ajax({
         type: "POST",
-        url: "{:url('Withdraw/adminWithdrawalOrder')}",
+        url: "{:url('Withdraw/statusCancelWithdrawal')}",
         data: {id: order_id,callback:callback},
         dataType: "json",
         success: function (res) {
