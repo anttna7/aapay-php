@@ -484,7 +484,7 @@ function adminWithdrawalOrderbh(order_id,callback){
     $.ajax({
         type: "POST",
         url: "{:url('Withdraw/statusCancelWithdrawal')}",
-        data: {id: order_id,callback:callback},
+        data: {id: order_id,callback:callback,comment:'cancel by:' + user_id},
         dataType: "json",
         success: function (res) {
             var type = 2;
@@ -499,8 +499,6 @@ function adminWithdrawalOrderbh(order_id,callback){
         }
     })
 }
-
-
 
 /**
  * 获取订单信息
@@ -520,25 +518,24 @@ function thisOrderInfo(order_id){
     });
 }
 
-
-	function review(order_id){
-        $.ajax({
-            type: "POST",
-            url: "{:url('Withdraw/orderReview')}",
-            data: {id: order_id},
-            dataType: "json",
-            success: function (res) {
-				if (res.code == 1) {
-					message(res.msg, 1, 'reload');
-					return false;
-				}
-				message(res.msg, 2);
-            },
-            error: function (data) {
-                console.log('orderInfo->系统异常');
-            }
-        })
-	}
+function review(order_id){
+    $.ajax({
+        type: "POST",
+        url: "{:url('Withdraw/orderReview')}",
+        data: {id: order_id},
+        dataType: "json",
+        success: function (res) {
+			if (res.code == 1) {
+				message(res.msg, 1, 'reload');
+				return false;
+			}
+			message(res.msg, 2);
+        },
+        error: function (data) {
+            console.log('orderInfo->系统异常');
+        }
+    })
+}
 
 </script>
 {/block}
