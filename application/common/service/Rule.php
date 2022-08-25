@@ -879,13 +879,14 @@ class Rule extends Model
         //对比码商余额，找不到余额 or 余额不足则 回调方法
         $tmoney = $this->redis->hGet('u'.$unitId.'_'.'hash_merchant_balance_pool',$merchantId);
         //p($tmoney);
-
-        if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
-            //继续回调获取
-            $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
-            Log::write("getAccountId:4:, account=". $account, "debug");
-            return $account;
-        }
+        
+//         不判断商户余额， poseidon
+//         if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
+//             //继续回调获取
+//             $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
+//             Log::write("getAccountId:4:, account=". $account, "debug");
+//             return $account;
+//         }
 
         $xpool=[];
         //获取该码商的通道
