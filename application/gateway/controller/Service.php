@@ -280,6 +280,7 @@ class Service extends GatewayBase
      */
     public function callbackBalance($orderId)
     {
+        Log::write('callbackBalance::'.$orderId, 'alert');
         //删除累计的订单
         (new Account())->orderAmount($orderId, 'Reduce');
         $is_balance = model('PayOrders')->orderBalance($orderId);
