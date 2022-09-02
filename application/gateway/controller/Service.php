@@ -284,6 +284,7 @@ class Service extends GatewayBase
         //删除累计的订单
         (new Account())->orderAmount($orderId, 'Reduce');
         $is_balance = model('PayOrders')->orderBalance($orderId);
+        Log::write('callbackBalance::'.json_encode($is_balance), 'alert');
         //结算状态
         if ($is_balance['code'] == 1) {
             //修改结算状态
