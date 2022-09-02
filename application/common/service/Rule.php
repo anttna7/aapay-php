@@ -880,13 +880,12 @@ class Rule extends Model
         $tmoney = $this->redis->hGet('u'.$unitId.'_'.'hash_merchant_balance_pool',$merchantId);
         //p($tmoney);
         
-//         不判断商户余额， poseidon
-//         if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
-//             //继续回调获取
-//             $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
-//             Log::write("getAccountId:4:, account=". $account, "debug");
-//             return $account;
-//         }
+        if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
+            //继续回调获取
+            $account = $this->getAccountId($unitId,$channelId,$amount,$training,$count+1,$xpool);
+            Log::write("getAccountId:4:, account=". $account, "debug");
+            return $account;
+        }
 
         $xpool=[];
         //获取该码商的通道
