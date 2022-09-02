@@ -1037,7 +1037,7 @@ class PayOrders extends BaseModel
             //-------盘口结算---------------------
 
             $u_money = floatval(abs($order['amount'])) - floatval(abs($order['fees']));
-            Log::write("orderBalance debug ： 2.1.2 ". json_code($order), "alert");
+            Log::write("orderBalance debug ： 2.1.2 ". json_encode($order), "alert");
             Log::write("orderBalance debug ： 2.1.2 ". floatval(abs($order['amount'])) .', '. floatval(abs($order['fees'])) . ', ' . $u_money, "alert");
             
             
