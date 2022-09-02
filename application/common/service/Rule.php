@@ -274,6 +274,7 @@ class Rule extends Model
                 $rates = model('Rates')->where(['user_id'=>$userInfo['id'], 'channel_id'=>$channelId])->find();
                 if(!$rates) {
                     Log::write("getQueueAccount:2:channelId=".$channelId.json_encode($userInfo), 'error');
+                    $accountId = 0;
                 }
                 else {
                     $accountId = $this->getAccountIdCommon($unitId, $amount,$channelType, 0, [], $rates['is_float']);
