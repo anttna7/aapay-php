@@ -1024,7 +1024,7 @@ class PayOrders extends BaseModel
                     //$this->rollback();
                     $this->orderBalanceMerchantTid($order, $mtid);
                 }
-
+                Log::write("orderBalance debug ： 2.1", "alert");
 
             } else {
 
@@ -1042,9 +1042,11 @@ class PayOrders extends BaseModel
                 'balance' => floatval($userInfo['balance']) + $u_money,//余额
                 'money' => floatval($userInfo['balance']) + $u_money,//总金额
             ];
-
+            Log::write("orderBalance debug ： 2.2 ". json_encode($updata), "alert");
             // 修改账户信息
             $res = UsersBalance::where(['user_id' => $order['user_id']])->inc('balance',$u_money)->inc('money',$u_money)->update();
+            Log::write("orderBalance debug ： 2.3 ". $u_money, "alert");
+            
             if ($u_money == 0) $res = 1;
             if ($res) {
 
