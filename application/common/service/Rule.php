@@ -275,7 +275,9 @@ class Rule extends Model
                 if(!$rates) {
                     Log::write("getQueueAccount:2:channelId=".$channelId.json_encode($userInfo), 'error');
                 }
-                $accountId = $this->getAccountIdCommon($unitId, $amount,$channelType, 0, [], $rates['is_float']);
+                else {
+                    $accountId = $this->getAccountIdCommon($unitId, $amount,$channelType, 0, [], $rates['is_float']);
+                }
                 Log::write("getQueueAccount:2:accountId=".$accountId, 'debug');
             }else{
 
