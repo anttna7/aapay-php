@@ -1097,16 +1097,17 @@ class PayOrders extends BaseModel
 
             //删除队列信息
             (new Account())->payOrderIsBalance($orderId, 'del');
-
+            Log::write("orderBalance debug ： 5", "alert");
             //码商池回收码商余额
             $Account = new Account();
             $res = $Account->orderAmount($orderId, 'Reduce');
-
+            Log::write("orderBalance debug ： 6", "alert");
             // 下发码商额度
             self::merchantsMoney($order['merchant_id']);
+            Log::write("orderBalance debug ： 7", "alert");
             // 下发通道信息
             self::accountOrderData($order['merchant_account_id']);
-
+            Log::write("orderBalance debug ： 8", "alert");
             return ['code' => 1, 'msg' => 'success'];
 
         } catch (\Exception $e) {
