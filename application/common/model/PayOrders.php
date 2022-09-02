@@ -918,7 +918,7 @@ class PayOrders extends BaseModel
                 'order_status' => 2,
                 'pay_time' => ['>', time() - 24 * 60 * 60],
             ])->find();
-
+            Log::write("orderBalance debug ： 1", "alert");
             if (empty($order)) {
 
                 //删除队列信息
@@ -1016,7 +1016,8 @@ class PayOrders extends BaseModel
                     $this->rollback();
                     return ['code' => 0, 'msg' => 'merchant->余额记录更新失败'];
                 }
-
+                Log::write("orderBalance debug ： 2", "alert");
+                
                 //-------码商上级代理结算---------
                 $mtid = model('Merchants')->where('id', $order['merchant_id'])->value('tid');
                 if ($mtid > 0) {
@@ -1066,7 +1067,8 @@ class PayOrders extends BaseModel
                     $this->rollback();
                     return ['code' => 0, 'msg' => 'user->余额记录修改失败'];
                 }
-
+                Log::write("orderBalance debug ： 3", "alert");
+                
                 //-------商户上级代理结算---------
                 /*
                 $utid = model('Users')->where('id',$order['user_id'])->value('tid');
@@ -1082,7 +1084,8 @@ class PayOrders extends BaseModel
             }
 
             //-------盘口结算---------------------
-
+            Log::write("orderBalance debug ： 4", "alert");
+            
 
             //p('success');
             $this->commit(); // 提交事务
