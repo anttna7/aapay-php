@@ -563,7 +563,7 @@ class Events
         // 2 查询Redis的结算方式
         self::$ReDBTwo->select(1);
         $data = self::$ReDBTwo->Llen('list_callback_balance_pool');
-
+        Log::write("handleOrder:::".$data, 'alert'); 
         if ($data > 0) {
             for ($i = 0; $i <= $data; $i++) {
                 if ( $i < 20 ){
