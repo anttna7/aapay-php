@@ -329,9 +329,11 @@
 					<td style="word-break: keep-all; text-align: center;">
 						{if condition="$vo.callback_status eq '1'"}
 						<a href="javascript:void(0)" order-no={$vo.order_no} order-money="{$vo.amount}" class="qdbtn opt-order">手动 补单</a>
+						<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn sms-order">短信</a>
 						{/if}
 						{if condition="$vo.callback_status eq '2' and $vo.status eq 4"}
 						<a href="javascript:void(0)" order-id={$vo.id} class="qdbtn qdbtn2 notify-order">补发 通知</a>
+						<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn sms-order">短信</a>
 						{/if}
 						{if condition="$vo.assists.balance_count >= 3  and $vo.is_balance eq 0"}
 						<a href="javascript:void(0)" order-id={$vo.id} class="qdbtn opt-order-balance">手动 结算</a>
@@ -607,7 +609,32 @@
             });
         });
 
-
+     // 短信
+        $('.sms-order').click(function () {
+            var order_id = $(this).attr('order-id');
+            new Vue({
+                created:function(){
+                   $.ajax({
+                       type : "post",
+                       url : "{:url('order/smsOrder')}",
+                       data:{order_id:order_id},
+                       dataType : "json",
+                       success : function(res){
+                           if (res.code == 0) {
+                               message(res.msg, 2);
+                               return false;
+                           }
+                           this.$confirm(res.data.msg_body, '短信内容', {
+                               confirmButtonText: '确定',
+                               type: 'info'
+                           });
+                       },
+                       error : function (res) {
+                       }
+                   })
+                }
+            });
+        });
 	});
 </script>
 {/block}
