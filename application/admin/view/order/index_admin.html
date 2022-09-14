@@ -614,6 +614,7 @@
             var order_id = $(this).attr('order-no');
             new Vue({
                 created:function(){
+                	var _this = this;
                    $.ajax({
                        type : "post",
                        url : "{:url('order/smsOrder')}",
@@ -624,7 +625,7 @@
                                message(res.msg, 2);
                                return false;
                            }
-                           this.$confirm(res.data.msg_body, '短信内容', {
+                           _this.$confirm(res.data.msg_body, '短信内容', {
                                confirmButtonText: '确定',
                                type: 'info'
                            });
