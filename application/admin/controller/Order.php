@@ -502,7 +502,7 @@ class Order extends AdminBase
            
             return ['code'=>1,'msg'=>'成功', 'data' => $signData];
         }else{
-            return ['code'=>0,'msg'=>'参数错误'];
+            return ['code'=>0,'msg'=>'参数错误 '.$orderId];
         }
     }
     
