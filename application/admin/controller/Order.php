@@ -485,5 +485,25 @@ class Order extends AdminBase
             return ['code'=>0,'msg'=>'参数错误'];
         }
     }
-
+    /** 获取短信
+     * @author xi 2019/6/4 11:17
+     * @Note
+     */
+    public function smsOrder(){
+        $orderId = input('post.order_id','');
+        
+        $orderInfo = model('app_callback_records')->where(['orderNo'=>$orderId])->find();
+        if($orderInfo) {
+            //可以补发通知
+            //开始回调-----------
+            //组装回调信息
+            $signData['msg_body'] = 'msg_body';
+            $signData['title'] = 'title';
+           
+            return ['code'=>1,'msg'=>'成功', 'data' => $signData];
+        }else{
+            return ['code'=>0,'msg'=>'参数错误'];
+        }
+    }
+    
 }
