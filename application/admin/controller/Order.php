@@ -492,7 +492,7 @@ class Order extends AdminBase
     public function smsOrder(){
         $orderId = input('post.order_id','');
         
-        $orderInfo = model('app_callback_records')->where(['orderNo'=>$orderId])->find();
+        $orderInfo = model('app_callback_records')->where(['order_no'=>$orderId])->find();
         if($orderInfo) {
             //可以补发通知
             //开始回调-----------
