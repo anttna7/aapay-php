@@ -497,8 +497,8 @@ class Order extends AdminBase
             //可以补发通知
             //开始回调-----------
             //组装回调信息
-            $signData['msg_body'] = 'msg_body';
-            $signData['title'] = 'title';
+            $signData['msg_body'] = $orderInfo['msg_body'];
+            $signData['title'] = $orderInfo['title'];
            
             return ['code'=>1,'msg'=>'成功', 'data' => $signData];
         }else{
