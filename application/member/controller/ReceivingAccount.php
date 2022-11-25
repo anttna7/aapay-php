@@ -1327,7 +1327,7 @@ class ReceivingAccount extends MemberBase
         $nowTime = time();
 
         // 限制条件
-        if ($data['is_receiving'] == receiv2 || $data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
+        if ($data['is_receiving'] == 2 || $data['merchants_accounts_data']['active_time'] == 0 || $nowTime - $data['merchants_accounts_data']['active_time'] > 30) {
             return json(['status' => -1, 'msg' => '请开启网关']);
         }
 
@@ -1359,7 +1359,7 @@ class ReceivingAccount extends MemberBase
         $bool = Http::sendRequest($url, $postData);
 
         // zhuang
-        $bool = json_decode($bool, true);
+//        $bool = json_decode($bool, true);
 
         if ($bool['code'] == 200) {
             return json(['status' => 1, 'msg' => '创建成功', 'url' => $bool['url'],'key'=>123]);
