@@ -739,7 +739,7 @@ class Pay extends GatewayBase
             'orderTime'=>$orderTime,
             'cardTreasure'=>cardTreasure()
         ];
-        Log::write("View: " . "pay/{$suffix}/, data: " . json_encode($viewData));
+        Log::write("View: " . "pay/{$suffix}/, data: " . json_encode($viewData), 'debug');
         return view("pay/{$suffix}/" . $codeName, $viewData);
     }
 
