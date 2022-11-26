@@ -97,64 +97,84 @@
 		<div class="copy_usdt_addr" style="text-align:center; font-size:16px">(点击复制收款地址)</div>
 	</div>
 	{else}
-		{if isset($bankData.qrcode) && !strstr($bankData.bank_name, '网商银行') }
+		{if isset($bankData.qrcode)}
+			if (strstr($bankData.bank_name, '聚合码')}
+				<div class="card bank-card">
+					<div><b>聚合码支付</b><font style="color:red">微信、支付宝、银行APP、云闪付、京东、POS机等</font></div>
+					<div style="display: inline-block; width:55%">
+						<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
+						<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+							<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
+						<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
+						<div style="text-align: center;">
+							<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
+						</div>
+					</div>
+					<div style="text-align: center; display: block; width:40%; float:right;">
+						<img src="{$bankData.qrimg}">
+					</div>
+				</div>
+			{else}
+				<div class="card bank-card">
+					<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
+					<div style="display: inline-block; width:55%">
+						<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
+						<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+							<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
+						<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
+						<div style="text-align: center;">
+							<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
+						</div>
+					</div>
+					<div style="text-align: center; display: block; width:40%; float:right;">
+						<img src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data={$bankData.qrcode}">
+					</div>
+				</div>
+			{/if}
+		{/if}
+	{/if}
+	{if (!strstr($bankData.bank_name, '聚合码')}
 		<div class="card bank-card">
-			<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
-			<div style="display: inline-block; width:55%">
-				<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
-				<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
-					<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
-				<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
-				<div style="text-align: center;">
-					<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
+			<div><b>复制账号转账：</b></div>
+			<div style="display:inline-block; width:55%">
+				{if strstr($bankData.bank_name, '网商银行') }
+					<div style="font-weight:900; color:red; font-size:1.2em"">网商银行特别提示：</div>
+					<div style="font-weight:600; color:red; font-size:1.2em">使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</div>
+					<div style="color:red; font-size:1.2em">
+						打开支付宝使用网商银行或者余利宝转账至该账号；<br>
+						→ 若没有网商银行或者余利宝，在支付宝app内搜索网商银行即可开通；<br>
+						→ 网商银行可使用名下任何银行卡或支付宝进行充值；
+					</div>
+				{else /}
+					<div>打开APP（<b style="color:red">推荐使用 云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。</div>
+				{/if}
+				<div onclick="copy_txt('copy1', '收款人')" class="click-line">
+					收款人：
+					<span style="font-weight: bold; font-size: 16px;color:black">{$bankData.bank_user}</span>
+					<button class="copy_button copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
+				</div>
+				<div onclick="copy_txt('copy3', '卡号')" class="click-line">
+					卡号：
+					<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:black">{$bankData.card_id}</span>
+					<button class="copy_button copy3" data-clipboard-text="{$bankData.card_id}">复制</button>
+				</div>
+				<div onclick="copy_txt('copy2', '开户行')" class="click-line">
+					开户行：
+					<span style="font-weight: bold; font-size: 16px;color:black">{$bankData.bank_name}</span>
+					<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
+				</div>
+				<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
+					支付金额：
+					<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:black">￥{$order.money}元</span>
+					<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
 				</div>
 			</div>
 			<div style="text-align: center; display: block; width:40%; float:right;">
-				<img src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data={$bankData.qrcode}">
+				<div style="text-align:center"><img id="pageUrl"></img></div>
+				<div><b>使用微信/浏览器/支付宝扫码复制</b></div>
 			</div>
 		</div>
-		{/if}
 	{/if}
-    <div class="card bank-card">
-		<div><b>复制账号转账：</b></div>
-		<div style="display:inline-block; width:55%">
-			{if strstr($bankData.bank_name, '网商银行') }
-				<div style="font-weight:900; color:red; font-size:1.2em"">网商银行特别提示：</div>
-				<div style="font-weight:600; color:red; font-size:1.2em">使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</div>
-				<div style="color:red; font-size:1.2em">
-					打开支付宝使用网商银行或者余利宝转账至该账号；<br>  
-					→ 若没有网商银行或者余利宝，在支付宝app内搜索网商银行即可开通；<br>
-					→ 网商银行可使用名下任何银行卡或支付宝进行充值；
-				</div>
-			{else /}
-				<div>打开APP（<b style="color:red">推荐使用 云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。</div>
-			{/if}
-			<div onclick="copy_txt('copy1', '收款人')" class="click-line">
-				收款人：
-				<span style="font-weight: bold; font-size: 16px;color:black">{$bankData.bank_user}</span>
-				<button class="copy_button copy1" data-clipboard-text="{$bankData.bank_user}">复制</button>
-			</div>
-			<div onclick="copy_txt('copy3', '卡号')" class="click-line">
-				卡号：
-				<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:black">{$bankData.card_id}</span>
-				<button class="copy_button copy3" data-clipboard-text="{$bankData.card_id}">复制</button>
-			</div>
-			<div onclick="copy_txt('copy2', '开户行')" class="click-line">
-				开户行：
-				<span style="font-weight: bold; font-size: 16px;color:black">{$bankData.bank_name}</span>
-				<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
-			</div>
-			<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
-				支付金额：
-				<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:black">￥{$order.money}元</span>
-				<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
-			</div>
-		</div>
-		<div style="text-align: center; display: block; width:40%; float:right;">
-			<div style="text-align:center"><img id="pageUrl"></img></div>
-			<div><b>使用微信/浏览器/支付宝扫码复制</b></div>
-		</div>
-	</div>
 	<div class="card notic bank-card">
 		<p>安全交易须知：</p>
 		<p class="red" style="font-weight: bold;">1、请严格按照页面显示的支付金额在规定时间内完成转账，否则可能无法及时到账！</p>
