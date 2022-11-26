@@ -25,7 +25,7 @@ use lib\ksPDD\KsPDD;
 use lib\alipay\AlipayRedPayService;
 use app\common\service\Sign;
 
-use Think\Log;
+use think\Log;
 
 /**
  * Class Index
@@ -159,8 +159,9 @@ class Pay extends GatewayBase
         }else{
             $codeName = model('channels')->where(['id' => $channel_id])->value('code_name');
         }
-
         $suffix = Request::instance()->isMobile() ? 'mobile' : 'pc';
+
+        Log::write('surffix: '. $suffix . ', codeName: '. $codeName, 'DEBUG');
 
         if ( $suffix == 'pc' ){
             // 获取手机型号
@@ -442,6 +443,7 @@ class Pay extends GatewayBase
                 break;
         }
 
+        // 判断支付类型，实现支付逻辑
         switch ($codeName) {
             case 'RuralCreditAlipay':  // 农信支付宝
                 if ( $authorizationUrlData['code'] < 0 ){
@@ -726,7 +728,19 @@ class Pay extends GatewayBase
         // 判断是否生活号跳转
         $isLifeCode = is_life_code();
 
-        return view("pay/{$suffix}/" . $codeName, ['key' => $key, 'codeName' => $codeName, 'order' => $data,'url'=>$url,'surname'=>$surname,'isLifeCode'=>$isLifeCode['code'],'bankData'=>$bankData,'orderTime'=>$orderTime,'cardTreasure'=>cardTreasure()]);
+        $viewData = [
+            'key' => $key,
+            'codeName' => $codeName,
+            'order' => $data,
+            'url'=>$url,
+            'surname'=>$surname,
+            'isLifeCode'=>$isLifeCode['code'],
+            'bankData'=>$bankData,
+            'orderTime'=>$orderTime,
+            'cardTreasure'=>cardTreasure()
+        ];
+        Log::write("View: " . "pay/{$suffix}/, data: " . json_encode($viewData));
+        return view("pay/{$suffix}/" . $codeName, $viewData);
     }
 
     /**
