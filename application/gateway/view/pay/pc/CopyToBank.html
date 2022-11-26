@@ -98,17 +98,13 @@
 	</div>
 	{else}
 		{if isset($bankData.qrcode)}
-			{if strstr($bankData.bank_name, '聚合码')}
-				<div class="card bank-card">
+			{if strstr($bankData.bank_name, '聚合')}
+				<div class="card bank-card" style="textalign:center">
 					<div><b>聚合码支付</b><font style="color:red">微信、支付宝、银行APP、云闪付、京东、POS机等</font></div>
-					<div style="display: inline-block; width:55%">
+					<div style="display: inline-block; width:100%">
 						<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
-						<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+						<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 2rem;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
 							<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
-						<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
-						<div style="text-align: center;">
-							<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
-						</div>
 					</div>
 					<div style="text-align: center; display: block; width:40%; float:right;">
 						<img src="{$bankData.qrimg}">
@@ -133,7 +129,7 @@
 			{/if}
 		{/if}
 	{/if}
-	{if !strstr($bankData.bank_name, '聚合码')}
+	{if !strstr($bankData.bank_name, '聚合')}
 		<div class="card bank-card">
 			<div><b>复制账号转账：</b></div>
 			<div style="display:inline-block; width:55%">
