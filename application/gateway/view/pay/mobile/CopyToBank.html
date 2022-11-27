@@ -124,10 +124,10 @@
 					<div><b>聚合码支付</b><font style="color:red">微信、支付宝、银行APP、云闪付、京东、POS机等</font></div>
 					<div style="width:100%; textalign:center"">
 					<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
-					<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 2rem;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+					<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 0.75rem;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
 						<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
 					</div>
-					<div style="text-align: center; display: block; width:100%; float:right;">
+					<div style="text-align: center; display: block; width:100%;">
 						<img style="width:100%;"src="{$bankData.qrimg}">
 					</div>
 				</div>
@@ -151,8 +151,8 @@
 		{/if}
 	{/if}
 	{if strstr($bankData.bank_name, '聚合')}
-		<div class="card  bank-card">
-			<a href="{$bankData.qrcode}">点击打开APP</a>
+		<div class="card  bank-card" style="padding:12px">
+			<a href="{$bankData.qrcode}" style=""line-height: 300%; font-size: 24px; background-color: #1E9FFF; display: block; text-align: center; color: #FFF; font-weight: 900; margin: 12px;">点击打开APP</a>
 		</div>
 	{else}
 		<div class="card  bank-card">
