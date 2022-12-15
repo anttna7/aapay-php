@@ -185,7 +185,7 @@ class Merchant extends AdminBase
             if ($act == 'add' && $unit_balance < $money) {
                 return json(['status'=>0,'msg'=>'分站余额不足。']);
             }
-            if ($act == 'reduce' && $balance < $money) {
+            if ($act == 'reduce' && $balance['balance'] < $money) {
                 return json(['status'=>0,'msg'=>'码商余额不足。'.$balance]);
             }
             $lastBalance = $unit_balance;
