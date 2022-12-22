@@ -179,6 +179,26 @@ class PayOrders extends BaseModel
         }
         return $query;
     }
+    //订单创建时间
+    public function scopeCreateTime($query, $startTime, $endTime)
+    {
+        if ($startTime && $endTime) {
+            $startTime = strtotime($startTime);
+            $endTime = strtotime($endTime);
+            $query->where('create_time', '>=', $startTime)->where('pay_time', '<', $endTime);
+        }
+        return $query;
+    }
+    //订单创建时间
+    public function scopeNotifyTime($query, $startTime, $endTime)
+    {
+        if ($startTime && $endTime) {
+            $startTime = strtotime($startTime);
+            $endTime = strtotime($endTime);
+            $query->where('notify_time', '>=', $startTime)->where('pay_time', '<', $endTime);
+        }
+        return $query;
+    }
     //盘口用户user_id
     public function scopeUser($query, $userId)
     {
@@ -283,6 +303,15 @@ class PayOrders extends BaseModel
         return $this->hasOne('MerchantsAccounts', 'id', 'merchant_account_id')->removeOption('soft_delete');
     }
 
+    /**
+     * @Author Quincy  2019/1/9 上午10:54
+     * @Note    一对一 回调
+     * @return \think\model\relation\HasOne
+     */
+    public function callback()
+    {
+        return $this->hasOne('AppCallbackRecords', 'order_no', 'order_no');
+    }
     /**
      * @Author Quincy  2019/1/9 上午10:50
      * @Note 一对一 订单对应手机设备模型
@@ -618,10 +647,11 @@ class PayOrders extends BaseModel
      * 手动补单     AA支付 <8588***87906@qq.com>
      * 1更改码商和盘口用户余额并写入记录 2修改订单状态 3通知回调
      * @param $order array          订单数据集
+     * @param $source string        回调来源， system 系统回调， merchant 码商回调， admin 平台回调
      * @param $descript string      说明
      * @return array
      */
-    public function suppleOrder($order, $descript = '')
+    public function suppleOrder($order, $source = 'system', $descript = '')
     {
 
         try {
@@ -767,7 +797,6 @@ class PayOrders extends BaseModel
                     $this->rollback(); // 回滚事务
                     exception('码商流水录入失败');
                 }
-
             }
 
             $updateOrder = [
@@ -793,10 +822,12 @@ class PayOrders extends BaseModel
             $assistRes = model('PayOrderAssists')
                 ->where(['order_no' => $order['order_no']])
                 ->update([
-                    'callback_content' => $descript,
+                    'callback_content' => 'success',
+                    'callback_source' => $source,
                     'callback_time' => time(),
                     'repair_type' => 1,
-                    'supple_money' => $order['suppleMoney']
+                    'supple_money' => $order['suppleMoney'],
+                    'feedback' => $descript
                 ]);
             if ($assistRes === false) {
                 $this->rollback(); // 回滚事务

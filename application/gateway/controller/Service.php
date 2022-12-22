@@ -207,9 +207,11 @@ class Service extends GatewayBase
             //记录回调信息
             $update = [
                 'callback_content' => 'success',
+                'callback_resource' => 'system',
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
-                'remark' => json_encode($signData) . '||' . json_encode($resCurl)
+                'remark' => json_encode($signData),
+                'feedback' => json_encode($resCurl)
             ];
 
             model('PayOrderAssists')->where(['order_no' => $order['order_no']])->update($update);
@@ -218,10 +220,12 @@ class Service extends GatewayBase
 
             //回调失败，记录回调返回信息
             $update = [
-                'callback_content' => isset($resCurl['info']) ? json_encode($resCurl['info']) : null,
+                'callback_content' => 'false',
+                'callback_resource' => 'system',
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
-                'remark' => json_encode($signData) . '||' . json_encode($resCurl)
+                'remark' => json_encode($signData),
+                'feedback' => json_encode($resCurl)
             ];
             model('PayOrderAssists')->where(['order_no' => $order['order_no']])->update($update);
         }

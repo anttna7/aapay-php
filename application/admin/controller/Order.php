@@ -89,10 +89,34 @@ class Order extends AdminBase
         $order_no = input('get.order_no', '');
         $out_trade_no = input('get.out_trade_no', '');
         $pay_trade_no = input('get.pay_trade_no', '');
+        $pay_times = input('get.pay_times', '');
+        $pay_start_time = '';
+        $pay_end_time = '';
+        if ($pay_times != '') {
+            $pos = strpos($pay_times, ' - ');
+            $pay_start_time = substr($pay_times, 0, $pos);
+            $pay_end_time = substr($pay_times, $pos + 3);
+        }
+        $create_times = input('get.create_times', '');
+        $create_start_time = '';
+        $create_end_time = '';
+        if ($create_times != '') {
+            $pos = strpos($create_times, ' - ');
+            $create_start_time = substr($create_times, 0, $pos);
+            $create_end_time = substr($create_times, $pos + 3);
+        }
+        $notify_times = input('get.notify_times', '');
+        $notify_start_time = '';
+        $notify_end_time = '';
+        if ($notify_times != '') {
+            $pos = strpos($notify_times, ' - ');
+            $notify_start_time = substr($notify_times, 0, $pos);
+            $notify_end_time = substr($notify_times, $pos + 3);
+        }
         $start_time = input('get.start_time', 0);
         $end_time = input('get.end_time', 0);
 
-        // 获取 unitId
+        // 获取 用户 unitId
         $this->unitId = !empty($unit_id) ? $this->getUnitId($unit_id) : $this->unitId;
 
         $userId = $merchantId ='';
@@ -118,9 +142,16 @@ class Order extends AdminBase
             $orWhere['channel_id'] = $channelId;
         }
 
-        if ($start_time || $end_time) {
-            $map['pay_time'] = ['between time', [$start_time, $end_time]];
+        if ($pay_start_time || $pay_end_time) {
+            $map['pay_time'] = ['between time', [$pay_start_time, $pay_end_time]];
         }
+        if ($create_start_time || $create_end_time) {
+            $map['create_time'] = ['between time', [$create_start_time, $create_end_time]];
+        }
+        if ($notify_start_time || $notify_end_time) {
+            $map['notify_time'] = ['between time', [$notify_start_time, $notify_end_time]];
+        }
+
         $where = [];
         if($pay_trade_no){
             $where['pay_trade_no'] = $pay_trade_no;
@@ -131,14 +162,16 @@ class Order extends AdminBase
         }
 
         $order = PayOrders::with('assists')
-            ->with(['users', 'merchants', 'accounts'])
+            ->with(['users', 'merchants', 'accounts', 'callback', 'mobile'])
             ->User($userId)
             ->Merchant($merchantId)
             ->Channel($channelId)
             ->CallbackStatus($callback_status)
             ->Status($orderStatus)
             ->No($order_no)
-            ->PayTime($start_time, $end_time)
+            ->PayTime($pay_start_time, $pay_end_time)
+            ->CreateTime($create_start_time, $create_end_time)
+            ->NotifyTime($notify_start_time, $notify_end_time)
             ->OutNo($out_trade_no)
             ->UnitId($this->unitId)
             ->where($where)
@@ -174,7 +207,6 @@ class Order extends AdminBase
         }
 
         $cashRecord = model('PayOrders')->getCashRecord($cashRecordArr,$nowTime); // 出入金、抢单
-
 
         return view('order/index' . $this->template, [
             'order'=>$order,
@@ -362,15 +394,15 @@ class Order extends AdminBase
             }
         }
 
-
         $orderMdl = model('PayOrders');
         if(!$orderNo) return json(['status'=>0,'msg'=>'请传入系统订单号']);
 
         $order = model('PayOrders')->where(['order_no'=>$orderNo])->find();
         if(!$order) return json(['status'=>0,'msg'=>'订单不存在']);
-        if($order['callback_status'] == '2') return json(['status'=>0,'该订单已经回调成功，不用补单']);
+        if($order['callback_status'] == '2')
+            return json(['status'=>0,'该订单已经回调成功，不用补单']);
         $order['suppleMoney'] = $suppleMoney;
-        $result = $orderMdl->suppleOrder($order, '平台手工回调(订单:'.$order['order_no'].')');
+        $result = $orderMdl->suppleOrder($order, 'admin', '平台手工回调(订单:'.$order['order_no'].')');
 
         if($result['code'] == 1) {
             addAdminLog('平台补单成功，订单号：' . $order['order_no'], 'action'); // 写日志
