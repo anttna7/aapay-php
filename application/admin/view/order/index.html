@@ -436,16 +436,23 @@
 						平台盈利：<span class="number">{:number_format($vo.platform_gain, 3, '.', ',')}</span>
 					</td>
 					<td nowrap>
-						创建时间： <span class="number" style="white-space: nowrap;">{$vo.create_time}</span><br/>
-						过期时间： <span class="number" style="white-space: nowrap;">{:date('Y-m-d H:i:s', $vo.deadline_time)}</span><br/>
-						支付时间： <span class="number" style="white-space: nowrap;">{$vo.pay_time}</span><br/>
-						通知时间： <span class="number" style="white-space: nowrap;">{$vo.assists.callback_time}</span><br/>
+						创建时间： <span class="number">{$vo.create_time}</span><br/>
+						过期时间： <span class="number {:time() > $vo.deadline_time ? 'gray' : 'green'}">{:date('Y-m-d H:i:s', $vo.deadline_time)}</span><br/>
+						支付时间： <span class="number qdbtn2">{$vo.pay_time}</span><br/>
+						通知时间： <span class="number qdbtn2">{$vo.assists.callback_time}</span><br/>
 						<div class="right">
 							{if condition="$vo.callback_status eq '1'"}
-								<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn opt-order">手动补单</a>
+								<span class="red">未支付</span>
+								<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
 							{/if}
 							{if condition="$vo.callback_status eq '2' and $vo.status eq 4"}
-								<a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn1 notify-order">补发通知</a>
+								<span class="green">已支付</span>
+								{if ($vo.assists.callback_time == '') }
+									<span class="red">未通知</span>
+								{else /}
+									<span class="green">已通知</span>
+								{/if}
+								<a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn3 notify-order">补发通知</a>
 							{/if}
 						</div>
 					</td>
@@ -559,7 +566,12 @@
 	.right {
 		float: right;
 	}
-
+	.left {
+		float: left;
+	}
+	.gray {
+		color: #CCC;
+	}
 	.number {
 		font-family: Verdana, Arial, sans-serif;
 	}

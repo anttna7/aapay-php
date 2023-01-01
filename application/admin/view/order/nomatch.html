@@ -1,6 +1,6 @@
 {extend name="./../application/admin/view/common/default.html" /}
 <!--网站标题-->
-{block name="web_title"}交易管理-无匹配订单{/block}
+{block name="web_title"}交易管理-未匹配订单{/block}
 <!--网站主体-->
 {block name="main"}
 		<div class="contentbox">
@@ -41,10 +41,11 @@
 					</p>
 					<table class="table table01 table-striped f12">
 						<tr>
-							<th>系统订单号/银行卡卡号</th>
+							<th>系统订单号</th>
 							<th>通道名称</th>
 							<th>实付</th>
 							<th>支付时间</th>
+							<th>通知内容</th>
 							<th>备注</th>
 							<th>回调ip</th>
 							<th>回调来源</th>
@@ -56,6 +57,8 @@
 							<td>{$vo.channel_id}</td>
 							<td> <span class="red">{$vo.money}</span></td>
 							<td>{$vo.create_time}</td>
+							<td>短信： {:json_decode($vo.msg_body, true)['msg_body']} <br>
+							卡号： {:json_decode($vo.msg_body, true)['bank_cart']}</td>
 							<td>{$vo.mark}</td>
 							<td>{$vo.callback_ip}</td>
 							<td>{$vo.callback_source}</td>
