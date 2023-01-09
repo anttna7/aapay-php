@@ -11,6 +11,10 @@
     .clearF {
         clear: both;
     }
+    .comment {
+        font-size: .85em;
+        color: red;
+    }
 </style>
 {/block}
 
@@ -93,7 +97,7 @@
                 <!--<input type="button" value="支付宝搜索码辅助通道"   class="btn qdbtn3 search-list">-->
                 <!--<input type="button" value="钉钉群收款副通道"   channel-id="12"  class="btn btn-info subchannel-list">-->
                 <!--<input type="button" value="微聊副通道"   channel-id="18"  class="btn btn-info subchannel-list">-->
-                <input type="button" value="添加账号"  id="add-button"  data-toggle="modal" data-target="#myModal1" class="btn btn-primary">
+                <input type="button" value="添加账号"  id="add-button" data='{"channel_id":51, "type":2, "is_receiving":1, "max_money":"5000.000", "in_amount": 0}'  data-toggle="modal" data-target="#myModal1" class="btn btn-primary edit-click">
                 <!--<a href="<?php echo requestHeaderType().$_SERVER['HTTP_HOST'];?>/test.zip" target="_blank" class="btn qdbtn2">操作文档下载</a>-->
             </p>
             <div class="clearF"></div>
@@ -129,13 +133,14 @@
                     <tr>
                         <th class="tdwidth50">编号</th>
                         <th>通道信息</th>
+                        <th>账号信息</th>
                         <th>余额</th>
                         <th>每日收款限额</th>
                         <th>收款统计</th>
                         <th>轮训类型</th>
                         <th>最后一次关闭原因</th>
                         <th>APP回调ip</th>
-                        <th class="tdwidth25">连接状态</th>
+                        <th class="tdwidth25">连接状态</th>、
                         <th class="th-action">操作</th>
                     </tr>
                     {foreach $merchantsAccountsAllData as $merchantsAccountsVo}
@@ -149,27 +154,30 @@
                             {$merchantsAccountsVo['micro_chat_id']|getMicroChat}</b><br>
                             渠道: {$merchantsAccountsVo['channel_id']|get_channels_name} <br> 
                             识别信息: {$merchantsAccountsVo['receipt_name']} <br>
-                            设备卡号：{$merchantsAccountsVo['card_id']} 
+                            付款备注：{$merchantsAccountsVo['comment']}
+                        </td>
+                        <td>
+                            卡号：{$merchantsAccountsVo['card_id']}<br>
+                            姓名：{$merchantsAccountsVo['bank_user']}
                             {if $merchantsAccountsVo['channel_id'] == 4 || $merchantsAccountsVo['channel_id'] == 51 }
-                                <br>所属银行:{$merchantsAccountsVo['bank_name']}
+                            <br>银行:{$merchantsAccountsVo['bank_name']}
                             {/if}
                         </td>
-
-                        <td>
+                        <td nowrap>
                             余额：{$merchantsAccountsVo['balance']}<br>
                             {$merchantsAccountsVo['update_time']}
                         </td>
 
                         <td>{$merchantsAccountsVo['max_money']}</td>
 
-                        <td>
+                        <td nowrap>
                             今日: {$merchantsAccountsVo['today_total_money']}元/{$merchantsAccountsVo['today_total_count']}笔
                             <br>
                             昨日: {$merchantsAccountsVo['yesterday_total_money']}元/{$merchantsAccountsVo['yesterday_total_count']}笔
                             <br>
                             一周: {$merchantsAccountsVo['all_money']}
                             <br>
-                            成功率（笔）: <span style='color:green'>{$merchantsAccountsVo['success_total_count']}</span> / {$merchantsAccountsVo['all_total_count']} / <span style='color:red'>{$merchantsAccountsVo['all_success_rate']}</span>
+                            成功率（笔）:  <span style='color:green'>{$merchantsAccountsVo['success_total_count']}</span> / {$merchantsAccountsVo['all_total_count']} / <span style='color:red'>{$merchantsAccountsVo['all_success_rate']}</span>
                         </td>
 
                         <td>
@@ -197,7 +205,6 @@
                             {/if}
                         </td>
                         <td >
-                            <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal2" eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" cardid="{$merchantsAccountsVo['card_id']}" max_money="{$merchantsAccountsVo['max_money']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" is_search="{$merchantsAccountsVo['is_alipay_account']}" is_channel_id="{$merchantsAccountsVo['channel_id']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
                             {if $merchantsAccountsVo['nail_type']==1}
                                 {if $merchantsAccountsVo['auto_on']==1}
                                     <a href="javascript:void(0);"  id_auto="{$merchantsAccountsVo['id']}" auto_on="0" class="qdbtn qdbtn3 autoOn-click">禁用通道</a>
@@ -214,9 +221,14 @@
                                 {else /}
                                     <a href="javascript:void(0)" class="qdbtn on x-training-on" account-id="{$merchantsAccountsVo['id']}" training-type="{$merchantsAccountsVo['training_type']}">开启轮训</a>
                                 {/if}
+                                <br>
                                 <a href="javascript:void(0)" class="qdbtn on x-qrcode" channel-id="{$merchantsAccountsVo['channel_id']}" account-id="{$merchantsAccountsVo['id']}" training-type="{$merchantsAccountsVo['training_type']}">管理二维码</a>
                                 <a href="#" class="qdbtn qdbtn2 success-click" data-toggle="modal" data-target="#myModal" successid="{$merchantsAccountsVo['id']}">账号成功率</a>
                             {/if}
+                            <br>
+                            <a href="#" class="qdbtn edit-click" data-toggle="modal" data-target="#myModal1"
+                               data='{:json_encode($merchantsAccountsVo)}'
+                               eid="{$merchantsAccountsVo['id']}" name="{$merchantsAccountsVo['receipt_name']}" nickname="{$merchantsAccountsVo['name']}" cardid="{$merchantsAccountsVo['card_id']}" max_money="{$merchantsAccountsVo['max_money']}" type="{$merchantsAccountsVo['type']}" in_amount="{$merchantsAccountsVo['in_amount']}" is_search="{$merchantsAccountsVo['is_alipay_account']}" is_channel_id="{$merchantsAccountsVo['channel_id']}" rest_time="{$merchantsAccountsVo['rest_time']}">修改</a>
                             <a href="javascript:void(0);"  id_dei="{$merchantsAccountsVo['id']}" class="qdbtn qdbtn1 del-click">删除</a>
                             <!--<a href="javascript:void(0);"  id_ip="{$merchantsAccountsVo['id']}"  class="btn qdbtn on ip-click">回调IP记录</a>-->
                             <a href="javascript:void(0);"  id_sq="{$merchantsAccountsVo['id']}"  class="btn qdbtn on sq-click">授权码</a>
@@ -336,6 +348,12 @@
                 <div class="pl30 pr30">
                     <input type="hidden" id="_token" value="{$Request.token}" />
                     <table width="100%" class="table01">
+                        <tr class="acc_id">
+                            <td width="120" class="t_r blue1"><span style="color: red">* </span>码商编号</td>
+                            <td>
+                                <input type="text" id="acc_id" value="" readonly/>
+                            </td>
+                        </tr>
                         <tr>
                             <td width="120" class="t_r blue1"><span style="color: red">* </span>支付渠道</td>
                             <td>
@@ -372,33 +390,38 @@
                             <td class="blue1 t_r"><span style="color: red">* </span>账号别名(通道的别名)</td>
                             <td>
                                 <input type="text" name="name" id="name" class="form-control form-control01" value="">
+                                <span class="comment">用于方便识别通道的名称</span>
                             </td>
                         </tr>
                         <tr>
                             <td class="blue1 t_r"><span style="color: red">* </span>回调识别</td>
                             <td>
                                 <input type="text" name="receipt_name" id="receipt_name" class="form-control form-control01" value="" placeholder="银行卡号，微信支付宝账号。中行收款人名称。">
+                                <span class="comment">监控回调时识别通道的标识，需与监控配置及短信信息一致。通常是银行卡号、微信支付宝账号。<b>中行无卡号，使用收款人名称； 其他银行请联系平台客服</b></span>
                             </td>
                         </tr>
                         <tr>
                             <td class="blue1 t_r"><span style="color: red">* </span>收款间隔时间</td>
                             <td>
                             <div class="input-group">
-                                <input type="text" class="form-control" name="rest_time" id="rest_time" placeholder="限制通道的轮训时间，如 10 秒轮训一次">
+                                <input type="text" class="form-control" name="rest_time" id="rest_time" placeholder="限制通道的轮训时间，如 10 秒轮训一次" value="30">
                                 <span class="input-group-addon bod" id="basic-addon2">秒</span>
                             </div>
-                            </td>
-                        </tr>
-                        <tr style="display: none" id="bank_name">
-                            <td class="blue1 t_r"><span style="color: red">* </span>银行卡真实姓名</td>
-                            <td>
-                                <input type="text" name="bank_user" id="bank_user" class="form-control form-control01" value="">
+                                <span class="comment">限制通道的轮训时间，如 10 秒轮训一次</span>
                             </td>
                         </tr>
                         <tr style="display: none" id="bank_cardid">
-                            <td class="blue1 t_r"><span style="color: red">* </span>银行卡号（显示给用户）</td>
+                            <td class="blue1 t_r"><span style="color: red">* </span>银行卡号</td>
                             <td>
                                 <input type="text" name="name" id="cardid" class="form-control form-control01" value="">
+                                <span class="comment">请填写完整的收款账号信息，该信息将显示给付款用户，务必填写正确。</span>
+                            </td>
+                        </tr>
+                        <tr style="display: none" id="bank_name">
+                            <td class="blue1 t_r"><span style="color: red">* </span>持卡人姓名</td>
+                            <td>
+                                <input type="text" name="bank_user" id="bank_user" class="form-control form-control01" value="">
+                                <span class="comment">该信息将显示给付款用户，务必填写正确。</span>
                             </td>
                         </tr>
                         <tr style="display: none"  id="variable_transfer_surname">
@@ -455,6 +478,13 @@
                                 <label class="checkbox-inline">
                                     <input type="radio" id="inlineCheckbox2" name="is_search" class="alipay_account" value="1"> 不开启
                                 </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="blue1 t_r">备注信息</td>
+                            <td>
+                                <textarea name="comment" id="comment" class="form-control form-control01"></textarea>
+                                <span class="comment">显示给付款用户的备注信息。</span>
                             </td>
                         </tr>
                         <tr>
@@ -525,8 +555,12 @@
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                 <h4 class="modal-title f16 pl30 " id="myModalLabel">修改账号</h4>
             </div>
+
             <div class="modal-body">
                 <div class="pl30 pr30">
+                    <div class="comment">
+                        请注意修改账号！！！
+                    </div>
                     <table width="100%" class="table01">
                         <tr>
                             <td width="130" class="t_r blue1">账户ID：</td>
@@ -535,9 +569,15 @@
                         </tr>
                         <tr>
                             <td class="blue1 t_r">收款账户：</td>
-                            <td id="edit_name">
+                            <td>
+                                <input type="text" id="edit_name" class="form-control form-control01" value="">
                             </td>
                         </tr>
+<!--                        <tr>-->
+<!--                            <td class="blue1 t_r">收款账户：</td>-->
+<!--                            <td id="edit_name">-->
+<!--                            </td>-->
+<!--                        </tr>-->
                         <tr>
                             <td class="blue1 t_r">收款账户：</td>
                             <td id="edit_card">
@@ -893,6 +933,26 @@
             var micro_chat_id = $("#micro_chat_id option:selected").val();
             var is_search = $("input[name='is_search']:checked").val();
 
+            var data = {
+                id:$('#acc_id').val(),
+                is_alipay_account:is_search,
+                micro_chat_id:micro_chat_id,
+                squeak:squeak,
+                surname:surname,
+                bank_cardNo:bank_cardNo,
+                bank_cardid:bank_cardid,
+                channel_id:channel_id,
+                name:name,
+                receipt_name:receipt_name,
+                passwd:passwd,
+                max_money:max_money,
+                bank_user:bank_user,
+                bank_id:bank_id,
+                nail_type:nail_type,
+                in_amount:in_amount,
+                rest_time:rest_time,
+                comment: $('#comment').val(),
+            };
             // 标记
             var sign = $('#add-submit').attr('sign');
 
@@ -942,29 +1002,53 @@
 
             $('#add-submit').attr('sign','true');
 
-            $.ajax({
-                type : "post",
-                url : "{:url('member/receiving_account/add')}",
-                data:{is_alipay_account:is_search,micro_chat_id:micro_chat_id,squeak:squeak,surname:surname,bank_cardNo:bank_cardNo,bank_cardid:bank_cardid,channel_id:channel_id, name:name, receipt_name:receipt_name, passwd:passwd, max_money:max_money, bank_user:bank_user,bank_id:bank_id,nail_type:nail_type,in_amount:in_amount,rest_time:rest_time},
-                dataType : "json",
-                success : function(res){
-                    $('#add-submit').attr('sign','bool');
-                    console.log(res);
-                    if( res.status == -1 ){
-                        $('#add-tips').html(res.msg);
-                        message(res.msg,2);
+
+            if (data['id'] && data['id'].length > 0) {
+                $.ajax({
+                    type : "post",
+                    url : "{:url('member/receiving_account/edit')}",
+                    data:data,
+                    dataType : "json",
+                    success : function(res){
+                        $('#edit-click').attr('sign','bool');
+                        if( res.status != 1 ){
+                            message(res.msg,2);
+                        } else {
+                            message(res.msg,1);
+                        }
                         timeOut();
-                    }else {
-                        $('#add-tips').hide();
-                        message(res.msg,1);
+                    },
+                    error : function (data) {
+                        message('操作异常！请重新操作',2);
                         timeOut();
                     }
-                },
-                error : function (data) {
-                    message('操作异常！请重新操作',2);
-                    timeOut();
-                }
-            });
+                });
+            }
+            else {
+                $.ajax({
+                    type: "post",
+                    url: "{:url('member/receiving_account/add')}",
+                    data: data,
+                    dataType: "json",
+                    success: function (res) {
+                        $('#add-submit').attr('sign', 'bool');
+                        console.log(res);
+                        if (res.status == -1) {
+                            $('#add-tips').html(res.msg);
+                            message(res.msg, 2);
+                            timeOut();
+                        } else {
+                            $('#add-tips').hide();
+                            message(res.msg, 1);
+                            timeOut();
+                        }
+                    },
+                    error: function (data) {
+                        message('操作异常！请重新操作', 2);
+                        timeOut();
+                    }
+                });
+            }
         });
 
         // 筛选
@@ -1076,45 +1160,86 @@
 
         // 显示修改的信息
         $(".edit-click").click(function(){
-            // id
-            var e_id = $(this).attr('eid');
-            // 账号
-            var e_name = $(this).attr('name');
+            console.log($(this).attr('data'));
+            var data = JSON.parse($(this).attr('data'));
 
-            // 名称
-            var e_nickname = $(this).attr('nickname');
-            var e_card = $(this).attr('card_id');
-            // 限额
-            var e_max_money = $(this).attr('max_money');
-            var e_in_amount = $(this).attr('in_amount');
-            var e_rest_time = $(this).attr('rest_time');
-            var e_is_search = $(this).attr('is_search');
-            var is_channel_id = $(this).attr('is_channel_id');
-
-            if ( e_is_search == 1 ) {
-                $("#inlineCheckbox2222").prop("checked",true);
-            } else {
-                $("#inlineCheckbox22221").prop("checked",true);
+            var acc_id = data['id'];
+            // create new account
+            if (!acc_id || acc_id.length == 0) {
+                $('#myModalLabel2').html("添加账号");
+                $('.acc_id').hide();
             }
-
-            if (  is_channel_id == 4 ){
-                $('.wc').show();
-            } else {
-                $('.wc').hide();
+            else {
+                $('#myModalLabel2').html("修改账号");
             }
-
-            $("#edit_in_amount option[value="+e_in_amount+"]").attr('selected', true);
-
-            $('#edit_id').html(e_id);
-            $('#edit_id').attr('edit_value_id',e_id);
-            $('#edit_name').html(e_name);
-            $('#edit_card').html(e_card);
-            $('#edit_nickname').val(e_nickname);
-            $('#edit_max_money').val(e_max_money);
-            $('#edit_rest_time').val(e_rest_time);
-
+            $('#acc_id').val(data['id']);
+            $('#channel_id').val(data['channel_id']);
+            $('#in_amount').val(data['in_amount']);
+            $('#bank_id').val(data['bank_name'] + "|" + data['bank_desc']);
+            $('#name').val(data['name']);
+            $('#receipt_name').val(data['receipt_name']);
+            $('#rest_time').val(data['rest_time']);
+            $('#cardid').val(data['card_id']);
+            $('#bank_user').val(data['bank_user']);
+            $('#surname').val(data['surname']);
+            $('#cardNo').val(data['account_no']);
+            $('#max_money').val(data['max_money']);
+            $('#comment').val(data['comment']);
 
         });
+        // // use new function which merge edit panel into create panel.
+        // // 显示修改的信息
+        // $(".edit-click").click(function(){
+        //     var data = JSON.parse($(this).attr('data'));
+        //     console.log(data);
+        //
+        //     $('#edit_id').html(data['id']);
+        //     $('#edit_id').attr('edit_value_id',data['id']);
+        //
+        //     $('#edit_name').val(data.);
+        //     $('#edit_card').html(e_card);
+        //     $('#edit_nickname').val(e_nickname);
+        //     $('#edit_max_money').val(e_max_money);
+        //     $('#edit_rest_time').val(e_rest_time);
+        //
+        //     // id
+        //     var e_id = $(this).attr('eid');
+        //     // 账号
+        //     var e_name = $(this).attr('name');
+        //
+        //     // 名称
+        //     var e_nickname = $(this).attr('nickname');
+        //     var e_card = $(this).attr('card_id');
+        //     // 限额
+        //     var e_max_money = $(this).attr('max_money');
+        //     var e_in_amount = $(this).attr('in_amount');
+        //     var e_rest_time = $(this).attr('rest_time');
+        //     var e_is_search = $(this).attr('is_search');
+        //     var is_channel_id = $(this).attr('is_channel_id');
+        //
+        //     if ( e_is_search == 1 ) {
+        //         $("#inlineCheckbox2222").prop("checked",true);
+        //     } else {
+        //         $("#inlineCheckbox22221").prop("checked",true);
+        //     }
+        //
+        //     if (  is_channel_id == 4 ){
+        //         $('.wc').show();
+        //     } else {
+        //         $('.wc').hide();
+        //     }
+        //
+        //     $("#edit_in_amount option[value="+e_in_amount+"]").attr('selected', true);
+        //
+        //
+        //     $('#edit_name').val(e_name);
+        //     $('#edit_card').html(e_card);
+        //     $('#edit_nickname').val(e_nickname);
+        //     $('#edit_max_money').val(e_max_money);
+        //     $('#edit_rest_time').val(e_rest_time);
+        //
+        //
+        // });
 
         // 修改
         $("#edit-click").click(function(){

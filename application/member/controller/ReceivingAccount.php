@@ -93,8 +93,6 @@ class ReceivingAccount extends MemberBase
             ->paginate(50,false, ['query'=>request()->param()]);
 //        p($merchantsAccountsAllData);
 
-
-
         if ( !empty($merchantsAccountsAllData) ){
             foreach ($merchantsAccountsAllData as $k => $v){
 
@@ -751,6 +749,8 @@ class ReceivingAccount extends MemberBase
                 if(isset($data['passwd']) && $data['passwd']){
                     $updateData['passwd'] = $data['passwd'];
                 }
+
+                $updateData['comment'] = $data['comment'];
 
                 $bool = model('MerchantsAccounts')->where($where)->update($updateData);
             }

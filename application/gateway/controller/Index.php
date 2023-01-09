@@ -790,7 +790,6 @@ class Index extends GatewayBase
             return $ret;
         }
 
-
     }
 
     /** 银行卡转银行卡，下单
@@ -807,7 +806,7 @@ class Index extends GatewayBase
         $channelId = 42;
         $orderNo = make_order_no();
 
-        $data['user_id'] = isset($user) ? $user['id'] : 0;
+        $data['user_id'] = isset($user['id']) ? $user['id'] : 0;
         $data['merchant_id'] = 0;
         $data['mtid'] = 0;
         $data['utid'] = isset($user['tid']) ? $user['tid'] : 0;
