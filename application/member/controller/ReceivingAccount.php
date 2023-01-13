@@ -750,8 +750,22 @@ class ReceivingAccount extends MemberBase
                     $updateData['passwd'] = $data['passwd'];
                 }
 
-                $updateData['comment'] = $data['comment'];
+                if ( $data['channel_id'] == "4" || $data['channel_id'] == "51"){
 
+                    if ( empty($data['bank_user']) || empty($data['bank_id']) || empty($data['bank_cardNo']) || empty($data['bank_cardid']) ){
+                        return json(['status' => -1, 'msg' => '参数出错！']);
+                    }
+
+                    $remark = explode('|', $data['bank_id']);
+                    $updateData['bank_name'] = $remark[0];
+                    $updateData['bank_desc'] = $remark[1];
+                    $updateData['bank_user'] = $data['bank_user'];
+                    $updateData['card_id'] = $data['bank_cardid'];
+                    $updateData['account_no'] = $data['bank_cardNo'];
+                }
+
+                $updateData['comment'] = $data['comment'];
+                $updateData['receipt_name'] = $data['receipt_name'];
                 $bool = model('MerchantsAccounts')->where($where)->update($updateData);
             }
 

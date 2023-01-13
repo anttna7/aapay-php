@@ -787,61 +787,65 @@
                 })
         })
 
-        var cccccc = $("#channel_id option:selected").text();
+        function initChannelPanel() {
+            var cccccc = $("#channel_id option:selected").text();
 
-        if( cccccc == '支付宝转银行卡' || cccccc == '复制卡号转卡' ){
-            $("#bank_cardid").show();
-            $("#bank_cardNo").show();
-            $("#bank_type").show();
-            $("#bank_name").show();
-        } else {
-            $("#bank_cardid").hide();
-            $("#bank_cardNo").hide();
-            $("#bank_type").hide();
-            $("#bank_name").hide();
+            if (cccccc == '支付宝转银行卡' || cccccc == '复制卡号转卡') {
+                $("#bank_cardid").show();
+                $("#bank_cardNo").show();
+                $("#bank_type").show();
+                $("#bank_name").show();
+            } else {
+                $("#bank_cardid").hide();
+                $("#bank_cardNo").hide();
+                $("#bank_type").hide();
+                $("#bank_name").hide();
+            }
+
+            if (cccccc == '钉钉红包') {
+                $("#dingding-son-name").show();
+                $("#is_receive_red").show();
+            } else {
+                $("#dingding-son-name").hide();
+                $("#is_receive_red").hide();
+            }
+
+            if (cccccc == '支付宝转银行卡') {
+                $("#search-type").show();
+            } else {
+                $("#search-type").hide();
+            }
+
+            if (cccccc == '支付宝主动收款1') {
+                $("#is_squeak").show();
+            } else {
+                $("#is_squeak").hide();
+            }
+
+            if (cccccc == '支付宝个人转账(金额浮动)' || cccccc == '极简支付' || cccccc == '微信手机转账') {
+                $("#variable_transfer_surname").show();
+            } else {
+                $("#variable_transfer_surname").hide();
+            }
+
+            if (cccccc == '支付宝吱口令') {
+                $("#is_squeak").show();
+                $("#variable_transfer_surname").show();
+            } else {
+                $("#is_squeak").hide();
+                $("#variable_transfer_surname").hide();
+            }
+
+            if (cccccc == '微聊红包') {
+                $(".sign-table").show();
+                $("#wc").hide();
+            } else {
+                $("#wc").show();
+                $(".sign-table").hide();
+            }
         }
 
-        if( cccccc == '钉钉红包' ){
-            $("#dingding-son-name").show();
-            $("#is_receive_red").show();
-        } else {
-            $("#dingding-son-name").hide();
-            $("#is_receive_red").hide();
-        }
-
-        if(  cccccc == '支付宝转银行卡' ){
-            $("#search-type").show();
-        } else {
-            $("#search-type").hide();
-        }
-
-        if( cccccc == '支付宝主动收款1' ){
-            $("#is_squeak").show();
-        } else {
-            $("#is_squeak").hide();
-        }
-
-        if( cccccc == '支付宝个人转账(金额浮动)' || cccccc == '极简支付' || cccccc == '微信手机转账'  ){
-            $("#variable_transfer_surname").show();
-        } else {
-            $("#variable_transfer_surname").hide();
-        }
-
-        if( cccccc == '支付宝吱口令' ){
-            $("#is_squeak").show();
-            $("#variable_transfer_surname").show();
-        } else {
-            $("#is_squeak").hide();
-            $("#variable_transfer_surname").hide();
-        }
-
-        if( cccccc == '微聊红包' ){
-            $(".sign-table").show();
-            $("#wc").hide();
-        } else {
-            $("#wc").show();
-            $(".sign-table").hide();
-        }
+        initChannelPanel();
 
         $("#channel_id").change(function(){
             var channel_html = $("#channel_id option:selected").text();
@@ -1185,7 +1189,7 @@
             $('#cardNo').val(data['account_no']);
             $('#max_money').val(data['max_money']);
             $('#comment').val(data['comment']);
-
+            $('#channel_id').change();
         });
         // // use new function which merge edit panel into create panel.
         // // 显示修改的信息
