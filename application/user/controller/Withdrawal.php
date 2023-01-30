@@ -14,6 +14,8 @@ use lib\Csv;
 use lib\GoogleAuth;
 use app\common\service\Account;
 
+use GuzzleHttp\Client;;
+
 class Withdrawal extends UserBase
 {
 
@@ -249,6 +251,110 @@ class Withdrawal extends UserBase
             return json(['code' => '0', 'msg' => $res]);
         }
         trace(session('users')['name'] . '商户申请提现：' . $money . $userBankId . $bankType, 'withdrawalOrder');
+        return json(['code' => '1', 'msg' => '申请提现成功']);
+    }
+
+    /**
+     * @author xi 2019/1/8 15:37 AA支付 <858**887906@qq.com>
+     * @Note 提现申请，生成提现订单
+     */
+    public function usdtWithdrawalOrder()
+    {
+        $userId = session('users')['id'];
+        $unit_id = session('users')['unit_id'];
+        //接收提现金额
+        $walletKey = input('walletKey');
+        $withdrawalList = input('withdrawalList');
+        $googleCode = input('get.googleCode');
+        $is_use_google = input('get.is_use_google');
+
+//        $ip = getIp();
+//        //获取绑定的ip
+//        $thisIp = model('UserWithdrawalIp')->where(['user_id' => session('users')['id'], 'status' => 1])->value('ip');
+//        if (!$thisIp || $ip != $thisIp) {
+//            return json(['code' => '0', 'msg' => '绑定的ip不一样，请重新提交申请ip']);
+//        }
+
+        // 检测是否需要验证谷歌令牌
+        if ($is_use_google == 1 && !(new GoogleAuth)->verifyCode(model('Users')->where('id', session('users.id'))->value('google_token'), $googleCode)) {
+            return json(['code' => '0', 'msg' => '谷歌令牌错误']);
+        }
+
+        $uri = 'https://api.trongrid.io';// mainnet
+        $api = new \Tron\Api(new Client(['base_uri' => $uri]));
+        $trxWallet = new \Tron\TRX($api);
+        $config = [
+            'contract_address' => 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',// USDT TRC20
+            'decimals' => 6,
+        ];
+        $trc20Wallet = new \Tron\TRC20($api, $config);
+
+        // 检查钱包状态，通过钱包私钥获得钱包地址
+        $walletAddress = $trxWallet->privateKeyToAddress($walletKey);
+        $walletBalance = $trc20Wallet->balance($walletAddress);
+//        $walletAccount = $trc20Wallet->tron->balances()getAccount($walletAddress->address);
+//        return json(['code' => '1', 'msg' => $walletBalance]);
+
+        $withdrawalDic = [];
+        $totalAmount = 0;
+        $withdrawalArray = explode("|", $withdrawalList);
+        foreach ($withdrawalArray as $item) {
+            $itemArray = explode(' ', $item);
+            $address = $itemArray[0];
+            $amount = $itemArray[1];
+            $withdrawalDic[$address] = $amount;
+            $totalAmount += $amount;
+        }
+        if ($walletBalance < $totalAmount) {
+            return json(['code' => '1', 'msg' => '余额不足以支付全部订单：' .$walletBalance . ' < ' . $totalAmount]);
+        }
+        foreach ($withdrawalDic as $key => $val) {
+
+            $to = new \Tron\Address(
+                $key,
+                '',
+                $trxWallet->tron->address2HexString($key)
+            );
+            $transferData = $trc20Wallet->transfer($walletAddress, $to, $val);
+
+            //组装提现参数
+            $insertData = [
+                'user_id' => $userId,
+                'is_api' => 2,
+                'old_amount' => $walletBalance,
+                'amount' => $val,
+                'new_amount' => floatval($walletBalance) - floatval($val),
+                'status' => 5,
+                'apply_time' => time(),
+                'create_time' => time(),
+                'deal_time' => time(),
+                'user_bank_id' => 0,
+                'remark' => json_encode($transferData),
+                'callback_url' => $key,
+                'order_no' => make_order_no(),
+                'account_info' => $walletAddress,
+                'out_trade_no' => '',
+                'unit_id' => $unit_id,
+            ];
+
+            $orderId = model('userWithdrawal')->insertGetId($insertData);
+            $walletBalance -= $val;
+        }
+//
+////        ----------------------------
+//        //校检提现金额
+//        $res = model('UsersBalance')->isWithdrawal($money);
+//        if (!$res) {
+//            return json(['code' => '0', 'msg' => model('UsersBalance')->getError()]);
+//        }
+//
+//        //修改用户账户信息,并生成订单
+//        $res = model('UsersBalance')->withdrawalBalance($money, $userBankId, $bankType, $is_split);
+//
+//        if ($res !== true) {
+//            return json(['code' => '0', 'msg' => $res]);
+//        }
+//        trace(session('users')['name'] . '商户申请提现：' . $money . $userBankId . $bankType, 'withdrawalOrder');
         return json(['code' => '1', 'msg' => '申请提现成功']);
     }
 

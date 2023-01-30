@@ -65,6 +65,7 @@
 					<a href="javascript:void(0)" class="btn btn-danger withdrawal-export" data-toggle="modal" data-target="#myModal2"><i class="glyphicon glyphicon-download-alt"></i>
 						导出列表
 					</a>
+					<a href="javascript:void(0);" class="btn btn-danger ml10" data-toggle="modal" data-target="#USDT-withdrawal">USDT 批量代付</a>
 				</span>
 			</p>
 
@@ -84,16 +85,20 @@
 				{volist name="withdrawalList" id="list"}
 				<tr>
 					<td>{$list.order_no}</td>
-					<td>{$list.amount|round=2}</td>
+					<td>{$list.amount|round=2} {if $list['is_api']==2} USDT {/if}</td>
 					<td>{$list.fees|round=2}</td>
 					<td>{$list.muser.name}</td>
 					{if $list['is_api']==1}
 					<td>{:json_decode($list['account_info'],true)['name']}</td>
+					{elseif $list['is_api']==2}
+					<td>{$list['callback_url']}</td>
 					{else /}
 					<td>{$list.user_bank.account_name}</td>
 					{/if}
 					{if $list['is_api']==1}
 					<td>{if json_decode($list['account_info'],true)['withdrawal_type']==2}银行卡{else /}支付宝{/if}</td>
+					{elseif $list['is_api']==2}
+					<td>USDT-TRC20 提现</td>
 					{else /}
 					<td>{$list.user_bank.bank_type_str}</td>
 					{/if}
@@ -204,7 +209,7 @@
 		<div class="modal-content">
 			<div class="modal-header modal-header1">
 				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-				<h4 class="modal-title f16" >余额提现</h4>
+				<h4 class="modal-title f16" >USDT 批量代付</h4>
 			</div>
 			<div class="modal-body">
 				<div class="pl30 pr30">
@@ -277,6 +282,56 @@
 	</div>
 </div>
 <!--提现弹窗--------------e-->
+<!--USDT提现弹窗--------------s-->
+<div class="modal fade" id="USDT-withdrawal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header modal-header1">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				<h4 class="modal-title f16" >余额提现</h4>
+			</div>
+			<div class="modal-body">
+				<div>
+					<table width="100%" class="table01">
+						<tr>
+							<td class="v_t blue1 t_r">
+								<div class="pt5 ">出款私钥<br>（USDT-TRC20）</div>
+							</td>
+							<td><div class="f12 pt5 yellow x-txt-return">请输入出款钱包私钥， <font color="red">需要确保主款私钥中有足够的USDT和TRX，以支持完成代付</font></div>
+								<input type="text" id="usdt-key" name="usdt-key" class="form-control form-control01" placeholder="请输入出款钱包私钥">
+							</td>
+						</tr>
+						<tr>
+							<td class="v_t blue1 t_r">
+								<div class="pt5 ">收款钱包地址及金额</div>
+							</td>
+							<td><div class="f12 pt5 yellow x-txt-return">每行一条记录（地址 金额），钱包地址与金额之间使用空格分割 <font color="red">支付金额为USDT金额</font></div>
+								<textarea id="usdt-withdrawal-list" name="usdt-withdrawal-list" class="form-control form-control01" style="height: 10em" placeholder="请输入出款钱包地址"></textarea>
+
+							</td>
+						</tr>
+						{if condition="$users.is_use_google eq 1"}
+						<tr>
+							<td class="v_t blue1 t_r">
+								<div class="pt5 ">谷歌令牌</div>
+							</td>
+							<td><input type="text" id="usdt-googleCode" name="googleCode" class="form-control form-control01" placeholder="请输入谷歌令牌">
+							</td>
+						</tr>
+						{/if}
+					</table>
+				</div>
+			</div>
+			<div class="modal-footer modal-footer1 clearfix">
+				<button type="button" class="btn btn-default fl pl20 pr20" data-dismiss="modal">取消</button>
+				<span class="fr">
+					<button type="button" id="usdt-withdrawal-yes" class="btn btn-primary pl20 pr20">确认批量代付</button>
+				</span>
+			</div>
+		</div>
+	</div>
+</div>
+<!--USDT提现弹窗--------------e-->
 {/block}
 {block name="js"}
 <script>
@@ -476,6 +531,35 @@
 			});
 		});
 
+		$('#usdt-withdrawal-yes').click(function(){
+			if (!confirm('确定需要提交？'))  {
+				return;
+			}
+			console.log('-------------------')
+			var		walletKey = $('#usdt-key').val(),
+					withdrawalList = $('#usdt-withdrawal-list').val().replaceAll("\n", "|"),
+					googleCode = $('#usdt-googleCode').val(),
+					is_use_google = "{$users.is_use_google}",
+					apiurl = "{:url('user/Withdrawal/usdtWithdrawalOrder')}";
+			console.log('-------------------', apiurl)
+			$.ajax({
+				type: "POST",
+				url: apiurl,
+				data: {walletKey:walletKey,withdrawalList:withdrawalList, is_use_google:is_use_google, googleCode:googleCode},
+				dataType: "json",
+				success: function(res){
+					if (res.code == 0) {
+						message(res.msg, 2);
+						return false;
+					}
+					$('#users-withdrawal').modal('hide');
+					message(res.msg);
+				},
+				error:function(data){
+					console.log('系统异常');
+				}
+			});
+		});
 	});
 
     /**
