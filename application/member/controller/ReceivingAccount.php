@@ -697,6 +697,8 @@ class ReceivingAccount extends MemberBase
 
             if ( $accountData['channel_id'] == 18 ){
                 $data['in_amount'] = 1;
+                $data['min_amount'] = 0.010;
+                $data['max_amount'] = 200.000;
             } else {
                 $data['micro_chat_id'] = 0;
             }
@@ -734,12 +736,14 @@ class ReceivingAccount extends MemberBase
                     'name'=>$data['name'],
                     'max_money'=>$data['max_money'],
                     'in_amount'=>$data['in_amount'],
+                    'min_amount' => $data['min_amount'],
+                    'max_amount' => $data['max_amount'],
                     'rest_time'=>$data['rest_time'],
                     'micro_chat_id'=>$data['micro_chat_id'],
                 ];
-                if(isset($data['in_amount']) && $data['in_amount']){
-                    $updateData['in_amount'] = $data['in_amount'];
-                }
+//                if(isset($data['in_amount']) && $data['in_amount']){
+//                    $updateData['in_amount'] = $data['in_amount'];
+//                }
                 if(isset($data['bank_rate']) && $data['bank_rate']){
                     $updateData['bank_rate'] = $data['bank_rate'];
                 }

@@ -1523,13 +1523,20 @@ class Rule extends Model
         $in_amount = $this->redis->hGet('hash_account_in_amount_pool',$accountId);
         $in_amount = $in_amount ? $in_amount : 0;
 
-
         //获取失败-系统设置金额区间开关
         $setting = getVariable('setting',$unitId);
         $isAmount = isset($setting['isAmount']) ? $setting['isAmount'] : 0;
         if( $isAmount == 0 ){
             return true;
         }
+
+        $maountArray = model("MerchantsAccounts")->field('min_amount, max_amount')->where(['id' => $accountId])->find();
+        if (!$maountArray) {
+            return false;
+        }
+
+        $res = $maountArray['min_amount'] < $amount && ($maountArray['min_amount'] == 0 || $maountArray['max_amount'] > $amount);
+        return $res;
 
         if($in_amount==0){
             return true;

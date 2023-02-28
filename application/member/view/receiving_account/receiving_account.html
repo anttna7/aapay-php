@@ -376,6 +376,20 @@
                                 </select>
                             </td>
                         </tr>
+                        <tr>
+                            <td width="120" class="t_r blue1"><span style="color: red">* </span>单笔最小金额</td>
+                            <td>
+                                <input type="text" name="min_amount" id="min_amount" class="form-control form-control01" value="">
+                                <span class="comment">0 为不限制</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="120" class="t_r blue1"><span style="color: red">* </span>单笔最大金额</td>
+                            <td>
+                                <input type="text" name="max_amount" id="max_amount" class="form-control form-control01" value="">
+                                <span class="comment">0 为不限制</span>
+                            </td>
+                        </tr>
                         <tr style="display: none" id="bank_type">
                             <td width="120" class="t_r blue1"><span style="color: red">*[务必选择正确]</span>开户行</td>
                             <td>
@@ -928,6 +942,8 @@
             var bank_cardid = $("#cardid").val();
             var bank_cardNo= $("#cardNo").val();
             var bank_user = $("#bank_user").val();
+            var min_amount = $("#min_amount").val();
+            var max_amount = $("#max_amount").val();
             var bank_id = $("#bank_id option:selected").val();
             var in_amount = $("#in_amount option:selected").val();
             var rest_time = $("#rest_time").val();
@@ -948,6 +964,8 @@
                 channel_id:channel_id,
                 name:name,
                 receipt_name:receipt_name,
+                min_amount:min_amount,
+                max_amount:max_amount,
                 passwd:passwd,
                 max_money:max_money,
                 bank_user:bank_user,
@@ -1179,9 +1197,12 @@
             $('#acc_id').val(data['id']);
             $('#channel_id').val(data['channel_id']);
             $('#in_amount').val(data['in_amount']);
+
             $('#bank_id').val(data['bank_name'] + "|" + data['bank_desc']);
             $('#name').val(data['name']);
             $('#receipt_name').val(data['receipt_name']);
+            $('#min_amount').val(data['min_amount']);
+            $('#max_amount').val(data['max_amount']);
             $('#rest_time').val(data['rest_time']);
             $('#cardid').val(data['card_id']);
             $('#bank_user').val(data['bank_user']);
@@ -1191,59 +1212,6 @@
             $('#comment').val(data['comment']);
             $('#channel_id').change();
         });
-        // // use new function which merge edit panel into create panel.
-        // // 显示修改的信息
-        // $(".edit-click").click(function(){
-        //     var data = JSON.parse($(this).attr('data'));
-        //     console.log(data);
-        //
-        //     $('#edit_id').html(data['id']);
-        //     $('#edit_id').attr('edit_value_id',data['id']);
-        //
-        //     $('#edit_name').val(data.);
-        //     $('#edit_card').html(e_card);
-        //     $('#edit_nickname').val(e_nickname);
-        //     $('#edit_max_money').val(e_max_money);
-        //     $('#edit_rest_time').val(e_rest_time);
-        //
-        //     // id
-        //     var e_id = $(this).attr('eid');
-        //     // 账号
-        //     var e_name = $(this).attr('name');
-        //
-        //     // 名称
-        //     var e_nickname = $(this).attr('nickname');
-        //     var e_card = $(this).attr('card_id');
-        //     // 限额
-        //     var e_max_money = $(this).attr('max_money');
-        //     var e_in_amount = $(this).attr('in_amount');
-        //     var e_rest_time = $(this).attr('rest_time');
-        //     var e_is_search = $(this).attr('is_search');
-        //     var is_channel_id = $(this).attr('is_channel_id');
-        //
-        //     if ( e_is_search == 1 ) {
-        //         $("#inlineCheckbox2222").prop("checked",true);
-        //     } else {
-        //         $("#inlineCheckbox22221").prop("checked",true);
-        //     }
-        //
-        //     if (  is_channel_id == 4 ){
-        //         $('.wc').show();
-        //     } else {
-        //         $('.wc').hide();
-        //     }
-        //
-        //     $("#edit_in_amount option[value="+e_in_amount+"]").attr('selected', true);
-        //
-        //
-        //     $('#edit_name').val(e_name);
-        //     $('#edit_card').html(e_card);
-        //     $('#edit_nickname').val(e_nickname);
-        //     $('#edit_max_money').val(e_max_money);
-        //     $('#edit_rest_time').val(e_rest_time);
-        //
-        //
-        // });
 
         // 修改
         $("#edit-click").click(function(){
@@ -1259,7 +1227,8 @@
             var sign = $('#edit-click').attr('sign');
 
             var in_amount = $("#edit_in_amount option:selected").val();
-
+            var min_amount = $('#min_amount').val();
+            var max_amount = $('#max_amount').val();
             var is_search_edit = $("input[name='is_search_edit']:checked").val();
 
             var rest_time = $('#edit_rest_time').val();
@@ -1295,7 +1264,17 @@
             $.ajax({
                 type : "post",
                 url : "{:url('member/receiving_account/edit')}",
-                data:{id:id, name:name,  passwd:passwd, max_money:max_money,in_amount:in_amount,rest_time:rest_time,is_alipay_account:is_search_edit},
+                data:{
+                    id:id,
+                    name:name,
+                    passwd:passwd,
+                    max_money:max_money,
+                    in_amount:in_amount,
+                    min_amount: min_amount,
+                    max_amount: max_amount,
+                    rest_time:rest_time,
+                    is_alipay_account:
+                    is_search_edit},
                 dataType : "json",
                 success : function(res){
                     $('#edit-click').attr('sign','bool');
@@ -1612,16 +1591,6 @@
                 area: ['893px', '600px'],
                 content: url
             });
-            //iframe窗
-            // layer.open({
-            //     type: 2,
-            //     title: '单通道测试',
-            //     shadeClose: true,
-            //     shade: false,
-            //     maxmin: true, //开启最大化最小化按钮
-            //     area: ['893px', '600px'],
-            //     content: "{:url('member/receivingAccount/receive')}?url="+url+"&key="+key
-            // });
         }
     });
 </script>
