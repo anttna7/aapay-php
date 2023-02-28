@@ -366,24 +366,24 @@
                                 </select>
                             </td>
                         </tr>
-                        <tr id="ws">
-                            <td width="120" class="t_r blue1"><span style="color: red">* </span>允许请求金额区间</td>
-                            <td>
-                                <select name="in_amount" id="in_amount" class="form-control form-control01">
-                                    {foreach $amountSection as $ak=>$voAmout}
-                                    <option value="{$ak}">{$voAmout}</option>
-                                    {/foreach}
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
+<!--                        <tr id="ws">-->
+<!--                            <td width="120" class="t_r blue1"><span style="color: red">* </span>允许请求金额区间</td>-->
+<!--                            <td>-->
+<!--                                <select name="in_amount" id="in_amount" class="form-control form-control01">-->
+<!--                                    {foreach $amountSection as $ak=>$voAmout}-->
+<!--                                    <option value="{$ak}">{$voAmout}</option>-->
+<!--                                    {/foreach}-->
+<!--                                </select>-->
+<!--                            </td>-->
+<!--                        </tr>-->
+                        <tr class="order_amount">
                             <td width="120" class="t_r blue1"><span style="color: red">* </span>单笔最小金额</td>
                             <td>
                                 <input type="text" name="min_amount" id="min_amount" class="form-control form-control01" value="">
                                 <span class="comment">0 为不限制</span>
                             </td>
                         </tr>
-                        <tr>
+                        <tr class="order_amount">
                             <td width="120" class="t_r blue1"><span style="color: red">* </span>单笔最大金额</td>
                             <td>
                                 <input type="text" name="max_amount" id="max_amount" class="form-control form-control01" value="">
@@ -616,14 +616,26 @@
                                 <input type="text" id="edit_max_money" class="form-control form-control01" value="">
                             </td>
                         </tr>
-                        <tr id="edit_ws">
-                            <td  class="t_r blue1">允许请求金额区间</td>
+<!--                        <tr id="edit_ws">-->
+<!--                            <td  class="t_r blue1">允许请求金额区间</td>-->
+<!--                            <td>-->
+<!--                                <select id="edit_in_amount" class="form-control form-control01">-->
+<!--                                    {foreach $amountSection as $ak=>$voAmout}-->
+<!--                                    <option value="{$ak}">{$voAmout}</option>-->
+<!--                                    {/foreach}-->
+<!--                                </select>-->
+<!--                            </td>-->
+<!--                        </tr>-->
+                        <tr class="edit_amount">
+                            <td class="blue1 t_r">单笔最小限额</td>
                             <td>
-                                <select id="edit_in_amount" class="form-control form-control01">
-                                    {foreach $amountSection as $ak=>$voAmout}
-                                    <option value="{$ak}">{$voAmout}</option>
-                                    {/foreach}
-                                </select>
+                                <input type="text" id="edit_min_amount" class="form-control form-control01" value="">
+                            </td>
+                        </tr>
+                        <tr class="edit_amount">
+                            <td class="blue1 t_r">单笔最大限额</td>
+                            <td>
+                                <input type="text" id="edit_max_amount" class="form-control form-control01" value="">
                             </td>
                         </tr>
                         <tr>
@@ -671,11 +683,15 @@
     $(function(){
         //金额区间开关
         if('{$isAmount}' == '1'){
-            $('#ws').show();
-            $('#edit_ws').show();
+            // $('#ws').show();
+            $('.order_amount').show();
+            // $('#edit_ws').show();
+            $('.edit_amount').show();
         }else{
-            $('#ws').hide();
-            $('#edit_ws').hide();
+            // $('#ws').hide();
+            $('.order_amount').hide();
+            // $('#edit_ws').hide();
+            $('.edit_amount').hide();
         }
 
         //搜索码通道列表
@@ -945,7 +961,7 @@
             var min_amount = $("#min_amount").val();
             var max_amount = $("#max_amount").val();
             var bank_id = $("#bank_id option:selected").val();
-            var in_amount = $("#in_amount option:selected").val();
+            var in_amount = 0;//$("#in_amount option:selected").val();
             var rest_time = $("#rest_time").val();
             var nail_type = 1;
             var surname = $("#surname").val();
@@ -1196,8 +1212,7 @@
             }
             $('#acc_id').val(data['id']);
             $('#channel_id').val(data['channel_id']);
-            $('#in_amount').val(data['in_amount']);
-
+            // $('#in_amount').val(data['in_amount']);
             $('#bank_id').val(data['bank_name'] + "|" + data['bank_desc']);
             $('#name').val(data['name']);
             $('#receipt_name').val(data['receipt_name']);
@@ -1226,7 +1241,7 @@
             // 标记
             var sign = $('#edit-click').attr('sign');
 
-            var in_amount = $("#edit_in_amount option:selected").val();
+            var in_amount = 0;//$("#edit_in_amount option:selected").val();
             var min_amount = $('#min_amount').val();
             var max_amount = $('#max_amount').val();
             var is_search_edit = $("input[name='is_search_edit']:checked").val();

@@ -18,7 +18,7 @@ class Banks extends BaseModel
      */
     public function bankList(){
         return $this->where(['switch'=>1])
-            -> order('name')
+            -> orderRaw('convert(name using gbk)')
             -> select();
     }
 
