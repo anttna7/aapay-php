@@ -1535,7 +1535,8 @@ class Rule extends Model
             return false;
         }
 
-        $res = $maountArray['min_amount'] < $amount && ($maountArray['min_amount'] == 0 || $maountArray['max_amount'] > $amount);
+        $res = $maountArray['min_amount'] < $amount && ($maountArray['max_amount'] == 0 || $maountArray['max_amount'] > $amount);
+        log::write("in_amount : ". $amount . ", " . $maountArray['min_amount'] . ", " . $maountArray['max_amount'], "debug");
         return $res;
 
         if($in_amount==0){
