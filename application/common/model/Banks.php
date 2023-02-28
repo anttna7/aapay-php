@@ -17,10 +17,10 @@ class Banks extends BaseModel
      * @return list
      */
     public function bankList(){
-        return $this->where(['switch'=>1])->select();
+        return $this->where(['switch'=>1])
+            -> order('name')
+            -> select();
     }
-
-
 
 }
 ?>
