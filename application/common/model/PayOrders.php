@@ -682,9 +682,9 @@ class PayOrders extends BaseModel
                 $memberBalance = $memberBalanceMdl->where(['merchant_id' => $order['merchant_id']])->find();
 
                 // 验证码商余额
-                if ($memberBalance['balance'] < abs($order['merchant_gain'])) {
-                    exception('码商余额不足');
-                }
+//                if ($memberBalance['balance'] < abs($order['merchant_gain'])) {
+//                    exception('码商余额不足');
+//                }
 
                 //1. 给用户加钱
                 $userFees = $order['fees'];

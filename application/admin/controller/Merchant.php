@@ -182,12 +182,12 @@ class Merchant extends AdminBase
         if ($unit_id) {
             $unit_balance_res =  model('MerchantsBalance')->where(['merchant_id'=>$unit_id_val])->find();
             $unit_balance = $unit_balance_res['balance'];
-            if ($act == 'add' && $unit_balance < $money) {
-                return json(['status'=>0,'msg'=>'分站余额不足。']);
-            }
-            if ($act == 'reduce' && $balance['balance'] < $money) {
-                return json(['status'=>0,'msg'=>'码商余额不足。'.$balance]);
-            }
+//            if ($act == 'add' && $unit_balance < $money) {
+//                return json(['status'=>0,'msg'=>'分站余额不足。']);
+//            }
+//            if ($act == 'reduce' && $balance['balance'] < $money) {
+//                return json(['status'=>0,'msg'=>'码商余额不足。'.$balance]);
+//            }
             $lastBalance = $unit_balance;
             if ($act == 'add') {
                 $lastBalance = $lastBalance - $money;
