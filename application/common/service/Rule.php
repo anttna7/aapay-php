@@ -766,15 +766,13 @@ class Rule extends Model
 
         $account = $accountChannelArr[0];
 
-        //对比码商余额，找不到余额 or 余额不足则 回调方法
-        $tmoney = $this->redis->hGet('u'.$unitId.'_'.'hash_merchant_balance_pool',$accountChannelArr[1]);
-        //p($tmoney);
-
-        if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
-            //继续回调获取
-            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool);
-            return $account;
-        }
+//        //对比码商余额，找不到余额 or 余额不足则 回调方法
+//        $tmoney = $this->redis->hGet('u'.$unitId.'_'.'hash_merchant_balance_pool',$accountChannelArr[1]);
+//        if(($tmoney == 'nil') || $tmoney<=0 || (floatval($tmoney) < floatval($amount))){
+//            //继续回调获取
+//            $account = $this->getAccountIdCommon($unitId,$amount,$type,$count+1,$xpool);
+//            return $account;
+//        }
 
         //判断最大最小金额
         //对比码商余额，找不到余额 or 余额不足则 回调方法
