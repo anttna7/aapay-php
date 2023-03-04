@@ -92,9 +92,18 @@
 			</span>
 		</div>
 	</div>
-	<div class="card bank-card" style="text-align: center;">
-		<button class="switch switch-usdt">{$bankData.comment}</button>
+	{if $bankData.comment}
+	<div className="card bank-card">
+		<b>特别提醒：</b><br>
+		{$bankData.comment}
 	</div>
+	{/if}
+	{if $bankData.need_name == 1}
+	<div class="card bank-card">
+		请使用的实名银行卡完成支付： <span id="payer" style="color:red">{$order.payer}</span>
+		<button class="copy_button" onclick="showPrompt()">修改实名信息</button>
+	</div>
+	{/if}
 	{if isset($order.usdt_money) && $order.usdt_money > 0}
 	<div class="card bank-card" style="text-align: center;">
 		<button class="switch switch-usdt">切换至 <b>USDT-TRC20</b> 更安全、快捷</button>
@@ -437,14 +446,36 @@
 </script>
 
 <script>
-	layer.open({
+	function showPrompt() {
+		layer.open({
 		{if strstr($bankData.bank_name, '网商银行') }
 		content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><span style="color:red;font-size: 22px;font-weight: bold;">使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</span></span>'
 		{else /}
-        content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font></span>'
+		content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font>{if $bankData.need_name == 1}<br><span style="color:red;font-size: 16px;font-weight:900">请输入支付卡的持卡人名称：<input id="card_holder" value="{$order.payer}"></span>{/if}</span>'
 		{/if}
-		,btn: '我知道了'
-	});
+			, btn:'我知道了'
+			, closeBtn:0
+			, yes: function (index, layero) {
+		{if $bankData.need_name == 1 }
+		$.post("updateName.do?order_no={$order.order_no}&name=" + $('#card_holder').val(), function (result) {
+			if (result.code == 100) {
+				$('#payer').text($('#card_holder').val());
+				layer.close(index);
+			}
+		});
+		console.log($('#card_holder').val());
+		return false;
+		{else /}
+			layer.close(index);
+			return true;
+			{/if}
+			}
+		});
+		{if $bankData.need_name == 1 }
+		$('#card_holder').val($('#payer').text);
+		{/if}
+	};
+	showPrompt();
 </script>
 
 <script src="_PUBLICSTATIC_/js/jquery.qrcode.min.js"></script>

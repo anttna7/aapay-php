@@ -357,6 +357,9 @@
 				{/if}
 			}
 		});
+		{if $bankData.need_name == 1 }
+			$('#card_holder').val($('#payer').text);
+		{/if}
 	};
 	showPrompt();
 	//生成二维码
