@@ -547,6 +547,13 @@ class Order extends Model
 
     }
 
+    public function updateName($order_no, $name)
+    {
+        if (empty($order_no)) return false;
+
+        return model('PayOrders')->where(['order_no' => $order_no])->update(['name' => $name]);
+    }
+
     /**
      * 更新socket发送状态
      * @author Liang <858887906@qq.com>

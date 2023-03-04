@@ -635,8 +635,7 @@ class Index extends GatewayBase
             return $ret;
         }
 
-
-        $account = (new Account())->getPoolAccount($user['unit_id'],$algorithm,$user,$data['amount'],'',$data['pay_type'],2);
+        $account = (new Account())->getPoolAccount($user['unit_id'],$algorithm,$user,$data['amount'],'0',$data['pay_type'],2);
 
         Log::write("获取Account--payOrderV_1_1---- ".json_encode($account).",algorithm:".$algorithm.',user:'.json_encode($user).',data:'.json_encode($data), 'debug');
 

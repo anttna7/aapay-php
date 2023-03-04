@@ -160,8 +160,9 @@
                             卡号：{$merchantsAccountsVo['card_id']}<br>
                             姓名：{$merchantsAccountsVo['bank_user']}
                             {if $merchantsAccountsVo['channel_id'] == 4 || $merchantsAccountsVo['channel_id'] == 51 }
-                            <br>银行:{$merchantsAccountsVo['bank_name']}
+                            <br>银行: {$merchantsAccountsVo['bank_name']}
                             {/if}
+                            <br>实名支付: {$merchantsAccountsVo['need_name'] ? '开启' : '关闭'}
                         </td>
                         <td nowrap>
                             余额：{$merchantsAccountsVo['balance']}<br>
@@ -481,6 +482,18 @@
                                     {/foreach}
                                     {/if}
                                 </select>
+                            </td>
+                        </tr>
+                        <tr class="display-bank-card-number" style="display: none">
+                            <td class="blue1 t_r">实名支付</td>
+                            <td>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="need_name_1" name="need_name" class="alipay_account" value="1"> 开启
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="need_name_0" name="need_name" class="alipay_account" checked value="0"> 关闭
+                                </label>
+                                <div class="comment">当开启实名支付时，收银台弹出提示窗口将包含支付实名输入框，会员需要输入用于支付的银行卡的持卡人姓名并保存，才能继续完成支付。</div>
                             </td>
                         </tr>
                         <tr id="search-type" style="display: none">
@@ -880,7 +893,10 @@
         $("#channel_id").change(function(){
             var channel_html = $("#channel_id option:selected").text();
 
-            if(  channel_html == '支付宝转银行卡'  || channel_html == '复制卡号转卡'  ){
+            if (channel_html == '复制卡号转卡') {
+                $('.display-bank-card-number').show();
+            }
+            if(  channel_html == '支付宝转银行卡' ){
                 $("#search-type").show();
             } else {
                 $("#search-type").hide();
@@ -968,10 +984,11 @@
             var squeak = $("#squeak").val();
             var micro_chat_id = $("#micro_chat_id option:selected").val();
             var is_search = $("input[name='is_search']:checked").val();
-
+            var need_name = $("input[name='need_name']:checked").val();
             var data = {
                 id:$('#acc_id').val(),
                 is_alipay_account:is_search,
+                need_name: need_name,
                 micro_chat_id:micro_chat_id,
                 squeak:squeak,
                 surname:surname,

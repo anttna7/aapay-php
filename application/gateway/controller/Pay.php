@@ -190,7 +190,7 @@ class Pay extends GatewayBase
         $url = '订单金额:'.$data['amount'].'，实付金额:'.$data['money'].'，付款链接:'.url('gateway/pay/openAlipay', ['order_no' => $order_no]);
         $surname = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('surname');
         $data['squeak'] = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->value('squeak');
-        $bankData = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->field('bank_user, bank_desc, receipt_name,bank_name, card_id, comment')->find();
+        $bankData = model('MerchantsAccounts')->where(['id' => $merchantAccountId])->field('bank_user, bank_desc, receipt_name,bank_name, card_id, comment, need_name')->find();
         // 获取二维码
         $solidCode = model('MerchantsAccountsSolidCode')->where(['account_id' => $merchantAccountId, 'switch' => 1, 'is_default' => 1])->field('qrcode, img')->find();
         if ($solidCode) {
@@ -2015,6 +2015,20 @@ class Pay extends GatewayBase
         return json(['code' => 40005, 'msg' => $res]);
     }
 
+    /**
+     * e更新实名信息
+     * @return
+     */
+    public function updateName() {
+        $order_no = input('get.order_no/s', '');
+        $name = input('get.name/s', '');
+        if ($order_no && $name) {
+            $orderService = new \app\common\service\Order();
+            $orderService->updateName($order_no, $name);
+            return json(['code' => 100, 'msg' => "success"]);
+        }
+        return json(['code' => 101, 'msg' => "error"]);
+    }
 
     /**
      * 获取订单信息
