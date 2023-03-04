@@ -120,10 +120,42 @@ class Order extends AdminBase
         $this->unitId = !empty($unit_id) ? $this->getUnitId($unit_id) : $this->unitId;
 
         $userId = $merchantId ='';
-        $money = null;
-        $orderSuccessOne = 0.00;
-        $orderSuccessTwo = 0.00;
-        $orderSuccessThree = 0.00;
+        $money = [
+            'today_amount' => 0,
+            'today_money' => 0,
+            'today_amount' => 0,
+            'today_platform_gain' => 0,
+            'today_num' => 0,
+            'yesterday_amount' => 0,
+            'yesterday_money' => 0,
+            'yesterday_amount' => 0,
+            'yesterday_platform_gain' => 0,
+            'yesterday_num' => 0,
+            'all_amount' => 0,
+            'all_money' => 0,
+            'all_platform_gain' => 0,
+            'all_amount' => 0,
+            'all_money' => 0,
+            'all_num' => 0,
+        ];
+        $orderSuccessOne = [
+            'successOrder' => 0,
+            'failOrder' => 0,
+            'successOrder' => 0,
+            'successRate' => 0,
+        ];
+        $orderSuccessTwo = [
+            'successOrder' => 0,
+            'failOrder' => 0,
+            'successOrder' => 0,
+            'successRate' => 0,
+        ];
+        $orderSuccessThree = [
+            'successOrder' => 0,
+            'failOrder' => 0,
+            'successOrder' => 0,
+            'successRate' => 0,
+        ];
         $orWhere = $this->unitId ? ['unit_id' => $this->unitId] : [];
         $orWhere['order_status'] = 2;
         $map = $this->unitId ? ['unit_id' => $this->unitId] : [];

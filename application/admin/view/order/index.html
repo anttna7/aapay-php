@@ -61,90 +61,6 @@
 					</td>
 				</tr>
 			</tfoot></table>
-			<!--
-			<table width="100%" class="table03">
-				<tbody>
-				<tr>
-					<td colspan="3">
-						<label style="margin-left: 1%">
-							<div class="app-select-date">
-								<template>
-									<div class="block">
-										<span class="demonstration">选择时间</span>
-										<el-date-picker v-model="value5" name="startTime" type="datetimerange" :picker-options="pickerOptions2" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" align="right" :editable="false" >
-										</el-date-picker>
-									</div>
-								</template>
-							</div>
-						</label>
-					</td>
-					<label>
-						<td class="blue1 t_r" width="100">交易订单号</td>
-						<td width="200"><input type="text" class="form-control pay_trade_no" value="{:input('pay_trade_no')}"  placeholder="请输入"></td>
-					</label>
-					<label>
-						<td class="blue1 t_r" width="80">平台账号</td>
-						<td width="130"><input type="text" class="form-control unit_id" value="{:input('unit_id')}"  placeholder="请输入"></td>
-					</label>
-					<label>
-						<td class="blue1 t_r" width="80">收款账号</td>
-						<td width="130"><input type="text" class="form-control account" value="{:input('account')}"  placeholder="请输入"></td>
-					</label>
-
-					<td width="100">
-						<select class="form-control callback_status">
-							<option value="">订单状态</option>
-							{foreach name="config.callback_status" item="vo" key="k"}
-							<option value="{$k}" {if condition="$k eq input('callback_status')" }selected {/if} >{$vo}</option>
-							{/foreach}
-						</select>
-					</td>
-
-					<td>
-						<select class="form-control order_status">
-							<option value="">支付状态</option>
-							{foreach name="config.order_status" item="vo" key="k"}
-							<option value="{$k}" {if condition="$k eq input('order_status')" }selected {/if} >{$vo}</option>
-							{/foreach}
-						</select>
-					</td>
-					<td>
-						<select class="form-control callback_status" style="width:100px;min-width:20px">
-							<option value="">回调状态</option>
-							{foreach name="config.callback_status" item="vo" key="k"}
-							<option value="{$k}" {if condition="$k eq input('callback_status')" }selected {/if} >{$vo}</option>
-							{/foreach}
-						</select>
-					</td>
-				</tr>
-				<tr>
-					<td class="blue1 t_r" width="100">系统订单号</td>
-					<td width="200"><input type="text" class="form-control order_no" value="{:input('order_no')}"  placeholder="请输入"></td>
-					<td class="blue1 t_r" width="100">商户订单号</td>
-					<td width="200"><input type="text" class="form-control out_trade_no" value="{:input('out_trade_no')}"  placeholder="请输入"></td>
-					<td class="blue1 t_r" width="50">盘口</td>
-					<td width="150"><input type="text" class="form-control user_name" value="{:input('user_name')}"  placeholder="请输入 名称/手机号"></td>
-					<td class="blue1 t_r" width="50">码商</td>
-					<td width="150"><input type="text" class="form-control merchant_name"  value="{:input('merchant_name')}"  placeholder="请输入 名称/手机号"></td>
-					<td class="blue1 t_r" width="50">通道</td>
-					<td width="100">
-						<select class="form-control channel_id">
-							<option value="">全部</option>
-							{foreach name="channels" item="vo" key="k"}
-							<option value="{$k}" {if condition="$k eq input('channel_id')" }selected {/if} >{$vo.name}</option>
-							{/foreach}
-						</select>
-					</td>
-
-					<td>
-						<input type="button" value="筛选" class="btn btn-primary search">
-						<input type="button" value="清除条件" class="btn btn-default clear-search">
-					</td>
-
-				</tr>
-				</tbody>
-			</table>
-			-->
 		</form></div>
 
 		<div class="bgf p15 mb20">
@@ -208,99 +124,6 @@
 						<th>码商出金：</th><td class="green number">{:number_format($cashRecord.merchant_gold_yield, 2, '.', ',')}</td></tr>
 				</tbody></table></td>
 			</tr></tbody></table>
-			<table width="100%" class="table03 f12"><tbody>
-			<tbody>
-			<!--
-				<tr>
-					<td>
-						应付金额 <span class="green">{$money.today_amount}</span> /
-						实付金额 <span class="green">{$money.today_money}</span> /
-						优惠金额 <span class="green"><?php echo number_format($money['today_amount']-$money['today_money'],3,'.','');?></span> /
-						订单数量 <span class="blue">{$money.today_num}</span> /
-						补单数 <span class="blue">{$cashRecord.today_complement_odd_number}</span> /
-						平台盈利 <span class="green">{$money.today_platform_gain}</span>
-
-					</td>
-					<td><span class="c_6">昨日订单：</span>
-						应付金额 <span class="green">{$money.yesterday_amount}</span> /
-						实付金额 <span class="green">{$money.yesterday_money}</span> /
-						优惠金额 <span class="green"><?php echo number_format($money['yesterday_amount']-$money['yesterday_money'],3,'.','');?></span> /
-						订单数量 <span class="blue">{$money.yesterday_num}</span> /
-						补单数 <span class="blue">{$cashRecord.merchant_complement_odd_number}</span> /
-						平台盈利 <span class="green">{$money.yesterday_platform_gain}</span>
-					</td>
-					<td><span class="c_6">一周订单：</span>
-						应付金额 <span class="green">{$money.all_amount}</span> /
-						实付金额 <span class="green">{$money.all_money}</span> /
-						优惠金额 <span class="green"><?php echo number_format($money['all_amount']-$money['all_money'],3,'.','');?></span> /
-						订单数量 <span class="blue">{$money.all_num} </span>/
-						补单数 <span class="blue">{$cashRecord.all_complement_odd_number}</span> /
-						平台盈利 <span class="green">{$money.all_platform_gain}</span>
-					</td>
-				</tr>
-				<tr>
-					<td><span class="c_6">15分钟成功率：</span>
-						<span class="blue">{$orderSuccessOne['successOrder']}</span> /
-						关闭 <span class="blue">{$orderSuccessOne['failOrder']}</span> /
-						订单总数 <span class="blue">{$orderSuccessOne['successOrder']+$orderSuccessOne['failOrder']}</span> /
-						成功率 <span class="blue">{$orderSuccessOne['successRate']}</span>%
-					</td>
-					<td><span class="c_6">30分钟成功率：</span>
-						<span class="blue">{$orderSuccessTwo['successOrder']}</span> /
-						关闭 <span class="blue">{$orderSuccessTwo['failOrder']}</span> /
-						订单总数 <span class="blue">{$orderSuccessTwo['successOrder']+$orderSuccessTwo['failOrder']}</span> /
-						成功率 <span class="blue">{$orderSuccessTwo['successRate']}</span>%
-					</td>
-					<td><span class="c_6">60分钟成功率：</span>
-						<span class="blue">{$orderSuccessThree['successOrder']}</span> /
-						关闭 <span class="blue">{$orderSuccessThree['failOrder']}</span> /
-						订单总数 <span class="blue">{$orderSuccessThree['successOrder']+$orderSuccessThree['failOrder']}</span> /
-						成功率 <span class="blue">{$orderSuccessThree['successRate']}</span>%
-					</td>
-				</tr>
-
-				<tr>
-					<td>
-						盘口今日入金：<span class="green">{$cashRecord.user_today_gold_entry}</span> /
-						昨日入金 <span class="green">{$cashRecord.user_yesterday_gold_entry}</span> /
-						总入金 <span class="green">{$cashRecord.user_gold_entry}</span>
-					</td>
-					<td>
-						盘口今日出金：<span class="green">{$cashRecord.user_gold_yield}</span> /
-						昨日出金 <span class="green">{$cashRecord.user_yesterday_gold_yield}</span> /
-						总出金 <span class="green">{$cashRecord.user_gold_yield}</span>
-					</td>
-					<td>提现统计 <span class="green">{$cashRecord.grab_sheet_ok}</span>/ 笔数 <span class="blue">{$cashRecord.grab_sheet_ok_number}</span></td>
-
-				</tr>
-				<tr>
-					<td>
-						码商今日入金：<span class="green">{$cashRecord.merchant_today_gold_entry}</span> /
-						昨日入金 <span class="green">{$cashRecord.merchant_yesterday_gold_entry}</span> /
-						总入金 <span class="green">{$cashRecord.merchant_gold_entry}</span>
-					</td>
-					<td>
-						码商今日出金：<span class="green">{$cashRecord.merchant_today_gold_yield}</span> /
-						昨日出金 <span class="green">{$cashRecord.merchant_yesterday_gold_yield}</span> /
-						总出金 <span class="green">{$cashRecord.merchant_gold_yield}</span>
-					</td>
-
-				</tr>
-
-				<tr>
-					<td>
-						码商总余额：<span class="green">{$merchantBalance}</span>
-					</td>
-					<td>
-						码商预充值余额：<span class="green">{$rechargeBalance}</span>
-					</td>
-					<td>
-						盘口总余额：<span class="green">{$userBalance}</span>
-					</td>
-				</tr>
--->
-				</tbody>
-			</table>
 		</div>
 
 		<div class="bgf p20">
@@ -319,7 +142,7 @@
 <!--					<th>账户信息</th>-->
 					<th>收款信息</th>
 <!--					<th>订单状态</th>-->
-					<th>付款金额</th>
+					<th>付款信息</th>
 					<th>费用</th>
 					<th>时间</th>
 <!--					<th>监控回调</th>-->
@@ -354,19 +177,6 @@
 						{/if}
 						收款通道：{$vo['channel_id']|get_channels_name}
 					</td>
-<!--					<td>-->
-<!--						盘口账号：<br>-->
-<!--						{if $vo.order_status==1}-->
-<!--						测试订单-->
-<!--						{else /}-->
-<!--						<a href="{:url('order/index',['user_name'=>$vo.users.name])}"  style="cursor:pointer; color: blue" >{$vo.users.name}</a>-->
-<!--						{/if}-->
-<!--						<br/>-->
-<!--						码商账号：<br>-->
-<!--						<a href="{:url('order/index',['merchant_name'=>$vo.merchants.name])}"  style="cursor:pointer; color: blue" >-->
-<!--							{$vo.merchants.name}-->
-<!--						</a>-->
-<!--					</td>-->
 					<td nowrap>
 						码商名称：
 						<a href="{:url('order/index',['merchant_name'=>$vo.merchants.name])}"  style="cursor:pointer; color: blue" >
@@ -411,6 +221,10 @@
 						{/if}
 					</td>
 					<td nowrap>
+						{if $vo.accounts.need_Name == 1}
+						实名付款人：
+							<span>{$vo.payer}</span>
+						{/if}
 						订单：
 							<span class="number">{:number_format($vo.pricing, 2, '.', ',')}</span> <br/>
 						应付：
