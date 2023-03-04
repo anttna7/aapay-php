@@ -221,10 +221,6 @@
 						{/if}
 					</td>
 					<td nowrap>
-						{if $vo.accounts.need_name == 1}
-						实名付款人：
-							<span>{$vo.payer}</span><br/>
-						{/if}
 						订单：
 							<span class="number">{:number_format($vo.pricing, 2, '.', ',')}</span> <br/>
 						应付：
@@ -242,6 +238,10 @@
 						<span class="blue number"> {$vo.usdt_amount} <br>
 						USDT实付:
 							<span class="red number">{$vo.usdt_money}</span>
+						{/if}
+						{if $vo.accounts.need_name == 1}
+						实名付款人：
+							<span>{$vo.payer}</span><br/>
 						{/if}
 					</td>
 					<td nowrap>
