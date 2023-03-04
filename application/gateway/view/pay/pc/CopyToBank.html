@@ -338,7 +338,7 @@
 			{if strstr($bankData.bank_name, '网商银行') }
 				content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><span style="color:red;font-size: 22px;font-weight: bold;">使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</span></span>'
 			{else /}
-				content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font>{if $bankData.need_name == 1}<br><span style="color:red;font-size: 16px;font-weight:900">请输入支付卡的持卡人名称：<input id="card_holder" value="{$order.payer}"></span>{/if}</span>'
+				content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font>{if $bankData.need_name == 1}<br><br><br><span style="color:red;font-size: 16px;font-weight:900">请输入支付卡的持卡人名称：<input id="card_holder" value="{$order.payer}"></span>{/if}</span>'
 			{/if}			, btn:'我知道了'
 			, closeBtn:0
 			, yes: function (index, layero) {
