@@ -551,7 +551,7 @@ class Order extends Model
     {
         if (empty($order_no)) return false;
 
-        return model('PayOrders')->where(['order_no' => $order_no])->update(['name' => $name]);
+        return model('PayOrders')->where(['order_no' => $order_no])->update(['payer' => $name]);
     }
 
     /**

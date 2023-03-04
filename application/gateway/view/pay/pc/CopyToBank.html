@@ -1,4 +1,5 @@
-<html><head>
+<html>
+<head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,Chrome=1">
 	<meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
@@ -7,60 +8,74 @@
 	<link rel="stylesheet" media="screen" href="_STATIC_/alipay_bank/css/usdt.css">
 	<link rel="stylesheet" media="screen" href="_STATIC_/alipay_bank/css/layer.css">
 	<style>
-		.icon{
+		.icon {
 			position: relative;
 			width: 210px;
 			height: 210px;
 		}
-		.icon-alipay{
+
+		.icon-alipay {
 			width: 30px;
 			height: 30px;
 			position: absolute;
-			left:50%;
-			top:50%;
+			left: 50%;
+			top: 50%;
 			margin-left: -15px;
 			margin-top: -15px;
 		}
-		.blue{color:blue;margin: 0;}
-		.green{color:green;margin:0;}
+
+		.blue {
+			color: blue;
+			margin: 0;
+		}
+
+		.green {
+			color: green;
+			margin: 0;
+		}
+
 		.card {
 			background-color: white;
 			margin: 8px;
 			line-height: 200%;
-			padding:12px 8px;
+			padding: 12px 8px;
 		}
+
 		.copy_button {
-			height:32px;
-			line-height:32px;
-			margin:8px, 0;
+			height: 32px;
+			line-height: 32px;
+			margin: 8px, 0;
 			padding: 0 16px;
-			color:white;
+			color: white;
 			font-weight: 900;
 			background-color: #1E9FFF;
-			font-size:14px;
+			font-size: 14px;
 
 		}
+
 		.right {
-			float:right;
+			float: right;
 		}
+
 		.click-line {
 			height: 54px;
-			font-size:18px;
+			font-size: 18px;
 		}
+
 		button.switch {
-			width:80%;
-			line-height:200%;
-			color:#FFF;
+			width: 80%;
+			line-height: 200%;
+			color: #FFF;
 			background-color: #060;
-			font-size:1.5em
+			font-size: 1.5em
 		}
 	</style>
 	<script src="https://cdn.staticfile.org/jquery/3.3.1/jquery.min.js"></script>
 	<script src="_PUBLICSTATIC_/layer/layer.js"></script>
 	<script type="text/javascript" src="_STATIC_/alipay_bank/js/clipboard.min.js"></script>
 <body>
-<div class="container">
-	<div class="card" style="text-align: center; ">
+<div className="container">
+	<div className="card" style="text-align: center; ">
 		<div style="font-weight: bold;color: #40649F;font-size: 18px;">收银台</div>
 		<div id="timer">
 			订单支付剩余时间：
@@ -72,34 +87,41 @@
 		</div>
 	</div>
 	{if $bankData.comment}
-	<div class="card bank-card">
+	<div className="card bank-card">
 		<b>特别提醒：</b><br>
 		{$bankData.comment}
+	</div>
+	{/if}
+	{if $bankData.need_name == 1}
+	<div class="card bank-card">
+		请使用的实名银行卡完成支付： <span id="payer" style="color:red">{$order.payer}</span>
+		<button class="copy_button" onclick="showPrompt()">修改实名信息</button>
 	</div>
 	{/if}
 	{if isset($order.usdt_money) && $order.usdt_money > 0}
 	<div class="card bank-card" style="text-align: center;">
 		<button class="switch switch-usdt">切换至 <b>USDT-TRC20</b> 更安全、快捷</button>
 	</div>
-	<div class="card usdt-card"  style="text-align: center;">
+	<div class="card usdt-card" style="text-align: center;">
 		<button class="switch switch-bank">切换至 <b>复制卡号转卡</b></button>
 	</div>
 	<div class="card usdt-card" style="text-align: center;">
-		<div class="ins"> <img src="_STATIC_/images/usdt_trc20.jpg" alt=""><br>
+		<div class="ins"><img src="_STATIC_/images/usdt_trc20.jpg" alt=""><br>
 			请打开任意支持USDT-TRC20的钱包或交易所<br>
 			扫描二维码或复制地址完成交易<br>
 			<font color="red">请注意：<b>订单金额</b>为扣除交易付费的实际到账金额。</font>
 		</div>
-		<div class="je"> <span>订单金额：</span> <br>
+		<div class="je"><span>订单金额：</span> <br>
 			<b style="font-size:2em">$<strong>{$order.usdt_money}</strong> USDT</b>
 		</div>
 		<div class="copy_usdt_money">(点击复制金额)</div>
 		<div id="usdt_money" style="position: absolute;left:0;top:-3000px;">{$order.usdt_money}</div>
 
 		<div id="qrImg" class="code" style="text-align:center">
-			<img  id="img-load" src="_PUBLICSTATIC_/images/loading.gif" />
+			<img id="img-load" src="_PUBLICSTATIC_/images/loading.gif"/>
 		</div>
-		<div class="cleft" style="text-align:center; font-size:24px;">收款地址：<span id="usdt_addr">{$order.usdt_addr}</span></div>
+		<div class="cleft" style="text-align:center; font-size:24px;">收款地址：<span
+				id="usdt_addr">{$order.usdt_addr}</span></div>
 		<div class="copy_usdt_addr" style="text-align:center; font-size:16px">(点击复制收款地址)</div>
 	</div>
 	{else}
@@ -107,13 +129,16 @@
 	{if strstr($bankData.bank_name, '聚合')}
 	<div class="card bank-card">
 		<div><b>聚合码支付</b><font style="color:red">微信、支付宝、银行APP、云闪付、京东、POS机等</font></div>
-		<div style="width:100%; textalign:center"">
+		<div style="width:100%; textalign:center"
+		">
 		<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
-		<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 2rem;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
-			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
+		<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span
+				style="font-size: 2rem;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+			<button class="copy_button copy0" data-clipboard-text="{$order.money}">复制</button>
+		</div>
 	</div>
 	<div style="text-align: center; display: block; width:100%; float:right;">
-		<img style="width:100%;"src="{$bankData.qrimg}">
+		<img style="width:100%;" src="{$bankData.qrimg}">
 	</div>
 </div>
 {else}
@@ -121,11 +146,14 @@
 	<div><b>扫银联码转账：</b><font style="color:red">银行APP、云闪付、京东、POS机等</font></div>
 	<div style="display: inline-block; width:55%">
 		<div style="color:red;">请注意核对 <b>支付金额</b> 和 <b>收款信息</b></div>
-		<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
-			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button></div>
+		<div onclick="copy_txt('copy0', '支付金额')">支付金额：</b>￥<span
+				style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:red">{$order.money}</span>元
+			<button class="copy_button copy0" data-clipboard-text="{$order.money}">复制</button>
+		</div>
 		<div>收款信息：<b>{$bankData.bank_user} <br> {$bankData.bank_name} {$bankData.card_id}</b></div>
 		<div style="text-align: center;">
-			<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist" target="_blank" style="color:blue">查看支持银联码APP</a>
+			<a href="https://billcloud.unionpay.com/upwxs-mktc/web/mapp/wxe990cdbcc189456e/custom/alllist"
+			   target="_blank" style="color:blue">查看支持银联码APP</a>
 		</div>
 	</div>
 	<div style="text-align: center; display: block; width:100%; float:right;">
@@ -141,14 +169,18 @@
 	<div style="display:inline-block; width:55%">
 		{if strstr($bankData.bank_name, '网商银行') }
 		<div style="font-weight:900; color:red; font-size:1.2em">网商银行特别提示：</div>
-		<div style="font-weight:600; color:red; font-size:1.2em">使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</div>
+		<div style="font-weight:600; color:red; font-size:1.2em">
+			使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！
+		</div>
 		<div style="color:red; font-size:1.2em">
 			打开支付宝使用网商银行或者余利宝转账至该账号；<br>
 			→ 若没有网商银行或者余利宝，在支付宝app内搜索网商银行即可开通；<br>
 			→ 网商银行可使用名下任何银行卡或支付宝进行充值；
 		</div>
 		{else /}
-		<div>打开APP（<b style="color:red">推荐使用 云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。</div>
+		<div>打开APP（<b style="color:red">推荐使用
+			云闪付、网银APP</b>），进入<b>转账到银行卡</b>界面，根据提示，<b>逐一复制粘贴</b>以下收款信息。
+		</div>
 		{/if}
 		<div onclick="copy_txt('copy1', '收款人')" class="click-line">
 			收款人：
@@ -163,12 +195,12 @@
 		<div onclick="copy_txt('copy2', '开户行')" class="click-line">
 			开户行：
 			<span style="font-weight: bold; font-size: 16px;color:black">{$bankData.bank_name}</span>
-			<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}" >复制</button>
+			<button class="copy_button copy2" data-clipboard-text="{$bankData.bank_name}">复制</button>
 		</div>
 		<div onclick="copy_txt('copy0', '支付金额')" class="click-line">
 			支付金额：
 			<span style="font-size: 16px;letter-spacing:2px;font-weight: bold; color:black">￥{$order.money}元</span>
-			<button class="copy_button copy0" data-clipboard-text="{$order.money}" >复制</button>
+			<button class="copy_button copy0" data-clipboard-text="{$order.money}">复制</button>
 		</div>
 	</div>
 	<div style="text-align: center; display: block; width:40%; float:right;">
@@ -179,8 +211,11 @@
 {/if}
 <div class="card notic bank-card">
 	<p>安全交易须知：</p>
-	<p class="red" style="font-weight: bold;">1、请严格按照页面显示的支付金额在规定时间内完成转账，否则可能无法及时到账！</p>
-	<p>2、每次支付<span class="red">随机匹配</span>的收款人银行卡不同，<span class="red">请按照每次所显示的付款信息打款，</span>请勿直接打款到之前充值过的卡号，<span class="red">否则可能无法到账，</span>造成的损失平台概不负责。</p>
+	<p class="red" style="font-weight: bold;">
+		1、请严格按照页面显示的支付金额在规定时间内完成转账，否则可能无法及时到账！</p>
+	<p>2、每次支付<span class="red">随机匹配</span>的收款人银行卡不同，<span
+			class="red">请按照每次所显示的付款信息打款，</span>请勿直接打款到之前充值过的卡号，<span
+			class="red">否则可能无法到账，</span>造成的损失平台概不负责。</p>
 	<p>3、转账时请勿填写任何备注！否则可能导致收款账户和您的账户被冻结，造成的损失平台概不负责。</p>
 </div>
 
@@ -209,6 +244,7 @@
 			}
 		}, 5000);
 	}
+
 	var is = false;
 
 	//订单监控  {订单监控}
@@ -254,16 +290,17 @@
 
 <script>
 	function copy_txt(id, prompt) {
-		var clipboard = new ClipboardJS('.'+id);
-		clipboard.on('success', function(e) {
+		var clipboard = new ClipboardJS('.' + id);
+		clipboard.on('success', function (e) {
 			layer.msg('复制' + prompt + '成功!');
 			e.clearSelection();
 		});
-		clipboard.on('error', function(e) {
+		clipboard.on('error', function (e) {
 			layer.alert('复制失败，请手动复制', {icon: 5});
 		});
 	}
-	$('.zfb_zzjc').on('click', function(){
+
+	$('.zfb_zzjc').on('click', function () {
 		layer.open({
 			type: 1,
 			title: '支付宝转账教程',
@@ -272,7 +309,7 @@
 			content: "<img src='_STATIC_/alipay_bank/image/zfb_zzjc.gif' width='300'>"
 		});
 	});
-	$('.wx_zzjc').on('click', function(){
+	$('.wx_zzjc').on('click', function () {
 		layer.open({
 			type: 1,
 			title: '微信转账教程',
@@ -295,41 +332,60 @@
 	var updateQrImg = 0;
 	var deadline_time = 10000;
 	var qrCode = null;
+
 	function showPrompt() {
 		layer.open({
-		{if strstr($bankData.bank_name, '网商银行') }
+		{
+			if strstr($bankData.bank_name, '网商银行') }
 		content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><span style="color:red;font-size: 22px;font-weight: bold;">使用网商银行进行转账方可成功，请尽快下载网商银行app或者打开支付宝直接使用网商银行进行转账！</span></span>'
-		{else /}
-			content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font></span>{if $bankData.need_name == 1}<br><span style="color:red;font-size: 16px;font-weight:900">请输入支付卡的持卡人名称：<input id="card_holder">{/if}</span>'
-			{/if}
-					,btn: '我知道了 {$bankData.need_name}'
-					,closeBtn :0
-					,yes: function(index, layero) {
-					{if $bankData.need_name == 1}
-						$.post("updateName.do?order_no={$order.order_no}&name=" + $('#card_holder').val(), function (result) {
-							if (result.code == '100') {
-								layer.close(index);
-							}
+		{else
+			/}
+			content: '<span style="color:#000000;font-size: 16px;">请务必在5分钟内完成付款<span style="color:red;font-size: 22px;font-weight: bold;"> {$order.money} </span>元，过期支付或修改金额导致不到帐平台概不负责！<br><font color="red">建议使用银行APP、云闪付付款，100%成功</font>{if $bankData.need_name == 1}<br><span style="color:red;font-size: 16px;font-weight:900">请输入支付卡的持卡人名称：<input id="card_holder" value="{$order.payer}"></span>{/if}</span>'
+			{
+				/if}
+						, btn
+			:
+				'我知道了'
+						, closeBtn
+			:
+				0
+						, yes
+			:
+
+				function (index, layero) {
+					{
+						if $bankData.need_name == 1}
+					$.post("updateName.do?order_no={$order.order_no}&name=" + $('#card_holder').val(), function (result) {
+						if (result.code == 100) {
+							$('#payer').text($('#card_holder').val());
+							layer.close(index);
 						}
-						console.log($('#card_holder').val());
-						return false;
-					{else /}
+					});
+					console.log($('#card_holder').val());
+					return false;
+					{else
+						/}
 						layer.close(index);
 						return true;
-					{/if}
+						{
+							/if}
+						}
 					}
-				});
-			};
+				)
+					;
+				};
+				showPrompt();
+
 				//生成二维码
-				function getQrcode(url,qrcode_with=250,qrcode_height=250){
+				function getQrcode(url, qrcode_with = 250, qrcode_height = 250) {
 					var qrCode = $("#qrImg").qrcode({
 						render: "canvas",
-						width:250,
-						height:250,
+						width: 250,
+						height: 250,
 						text: decodeURIComponent(url)
 					});
 					$('#img-load').hide();
-					$('#qrImg').find('canvas').css({'width':qrcode_with,'height':qrcode_height});
+					$('#qrImg').find('canvas').css({'width': qrcode_with, 'height': qrcode_height});
 					return qrCode;
 				}
 
@@ -398,8 +454,10 @@
 						}
 					}, 'json');
 				}
-				showPrompt();
+
+				order();
 				var orderlst = setInterval("order()", 5000);
+
 				function timer(intDiff) {
 					var sTotal = parseInt(intDiff);
 					window.setInterval(function () {
@@ -414,7 +472,7 @@
 						if (second <= 9) second = '0' + second;
 						$('#minute_show').html(minute + '分');
 						$('#second_show').html(second + '秒');
-						$('#hour_show').html( minute +':'+ second);
+						$('#hour_show').html(minute + ':' + second);
 						sTotal--;
 						if (sTotal < 1) {
 							document.getElementById("img-load").src = timeout_img;
@@ -423,28 +481,30 @@
 						}
 					}, 1000);
 				}
-				function copy(id,text){
+
+				function copy(id, text) {
 					const range = document.createRange();
 					range.selectNode(document.getElementById(id));
 
 					const selection = window.getSelection();
-					if(selection.rangeCount > 0) selection.removeAllRanges();
+					if (selection.rangeCount > 0) selection.removeAllRanges();
 					selection.addRange(range);
-					document.execCommand('copy');alert(text);
+					document.execCommand('copy');
+					alert(text);
 				}  //id 是要复制的 元素id   text 是要显示的名字
-				$(function() {
-					qrCode = getQrcode('{$order.usdt_addr}','250','250');
+				$(function () {
+					qrCode = getQrcode('{$order.usdt_addr}', '250', '250');
 					$('.copy_usdt_addr').click(function () {  //点击位置的 class
-						copy('usdt_addr','已复制收款地址，请黏贴！'); //拷贝文本的id 显示的文字
+						copy('usdt_addr', '已复制收款地址，请黏贴！'); //拷贝文本的id 显示的文字
 					})
 					$('.copy_usdt_money').click(function () {  //点击位置的 class
-						copy('usdt_money','已复制收款金额，请黏贴！'); //拷贝文本的id 显示的文字
+						copy('usdt_money', '已复制收款金额，请黏贴！'); //拷贝文本的id 显示的文字
 					})
-					$('.switch-usdt').click(function() {
+					$('.switch-usdt').click(function () {
 						$('.bank-card').hide();
 						$('.usdt-card').show();
 					})
-					$('.switch-bank').click(function() {
+					$('.switch-bank').click(function () {
 						$('.bank-card').show();
 						$('.usdt-card').hide();
 					})
@@ -453,4 +513,5 @@
 </script>
 <div class="layui-layer-move"></div>
 
-</body></html>
+</body>
+</html>
