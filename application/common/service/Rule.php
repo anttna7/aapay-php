@@ -1449,7 +1449,7 @@ class Rule extends Model
                 ->where(['status'=>'4', 'merchant_account_id'=>$accountId])
                 ->field('sum(money) as total_money,count(id) as total_count')
                 ->find();
-            $res = $todaySum['total_money'] + $amount > $maxMoney;
+            $res = $maxMoney > ($todaySum['total_money'] + $amount);
         }
         return $res;
 
