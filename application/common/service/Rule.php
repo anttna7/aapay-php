@@ -1550,129 +1550,141 @@ class Rule extends Model
             return true;
         }
 
-        $maountArray = model("MerchantsAccounts")->field('min_amount, max_amount')->where(['id' => $accountId])->find();
+        $maountArray = model("MerchantsAccounts")->field('min_amount, max_amount, max_money')->where(['id' => $accountId])->find();
         if (!$maountArray) {
             return false;
         }
 
+        // 改为通过 max_amount 和 min_amount 判定，不使用区间设定
         $res = $maountArray['min_amount'] < $amount && ($maountArray['max_amount'] == 0 || $maountArray['max_amount'] > $amount);
         log::write("in_amount : " . $amount . ", " . $maountArray['min_amount'] . ", " . $maountArray['max_amount'], "debug");
+
+        // 判定当日限额
+        $maxMoney = $maountArray['max_money'];
+        if ($res && $maxMoney > 0) {
+            $todaySum = model('PayOrders')
+                ->whereTime('create_time','between',deal_time(0))
+                ->where(['status'=>'4', 'merchant_account_id'=>$accountId])
+                ->field('sum(money) as total_money,count(id) as total_count')
+                ->find();
+            $res = $todaySum['total_money'] > $maxMoney;
+        }
         return $res;
 
         if ($in_amount == 0) {
             return true;
         }
 
-        switch ($in_amount) {
-            case 1:
-                $res = ($amount >= 0.01 && $amount <= 200) ? true : false;
-                break;
-            case 2:
-                $res = ($amount >= 200 && $amount <= 500) ? true : false;
-                break;
-            case 3:
-                $res = ($amount >= 500 && $amount <= 1000) ? true : false;
-                break;
-            case 4:
-                $res = ($amount >= 1000 && $amount <= 2000) ? true : false;
-                break;
-            case 5:
-                $res = ($amount >= 2000 && $amount <= 5000) ? true : false;
-                break;
-            case 6:
-                $res = ($amount >= 5000) ? true : false;
-                break;
-            case 7:
-                $res = ($amount >= 10 && $amount <= 100) ? true : false;
-                break;
-            case 8:
-                $res = ($amount >= 10 && $amount <= 10000) ? true : false;
-                break;
-            case 9:
-                $res = ($amount >= 1 && $amount <= 20000) ? true : false;
-                break;
-            case 10:
-                $res = ($amount >= 100 && $amount <= 5000) ? true : false;
-                break;
-            case 11:
-                $res = ($amount >= 50 && $amount <= 99) ? true : false;
-                break;
-            case 12:
-                $res = ($amount >= 500 && $amount <= 5000) ? true : false;
-                break;
-            case 14:
-                $res = ($amount >= 300 && $amount <= 5000) ? true : false;
-                break;
-            case 15:
-                $res = ($amount >= 400 && $amount <= 5000) ? true : false;
-                break;
-            case 13:
-                $res = ($amount >= 500) ? true : false;
-                break;
-            case 16:
-                $res = ($amount >= 50 && $amount <= 500) ? true : false;
-                break;
-            case 17:
-                $res = ($amount >= 501 && $amount <= 9999) ? true : false;
-                break;
-            case 18:
-                $res = ($amount >= 15001 && $amount <= 30000) ? true : false;
-                break;
-            case 19:
-                $res = ($amount >= 10000 && $amount <= 30000) ? true : false;
-                break;
-            case 20:
-                $res = ($amount >= 300 && $amount <= 10000) ? true : false;
-                break;
-            case 21:
-                $res = ($amount >= 300 && $amount <= 50000) ? true : false;
-                break;
-            case 22:
-                $res = ($amount >= 10000 && $amount <= 50000) ? true : false;
-                break;
-            case 23:
-                $res = ($amount >= 10000) ? true : false;
-                break;
-            case 24:
-                $res = ($amount >= 300) ? true : false;
-                break;
-            case 25:
-                $res = ($amount >= 100) ? true : false;
-                break;
-            case 26:
-                $res = ($amount >= 1000 && $amount <= 50000) ? true : false;
-                break;
-            case 27:
-                $res = ($amount >= 1000 && $amount <= 10000) ? true : false;
-                break;
-            case 28:
-                $res = ($amount >= 2000) ? true : false;
-                break;
-            case 29:
-                $res = ($amount >= 5000) ? true : false;
-                break;
-            case 30:
-                $res = ($amount <= 1000) ? true : false;
-                break;
-            case 31:
-                $res = ($amount <= 2000) ? true : false;
-                break;
-            case 32:
-                $res = ($amount <= 5000) ? true : false;
-                break;
-            case 33:
-                $res = ($amount <= 10000) ? true : false;
-                break;
-            case 34:
-                $res = ($amount >= 100 && $amount <= 1000) ? true : false;
-                break;
-            case 35:
-                $res = ($amount >= 99 && $amount <= 500) ? true : false;
-                break;
-            default:
-                $res = true;
-                break;
-        }
+//        switch ($in_amount) {
+//            case 1:
+//                $res = ($amount >= 0.01 && $amount <= 200) ? true : false;
+//                break;
+//            case 2:
+//                $res = ($amount >= 200 && $amount <= 500) ? true : false;
+//                break;
+//            case 3:
+//                $res = ($amount >= 500 && $amount <= 1000) ? true : false;
+//                break;
+//            case 4:
+//                $res = ($amount >= 1000 && $amount <= 2000) ? true : false;
+//                break;
+//            case 5:
+//                $res = ($amount >= 2000 && $amount <= 5000) ? true : false;
+//                break;
+//            case 6:
+//                $res = ($amount >= 5000) ? true : false;
+//                break;
+//            case 7:
+//                $res = ($amount >= 10 && $amount <= 100) ? true : false;
+//                break;
+//            case 8:
+//                $res = ($amount >= 10 && $amount <= 10000) ? true : false;
+//                break;
+//            case 9:
+//                $res = ($amount >= 1 && $amount <= 20000) ? true : false;
+//                break;
+//            case 10:
+//                $res = ($amount >= 100 && $amount <= 5000) ? true : false;
+//                break;
+//            case 11:
+//                $res = ($amount >= 50 && $amount <= 99) ? true : false;
+//                break;
+//            case 12:
+//                $res = ($amount >= 500 && $amount <= 5000) ? true : false;
+//                break;
+//            case 14:
+//                $res = ($amount >= 300 && $amount <= 5000) ? true : false;
+//                break;
+//            case 15:
+//                $res = ($amount >= 400 && $amount <= 5000) ? true : false;
+//                break;
+//            case 13:
+//                $res = ($amount >= 500) ? true : false;
+//                break;
+//            case 16:
+//                $res = ($amount >= 50 && $amount <= 500) ? true : false;
+//                break;
+//            case 17:
+//                $res = ($amount >= 501 && $amount <= 9999) ? true : false;
+//                break;
+//            case 18:
+//                $res = ($amount >= 15001 && $amount <= 30000) ? true : false;
+//                break;
+//            case 19:
+//                $res = ($amount >= 10000 && $amount <= 30000) ? true : false;
+//                break;
+//            case 20:
+//                $res = ($amount >= 300 && $amount <= 10000) ? true : false;
+//                break;
+//            case 21:
+//                $res = ($amount >= 300 && $amount <= 50000) ? true : false;
+//                break;
+//            case 22:
+//                $res = ($amount >= 10000 && $amount <= 50000) ? true : false;
+//                break;
+//            case 23:
+//                $res = ($amount >= 10000) ? true : false;
+//                break;
+//            case 24:
+//                $res = ($amount >= 300) ? true : false;
+//                break;
+//            case 25:
+//                $res = ($amount >= 100) ? true : false;
+//                break;
+//            case 26:
+//                $res = ($amount >= 1000 && $amount <= 50000) ? true : false;
+//                break;
+//            case 27:
+//                $res = ($amount >= 1000 && $amount <= 10000) ? true : false;
+//                break;
+//            case 28:
+//                $res = ($amount >= 2000) ? true : false;
+//                break;
+//            case 29:
+//                $res = ($amount >= 5000) ? true : false;
+//                break;
+//            case 30:
+//                $res = ($amount <= 1000) ? true : false;
+//                break;
+//            case 31:
+//                $res = ($amount <= 2000) ? true : false;
+//                break;
+//            case 32:
+//                $res = ($amount <= 5000) ? true : false;
+//                break;
+//            case 33:
+//                $res = ($amount <= 10000) ? true : false;
+//                break;
+//            case 34:
+//                $res = ($amount >= 100 && $amount <= 1000) ? true : false;
+//                break;
+//            case 35:
+//                $res = ($amount >= 99 && $amount <= 500) ? true : false;
+//                break;
+//            default:
+//                $res = true;
+//                break;
+//        }
         return $res;
     }
 
