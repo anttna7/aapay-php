@@ -68,19 +68,19 @@
                 <span class="fl f16">
                     交易订单  [
                     <b>今日收入:</b>
-                    <span style="color:red;font-weight:bold;">{$money.today_money}</span>/
-                    手续费:<span style="color:blue;">{$money.today_merchant_gain}</span> /
-                    订单数量:<span style="color:green;font-weight:bold;">{$money.today_num}</span>
+                    <span style="color:red;font-weight:bold;">{:number_format($money.today_money, 0, '.', ',')}</span>/
+                    手续费:<span style="color:blue;">{:number_format($money.today_merchant_gain, 0, '.', ',')}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.today_num, 0, '.', ',')}</span>
                         ] - [
                     <b>昨日收入:</b>
-                     <span style="color:red;font-weight:bold;">{$money.yesterday_money}</span>/
-                    手续费:<span style="color:blue;">{$money.yesterday_merchant_gain}</span> /
-                    订单数量:<span style="color:green;font-weight:bold;">{$money.yesterday_num}</span>
+                     <span style="color:red;font-weight:bold;">{:number_format($money.yesterday_money, 0, '.', ',')}</span>/
+                    手续费:<span style="color:blue;">{:number_format($money.yesterday_merchant_gain, 0, '.', ',')}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.yesterday_num, 0, '.', ',')}</span>
                         ] - [
                     <b>一周收入:</b>
-                   <span style="color:red;font-weight:bold;">{$money.all_money}</span>/
-                    手续费:<span style="color:blue;">{$money.all_merchant_gain}</span> /
-                    订单数量:<span style="color:green;font-weight:bold;">{$money.all_num}</span>
+                   <span style="color:red;font-weight:bold;">{:number_format($money.all_money, 0, '.', ',')}</span>/
+                    手续费:<span style="color:blue;">{:number_format($money.all_merchant_gain, 0, '.', ',')}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.all_num, 0, '.', ',')}</span>
                        ]
                 </span>
 
@@ -165,20 +165,22 @@
                             <br>实名支付: {$merchantsAccountsVo['need_name'] ? '开启' : '关闭'}
                         </td>
                         <td nowrap>
-                            余额：{$merchantsAccountsVo['balance']}<br>
+                            余额：<span style="color:{$merchantsAccountsVo['balance'] > 10000 ? 'red': 'blue'}">{:number_format($merchantsAccountsVo['balance'], 0, '.', ',')}</span><br>
                             {$merchantsAccountsVo['update_time']}
                         </td>
 
-                        <td>{$merchantsAccountsVo['max_money']}</td>
+                        <td>{:number_format($merchantsAccountsVo['max_money'], 0, '.', ',')}</td>
 
                         <td nowrap>
-                            今日: {$merchantsAccountsVo['today_total_money']}元/{$merchantsAccountsVo['today_total_count']}笔
+                            今日: {:number_format($merchantsAccountsVo['today_total_money'], 0, '.', ',')}元/{:number_format($merchantsAccountsVo['today_total_count'], 0, '.', ',')}笔
                             <br>
-                            昨日: {$merchantsAccountsVo['yesterday_total_money']}元/{$merchantsAccountsVo['yesterday_total_count']}笔
+                            昨日: {:number_format($merchantsAccountsVo['yesterday_total_money'], 0, '.', ',')}元/{:number_format($merchantsAccountsVo['yesterday_total_count'], 0, '.', ',')}笔
                             <br>
-                            一周: {$merchantsAccountsVo['all_money']}
+                            一周: {:number_format($merchantsAccountsVo['all_money'], 0, '.', ',')}
                             <br>
-                            成功率（笔）:  <span style='color:green'>{$merchantsAccountsVo['success_total_count']}</span> / {$merchantsAccountsVo['all_total_count']} / <span style='color:red'>{$merchantsAccountsVo['all_success_rate']}</span>
+                            成功率（笔）:  <span style='color:green'>{:number_format($merchantsAccountsVo['success_total_count'], 0, '.', ',')}</span> /
+                                {:number_format($merchantsAccountsVo['all_total_count'], 0, '.', ',')} /
+                                <span style='color:red'>{:number_format($merchantsAccountsVo['all_success_rate'], 0, '.', ',')}</span>
                         </td>
 
                         <td>
