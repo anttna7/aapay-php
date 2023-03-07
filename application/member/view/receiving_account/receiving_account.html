@@ -15,6 +15,9 @@
         font-size: .85em;
         color: red;
     }
+    TD {
+        font-family: Verdana, Arial, sans-serif;
+    }
 </style>
 {/block}
 
@@ -135,7 +138,7 @@
                         <th>通道信息</th>
                         <th>账号信息</th>
                         <th>余额</th>
-                        <th>每日收款限额</th>
+                        <th>收款限额</th>
                         <th>收款统计</th>
                         <th>轮训类型</th>
                         <th>最后一次关闭原因</th>
@@ -169,18 +172,21 @@
                             {$merchantsAccountsVo['update_time']}
                         </td>
 
-                        <td>{:number_format($merchantsAccountsVo['max_money'], 0, '.', ',')}</td>
+                        <td>单笔最小：{:number_format($merchantsAccountsVo['min_amount'], 0, '.', ',')} <br>
+                            单笔最大：{:number_format($merchantsAccountsVo['max_amount'], 0, '.', ',')} <br>
+                            每日最大：<span style="color:green">{:number_format($merchantsAccountsVo['max_money'], 0, '.', ',')}</span> <br>
+                        </td>
 
-                        <td nowrap>
+                        <td nowrap class="number">
                             今日: {:number_format($merchantsAccountsVo['today_total_money'], 0, '.', ',')}元/{:number_format($merchantsAccountsVo['today_total_count'], 0, '.', ',')}笔
                             <br>
                             昨日: {:number_format($merchantsAccountsVo['yesterday_total_money'], 0, '.', ',')}元/{:number_format($merchantsAccountsVo['yesterday_total_count'], 0, '.', ',')}笔
                             <br>
                             一周: {:number_format($merchantsAccountsVo['all_money'], 0, '.', ',')}
                             <br>
-                            成功率（笔）:  <span style='color:green'>{:number_format($merchantsAccountsVo['success_total_count'], 0, '.', ',')}</span> /
+                            成功率（笔）:  <span style='color:green' class="number">{:number_format($merchantsAccountsVo['success_total_count'], 0, '.', ',')}</span> /
                                 {:number_format($merchantsAccountsVo['all_total_count'], 0, '.', ',')} /
-                                <span style='color:red'>{:number_format($merchantsAccountsVo['all_success_rate'], 0, '.', ',')}</span>
+                                <span style='color:red' class="number">{$merchantsAccountsVo['all_success_rate']}</span>
                         </td>
 
                         <td>
