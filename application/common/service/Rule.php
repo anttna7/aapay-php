@@ -250,7 +250,6 @@ class Rule extends Model
     {
         $training = empty($training) ? 1 : $training;
 
-
         //查找是否存在指定码商
         $designation = $this->redis->lLen('u' . $unitId . '_' . 'list_designation_pool_' . $userInfo['id']);
         Log::write("getQueueAccount::l:Len=" . $designation, 'debug');
@@ -1439,7 +1438,7 @@ class Rule extends Model
 
         // 改为通过 max_amount 和 min_amount 判定，不使用区间设定
         $res = $maountArray['min_amount'] < $amount && ($maountArray['max_amount'] == 0 || $maountArray['max_amount'] > $amount);
-        log::write("in_amount : " . $res . ", amount: " . $amount . ", " . $maountArray['min_amount'] . ", " . $maountArray['max_amount'], "debug");
+        log::write("in_amount : " . $res . ", account: " . $accountId . ", amount: " . $amount . ", " . $maountArray['min_amount'] . ", " . $maountArray['max_amount'], "debug");
 
         // 判定当日限额
         $maxMoney = $maountArray['max_money'];
@@ -1450,7 +1449,7 @@ class Rule extends Model
                 ->field('sum(money) as total_money,count(id) as total_count')
                 ->find();
             $res = $maxMoney > ($todaySum['total_money'] + $amount);
-            log::write("in_amount: " . $res . ", amount:" . $amount . ", maxMoney: " . $maxMoney . ", todaySum". $todaySum['total_money'], "debug");
+            log::write("in_amount: " . $res . ", account: " . $accountId . ", amount:" . $amount . ", maxMoney: " . $maxMoney . ", todaySum". $todaySum['total_money'], "debug");
         }
         return $res;
 
