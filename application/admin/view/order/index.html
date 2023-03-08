@@ -67,23 +67,23 @@
 			<table width="100%" class="table03 frame-table">
 			<tbody><tr>
 				<td><table width="100%" class="table03 f12 cell-table"><thead><tr><th colspan="2">十五分钟</th></tr></thead><tbody>
-					<tr><th>成功订单：</th><td class="green number">{:number_format($orderSuccessOne['successOrder'], 0, '.', ',')}</td></tr>
-					<tr><th>关闭订单：</th><td class="green number">{:number_format($orderSuccessOne['failOrder'], 0, '.', ',')}</td></tr>
-					<tr><th>订单总数：</th><td class="green number">{:number_format($orderSuccessOne['successOrder']+$orderSuccessOne['failOrder'], 0, '.', ',')}</td></tr>
+					<tr><th>成功订单：</th><td class="green number">{:number_format($orderSuccessOne['successOrder'], 2, '.', ',')}</td></tr>
+					<tr><th>关闭订单：</th><td class="green number">{:number_format($orderSuccessOne['failOrder'], 2, '.', ',')}</td></tr>
+					<tr><th>订单总数：</th><td class="green number">{:number_format($orderSuccessOne['successOrder']+$orderSuccessOne['failOrder'], 2, '.', ',')}</td></tr>
 					<tr><th>成功率：</th><td class="green number">{:number_format($orderSuccessOne['successRate'], 2, '.', ',')} %</td></tr>
 <!--					<tr><th>码商总余额：</th><td class="green number">{:number_format($merchantBalance, 2, '.', ',')}</td></tr>-->
 				</tbody></table></td>
 				<td><table width="100%" class="table03 f12 cell-table"><thead><tr><th colspan="2">半小时</th></tr></thead><tbody>
-					<tr><th>成功订单：</th><td class="green number">{:number_format($orderSuccessTwo['successOrder'], 0, '.', ',')}</td></tr>
-					<tr><th>关闭订单：</th><td class="green number">{:number_format($orderSuccessTwo['failOrder'], 0, '.', ',')}</td></tr>
-					<tr><th>订单总数：</th><td class="green number">{:number_format($orderSuccessTwo['successOrder']+$orderSuccessTwo['failOrder'], 0, '.', ',')}</td></tr>
+					<tr><th>成功订单：</th><td class="green number">{:number_format($orderSuccessTwo['successOrder'], 2, '.', ',')}</td></tr>
+					<tr><th>关闭订单：</th><td class="green number">{:number_format($orderSuccessTwo['failOrder'], 2, '.', ',')}</td></tr>
+					<tr><th>订单总数：</th><td class="green number">{:number_format($orderSuccessTwo['successOrder']+$orderSuccessTwo['failOrder'], 2, '.', ',')}</td></tr>
 					<tr><th>成功率：</th><td class="green number">{:number_format($orderSuccessTwo['successRate'], 2, '.', ',')} %</td></tr>
 <!--					<tr><th>码商预充值余额：</th><td class="green number">{:number_format($rechargeBalance, 3, '.', ',')}</td></tr>-->
 				</tbody></table></td>
 				<td><table width="100%" class="table03 f12 cell-table"><thead><tr><th colspan="2">一小时</th></tr></thead><tbody>
-					<tr><th>成功订单：</th><td class="green number">{:number_format($orderSuccessThree['successOrder'], 0, '.', ',')}</td></tr>
-					<tr><th>关闭订单：</th><td class="green number">{:number_format($orderSuccessThree['failOrder'], 0, '.', ',')}</td></tr>
-					<tr><th>订单总数：</th><td class="green number">{:number_format($orderSuccessThree['successOrder']+$orderSuccessThree['failOrder'], 0, '.', ',')}</td></tr>
+					<tr><th>成功订单：</th><td class="green number">{:number_format($orderSuccessThree['successOrder'], 2, '.', ',')}</td></tr>
+					<tr><th>关闭订单：</th><td class="green number">{:number_format($orderSuccessThree['failOrder'], 2, '.', ',')}</td></tr>
+					<tr><th>订单总数：</th><td class="green number">{:number_format($orderSuccessThree['successOrder']+$orderSuccessThree['failOrder'], 2, '.', ',')}</td></tr>
 					<tr><th>成功率：</th><td class="green number">{:number_format($orderSuccessThree['successRate'], 2, '.', ',')} %</td></tr>
 <!--					<tr><th>盘口总余额：</th><td class="green number">{:number_format($userBalance, 3, '.', ',')}</td></tr>-->
 				</tbody></table></td>
@@ -92,8 +92,8 @@
 						<th>订单实付：</th><td class="green number">{:number_format($money.today_money, 2, '.', ',')}</td></tr>
 					<tr><th>优惠金额：</th><td class="green number">{:number_format($money['today_amount']-$money['today_money'],3,'.','')}</td>
 						<th>平台盈利：</th><td class="green number">{:number_format($money.today_platform_gain, 2, '.', ',')}</td></tr>
-					<tr><th>订单数量：</th><td class="green number">{:number_format($money.today_num, 0, '.', ',')}</td>
-						<th>补单数：</th><td class="green number">{:number_format($cashRecord.today_complement_odd_number, 0, '.', ',')}</td></tr>
+					<tr><th>订单数量：</th><td class="green number">{:number_format($money.today_num, 2, '.', ',')}</td>
+						<th>补单数：</th><td class="green number">{:number_format($cashRecord.today_complement_odd_number, 2, '.', ',')}</td></tr>
 					<tr><th>盘口入金：</th><td class="green number">{:number_format($cashRecord.user_today_gold_entry, 2, '.', ',')}</td>
 						<th>盘口出金：</th><td class="green number">{:number_format($cashRecord.user_gold_yield, 2, '.', ',')}</td></tr>
 					<tr><th>码商入金：</th><td class="green number">{:number_format($cashRecord.merchant_today_gold_entry, 2, '.', ',')}</td>
@@ -104,8 +104,8 @@
 						<th>订单实付：</th><td class="green number">{:number_format($money.yesterday_money, 2, '.', ',')}</td></tr>
 					<tr><th>平台盈利：</th><td class="green number">{:number_format($money.yesterday_platform_gain, 2, '.', ',')}</td>
 						<th>优惠金额：</th><td class="green number">{:number_format($money['yesterday_amount']-$money['yesterday_money'],3,'.','')}</td></tr>
-					<tr><th>订单数量：</th><td class="green number">{:number_format($money.yesterday_num, 0, '.', ',')}</td>
-						<th>补单数：</th><td class="green number">{:number_format($cashRecord.merchant_complement_odd_number, 0, '.', ',')}</td></tr>
+					<tr><th>订单数量：</th><td class="green number">{:number_format($money.yesterday_num, 2, '.', ',')}</td>
+						<th>补单数：</th><td class="green number">{:number_format($cashRecord.merchant_complement_odd_number, 2, '.', ',')}</td></tr>
 					<tr><th>盘口入金：</th><td class="green number">{:number_format($cashRecord.user_yesterday_gold_entry, 2, '.', ',')}</td>
 						<th>盘口出金：</th><td class="green number">{:number_format($cashRecord.user_yesterday_gold_yield, 2, '.', ',')}</td></tr>
 					<tr><th>码商入金：</th><td class="green number">{:number_format($cashRecord.merchant_yesterday_gold_entry, 2, '.', ',')}</td>
@@ -116,8 +116,8 @@
 						<th>订单实付：</th><td class="green number">{:number_format($money.all_money, 2, '.', ',')}</td></tr>
 					<tr><th>平台盈利：</th><td class="green number">{:number_format($money.all_platform_gain, 2, '.', ',')}</td>
 						<th>优惠金额：</th><td class="green number">{:number_format($money['all_amount']-$money['all_money'],2,'.',',')}</td></tr>
-					<tr><th>订单数量：</th><td class="green number">{:number_format($money.all_num, 0, '.', ',')}</td>
-						<th>补单数：</th><td class="green number">{:number_format($cashRecord.all_complement_odd_number, 0, '.', ',')}</td></tr>
+					<tr><th>订单数量：</th><td class="green number">{:number_format($money.all_num, 2, '.', ',')}</td>
+						<th>补单数：</th><td class="green number">{:number_format($cashRecord.all_complement_odd_number, 2, '.', ',')}</td></tr>
 					<tr><th>盘口入金：</th><td class="green number">{:number_format($cashRecord.user_gold_entry, 2, '.', ',')}</td>
 						<th>盘口出金：</th><td class="green number">{:number_format($cashRecord.user_gold_yield, 2, '.', ',')}</td></tr>
 					<tr><th>码商入金：</th><td class="green number">{:number_format($cashRecord.merchant_gold_entry, 2, '.', ',')}</td>

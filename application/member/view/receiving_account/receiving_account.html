@@ -62,6 +62,11 @@
                 &nbsp
                 <div class="form-group">
                     <input type="button" id="seach-submit" value="筛选" class="btn btn-primary">
+                    自动刷新：
+                    <span style="padding-right: 10px"><label for="auto_0">不刷新</label><input type="radio" class="auto_fresh" value="0" name="auto" id="auto_0" checked></span>
+                    <span style="padding-right: 10px"><label for="auto_10">10秒</label><input type="radio" class="auto_fresh" value="10" name="auto" id="auto_10"></span>
+                    <span style="padding-right: 10px"><label for="auto_30">30秒</label><input type="radio" class="auto_fresh" value="30" name="auto" id="auto_30"></span>
+                    <span style="padding-right: 10px"><label for="auto_60">1分钟</label><input type="radio" class="auto_fresh" value="60" name="auto" id="auto_60"></span>
                 </div>
             </div>
         </div>
@@ -71,19 +76,19 @@
                 <span class="fl f16 number">
                     交易订单  [
                     <b>今日收入:</b>
-                    <span style="color:red;font-weight:bold;">{:number_format($money.today_money, 0, '.', ',')}</span>/
-                    手续费:<span style="color:blue;">{:number_format($money.today_merchant_gain, 0, '.', ',')}</span> /
-                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.today_num, 0, '.', ',')}</span>
+                    <span style="color:red;font-weight:bold;">{:number_format($money.today_money, 2, '.', ',')}</span>/
+                    手续费:<span style="color:blue;">{:number_format($money.today_merchant_gain, 2, '.', ',')}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.today_num, 2, '.', ',')}</span>
                         ] - [
                     <b>昨日收入:</b>
-                     <span style="color:red;font-weight:bold;">{:number_format($money.yesterday_money, 0, '.', ',')}</span>/
-                    手续费:<span style="color:blue;">{:number_format($money.yesterday_merchant_gain, 0, '.', ',')}</span> /
-                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.yesterday_num, 0, '.', ',')}</span>
+                     <span style="color:red;font-weight:bold;">{:number_format($money.yesterday_money, 2, '.', ',')}</span>/
+                    手续费:<span style="color:blue;">{:number_format($money.yesterday_merchant_gain, 2, '.', ',')}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.yesterday_num, 2, '.', ',')}</span>
                         ] - [
                     <b>一周收入:</b>
-                   <span style="color:red;font-weight:bold;">{:number_format($money.all_money, 0, '.', ',')}</span>/
-                    手续费:<span style="color:blue;">{:number_format($money.all_merchant_gain, 0, '.', ',')}</span> /
-                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.all_num, 0, '.', ',')}</span>
+                   <span style="color:red;font-weight:bold;">{:number_format($money.all_money, 2, '.', ',')}</span>/
+                    手续费:<span style="color:blue;">{:number_format($money.all_merchant_gain, 2, '.', ',')}</span> /
+                    订单数量:<span style="color:green;font-weight:bold;">{:number_format($money.all_num, 2, '.', ',')}</span>
                        ]
                 </span>
 
@@ -168,24 +173,24 @@
                             <br>实名支付: {$merchantsAccountsVo['need_name'] ? '开启' : '关闭'}
                         </td>
                         <td nowrap>
-                            余额：<span style="color:{$merchantsAccountsVo['balance'] > 10000 ? 'red': 'blue'}">{:number_format($merchantsAccountsVo['balance'], 0, '.', ',')}</span><br>
+                            余额：<span style="color:{$merchantsAccountsVo['balance'] > 10000 ? 'red': 'blue'}">{:number_format($merchantsAccountsVo['balance'], 2, '.', ',')}</span><br>
                             {$merchantsAccountsVo['update_time']}
                         </td>
 
-                        <td>单笔最小：{:number_format($merchantsAccountsVo['min_amount'], 0, '.', ',')} <br>
-                            单笔最大：{:number_format($merchantsAccountsVo['max_amount'], 0, '.', ',')} <br>
-                            每日最大：<span style="color:green">{:number_format($merchantsAccountsVo['max_money'], 0, '.', ',')}</span> <br>
+                        <td>单笔最小：{:number_format($merchantsAccountsVo['min_amount'], 2, '.', ',')} <br>
+                            单笔最大：{:number_format($merchantsAccountsVo['max_amount'], 2, '.', ',')} <br>
+                            每日最大：<span style="color:green">{:number_format($merchantsAccountsVo['max_money'], 2, '.', ',')}</span> <br>
                         </td>
 
                         <td nowrap class="number">
-                            今日: {:number_format($merchantsAccountsVo['today_total_money'], 0, '.', ',')}元/{:number_format($merchantsAccountsVo['today_total_count'], 0, '.', ',')}笔
+                            今日: {:number_format($merchantsAccountsVo['today_total_money'], 2, '.', ',')}元/{:number_format($merchantsAccountsVo['today_total_count'], 0, '.', ',')}笔
                             <br>
-                            昨日: {:number_format($merchantsAccountsVo['yesterday_total_money'], 0, '.', ',')}元/{:number_format($merchantsAccountsVo['yesterday_total_count'], 0, '.', ',')}笔
+                            昨日: {:number_format($merchantsAccountsVo['yesterday_total_money'], 2, '.', ',')}元/{:number_format($merchantsAccountsVo['yesterday_total_count'], 0, '.', ',')}笔
                             <br>
-                            一周: {:number_format($merchantsAccountsVo['all_money'], 0, '.', ',')}
+                            一周: {:number_format($merchantsAccountsVo['all_money'], 2, '.', ',')}
                             <br>
-                            成功率（笔）:  <span style='color:green' class="number">{:number_format($merchantsAccountsVo['success_total_count'], 0, '.', ',')}</span> /
-                                {:number_format($merchantsAccountsVo['all_total_count'], 0, '.', ',')} /
+                            成功率（笔）:  <span style='color:green' class="number">{:number_format($merchantsAccountsVo['success_total_count'], 2, '.', ',')}</span> /
+                                {:number_format($merchantsAccountsVo['all_total_count'], 2, '.', ',')} /
                                 <span style='color:red' class="number">{$merchantsAccountsVo['all_success_rate']}</span>
                         </td>
 
@@ -753,6 +758,44 @@
             });
         });
 
+        function freshPage() {
+            var fresh_interval_time = $.cookie("fresh_interval_time");
+            console.log("fresh_interval_time2", fresh_interval_time)
+            if (!fresh_interval_time) {
+                fresh_interval_time = 0;
+            }
+            // console.log("fresh_interval_time", fresh_interval_time)
+            window.location.reload();
+            if (fresh_interval_time > 0) {
+                window.setTimeout(freshPage, fresh_interval_time);
+            }
+        }
+
+        $('.auto_fresh').click(function() {
+            var fresh_interval_time = $.cookie("fresh_interval_time");
+            if (!fresh_interval_time) {
+                fresh_interval_time = 0;
+            }
+            // console.log("fresh_interval_time", fresh_interval_time)
+            var restart = fresh_interval_time == 0;
+            fresh_interval_time = $(this).val() * 1000;
+            // console.log("fresh_interval_time", fresh_interval_time, restart)
+            $.cookie("fresh_interval_time", null);
+            $.cookie("fresh_interval_time", fresh_interval_time);
+            // console.log("fresh_interval_time3", $.cookie("fresh_interval_time"))
+            if (restart) {
+                freshPage();
+            }
+        })
+
+        var fresh_interval_time = $.cookie("fresh_interval_time");
+        if (!fresh_interval_time) {
+            fresh_interval_time = 0;
+        }
+        $("#auto_" + (fresh_interval_time / 1000)).prop('checked', true);
+        if (fresh_interval_time > 0) {
+            window.setTimeout(freshPage, fresh_interval_time);
+        }
 
         //管理二维码
         $('.x-qrcode').click(function(){
