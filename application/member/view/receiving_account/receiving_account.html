@@ -1294,7 +1294,7 @@
             $('#cardNo').val(data['account_no']);
             $('#max_money').val(data['max_money']);
             $('#comment').val(data['comment']);
-            $('#need_name_' + data['need_name']).checked();
+            $('#need_name_' + data['need_name']).attr('checked', true);
             $('#channel_id').change();
         });
 
