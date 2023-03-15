@@ -331,8 +331,6 @@ class Index extends GatewayBase
                     return json(['code' => 10005, 'msg' => '请求的金额必须是100的倍数，如 100,200等']);
                 }
             }
-
-
         }else{
             // v1.1
             if (!in_array($data['pay_type'], $this->payType1_1)) {

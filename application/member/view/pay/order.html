@@ -90,102 +90,199 @@
 				</table>
 			</div>
 
-			<table class="table table01 table-striped" style="word-wrap: break-word; word-break: break-all;">
+			<table class=" table-striped f12" width="100%">
 				<tr>
-					<th>订单号</th>
+					<th>订单信息</th>
+					<!--					<th>账户信息</th>-->
 					<th>收款信息</th>
-					<th colspan="2">应付/实付</th>
-					<th>费率</th>
-					<th>手续费</th>
+					<!--					<th>订单状态</th>-->
+					<th>付款信息</th>
+					<th>费用</th>
 					<th>时间</th>
-					<th>订单/回调状态</th>
-					<th>回调</th>
-					<th>用户提交信息</th>
-					<th>重试次数</th>
-					<th width="8%">操作</th>
+					<!--					<th>监控回调</th>-->
+					<th>通知</th>
+					<th>订单状态</th>
+					<th>支付终端</th>
+					<!--
+					<th>收款步骤</th>
+					-->
+					<th width="160px">回调内容</th>
+					<!--					<th>操作</th>-->
 				</tr>
 				{volist name="order" id="vo"}
-				<tr>
-					<td nowrap>
-						系统订单号： <br>{$vo.order_no} <br/>
-						商户订单号： <br>{$vo.out_trade_no}
-					</td>
+				<tr style="padding:8px 0px;">
 					<td>
-						通道昵称：{$vo.accounts.name}
+						商户：
+						<span class="number" >
+						{if $vo.order_status==1}
+							测试订单
+						{else /}
+							<a class="number" href="{:url('order/index',['user_name'=>$vo.users.name])}"  style="cursor:pointer; color: blue" >{$vo.users.name}</a>
+						{/if}
+						</span>
+						<br/>
+						商户订单号：<br/><span class="number" >{$vo.out_trade_no}</span>
+						<br/>
+						系统订单号：<br/><span class="number" >{$vo.order_no}</span>
+						<br/>
+						{if !empty($vo['pay_trade_no'])}
+						<br/>
+						三方订单号：<br/>{$vo.pay_trade_no} <br/>
+						{/if}
+						收款通道：{$vo['channel_id']|get_channels_name}
+					</td>
+					<td nowrap>
+						码商名称：
+						<a href="{:url('order/index',['merchant_name'=>$vo.merchants.name])}"  style="cursor:pointer; color: blue" >
+							{$vo.merchants.name}
+						</a>
+						<br/>
+						账号昵称：{$vo.accounts.name}
 						<br>
 						<a href="{:url('account/index',['seach_name'=>$vo.accounts.receipt_name])}" style="cursor:pointer; color: blue" title="{$vo.accounts.receipt_name}">
-							收款账号：
-							{if (strlen($vo.accounts.receipt_name) > 16)} 
-								{:substr($vo.accounts.receipt_name, 0, 6)}...{:substr($vo.accounts.receipt_name, strlen($vo.accounts.receipt_name) - 6)} 
-							{else} 
-								{$vo.accounts.receipt_name} 
-							{/if}
+							收款账号：<span class="number">
+								{if (strlen($vo.accounts.receipt_name) > 64)}
+									{:substr($vo.accounts.receipt_name, 0, 6)}...{:substr($vo.accounts.receipt_name, strlen($vo.accounts.receipt_name) - 6)}
+								{else}
+									{$vo.accounts.receipt_name}
+								{/if}
+							</span>
 						</a>
-						<br />
-						收款通道：{$vo['channel_id']|get_channels_name}
+						<br/> 收款人：  <span class="number" > {$vo.accounts.bank_user} </span>
+						<br/> 开户行： <span class="number" > {$vo.accounts.bank_name} ({$vo.accounts.bank_desc}) </span>
+						<br/> 设备： <span class="number" >{$vo.accounts.ip} </span> (Mobile)
+						{if (strlen($vo.usdt_addr) > 0)}
 						<br />
 						<span style="color:#060" title="{$vo.usdt_addr}">
 							USDT：
-							{if (strlen($vo.usdt_addr) > 16)} 
-								{:substr($vo.usdt_addr, 0, 6)}...{:substr($vo.usdt_addr, strlen($vo.usdt_addr) - 6)} 
-							{else} 
-								{$vo.usdt_addr} 
+							{if (strlen($vo.usdt_addr) > 16)}
+								{:substr($vo.usdt_addr, 0, 6)}...{:substr($vo.usdt_addr, strlen($vo.usdt_addr) - 6)}
+							{else}
+								{$vo.usdt_addr}
 							{/if}
 						</span>
+						{/if}
+						{if (strlen($vo.usdt_trace) > 0)}
 						<br />
 						<span style="color:#060" title="{$vo.usdt_trace}">
 							TRAC：
-							{if (strlen($vo.usdt_trace) > 16)} 
-								{:substr($vo.usdt_trace, 0, 6)}...{:substr($vo.usdt_trace, strlen($vo.usdt_trace) - 6)} 
-							{else} 
-								{$vo.usdt_trace} 
+							{if (strlen($vo.usdt_trace) > 16)}
+								{:substr($vo.usdt_trace, 0, 6)}...{:substr($vo.usdt_trace, strlen($vo.usdt_trace) - 6)}
+							{else}
+								{$vo.usdt_trace}
 							{/if}
 						</span>
-					</td>
-					<td>
-						金额:<br> {$vo.pricing} <br> <span class="red">{$vo.assists.supple_money != 0 ? $vo.assists.supple_money : $vo.money}</span><br/>						
-					</td>
-					<td>
-						USDT:<br> {$vo.usdt_amount} <br> <span class="red">{$vo.usdt_money}</span>
-					</td>
-					<td>
-						{$vo.mer_rate}
-					</td>
-					<td>
-						{if condition="$vo.order_status eq 1"}
-							测试订单
-						{else/}
-							{$vo.money - $vo.merchant_gain}
 						{/if}
-					</td>
-
-					<td>
-						创建时间： <span style="white-space: nowrap;">{$vo.create_time}</span><br/>
-						支付时间： <span style="white-space: nowrap;">{$vo.pay_time}</span><br/>
-						回调时间： <span style="white-space: nowrap;">{$vo.assists.callback_time}</span>
-					</td>
-					<td>
-						<span class="{$vo.status_color}" style="">{$vo.status_str}</span><br/>
-						<span class="{$vo.callback_color}">{$vo.callback_status_str}</span>
 					</td>
 					<td nowrap>
-						IP： {$vo.callback_ip}<br>
-						来源：{$vo.callback_source}<br>
-						<textarea style="width:100%; height:64px" readonly>{$vo.assists.callback_content}</textarea>
+						订单：
+						<span class="number">{:number_format($vo.pricing, 2, '.', ',')}</span> <br/>
+						应付：
+						<span class="red number">{:number_format($vo.assists && $vo.assists.supple_money != 0 ? $vo.assists.supple_money : $vo.money, 2, '.', ',')}</span> <br>
+						实付：
+						{if ($vo.status_str == '未支付') }
+						---
+						{else /}
+						<span class="green number">{:number_format($vo.assists && $vo.assists.supple_money != 0 ? $vo.assists.supple_money : $vo.money, 2, '.', ',')}</span>
+						{/if}
+						<br/>
+						{if ($vo.usdt_amount > 0)}
+						<br/>
+						USDT应付:
+						<span class="blue number"> {$vo.usdt_amount} <br>
+						USDT实付:
+							<span class="red number">{$vo.usdt_money}</span><br/>
+						{/if}
+						{if $vo.accounts.need_name == 1}
+						实名付款人：
+							<span>{$vo.payer}</span><br/>
+						{/if}
 					</td>
-					<td>{$vo.assists.abnormal_content}</td>
-					<td title="{$vo.assists.callback_count}">{:mb_substr($vo.assists.callback_count,0,20)}</td>
-					<td>
-						{if condition="$vo.callback_status eq '1'"}
-						<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn opt-order">补单</a>
+					<td nowrap>
+						盘口费用：<span class="number">{:number_format($vo.fees, 3, '.', ',')}（{$vo.user_rate}）</span><br/>
+						码商扣除：<span class="number">{:number_format($vo.merchant_gain, 3, '.', ',')}（{$vo.mer_rate}）</span><br/>
+						平台盈利：<span class="number">{:number_format($vo.platform_gain, 3, '.', ',')}</span>
+					</td>
+					<td nowrap>
+						创建时间： <span class="number">{$vo.create_time}</span><br/>
+						过期时间： <span class="number {:time() > $vo.deadline_time ? 'gray' : 'green'}">{:date('Y-m-d H:i:s', $vo.deadline_time)}</span><br/>
+						支付时间： <span class="number qdbtn2">{$vo.pay_time}</span><br/>
+						通知时间： <span class="number qdbtn2">{$vo.assists ? $vo.assists.callback_time : 0}</span><br/>
+						<div class="right">
+							{if condition="$vo.callback_status eq '1'"}
+							<span class="red">未支付</span>
+							<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
+							{/if}
+							{if condition="$vo.callback_status eq '2' and $vo.status eq 4"}
+							<span class="green">已支付</span>
+							{if ($vo.assists.callback_time == '') }
+							<span class="red">未通知</span>
+							{else /}
+							<span class="green">已通知</span>
+							{/if}
+							<a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn3 notify-order">补发通知</a>
+							{/if}
+						</div>
+					</td>
+					<td nowrap>
+						次数：<span class="number">{$vo.assists ? $vo.assists.callback_count : 0}</span> <br/>
+						结果：<span class="{$vo.assists && $vo.assists.callback_content == 'success' ? 'green' : 'red'}">{$vo.assists ? $vo.assists.callback_content : 0}</span><br/>
+						IP： <span class="number">{$vo.callback_ip}</span> <br />
+						来源：
+						{if ($vo.assists && $vo.assists.callback_source == 'system') }<span class="green">系统回调'</span>{/if}
+						{if ($vo.assists && $vo.assists.callback_source == 'admin') }<span class="red">平台回调'</span>{/if}
+						{if ($vo.assists && $vo.assists.callback_source == 'merchant') }<span class="red">码商回调'</span>{/if}
+						<br/>
+						说明：<br/> <span class="green" title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span> <br/>
+					</td>
+					<td nowrap>
+						{if $vo.channel_id == '5'}
+						<?php
+							if( strlen($vo['obtain_dot_worm_result_number']) == 1 ){
+								echo '<span style="color: green">授权成功</span>';
+						} else {
+						echo '<span style="color: red">授权失败</span>';
+						}
+						?>
+						{else /}
+						{if $vo.channel_id == '7'}
+						<?php
+								if( strlen($vo['DingDingJson']) > 5 ){
+						echo '<span style="color: green">授权成功</span>';
+						} else {
+						echo '<span style="color: red">授权失败</span>';
+						}
+						?>
+						{else /}
+						<span style="color: green">授权成功</span>
 						{/if}
-						{if condition="$vo.callback_status eq '2'"}
-						<a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn2 notify-order">补发通知</a>
 						{/if}
+						<br>
+						<span class="{$vo.status_color}" style="">
+							{$vo.status_str}
+							{if $vo.status_str == '订单创建失败'}
+								<b style="color: red">  {$vo.err_msg}</b>
+							{/if}
+						</span><br/>
+						<span class="{$vo.callback_color}">{$vo.callback_status_str}</span><br/>
+						<!--收款步骤移到这里-->
+						{if $vo.channel_id==13 || $vo.channel_id==6}
+						<span >{$vo.order_no|get_step}</span>
+						{/if}
+					</td>
+					<td nowrap>
+						类型： <span> {$vo.mobile ? $vo.mobile.pay_type : ''}</span><br/>
+						品牌： <span> {$vo.mobile ? $vo.mobile.type : ''}</span><br/>
+						版本：  <span> {$vo.mobile ? $vo.mobile.model : ''}</span><br/>
+						地址：  <span> {$vo.mobile ? $vo.mobile.client_ip : ''}</span><br/>
+						<span> {$vo.mobile ? $vo.mobile.update_time : ''}</span><br/>
+						<!--						<span >{$vo.order_no|get_order_phone_type}</span>-->
+					</td>
+					<td style="word-break: break-all" class="number">
+						{$vo.callback ? $vo.callback.msg_body : ''}
 					</td>
 				</tr>
 				{/volist}
-
 			</table>
 			<nav aria-label="Page navigation" class="t_r">
 				{$order->render()}
@@ -195,6 +292,70 @@
 </div>
 {/block}
 
+{block name="css"}
+<style>
+	* {
+		font-family: Verdana, Arial, sans-serif;
+	}
+	.right {
+		float: right;
+	}
+	.left {
+		float: left;
+	}
+	.gray {
+		color: #CCC;
+	}
+	.number {
+		font-family: Verdana, Arial, sans-serif;
+	}
+	.search-table TH {
+		text-align: right;
+		font-weight: 300;
+	}
+	.f12 {
+		line-height: 200%;
+	}
+	TD, TH {
+		line-height: 20px;
+		padding: 8px 8px;
+		font-size: 12px;
+	}
+	.form-control  {
+		font-size: 12px;
+	}
+	TD {
+		vertical-align: top;
+	}
+	.f12.cell-table THEAD TH {
+		background-color: #FFF;
+		text-align: center;
+	}
+	.f12.cell-table TBODY TH,.f12.cell-table TBODY TD {
+		background-color: #FFF;
+		font-weight: 300;
+	}
+	.f12.cell-table TBODY TH {
+		text-align: right;
+	}
+	.frame-table TD {
+		background-color: #f9fafc;
+		margin: 4px;
+	}
+	.frame-table TH {
+		background-color: #f9fafc;
+		margin: 4px;
+	}
+
+	TR.black TH {
+		color: #000;
+		font-weight: 900;
+	}
+	DIV.line {
+		padding: 4px 0px;
+	}
+</style>
+{/block}
 {block name="js"}
 <script src="_PUBLICSTATIC_/js/cxCalendar/js/jquery.cxcalendar.min.js"></script>
 <script>

@@ -190,8 +190,8 @@
                             <br>
                             一周: {:number_format($merchantsAccountsVo['all_money'], 2, '.', ',')}
                             <br>
-                            成功率（笔）:  <span style='color:green' class="number">{:number_format($merchantsAccountsVo['success_total_count'], 2, '.', ',')}</span> /
-                                {:number_format($merchantsAccountsVo['all_total_count'], 2, '.', ',')} /
+                            成功率（笔）:  <span style='color:green' class="number">{:number_format($merchantsAccountsVo['success_total_count'], 0, '.', ',')}</span> /
+                                {:number_format($merchantsAccountsVo['all_total_count'], 0, '.', ',')} /
                                 <span style='color:red' class="number">{$merchantsAccountsVo['all_success_rate']}</span>
                         </td>
 
@@ -1294,6 +1294,7 @@
             $('#cardNo').val(data['account_no']);
             $('#max_money').val(data['max_money']);
             $('#comment').val(data['comment']);
+            $('#need_name_' + data['need_name']).checked();
             $('#channel_id').change();
         });
 
