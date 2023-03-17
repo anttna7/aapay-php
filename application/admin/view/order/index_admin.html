@@ -183,20 +183,20 @@
 							{$vo.merchants.name}
 						</a>
 						<br/>
-						账号昵称：{$vo.accounts.name}
+						账号昵称：{$vo.accounts ? $vo.accounts.name : ''}
 						<br>
-						<a href="{:url('account/index',['seach_name'=>$vo.accounts.receipt_name])}" style="cursor:pointer; color: blue" title="{$vo.accounts.receipt_name}">
+						<a href="{:url('account/index',['seach_name'=>($vo.accounts ? $vo.accounts.receipt_name : '')])}" style="cursor:pointer; color: blue" title="{$vo.accounts ? $vo.accounts.receipt_name : ''}">
 							收款账号：<span class="number">
-								{if (strlen($vo.accounts.receipt_name) > 64)}
+								{if ($vo.accounts && strlen($vo.accounts.receipt_name) > 64)}
 									{:substr($vo.accounts.receipt_name, 0, 6)}...{:substr($vo.accounts.receipt_name, strlen($vo.accounts.receipt_name) - 6)}
 								{else}
-									{$vo.accounts.receipt_name}
+									{$vo.accounts ? $vo.accounts.receipt_name : ''}
 								{/if}
 							</span>
 						</a>
-						<br/> 收款人：  <span class="number" > {$vo.accounts.bank_user} </span>
-						<br/> 开户行： <span class="number" > {$vo.accounts.bank_name} ({$vo.accounts.bank_desc}) </span>
-						<br/> 设备： <span class="number" >{$vo.accounts.ip} </span> (Mobile)
+						<br/> 收款人：  <span class="number" > {$vo.accounts ? $vo.accounts.bank_user : ''} </span>
+						<br/> 开户行： <span class="number" > {$vo.accounts ? $vo.accounts.bank_name : ''} ({$vo.accounts ? $vo.accounts.bank_desc : ''}) </span>
+						<br/> 设备： <span class="number" >{$vo.accounts ? $vo.accounts.ip : ''} </span> (Mobile)
 						{if (strlen($vo.usdt_addr) > 0)}
 						<br />
 						<span style="color:#060" title="{$vo.usdt_addr}">
@@ -239,7 +239,7 @@
 						USDT实付:
 							<span class="red number">{$vo.usdt_money}</span><br/>
 						{/if}
-						{if $vo.accounts.need_name == 1}
+						{if ($vo.accounts && $vo.accounts.need_name == 1)}
 						实名付款人：
 							<span>{$vo.payer}</span><br/>
 						{/if}

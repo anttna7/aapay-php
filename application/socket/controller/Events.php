@@ -619,18 +619,20 @@ class Events
             ->join('ln_pay_order_assists d', 'a.order_no=d.order_no')
             ->where('a.channel_id','in',$str)
             ->where(['a.status' => '4', 'a.callback_status' => '1','a.is_balance'=>0])
-            ->where('d.callback_count', '<', 3)
+            ->where('d.callback_count', '<', 5)
             ->where('a.pay_time', '>', (time()-24*60*60))
             ->order('a.id', 'desc')
             ->limit(0, 30)
-            ->field('a.order_no, a.callback_ip')
+            ->field('a.order_no, a.callback_ip, d.callback_count, d.callback_time')
             ->select();
 
         if (!empty($data)) {
             foreach ($data as $k => $v) {
                 // 上游已回调
                 if (!empty($v['callback_ip'])) {
-                    $bool = (new Service())->callBackOne($v['order_no']);
+                    if ($v['callback_time'] < time() - $v['callback_count'] * 10) {
+                        $bool = (new Service())->callBackOne($v['order_no']);
+                    }
                 }
 //                print_r($bool);
             }

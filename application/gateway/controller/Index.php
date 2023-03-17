@@ -921,6 +921,7 @@ class Index extends GatewayBase
         $data['out_trade_no'] = input('post.out_trade_no/s', '');
         $data['sign'] = input('post.sign/s', '');
 
+        Log::write("getOrder REQUEST:1::".json_encode($data), 'debug');
         //1：检查参数
         if (!$data['appid']) {
             return json(['code' => 10003, 'msg' => '请传入appid']);
@@ -958,7 +959,7 @@ class Index extends GatewayBase
             ->order('a.id','desc')
             ->field('a.out_trade_no,a.amount,a.money,a.status,a.pay_time,a.callback_status,d.callback_url')
             ->select();
-
+        Log::write("getOrder REQUEST:2::".json_encode($orderData), 'debug');
         if (empty($orderData)) {
             return json(['code' => 40000, 'msg' => '该用户暂无订单']);
         }

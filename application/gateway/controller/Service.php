@@ -192,10 +192,6 @@ class Service extends GatewayBase
             if ($order['order_status'] == 2) {
                 //添加订单到结算队列
                 $res = (new Account())->payOrderIsBalance($order['id'], 'add');
-
-                //写入错误日志
-                //if($res['code']!=1) trace('return:'.json_encode($res),'callbackBalance['.$orderNo.']');
-                // $res='';
             }
 
             //增加订单统计 （未用到）
@@ -1345,7 +1341,7 @@ class Service extends GatewayBase
             return json(['code' => 0, 'msg' => 'orderInfo->找到不到订单信息']);
         }
 
-        if ($order['assists']['callback_count'] >= 3) {
+        if ($order['assists']['callback_count'] >= 5) {
             (new Account())->makeUpOrderCallback($id, 'Reduce');
         }
 
