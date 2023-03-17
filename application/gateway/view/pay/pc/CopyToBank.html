@@ -89,7 +89,7 @@
 	{if $bankData.comment}
 	<div className="card bank-card">
 		<b>特别提醒：</b><br>
-		{$bankData.comment}
+		<span style="color:red; font-weight: 900; font-size: 18px">{$bankData.comment}</span>
 	</div>
 	{/if}
 	{if $bankData.need_name == 1}
