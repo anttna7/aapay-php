@@ -51,7 +51,7 @@
 						</select>
 					</td>
 					<td>支付实名：</td>
-					<td><input type="text" class="form-control merchant_account_id" value="{:input('merchant_account_id')}" placeholder="请输入通道ID"></td>
+					<td><input type="text" class="form-control payer" value="{:input('payer')}" placeholder="请输入付款人名字"></td>
 				</tr>
 				<tr><td colspan="10" style="text-align:right">
 					<input type="button" value="筛选" class="btn btn-primary search">
@@ -405,7 +405,19 @@
 			var start_time = $("#date_first").val();
 			var end_time = $("#date_last").val();
 			var merchant_account_id = $(".merchant_account_id").val();
-			window.location.href="{:url('pay/order')}"+"?order_no="+order_no+"&out_trade_no="+out_trade_no+"&user_name="+user_name+"&money="+money+"&status="+status+"&start_time="+start_time+"&end_time="+end_time+"&channels="+channels+"&merchant_account_id="+merchant_account_id;
+			var payer = $('.payer').val();
+			window.location.href="{:url('pay/order')}"
+					+"?order_no="+order_no
+					+"&out_trade_no="+out_trade_no
+					+"&user_name="+user_name
+					+"&money="+money
+					+"&status="+status
+					+"&start_time="+start_time
+					+"&end_time="+end_time
+					+"&channels="+channels
+					+"&merchant_account_id="+merchant_account_id
+					+"&payer="+payer
+			;
 		});
 
         //筛选条件清除

@@ -59,7 +59,7 @@ class Pay extends MemberBase
         $endTime = input('get.end_time',0);
         $merchantId = $this->merchants['id'];
         $accountId = input('get.merchant_account_id', '');
-
+        $payer = input('get.payer', '');
         // 通道类型类别
         $channelsData = model('Channels')->where(['switch'=>1])->select();
 
@@ -84,6 +84,9 @@ class Pay extends MemberBase
             $where = ['merchant_account_id' => $accountId];
         }
 
+        if ($payer) {
+            $where = ['payer' => $payer];
+        }
 
         $order = PayOrders::with('assists')
             ->with('users')
