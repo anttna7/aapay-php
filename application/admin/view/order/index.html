@@ -258,11 +258,11 @@
 						{if condition="$vo.status eq '4'"}
 						<span class="green">已支付</span> <br/>
 						{if ($vo.callback_status eq '2') }
-						<span class="green">已通知</span>
+						<span class="green">已通知</span> <br/>
 						{else /}
 						<span class="red">未通知</span> <br/>
-						<br/> <a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn3 notify-order">补发通知</a>
 						{/if}
+						<br/> <a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn3 notify-order">补发通知</a>
 						{else /}
 						<span class="red">未支付</span> <br/>
 						<br/> <a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
