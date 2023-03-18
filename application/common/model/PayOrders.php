@@ -195,7 +195,7 @@ class PayOrders extends BaseModel
         if ($startTime && $endTime) {
             $startTime = strtotime($startTime);
             $endTime = strtotime($endTime);
-            $query->where('notify_time', '>=', $startTime)->where('pay_time', '<', $endTime);
+            $query->where('assists.callback_time', '>=', $startTime)->where('pay_time', '<', $endTime);
         }
         return $query;
     }

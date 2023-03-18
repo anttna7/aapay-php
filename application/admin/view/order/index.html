@@ -145,9 +145,8 @@
 					<th>付款信息</th>
 					<th>费用</th>
 					<th>时间</th>
-					<!--					<th>监控回调</th>-->
-					<th>通知</th>
 					<th>订单状态</th>
+					<th>通知</th>
 					<th>支付终端</th>
 					<!--
 					<th>收款步骤</th>
@@ -254,21 +253,20 @@
 						过期时间： <span class="number {:time() > $vo.deadline_time ? 'gray' : 'green'}">{:date('Y-m-d H:i:s', $vo.deadline_time)}</span><br/>
 						支付时间： <span class="number qdbtn2">{$vo.pay_time}</span><br/>
 						通知时间： <span class="number qdbtn2">{$vo.assists ? $vo.assists.callback_time : 0}</span><br/>
-						<div class="right">
-							{if condition="$vo.callback_status eq '1'"}
-							<span class="red">未支付</span>
-							<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
-							{/if}
-							{if condition="$vo.callback_status eq '2' and $vo.status eq 4"}
-							<span class="green">已支付</span>
-							{if ($vo.assists.callback_time == '') }
-							<span class="red">未通知</span>
-							{else /}
-							<span class="green">已通知</span>
-							{/if}
-							<a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn3 notify-order">补发通知</a>
-							{/if}
-						</div>
+					</td>
+					<td nowrap style="text-align: center">
+						{if condition="$vo.status eq '4'"}
+						<span class="green">已支付</span> <br/>
+						{if ($vo.callback_status eq '2') }
+						<span class="green">已通知</span>
+						{else /}
+						<span class="red">未通知</span> <br/>
+						<br/> <a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn3 notify-order">补发通知</a>
+						{/if}
+						{else /}
+						<span class="red">未支付</span> <br/>
+						<br/> <a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
+						{/if}
 					</td>
 					<td nowrap>
 						次数：<span class="number">{$vo.assists ? $vo.assists.callback_count : 0} / 5 </span> <br/>
@@ -281,41 +279,7 @@
 						<br/>
 						说明：<br/> <span class="green" title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span> <br/>
 					</td>
-					<td nowrap>
-						{if $vo.channel_id == '5'}
-						<?php
-							if( strlen($vo['obtain_dot_worm_result_number']) == 1 ){
-								echo '<span style="color: green">授权成功</span>';
-						} else {
-						echo '<span style="color: red">授权失败</span>';
-						}
-						?>
-						{else /}
-						{if $vo.channel_id == '7'}
-						<?php
-								if( strlen($vo['DingDingJson']) > 5 ){
-						echo '<span style="color: green">授权成功</span>';
-						} else {
-						echo '<span style="color: red">授权失败</span>';
-						}
-						?>
-						{else /}
-						<span style="color: green">授权成功</span>
-						{/if}
-						{/if}
-						<br>
-						<span class="{$vo.status_color}" style="">
-							{$vo.status_str}
-							{if $vo.status_str == '订单创建失败'}
-								<b style="color: red">  {$vo.err_msg}</b>
-							{/if}
-						</span><br/>
-						<span class="{$vo.callback_color}">{$vo.callback_status_str}</span><br/>
-						<!--收款步骤移到这里-->
-						{if $vo.channel_id==13 || $vo.channel_id==6}
-						<span >{$vo.order_no|get_step}</span>
-						{/if}
-					</td>
+
 					<td nowrap>
 						类型： <span> {$vo.mobile ? $vo.mobile.pay_type : ''}</span><br/>
 						品牌： <span> {$vo.mobile ? $vo.mobile.type : ''}</span><br/>
