@@ -202,8 +202,8 @@ class Service extends GatewayBase
 
             //记录回调信息
             $update = [
-                'callback_content' => 'success',
-                'callback_source' => $caller,
+                'callback_content' => $caller . ':' . 'success',
+//                'callback_source' => $caller,
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
                 'remark' => json_encode($signData),
@@ -216,8 +216,8 @@ class Service extends GatewayBase
 
             //回调失败，记录回调返回信息
             $update = [
-                'callback_content' => 'false',
-                'callback_source' => $caller,
+                'callback_content' => $caller . ':' . 'false',
+//                'callback_source' => $caller,
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
                 'remark' => json_encode($signData),

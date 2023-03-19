@@ -22,7 +22,6 @@ class BankCardTransferBankCard extends SocketBase
      */
     public static function uploadBankCardOrder($passData, $client_id)
     {
-//        print_r($passData);
         $moneyStr = $passData['money'];
 
         $bank_cart = $passData['bank_cart']; // 银行卡卡号
@@ -317,6 +316,9 @@ class BankCardTransferBankCard extends SocketBase
         $oidData['callback_ip'] = $ip;
         $oidData['callback_source'] = 'mobile';
 
+        // 更新
+        model('PayOrders')->where(['id' => $find_order['id']])->update($oidData);
+
 
         $appCallbackRecords['order_no'] = $find_order['order_no'];
         $appCallbackRecords['title'] = json_encode($passData);
@@ -325,8 +327,6 @@ class BankCardTransferBankCard extends SocketBase
         // 记录回调
         model('AppCallbackRecords')->insert($appCallbackRecords);
 
-        // 更新
-        model('PayOrders')->where(['id' => $find_order['id']])->update($oidData);
 
         //拼接key
         $redisKey = md5($bool['id'] . $banknumber . $money);

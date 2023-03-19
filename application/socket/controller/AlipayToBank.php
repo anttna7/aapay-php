@@ -22,8 +22,6 @@ class AlipayToBank extends SocketBase
      */
     public static function uploadBankOrder($passData, $client_id,$signType)
     {
-
-//        print_r($passData);
         $moneyStr = isset($passData['money'])?$passData['money']:'';
         $bank_cart = $passData['bank_cart']; // 银行卡卡号
         $bank_name = $passData['bank_name']; // 银行名称
