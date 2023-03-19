@@ -225,7 +225,7 @@
 						回调IP： <span class="number">{$vo.callback_ip}</span> <br />
 						回调说明：<span>{$vo.assists && $vo.assists.callback_source ? $vo.assists.callback_source : ''}</span> <br/>
 						{$vo.accounts && $vo.accounts.notify_type ? '通知类型：<span style="color:red">手动</span><br/>' : ''}
-						通知结果：<span class="{if $vo.assists && :str_contains($vo.assists.callback_content, 'success')} green {else /} red <{/if}">{$vo.assists ? $vo.assists.callback_content : ''}</span><br/>
+						通知结果：<span class="{if $vo.assists && $vo.assists.callback_content} green {else /} red <{/if}">{$vo.assists ? $vo.assists.callback_content : ''}</span><br/>
 						通知次数：<span class="number">{$vo.assists ? $vo.assists.callback_count : 0} / 5</span> <br/>
 						通知返回： <span title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span>
 					</td>
