@@ -122,10 +122,6 @@
 		</div>
 		<div class="copy_usdt_money">(点击复制金额)</div>
 		<div id="usdt_money" style="position: absolute;left:0;top:-3000px;">{$order.usdt_money}</div>
-		
-		<div id="qrImg" style="text-align:center; padding:12px">
-			<img  id="img-load" src="_PUBLICSTATIC_/images/loading.gif" />
-		</div>
 		<div class="cleft" style="text-align:center; font-size:24px;">收款地址：<span id="usdt_addr">{$order.usdt_addr}</span></div>
 		<div class="copy_usdt_addr" style="text-align:center; font-size:16px">(点击复制收款地址)</div>
 	</div>
@@ -213,89 +209,6 @@
 						<span>交通银行</span>
 					</div>
 				</div>
-				<!--
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/6.png">
-						<span>兴业银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/7.png">
-						<span>中信银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/8.png">
-						<span>招商银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/9.png">
-						<span>民生银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/10.png">
-						<span>光大银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/11.jpg">
-						<span>广发银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/12.png">
-						<span>平安银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/13.png">
-						<span>邮储银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				<div class='open-bank-app-item'>
-					<div class="open-bank-app-item-l">
-						<img src="/static/common/banks/14.png">
-						<span>浦发银行</span>
-					</div>
-					<div class="open-bank-app-item-r">
-						<img src="/static/common/banks/indicator.png">
-					</div>
-				</div>
-				-->
 			</div>
 		</div>
 		{/if}
@@ -335,6 +248,9 @@
 			</div>
 		</div>
 	{/if}
+	<div id="qrImg" style="text-align:center; padding:12px">
+		<img  id="img-load" src="_PUBLICSTATIC_/images/loading.gif" />
+	</div>
 	<div class="card notic  bank-card">
 		<p>安全交易须知：</p>
 		<p class="red" style="font-weight: bold;">1、请严格按照页面显示的支付金额在规定时间内完成转账，否则可能无法及时到账！</p>

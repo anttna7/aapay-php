@@ -116,10 +116,6 @@
 		</div>
 		<div class="copy_usdt_money">(点击复制金额)</div>
 		<div id="usdt_money" style="position: absolute;left:0;top:-3000px;">{$order.usdt_money}</div>
-
-		<div id="qrImg" class="code" style="text-align:center">
-			<img id="img-load" src="_PUBLICSTATIC_/images/loading.gif"/>
-		</div>
 		<div class="cleft" style="text-align:center; font-size:24px;">收款地址：<span
 				id="usdt_addr">{$order.usdt_addr}</span></div>
 		<div class="copy_usdt_addr" style="text-align:center; font-size:16px">(点击复制收款地址)</div>
@@ -209,6 +205,9 @@
 	</div>
 </div>
 {/if}
+<div id="qrImg" class="code" style="text-align:center">
+	<img id="img-load" src="_PUBLICSTATIC_/images/loading.gif"/>
+</div>
 <div class="card notic bank-card">
 	<p>安全交易须知：</p>
 	<p class="red" style="font-weight: bold;">
