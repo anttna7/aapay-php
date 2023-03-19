@@ -24,8 +24,6 @@ use Think\Log;
 
 class Service extends GatewayBase
 {
-
-
     /**
      * 通知回调地址
      * AA支付 <8588·*87906@qq.com>

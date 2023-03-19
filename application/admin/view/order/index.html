@@ -145,14 +145,10 @@
 					<th>付款信息</th>
 					<th>费用</th>
 					<th>时间</th>
-					<th style="padding:0 24px">订单状态</th>
+					<th nowrap style="padding:0 48px">订单状态</th>
 					<th>回调 / 通知</th>
 					<th>支付终端</th>
-					<!--
-					<th>收款步骤</th>
-					-->
 					<th width="160px">回调内容</th>
-					<!--					<th>操作</th>-->
 				</tr>
 				{volist name="order" id="vo"}
 				<tr style="padding:8px 0px;">
@@ -182,20 +178,20 @@
 							{$vo.merchants.name}
 						</a>
 						<br/>
-						账号昵称：{$vo.accounts.name}
+						账号昵称：{$vo.accounts ? $vo.accounts.name : ''}
 						<br>
-						<a href="{:url('account/index',['seach_name'=>$vo.accounts.receipt_name])}" style="cursor:pointer; color: blue" title="{$vo.accounts.receipt_name}">
+						<a href="{:url('account/index',['seach_name'=>($vo.accounts ? $vo.accounts.receipt_name : '')])}" style="cursor:pointer; color: blue" title="{$vo.accounts ? $vo.accounts.receipt_name : ''}">
 							收款账号：<span class="number">
-								{if (strlen($vo.accounts.receipt_name) > 64)}
+								{if ($vo.accounts && strlen($vo.accounts.receipt_name) > 64)}
 									{:substr($vo.accounts.receipt_name, 0, 6)}...{:substr($vo.accounts.receipt_name, strlen($vo.accounts.receipt_name) - 6)}
 								{else}
-									{$vo.accounts.receipt_name}
+									{$vo.accounts ? $vo.accounts.receipt_name : ''}
 								{/if}
 							</span>
 						</a>
-						<br/> 收款人：  <span class="number" > {$vo.accounts.bank_user} </span>
-						<br/> 开户行： <span class="number" > {$vo.accounts.bank_name} ({$vo.accounts.bank_desc}) </span>
-						<br/> 设备： <span class="number" >{$vo.accounts.ip} </span> (Mobile)
+						<br/> 收款人：  <span class="number" > {$vo.accounts ? $vo.accounts.bank_user : ''} </span>
+						<br/> 开户行： <span class="number" > {$vo.accounts ? $vo.accounts.bank_name : ''} ({$vo.accounts ? $vo.accounts.bank_desc : ''}) </span>
+						<br/> 设备： <span class="number" >{$vo.accounts ? $vo.accounts.ip : ''} </span> (Mobile)
 						{if (strlen($vo.usdt_addr) > 0)}
 						<br />
 						<span style="color:#060" title="{$vo.usdt_addr}">
@@ -238,7 +234,7 @@
 						USDT实付:
 							<span class="red number">{$vo.usdt_money}</span><br/>
 						{/if}
-						{if $vo.accounts.need_name == 1}
+						{if ($vo.accounts && $vo.accounts.need_name == 1)}
 						实名付款人：
 							<span>{$vo.payer}</span><br/>
 						{/if}
@@ -268,12 +264,13 @@
 						<br/> <a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
 						{/if}
 					</td>
-					<td nowrap>
-						次数：<span class="number">{$vo.assists ? $vo.assists.callback_count : 0} / 5 </span> <br/>
-						结果：<span class="{$vo.assists && $vo.assists.callback_content == 'success' ? 'green' : 'red'}">{$vo.assists ? $vo.assists.callback_content : 0}</span><br/>
-						IP： <span class="number">{$vo.callback_ip}</span> <br />
-						来源：<span>{$vo.assists && $vo.assists.callback_source ? $vo.assists.callback_source : ''}</span> <br/>
-						说明：{$vo.accounts && $vo.accounts.notify_type ? '<b style="color:red">[手动]</b>' : ''} <br/> <span class="green" title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span> <br/>
+					<td>
+						回调IP： <span class="number">{$vo.callback_ip}</span> <br />
+						回调说明：<span>{$vo.assists && $vo.assists.callback_source ? $vo.assists.callback_source : ''}</span> <br/>
+						{$vo.accounts && $vo.accounts.notify_type ? '通知类型：<span style="color:red">手动</span><br/>' : ''}
+						通知结果：<span class="{if $vo.assists && :str_contains($vo.assists.callback_content, 'success')} green {else /} red <{/if}">{$vo.assists ? $vo.assists.callback_content : ''}</span><br/>
+						通知次数：<span class="number">{$vo.assists ? $vo.assists.callback_count : 0} / 5</span> <br/>
+						通知返回： <span title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span>
 					</td>
 					<td nowrap>
 						类型： <span> {$vo.mobile ? $vo.mobile.pay_type : ''}</span><br/>
@@ -637,3 +634,5 @@
 	});
 </script>
 {/block}
+
+

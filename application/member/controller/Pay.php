@@ -289,7 +289,7 @@ class Pay extends MemberBase
         if($order['callback_status'] == '2') return json(['status'=>0,'该订单已经回调成功，不用补单']);
 
         $order['suppleMoney'] = 0;
-        $result = model('PayOrders')->suppleOrder($order, '补单[merchants]:'.$order['order_no'].')');
+        $result = model('PayOrders')->suppleOrder($order, '补单[merchants]:'.session('merchants')['name'] .'(' . session('merchants')['id'] . ')');
 
         if($result['code'] !==1 ) return json(['status'=>0,'msg'=>$result['msg']]);
 
