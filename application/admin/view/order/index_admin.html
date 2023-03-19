@@ -136,8 +136,8 @@
 					<a class="btn btn-primary"><i class="glyphicon glyphicon-open"></i> 导出列表</a>
 				</span>
 			</p>
-			<table class=" table-striped f12" width="100%">
-				<tr>
+			<table class="table-striped f12 cell-table" width="100%">
+				<thead><tr>
 					<th>订单信息</th>
 <!--					<th>账户信息</th>-->
 					<th>收款信息</th>
@@ -145,11 +145,11 @@
 					<th>付款信息</th>
 					<th>费用</th>
 					<th>时间</th>
-					<th nowrap style="padding:0 48px">订单状态</th>
+					<th nowrap>订单状态</th>
 					<th>回调 / 通知</th>
 					<th>支付终端</th>
 					<th width="160px">回调内容</th>
-				</tr>
+				</tr></thead>
 				{volist name="order" id="vo"}
 				<tr style="padding:8px 0px;">
 					<td>
@@ -264,13 +264,13 @@
 						<br/> <a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
 						{/if}
 					</td>
-					<td>
+					<td class="long-text">
 						回调IP： <span class="number">{$vo.callback_ip}</span> <br />
 						回调说明：<span>{$vo.assists && $vo.assists.callback_source ? $vo.assists.callback_source : ''}</span> <br/>
 						{$vo.accounts && $vo.accounts.notify_type ? '通知类型：<span style="color:red">手动</span><br/>' : ''}
 						通知结果：<span class="{if $vo.assists && :str_contains($vo.assists.callback_content, 'success')} green {else /} red <{/if}">{$vo.assists ? $vo.assists.callback_content : ''}</span><br/>
 						通知次数：<span class="number">{$vo.assists ? $vo.assists.callback_count : 0} / 5</span> <br/>
-						通知返回： <span title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span>
+						通知返回：<span title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span>
 					</td>
 					<td nowrap>
 						类型： <span> {$vo.mobile ? $vo.mobile.pay_type : ''}</span><br/>
@@ -309,6 +309,14 @@
 	.gray {
 		color: #CCC;
 	}
+	.long-text {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space:nowrap;
+		display:inline-block;
+		min-width: 8em;
+		max-width: 20em;
+	}
 	.number {
 		font-family: Verdana, Arial, sans-serif;
 	}
@@ -331,13 +339,14 @@
 		vertical-align: top;
 	}
 	.f12.cell-table THEAD TH {
-		background-color: #FFF;
+		background-color: #EEE;
 		text-align: center;
+		border:1px solid #FFF;
 	}
-	.f12.cell-table TBODY TH,.f12.cell-table TBODY TD {
-		background-color: #FFF;
-		font-weight: 300;
-	}
+	/*.f12.cell-table TBODY TH,.f12.cell-table TBODY TD {*/
+	/*	background-color: #FFF;*/
+	/*	font-weight: 300;*/
+	/*}*/
 	.f12.cell-table TBODY TH {
 		text-align: right;
 	}
