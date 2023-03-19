@@ -145,8 +145,8 @@
 					<th>付款信息</th>
 					<th>费用</th>
 					<th>时间</th>
-					<th>订单状态</th>
-					<th>通知</th>
+					<th style="padding:0 24px">订单状态</th>
+					<th>回调 / 通知</th>
 					<th>支付终端</th>
 					<!--
 					<th>收款步骤</th>
@@ -261,8 +261,8 @@
 						<span class="green">已通知</span> <br/>
 						{else /}
 						<span class="red">未通知</span> <br/>
-						{/if}
 						<br/> <a href="javascript:void(0)" order-id={$vo.id}  class="qdbtn qdbtn3 notify-order">补发通知</a>
+						{/if}
 						{else /}
 						<span class="red">未支付</span> <br/>
 						<br/> <a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn qdbtn1 opt-order">手动补单</a>
@@ -272,14 +272,9 @@
 						次数：<span class="number">{$vo.assists ? $vo.assists.callback_count : 0} / 5 </span> <br/>
 						结果：<span class="{$vo.assists && $vo.assists.callback_content == 'success' ? 'green' : 'red'}">{$vo.assists ? $vo.assists.callback_content : 0}</span><br/>
 						IP： <span class="number">{$vo.callback_ip}</span> <br />
-						来源：
-						{if ($vo.assists && $vo.assists.callback_source == 'system') }<span class="green">系统回调'</span>{/if}
-						{if ($vo.assists && $vo.assists.callback_source == 'admin') }<span class="red">平台回调'</span>{/if}
-						{if ($vo.assists && $vo.assists.callback_source == 'merchant') }<span class="red">码商回调'</span>{/if}
-						<br/>
-						说明：<br/> <span class="green" title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span> <br/>
+						来源：<span>{$vo.assists && $vo.assists.callback_source ? $vo.assists.callback_source : ''}</span> <br/>
+						说明：{$vo.accounts && $vo.accounts.notify_type ? '<b style="color:red">[手动]</b>' : ''} <br/> <span class="green" title="{$vo.assists ? $vo.assists.feedback : ''}">{$vo.assists ? $vo.assists.feedback : ''}</span> <br/>
 					</td>
-
 					<td nowrap>
 						类型： <span> {$vo.mobile ? $vo.mobile.pay_type : ''}</span><br/>
 						品牌： <span> {$vo.mobile ? $vo.mobile.type : ''}</span><br/>

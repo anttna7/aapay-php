@@ -13,6 +13,7 @@ use app\common\model\OrderDaily;
 use app\common\model\PayOrders;
 use app\common\model\PayNomatchOrders;
 use app\common\model\Users;
+use app\gateway\controller\Service;
 use lib\Csv;
 use xh\library\session;
 use lib\Http;
@@ -434,9 +435,9 @@ class Order extends AdminBase
         if($order['callback_status'] == '2')
             return json(['status'=>0,'该订单已经回调成功，不用补单']);
         $order['suppleMoney'] = $suppleMoney;
-        $result = $orderMdl->suppleOrder($order, 'admin', '平台手工回调(订单:'.$order['order_no'].')');
-
-        if($result['code'] == 1) {
+        $result = $orderMdl->suppleOrder($order, '补单[admin]:'.session('admin')['name'] .'(' . session('admin')['id'] . ')');
+        return json($result);
+         if($result['code'] == 1) {
             addAdminLog('平台补单成功，订单号：' . $order['order_no'], 'action'); // 写日志
         }
 
@@ -517,34 +518,35 @@ class Order extends AdminBase
     public function notifyOrder(){
         $orderId = input('post.order_id','');
 
+        $user = session('admin')['name'] . '(' . session('admin')['id'] . ')';
         $orderInfo = model('PayOrders')::with('assists','user')->where(['id'=>$orderId])->find();
-        if($orderInfo['callback_status']==2 && $orderInfo['order_status']==2 && $orderInfo['status']==4){
-            //可以补发通知
-            //开始回调-----------
-            //组装回调信息
-            $signData['callbacks'] = 'CODE_SUCCESS';
-            $signData['appid'] = $orderInfo['users']['mch_id'];
-            $signData['pay_type'] = $this->pay_type[$orderInfo['pay_type']];
-            $signData['success_url'] = $orderInfo['success_url'];
-            $signData['error_url'] = $orderInfo['error_url'];
-            $signData['out_trade_no'] = $orderInfo['out_trade_no'];
-            $signData['amount'] = $orderInfo['amount'];
+        if($orderInfo['callback_status']==1 && $orderInfo['order_status']==2 && $orderInfo['status']==4){
+            return (new Service())->callBackOne($orderInfo['order_no'], "通知[admin]:".$user);
+//            //组装回调信息
+//            $signData['callbacks'] = 'CODE_SUCCESS';
+//            $signData['appid'] = $orderInfo['users']['mch_id'];
+//            $signData['pay_type'] = $this->pay_type[$orderInfo['pay_type']];
+//            $signData['success_url'] = $orderInfo['success_url'];
+//            $signData['error_url'] = $orderInfo['error_url'];
+//            $signData['out_trade_no'] = $orderInfo['out_trade_no'];
+//            $signData['amount'] = $orderInfo['amount'];
+//
+//            //版本兼容
+//            if( !in_array( $orderInfo['version'] ,['v1.0'] ) ){
+//                //v1.0.1 回调新增字段
+//                $signData['amount_true'] = $orderInfo['money'];//实付金额
+//                $signData['out_uid'] = $orderInfo['out_uid'];//用户网站的请求支付用户信息，可以是帐号也可以是数据库的ID
+//            }
+//
+//            //生成签名
+//            $signData['sign'] = model('Sign', 'service')->getSign($orderInfo['users']['mch_key'], $signData);
+//            //echo $order['assists']['callback_url'];p($signData);
+//            //修改订单状态
+//
+//            //补发通知
+//           Http::sendRequest($orderInfo['assists']['callback_url'],$signData);
 
-            //版本兼容
-            if( !in_array( $orderInfo['version'] ,['v1.0'] ) ){
-                //v1.0.1 回调新增字段
-                $signData['amount_true'] = $orderInfo['money'];//实付金额
-                $signData['out_uid'] = $orderInfo['out_uid'];//用户网站的请求支付用户信息，可以是帐号也可以是数据库的ID
-            }
 
-            //生成签名
-            $signData['sign'] = model('Sign', 'service')->getSign($orderInfo['users']['mch_key'], $signData);
-            //echo $order['assists']['callback_url'];p($signData);
-            //修改订单状态
-
-            //补发通知
-           Http::sendRequest($orderInfo['assists']['callback_url'],$signData);
-            return ['code'=>1,'msg'=>'补发通知成功'];
         }else{
             return ['code'=>0,'msg'=>'参数错误'];
         }

@@ -740,7 +740,8 @@ class ReceivingAccount extends MemberBase
                     'max_amount' => $data['max_amount'],
                     'rest_time'=>$data['rest_time'],
                     'micro_chat_id'=>$data['micro_chat_id'],
-                    'need_name' => $data['need_name']
+                    'need_name' => $data['need_name'],
+                    'notify_type' => $data['notify_type']
                 ];
 //                if(isset($data['in_amount']) && $data['in_amount']){
 //                    $updateData['in_amount'] = $data['in_amount'];

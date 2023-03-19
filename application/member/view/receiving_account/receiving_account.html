@@ -102,11 +102,7 @@
                 <span style="margin-right: 10px;">三方二维码：</span>
             </p>
             <p class="addDown">
-                <!--<input type="button" value="支付宝搜索码辅助通道"   class="btn qdbtn3 search-list">-->
-                <!--<input type="button" value="钉钉群收款副通道"   channel-id="12"  class="btn btn-info subchannel-list">-->
-                <!--<input type="button" value="微聊副通道"   channel-id="18"  class="btn btn-info subchannel-list">-->
                 <input type="button" value="添加账号"  id="add-button" data='{"channel_id":51, "type":2, "is_receiving":1, "max_money":"5000.000", "in_amount": 0}'  data-toggle="modal" data-target="#myModal1" class="btn btn-primary edit-click">
-                <!--<a href="<?php echo requestHeaderType().$_SERVER['HTTP_HOST'];?>/test.zip" target="_blank" class="btn qdbtn2">操作文档下载</a>-->
             </p>
             <div class="clearF"></div>
             <div class="tip tip1" style="font-size: 16px">
@@ -128,11 +124,6 @@
 
                 账户余额：<b style="color: red">{$balance}</b>{if $balance < 100}，请及时充值，负分系统将停机，停止你商户的收款功能。{/if}<br>
 
-                <!--24小时在线充值
-                灯泡颜色解释：
-                黄色代表该账号监控在线，可以监听到交易信息，可以自动回调；如果无法回调请联系客服
-                灰色为不在线，无法监听到交易信息，订单不自动回调，请勿启用，请先联系客服上监控！
-                点击下面客服即可进入专线服务！注意看他们服务范围和服务时间噢！-->
             </div>
             <br>
             <div class="x-table-box-hide">
@@ -171,6 +162,7 @@
                             <br>银行: {$merchantsAccountsVo['bank_name']}
                             {/if}
                             <br>实名支付: {$merchantsAccountsVo['need_name'] ? '开启' : '关闭'}
+                            <br>通知方式: {$merchantsAccountsVo['notify_type'] == 1 ? '手动' : '自动'}
                         </td>
                         <td nowrap>
                             余额：<span style="color:{$merchantsAccountsVo['balance'] > 10000 ? 'red': 'blue'}">{:number_format($merchantsAccountsVo['balance'], 2, '.', ',')}</span><br>
@@ -510,6 +502,18 @@
                                 <div class="comment">当开启实名支付时，收银台弹出提示窗口将包含支付实名输入框，会员需要输入用于支付的银行卡的持卡人姓名并保存，才能继续完成支付。</div>
                             </td>
                         </tr>
+                        <tr class="display-bank-card-number" style="display: none">
+                            <td class="blue1 t_r">通知方式</td>
+                            <td>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="notify_type_1" name="notify_type" class="alipay_account" value="1"> 手动
+                                </label>
+                                <label class="checkbox-inline">
+                                    <input type="radio" id="notify_type_0" name="notify_type" class="alipay_account" checked value="0"> 自动
+                                </label>
+                                <div class="comment">当选择<b>手动</b>时，系统在接收到监控回调后，<b style="color">不会</b>自动发送通知给商户，需要由码商或者平台点击"补发通知" 通知商户支付结果，</div>
+                            </td>
+                        </tr>
                         <tr id="search-type" style="display: none">
                             <td class="blue1 t_r">搜索码</td>
                             <td>
@@ -533,52 +537,8 @@
                                 <p style="color:red;font-size: 16px;" id="add-tips"></p>
                             </td>
                         </tr>
-                        <!--<tr id="nail-type" style="display: none">-->
-                            <!--<td class="blue1 t_r">通道类型</td>-->
-                            <!--<td>-->
-                                <!--<label class="checkbox-inline">-->
-                                    <!--<input type="radio" id="inlineCheckbox1" name="is_alipay_account" class="alipay_account" checked value="1"> 主(收款)-->
-                                <!--</label>-->
-                                <!--<label class="checkbox-inline">-->
-                                    <!--<input type="radio" id="inlineCheckbox2" name="is_alipay_account" class="alipay_account" value="2"> 副(上传支付链接)-->
-                                <!--</label>-->
-                            <!--</td>-->
-                        <!--</tr>-->
                     </table>
                 </div>
-                <!--<div width="100%" >-->
-
-                    <!--&nbsp&nbsp<span>-->
-                        <!--<span style="color: red;font-size: 12px">1.支付宝时时码、微信时时码、支付宝红包、支付宝收款、支付宝个人转账</span>&nbsp&nbsp&nbsp&nbsp-->
-                        <!--<span style="color: #0bb20c;font-size: 12px">对应APP包含"支付"的应用,对应的支付宝版本号10.1.35版本，微信7.0.3版本</span>-->
-                    <!--</span><br>-->
-                    <!--&nbsp&nbsp<sapn>-->
-                        <!--<span style="color: red;font-size: 12px">2.支付宝转银行卡</span>&nbsp-->
-                        <!--<span style="color: #67d9ec;font-size: 12px">对应APP包含"短信"的应用,该APP只需要安装手机上,不需要安装vxp环境,需要该银行卡对应的手机卡在该手机里，监听短信</span>-->
-                    <!--</sapn><br>-->
-
-
-                    <!--&nbsp&nbsp<span>-->
-                        <!--<span style="color: red;font-size: 12px">1.支付宝、微信</span>&nbsp&nbsp&nbsp&nbsp-->
-                        <!--<span style="color: #0bb20c;font-size: 12px">对应APP包含"支付"的应用,对应的支付宝版本号10.1.38版本，微信7.0.3版本</span>-->
-                    <!--</span><br>-->
-                    <!--&nbsp&nbsp<span>-->
-                        <!--<span style="color: red;font-size: 12px">2.支付宝红包</span>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp-->
-                        <!--<span style="color: #e27d7d;font-size: 12px">对应APP包含"红包"的应用,对应的支付宝版本号10.1.38版本</span>-->
-                    <!--</span><br>-->
-                    <!--&nbsp&nbsp<span>-->
-                        <!--<span style="color: red;font-size: 12px">3.支付宝收款</span>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp-->
-                        <!--<span style="color: #cc00cc;font-size: 12px">对应APP包含"收款"的应用,对应的支付宝版本号10.1.38版本</span>-->
-                    <!--</span><br>-->
-                    <!--&nbsp&nbsp<sapn>-->
-                        <!--<span style="color: red;font-size: 12px">4.支付宝转银行卡</span>&nbsp-->
-                        <!--<span style="color: #67d9ec;font-size: 12px">对应APP包含"短信"的应用,该APP只需要安装手机上,不需要安装vxp环境,需要该银行卡对应的手机卡在该手机里，监听短信</span>-->
-                    <!--</sapn><br>-->
-                    <!--&nbsp&nbsp<sapn>-->
-                    <!--<span style="color: red;font-size: 12px">5.支付宝个人转账</span>&nbsp-->
-                    <!--<span style="color: #67d9ec;font-size: 12px">对应APP包含"收款"的应用,对应的支付宝版本号10.1.38版本</span>-->
-                <!--</sapn>-->
-                <!--</div>-->
             </div>
             <div class="modal-footer modal-footer1 t_r pr30 pb30 clearfix">
                 <button type="button"  class="btn btn-default pl20 pr20 fl" data-dismiss="modal">取消</button>
@@ -643,16 +603,6 @@
                                 <input type="text" id="edit_max_money" class="form-control form-control01" value="">
                             </td>
                         </tr>
-<!--                        <tr id="edit_ws">-->
-<!--                            <td  class="t_r blue1">允许请求金额区间</td>-->
-<!--                            <td>-->
-<!--                                <select id="edit_in_amount" class="form-control form-control01">-->
-<!--                                    {foreach $amountSection as $ak=>$voAmout}-->
-<!--                                    <option value="{$ak}">{$voAmout}</option>-->
-<!--                                    {/foreach}-->
-<!--                                </select>-->
-<!--                            </td>-->
-<!--                        </tr>-->
                         <tr class="edit_amount">
                             <td class="blue1 t_r">单笔最小限额</td>
                             <td>
@@ -1037,10 +987,13 @@
             var micro_chat_id = $("#micro_chat_id option:selected").val();
             var is_search = $("input[name='is_search']:checked").val();
             var need_name = $("input[name='need_name']:checked").val();
+            var notify_type = $("input[name='notify_type']:checked").val();
+
             var data = {
                 id:$('#acc_id').val(),
                 is_alipay_account:is_search,
                 need_name: need_name,
+                notify_type: notify_type,
                 micro_chat_id:micro_chat_id,
                 squeak:squeak,
                 surname:surname,
@@ -1295,6 +1248,7 @@
             $('#max_money').val(data['max_money']);
             $('#comment').val(data['comment']);
             $('#need_name_' + data['need_name']).attr('checked', true);
+            $('#notify_type_' + data['notify_type']).attr('checked', true);
             $('#channel_id').change();
         });
 

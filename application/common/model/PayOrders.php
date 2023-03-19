@@ -11,6 +11,7 @@ use app\socket\controller\Api;
 use lib\Http;
 use app\common\service\OrderDaily as orderDailyService;
 use lib\jys\Jys;
+use app\gateway\controller\Service;
 
 use think\Log;
 
@@ -677,132 +678,133 @@ class PayOrders extends BaseModel
 
             $this->startTrans();
 
+            // 补单不接算，有 redis 自动结算
             if ($order['order_status'] == 2) {
 
-                $memberBalance = $memberBalanceMdl->where(['merchant_id' => $order['merchant_id']])->find();
-
-                // 验证码商余额
-//                if ($memberBalance['balance'] < abs($order['merchant_gain'])) {
-//                    exception('码商余额不足');
+//                $memberBalance = $memberBalanceMdl->where(['merchant_id' => $order['merchant_id']])->find();
+//
+//                // 验证码商余额
+////                if ($memberBalance['balance'] < abs($order['merchant_gain'])) {
+////                    exception('码商余额不足');
+////                }
+//
+//                //1. 给用户加钱
+//                $userFees = $order['fees'];
+//                $userMoney = ($order['amount'] * 1000 - $userFees * 1000) / 1000;
+//
+//                //用户余额表
+//                $userBalance = $usersBalanceMdl->where(['user_id' => $order['user_id']])->find();
+//                if ($userBalance) {
+//                    $before = $userBalance['balance'];
+//                    $beforeAll = $userBalance['money'];
+//                    $after = (1000 * $before + $userMoney * 1000) / 1000;
+//                    $afterAll = (1000 * $beforeAll + $userMoney * 1000) / 1000;
+//
+//                    $userRes = $usersBalanceMdl->where(['user_id' => $order['user_id']])->inc('balance',(float)$userMoney)->inc('money',(float)$userMoney)->update();
+//                    if ($userRes === false) {
+//                        $this->rollback();
+//                        exception('更新用户余额表失败');
+//                    }
+//                } else {
+//                    $before = 0;
+//                    $after = $userMoney;
+//                    $userRes = $usersBalanceMdl->insert(['user_id' => $order['user_id'], 'balance' => $userMoney, 'money' => $userMoney]);
+//                    if (!$userRes) {
+//                        $this->rollback();
+//                        exception('插入用户余额表失败');
+//                    }
+//
 //                }
-
-                //1. 给用户加钱
-                $userFees = $order['fees'];
-                $userMoney = ($order['amount'] * 1000 - $userFees * 1000) / 1000;
-
-                //用户余额表
-                $userBalance = $usersBalanceMdl->where(['user_id' => $order['user_id']])->find();
-                if ($userBalance) {
-                    $before = $userBalance['balance'];
-                    $beforeAll = $userBalance['money'];
-                    $after = (1000 * $before + $userMoney * 1000) / 1000;
-                    $afterAll = (1000 * $beforeAll + $userMoney * 1000) / 1000;
-
-                    $userRes = $usersBalanceMdl->where(['user_id' => $order['user_id']])->inc('balance',(float)$userMoney)->inc('money',(float)$userMoney)->update();
-                    if ($userRes === false) {
-                        $this->rollback();
-                        exception('更新用户余额表失败');
-                    }
-                } else {
-                    $before = 0;
-                    $after = $userMoney;
-                    $userRes = $usersBalanceMdl->insert(['user_id' => $order['user_id'], 'balance' => $userMoney, 'money' => $userMoney]);
-                    if (!$userRes) {
-                        $this->rollback();
-                        exception('插入用户余额表失败');
-                    }
-
-                }
-                //用户余额记录表
-                $addData = [
-                    'type' => '1', // 类型 1充值 2扣除
-                    'scene' => 2, // 场景 1交易订单 2管理员操作 3提现
-                    'user_id' => $order['user_id'],
-                    'before_money' => $before,
-                    'money' => $userMoney,
-                    'after_money' => $after,
-                    'source_table' => 'pay_orders',
-                    'data_id' => $order['id'],
-                    'descript' => $descript,
-                    'create_time' => time()
-                ];
-                $isUserRc = $recordsMdl->where(['user_id' => $order['user_id'], 'type' => '1', 'scene' => 2, 'data_id' => $order['id']])->count();
-                if ($isUserRc) {
-                    $this->rollback();
-                    exception('盘口用户记录表有重复，请检查');
-                }
-                $userRecRes = $recordsMdl->addData($addData);
-                if (!$userRecRes) {
-                    $this->rollback();
-                    exception('插入用户记录失败');
-                }
-
-                /*
-                //2. 给码商减钱   码商余额允许是负数
-                // 判断是否子商户
-                $parentId = model('Users')->where('id',$order['user_id'])->value('agent_id');
-                if ($parentId) {
-                    $res = $this->sonUsers($order, $descript); // 子商户订单
-                    if ($res['code'] != 1) {
-                        $this->rollback(); // 回滚事务
-                        return $res;
-                    }
-                }*/
-
-                $before = $memberBalance['balance']; // 变动前余额
-                $after = $before - $order['merchant_gain']; // 变动后金额
-                $mUpdateData = [
-                    'use_money' => $before + $order['merchant_gain'],
-                    'balance' => $after
-                ];
-
-
-                $userRes = $memberBalanceMdl->where(['merchant_id' => $order['merchant_id']])->dec('balance',(float)$order['merchant_gain'])->inc('use_money',(float)$order['merchant_gain'])->update();
-                if ($userRes === false) {
-                    $this->rollback(); // 回滚事务
-                    exception('更新用户余额表失败');
-                }
-
-
-                //-------码商上级代理结算---------
-                $mtid = model('Merchants')->where('id', $order['merchant_id'])->value('tid');
-                if ($mtid > 0) {
-                    //$this->rollback();
-                    $this->orderBalanceMerchantTid($order, $mtid);
-                }
-
-                //码商余额记录表
-                $addData = [
-                    'type' => '2', // 类型 1充值 2扣除
-                    'scene' => 2,   // 场景 1交易订单 2管理员操作 3提现
-                    'merchant_id' => $order['merchant_id'],
-                    'before_money' => $before,
-                    //'money'         => $userMoney,
-                    'money' => $order['merchant_gain'],
-                    'after_money' => $after,
-                    'source_table' => 'pay_orders',
-                    'data_id' => $order['id'],
-                    'descript' => $descript,
-                    'create_time' => time()
-                ];
-                $isMerRc = $memberBalanceRecMdl->where(['merchant_id' => $order['merchant_id'], 'scene' => 2, 'data_id' => $order['id']])->count();
-                if ($isMerRc) {
-                    $this->rollback(); // 回滚事务
-                    exception('码商记录表有重复，请检查');
-                }
-                // 录入码商记录
-                $merRecRes = $memberBalanceRecMdl->addData($addData);
-
-                if (!$merRecRes) {
-                    $this->rollback(); // 回滚事务
-                    exception('码商流水录入失败');
-                }
+//                //用户余额记录表
+//                $addData = [
+//                    'type' => '1', // 类型 1充值 2扣除
+//                    'scene' => 2, // 场景 1交易订单 2管理员操作 3提现
+//                    'user_id' => $order['user_id'],
+//                    'before_money' => $before,
+//                    'money' => $userMoney,
+//                    'after_money' => $after,
+//                    'source_table' => 'pay_orders',
+//                    'data_id' => $order['id'],
+//                    'descript' => $source . $descript,
+//                    'create_time' => time()
+//                ];
+//                $isUserRc = $recordsMdl->where(['user_id' => $order['user_id'], 'type' => '1', 'scene' => 2, 'data_id' => $order['id']])->count();
+//                if ($isUserRc) {
+//                    $this->rollback();
+//                    exception('盘口用户记录表有重复，请检查');
+//                }
+//                $userRecRes = $recordsMdl->addData($addData);
+//                if (!$userRecRes) {
+//                    $this->rollback();
+//                    exception('插入用户记录失败');
+//                }
+//
+//                /*
+//                //2. 给码商减钱   码商余额允许是负数
+//                // 判断是否子商户
+//                $parentId = model('Users')->where('id',$order['user_id'])->value('agent_id');
+//                if ($parentId) {
+//                    $res = $this->sonUsers($order, $descript); // 子商户订单
+//                    if ($res['code'] != 1) {
+//                        $this->rollback(); // 回滚事务
+//                        return $res;
+//                    }
+//                }*/
+//
+//                $before = $memberBalance['balance']; // 变动前余额
+//                $after = $before - $order['merchant_gain']; // 变动后金额
+//                $mUpdateData = [
+//                    'use_money' => $before + $order['merchant_gain'],
+//                    'balance' => $after
+//                ];
+//
+//
+//                $userRes = $memberBalanceMdl->where(['merchant_id' => $order['merchant_id']])->dec('balance',(float)$order['merchant_gain'])->inc('use_money',(float)$order['merchant_gain'])->update();
+//                if ($userRes === false) {
+//                    $this->rollback(); // 回滚事务
+//                    exception('更新用户余额表失败');
+//                }
+//
+//
+//                //-------码商上级代理结算---------
+//                $mtid = model('Merchants')->where('id', $order['merchant_id'])->value('tid');
+//                if ($mtid > 0) {
+//                    //$this->rollback();
+//                    $this->orderBalanceMerchantTid($order, $mtid);
+//                }
+//
+//                //码商余额记录表
+//                $addData = [
+//                    'type' => '2', // 类型 1充值 2扣除
+//                    'scene' => 2,   // 场景 1交易订单 2管理员操作 3提现
+//                    'merchant_id' => $order['merchant_id'],
+//                    'before_money' => $before,
+//                    //'money'         => $userMoney,
+//                    'money' => $order['merchant_gain'],
+//                    'after_money' => $after,
+//                    'source_table' => 'pay_orders',
+//                    'data_id' => $order['id'],
+//                    'descript' => $source . $descript. '[' . $order['order_no'] . ']',
+//                    'create_time' => time()
+//                ];
+//                $isMerRc = $memberBalanceRecMdl->where(['merchant_id' => $order['merchant_id'], 'scene' => 2, 'data_id' => $order['id']])->count();
+//                if ($isMerRc) {
+//                    $this->rollback(); // 回滚事务
+//                    exception('码商记录表有重复，请检查');
+//                }
+//                // 录入码商记录
+//                $merRecRes = $memberBalanceRecMdl->addData($addData);
+//
+//                if (!$merRecRes) {
+//                    $this->rollback(); // 回滚事务
+//                    exception('码商流水录入失败');
+//                }
             }
 
             $updateOrder = [
                 'status' => '4',
-                'callback_status' => 2,
-                'is_balance' => 1,
+//                'is_balance' => 1,
+                'callback_ip' => $_SERVER['REMOTE_ADDR'],
                 'merchant_gain' => $order['merchant_gain'], // 如果补单，可能重新计算了
                 'fees' => $order['fees'], // 如果补单，可能重新计算了
                 'platform_gain' => $order['platform_gain'], // 如果补单，可能重新计算了
@@ -822,12 +824,12 @@ class PayOrders extends BaseModel
             $assistRes = model('PayOrderAssists')
                 ->where(['order_no' => $order['order_no']])
                 ->update([
-                    'callback_content' => 'success',
+                    'callback_content' => 'Waiting',
                     'callback_source' => $source,
                     'callback_time' => time(),
                     'repair_type' => 1,
                     'supple_money' => $order['suppleMoney'],
-                    'feedback' => $descript
+//                    'feedback' => $descript. '[' . $order['order_no'] . ']'
                 ]);
             if ($assistRes === false) {
                 $this->rollback(); // 回滚事务
@@ -835,27 +837,28 @@ class PayOrders extends BaseModel
             }
 
             $this->commit(); // 提交事务
-
-            orderDailyService::optDaily($order['order_no']); // 增加订单统计
-
-            // 下发码商额度
-            self::merchantsMoney($order['merchant_id']);
-            // 下发通道信息
-            self::accountOrderData($order['merchant_account_id']);
+//
+//            orderDailyService::optDaily($order['order_no']); // 增加订单统计
+//
+//            // 下发码商额度
+//            self::merchantsMoney($order['merchant_id']);
+//            // 下发通道信息
+//            self::accountOrderData($order['merchant_account_id']);
 
             //码商池回收码商余额
-            $Account = new Account();
-            $res = $Account->orderAmount($order['id'], 'Reduce');
-            if ($res === false) {
-                //已过期的订单需要重新扣除码商虚拟余额
-                $AccountS = new Account();
-                $AccountS->updataMerchantBalancePool($order['unit_id'], $order['merchant_id'], $order['merchant_gain'], 'reduce');
-            }
+//            $Account = new Account();
+//            $res = $Account->orderAmount($order['id'], 'Reduce');
+//            if ($res === false) {
+//                //已过期的订单需要重新扣除码商虚拟余额
+//                $AccountS = new Account();
+//                $AccountS->updataMerchantBalancePool($order['unit_id'], $order['merchant_id'], $order['merchant_gain'], 'reduce');
+//            }
 
-            $this->suppleOrderCallBack($order['id']); // 通知回调
-
-            //码商余额低于最小值，自动关闭通道
-            $memberBalanceMdl->minBalance($order['merchant_id']);
+//            return (new Service())->callBackOne($order['order_no'], $source);
+//            $this->suppleOrderCallBack($order['id']); // 通知回调
+//
+//            //码商余额低于最小值，自动关闭通道
+//            $memberBalanceMdl->minBalance($order['merchant_id']);
 
             return ['code' => 1, 'msg' => '补单成功'];
         } catch (\Exception $e) {

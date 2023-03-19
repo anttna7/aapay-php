@@ -138,13 +138,13 @@ class Service extends GatewayBase
      * @param string $orderNo
      * @return \think\response\Json
      */
-    public function callBackOne($orderNo = '')
+    public function callBackOne($orderNo = '', $caller='system')
     {
         Log::write("callback One: " . $orderNo, 'alert');
         
         //p($orderNo);
         if (!$orderNo || empty($orderNo) || $orderNo == '0') {
-            return json(['code' => 0, 'msg' => 'orderNo->参数错误']);
+            return ['code' => 0, 'msg' => 'orderNo->参数错误'];
         }
 
         // $orderNo = 'C125968883114254';
@@ -157,7 +157,7 @@ class Service extends GatewayBase
             ->find();
 
         if (empty($order)) {
-            return json(['code' => 0, 'msg' => 'orderInfo->找到不到订单信息']);
+            return ['code' => 0, 'msg' => 'orderInfo->找到不到订单信息'];
         }
 
         //开始回调-----------
@@ -203,7 +203,7 @@ class Service extends GatewayBase
             //记录回调信息
             $update = [
                 'callback_content' => 'success',
-                'callback_source' => 'system',
+                'callback_source' => $caller,
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
                 'remark' => json_encode($signData),
@@ -211,19 +211,20 @@ class Service extends GatewayBase
             ];
 
             model('PayOrderAssists')->where(['order_no' => $order['order_no']])->update($update);
-
+            return json(['code' => 1, 'msg' => 'orderInfo->通知成功']);
         } else {
 
             //回调失败，记录回调返回信息
             $update = [
                 'callback_content' => 'false',
-                'callback_source' => 'system',
+                'callback_source' => $caller,
                 'callback_time' => time(),
                 'callback_count' => $order['assists']['callback_count'] + 1,
                 'remark' => json_encode($signData),
                 'feedback' => json_encode($resCurl)
             ];
             model('PayOrderAssists')->where(['order_no' => $order['order_no']])->update($update);
+            return ['code' => 1, 'msg' => 'orderInfo->通知失败'];
         }
 
     }
