@@ -58,24 +58,29 @@
 				</span>
 			</p>
 
-			<table class="table table01 table-striped">
+			<table class="table table01 table-striped f12">
 				<tr>
 					<th>系统订单号</th>
+					<th>通道名称</th>
 					<th>实付</th>
-					<th>通道</th>
+					<th>支付时间</th>
+					<th>通知内容</th>
+					<th>备注</th>
 					<th>回调ip</th>
 					<th>回调来源</th>
-					<th>创建时间</th>
 					<th>操作</th>
 				</tr>
 				{volist name="order" id="vo"}
 				<tr>
 					<td>{$vo.order_no}</td>
-					<td>{$vo.money}</td>
 					<td>{$vo.channel_id}</td>
+					<td> <span class="red">{$vo.money}</span></td>
+					<td>{$vo.create_time}</td>
+					<td>短信： {:json_decode($vo.msg_body, true)['msg_body']} <br>
+						卡号： {:json_decode($vo.msg_body, true)['bank_cart']}</td>
+					<td>{$vo.mark}</td>
 					<td>{$vo.callback_ip}</td>
 					<td>{$vo.callback_source}</td>
-					<td>{$vo.create_time}</td>
 					<td>
 						{if condition="$vo.callback_status eq '1'"}
 						<a href="javascript:void(0)" order-no={$vo.order_no}  class="qdbtn opt-order">补单</a>
@@ -85,7 +90,6 @@
 					</td>
 				</tr>
 				{/volist}
-
 			</table>
 			<nav aria-label="Page navigation" class="t_r">
 				{$order->render()}
