@@ -618,7 +618,7 @@ class Events
             ->join('ln_pay_order_assists d', 'a.order_no=d.order_no')
             ->join('ln_merchants_accounts m', 'a.merchant_account_id = m.id')
             ->where('a.channel_id','in',$str)
-            ->where(['a.status' => '4', 'a.callback_status' => '1','a.is_balance'=>0])
+            ->where(['a.status' => '4', 'a.callback_status' => '1','a.is_balance'=>0, 'callback_ip' => ['<>', '']])
             ->where('d.callback_count', '<=', 5)
             ->where('a.pay_time', '>', (time()-24*60*60))
             ->where('m.notify_type = 0')

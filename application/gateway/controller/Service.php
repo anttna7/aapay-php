@@ -149,13 +149,18 @@ class Service extends GatewayBase
 
         //查找已支付订单
         $order = PayOrders::with(['assists', 'users', 'merchants'])
-            ->where(['status' => 4, 'order_no' => $orderNo, 'callback_status' => 1, 'is_balance' => 0, 'pay_time' => ['>', time() - 24 * 60 * 60]])
+            ->where(['status' => 4, 'order_no' => $orderNo, 'callback_status' => 1, 'callback_ip' => 'not null', 'is_balance' => 0, 'pay_time' => ['>', time() - 24 * 60 * 60]])
             ->order('id desc')
             //->fetchSql(true)
             ->find();
 
         if (empty($order)) {
             return ['code' => 0, 'msg' => 'orderInfo->找到不到订单信息'];
+        }
+
+        if (empty($order['callback_ip'])) {
+            log::write("Callback One: ", json_encode($order));
+            return ['code' => 0, 'msg' => 'orderInfo->Error order callback'];
         }
 
         //开始回调-----------
@@ -303,6 +308,7 @@ class Service extends GatewayBase
      */
     public function alipayWapNotify()
     {
+        return;
         header('Content-type:text/html; Charset=utf-8');
         $postData = input('post.');
 
@@ -363,6 +369,7 @@ class Service extends GatewayBase
      */
     public function pddNotify()
     {
+        return;
         $data['mchid'] = input('get.mchid', '');
         $data['orderno'] = input('get.orderno', '');
         $data['outorderno'] = input('get.outorderno', '');
@@ -412,6 +419,7 @@ class Service extends GatewayBase
      */
     public function bubugaoNotify()
     {
+        return;
         $data['msg'] = input('get.msg', '');
         $data['orderno'] = input('get.orderno', '');
         $data['payno'] = input('get.payno', '');
@@ -478,7 +486,7 @@ class Service extends GatewayBase
      */
     public function f2fpay()
     {
-
+        return;
         $pData = input('post.');
         if (!isset($pData) || empty($pData)) {
             die('err-post');
@@ -547,6 +555,7 @@ class Service extends GatewayBase
      */
     public function mengPay()
     {
+        return;
         $pData = input('post.');
         Log::write("Service mengPay::不支持此方法。".json_encode($pData), 'alert');
         return json(['code' => 0, 'msg' => '不支持此方法']);
@@ -608,6 +617,7 @@ class Service extends GatewayBase
      */
     public function yijiujinfu()
     {
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -672,6 +682,7 @@ class Service extends GatewayBase
      */
     public function jys188()
     {
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -748,7 +759,7 @@ class Service extends GatewayBase
      */
     public function ksPDD()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -805,6 +816,7 @@ class Service extends GatewayBase
      */
     public function HyAlipayH5()
     {
+        return;
 
         $pData = input('post.');
         if (empty($pData)) {
@@ -868,7 +880,7 @@ class Service extends GatewayBase
      */
     public function HZHkerPay()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -932,7 +944,7 @@ class Service extends GatewayBase
      */
     public function ksYasewang()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -997,7 +1009,7 @@ class Service extends GatewayBase
      */
     public function ksPDD825()
     {
-
+        return;
         $pData = input('get.');
         trace(print_r($pData, true), 'ksPDD825_callback_sign');
         if (empty($pData)) {
@@ -1059,7 +1071,7 @@ class Service extends GatewayBase
      */
     public function AATaobao()
     {
-
+        return;
         $pData = input();
         if (empty($pData)) {
             return;
@@ -1135,7 +1147,7 @@ class Service extends GatewayBase
      */
     public function AAPDD()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -1193,7 +1205,7 @@ class Service extends GatewayBase
      */
     public function ksTaobao()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -1252,7 +1264,7 @@ class Service extends GatewayBase
      */
     public function ksPay2019917()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -1391,7 +1403,7 @@ class Service extends GatewayBase
      */
     public function ksYiBaoPay()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -1452,7 +1464,7 @@ class Service extends GatewayBase
      */
     public function ksPassionFruit()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -1511,7 +1523,7 @@ class Service extends GatewayBase
      */
     public function ysPay()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -1569,7 +1581,7 @@ class Service extends GatewayBase
      */
     public function yigoPay()
     {
-
+        return;
         $pData = input('post.');
         if (empty($pData)) {
             return;
@@ -1628,7 +1640,7 @@ class Service extends GatewayBase
      */
     public function ksJianWeng()
     {
-
+        return;
         $pData = input('post.');
 
         if (empty($pData)){return;}
@@ -1706,6 +1718,7 @@ class Service extends GatewayBase
      */
     public function aaDistribution()
     {
+        return;
         $pData = input('post.');
 
         if (empty($pData)){return;}

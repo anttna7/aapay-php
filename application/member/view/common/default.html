@@ -4,7 +4,7 @@
 <head>
 	<meta charset="UTF-8" />
 	<!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
-	<meta content="AA支付,老牛支付,<858887906@qq.com>" name="Keywords">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=2.0, user-scalable=yes" />
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,Chrome=1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>{block name="web_title"}首页{/block}</title>
@@ -32,9 +32,7 @@
 	<div class="leftmenu">
 		<a href="{:url('index/index')}">
 			<div class="logo">
-				<!--
 				<img src="{$setting.logo}"> {$setting.title}
-				-->
 			</div>
 		</a>
 		<ul id="x-nav">
@@ -105,6 +103,7 @@
 	{block name="header"}
 	<div class="header">
 		<div class="clearfix pl20 pr20">
+			<div class="fl" id="menuSwitcher">隐藏菜单</div>
 			<div class="fr">
 				{if isset($setting.mustGoogleAuth) && $setting.mustGoogleAuth == 1 &&
 				session('merchants.noGoogleAuth')==1}<span class="red">请重新开启设置google口令，否则下次将无法登陆!!!</span>{/if}
@@ -141,7 +140,16 @@
 			setRel('{$Request.module}_{$Request.controller}_{$Request.action}');
 			selectRel('{$Request.module}_{$Request.controller}_{$Request.action}');
 		});
-
+		$("#menuSwitcher").click(function() {
+			if ($('.leftmenu').isHidden) {
+				$('.leftmenu').show();
+				$("#menuSwitcher").innerText = '隐藏菜单';
+			}
+			else {
+				$('.leftmenu').hide()
+				$("#menuSwitcher").innerText = '显示菜单'
+			}
+		})
 		// 清除缓存
 		$('#clearCache').click(function () {
 			$.ajax({
